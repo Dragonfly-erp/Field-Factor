@@ -50,8 +50,8 @@ const СТОРІНКИ = [
     if (!sessionStorage.getItem("ff.тест.ініт")) {
       sessionStorage.setItem("ff.тест.ініт", "1");
       localStorage.setItem("ff.господарство", JSON.stringify({ключ: г_.ключ, назва: г_.назва}));
-      localStorage.removeItem("ff.панель.загальна");
-      localStorage.removeItem("ff.панель.господарства");
+      localStorage.removeItem("ff.панель.2.загальна");
+      localStorage.removeItem("ff.панель.2.господарства");
     }
   }, г);
   let погано = 0;
@@ -75,10 +75,11 @@ const СТОРІНКИ = [
     }));
     const вади = [];
     if (р.загальна.join("|") !== "Господарства|Довідники|Інструменти|Робоча черга|Мій тиждень|Налаштування") вади.push("загальна: " + р.загальна.join(","));
-    if (р.госп !== з_госп) вади.push(з_госп ? "немає панелі господарства" : "панель господарства на сторінці програми");
-    if (р.рейка === з_госп) вади.push(з_госп ? "рейка вибору на сторінці господарства" : "немає рейки вибору господарства");
-    if (з_госп && р.розділи.join("|") !== РОЗДІЛИ.join("|")) вади.push("розділи: " + р.розділи.join(","));
-    if (з_госп && !р.згорнута_госп) вади.push("панель господарства не згорнута за замовчуванням");
+    // Слово Власника 29.10.2026: обране господарство — панель його розділів скрізь, розгорнута, з підписами.
+    if (!р.госп) вади.push("немає панелі обраного господарства");
+    if (р.рейка) вади.push("вузька рейка замість панелі обраного господарства");
+    if (р.розділи.join("|") !== РОЗДІЛИ.join("|")) вади.push("розділи: " + р.розділи.join(","));
+    if (р.згорнута_госп) вади.push("панель господарства згорнута за замовчуванням");
     if (активний && !р.активні.includes(активний)) вади.push("активний не «" + активний + "»: " + (р.активні.join(",") || "—"));
     const очікувані = активний ? 1 + (з_госп && РОЗДІЛИ.includes(активний) ? 1 : 0) : (з_госп ? 1 : 0);
     if (р.активні.length !== очікувані) вади.push("активних пунктів " + р.активні.length + ", треба " + очікувані);
@@ -109,28 +110,32 @@ const СТОРІНКИ = [
     await с.waitForTimeout(800);
   }
 
-  // Рейка вибору: значок розділу на сторінці програми відкриває вибір господарства, а вже потім розділ.
+  // Обране в переліку господарство: панель розділів веде в нього без повторного вибору.
   await с.goto(АДРЕСА + "/", { waitUntil: "load" });
-  await с.waitForTimeout(1200);
-  await с.click('.ff-рейка [data-розділ="поля"]');
-  await с.waitForTimeout(600);
-  await с.click(`#ff-список-господарств button[data-ключ="${г.ключ}"]`);
   await с.waitForTimeout(1500);
-  const після_рейки = await с.evaluate(() => decodeURIComponent(location.hash));
-  const рейка_ок = після_рейки.startsWith("#" + г.ключ + "/поля");
-  if (!рейка_ок) погано++;
-  console.log((рейка_ок ? "ок   " : "ПОГАНО") + " рейка: «Поля» → вибір господарства → " + після_рейки.slice(0, 50));
+  await с.click(`tr[data-ключ="${г.ключ}"]`);
+  await с.waitForTimeout(800);
+  await с.click('.ff-госп .ff-пункт[href$="/поля"]');
+  await с.waitForTimeout(1500);
+  const після_переліку = await с.evaluate(() => decodeURIComponent(location.hash));
+  const перелік_ок = після_переліку.startsWith("#" + г.ключ + "/поля");
+  if (!перелік_ок) погано++;
+  console.log((перелік_ок ? "ок   " : "ПОГАНО") + " перелік → «Поля» обраного господарства → " + після_переліку.slice(0, 50));
 
-  // Згортання панелей зберігається між сторінками.
+  // Обидві панелі за замовчуванням розгорнуті; згортання зберігається між сторінками.
+  const відкриті = await с.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--ff-ліва").trim());
+  if (відкриті !== "436px") { погано++; console.log("ПОГАНО панелі не розгорнуті за замовчуванням: " + відкриті); }
+  await с.screenshot({ path: ТЕКА + "/панелі_поля_відкриті_1440.png" });
   await с.click('[data-згорт="господарства"]');
   await с.waitForTimeout(300);
-  await с.screenshot({ path: ТЕКА + "/панелі_огляд_1440.png" });
-  await с.goto(адреса("#поля"), { waitUntil: "load" });
+  await с.goto(адреса("#огляд"), { waitUntil: "load" });
   await с.waitForTimeout(1500);
-  const розгорнута = await с.evaluate(() => !document.querySelector(".ff-госп.згорнута")
+  const згорнута = await с.evaluate(() => !!document.querySelector(".ff-госп.згорнута")
     && getComputedStyle(document.documentElement).getPropertyValue("--ff-ліва").trim());
-  if (розгорнута !== "436px") { погано++; console.log("ПОГАНО згортання не зберіглось: " + розгорнута); }
-  else console.log("ок    згортання зберігається · обидві панелі відкриті = 436 px");
+  if (згорнута !== "260px") { погано++; console.log("ПОГАНО згортання не зберіглось: " + згорнута); }
+  else console.log("ок    панелі розгорнуті за замовчуванням (436 px); згортання зберігається (260 px)");
+  await с.click('[data-згорт="господарства"]');
+  await с.waitForTimeout(300);
   await с.screenshot({ path: ТЕКА + "/панелі_поля_1440.png" });
   await с.setViewportSize({ width: 1920, height: 1200 });
   await с.waitForTimeout(500);
@@ -140,7 +145,7 @@ const СТОРІНКИ = [
   await с.click('[data-згорт="господарства"]');
   await с.waitForTimeout(300);
   await с.screenshot({ path: ТЕКА + "/панелі_згорнуті_1920.png" });
-  await с.evaluate(() => { localStorage.removeItem("ff.панель.загальна"); localStorage.removeItem("ff.панель.господарства"); });
+  await с.evaluate(() => { localStorage.removeItem("ff.панель.2.загальна"); localStorage.removeItem("ff.панель.2.господарства"); });
   await б.close();
   console.log(погано ? "панелі: ПРОВАЛЕНО " + погано : "панелі: усе тримає");
   process.exit(погано ? 1 : 0);

@@ -23,6 +23,7 @@
 .а-контекст select{max-width:170px;border:1px solid var(--лінія);background:var(--картка);border-radius:4px;padding:3px 4px;
  font:inherit;font-weight:400;color:var(--текст)}
 .а-контекст .а-кн{min-height:0;padding:5px 12px;font-size:12.5px}
+.а-контекст-госп b{font-weight:650;color:var(--текст)}
 .а-контекст-поле{border:0;background:none;padding:0;font:inherit;color:var(--текст);cursor:pointer}
 .а-контекст-поле:hover{color:var(--акцент);text-decoration:underline}
 .а-контекст:not(:empty) ~ .а-верх .крихти{display:none}
@@ -625,3 +626,27 @@ body.режим-перевірки .лише-перевірка{display:inline-b
 .пт-відомо b{font-weight:400;color:#5d6b5f;text-align:right}
 .пт-відомо i{font-style:normal;color:#a07447}
 @media(max-width:1100px){.пт-герой,.пт-два,.пт-паспорт{grid-template-columns:1fr}.пт-числа{grid-template-columns:repeat(2,minmax(0,1fr))}.пт-числа>div:nth-child(3){border-left:0}}
+
+/* ── «Звіти» (29.10.2026): звіт господарства, звіти по полях, друк сторінок полів ── */
+.зв-звіт{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;background:#fffef9;border:1px solid #e3e3d8;border-radius:12px;padding:22px 26px}
+.зв-звіт .а-заг{margin:0;font:normal 27px/1.2 Georgia,'Times New Roman',serif;color:#183a2f}
+.зв-поля-верх{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.зв-поля-верх input[type=search]{min-width:260px;padding:8px 12px;border:1px solid var(--лінія);border-radius:6px;font:inherit}
+.зв-поля-верх .а-кн.головна{margin-left:auto}
+.зв-сторінка{display:flex;flex-direction:column;gap:16px;padding:26px 0 40px;border-bottom:1px dashed #d8dccf}
+.зв-шапка{display:flex;justify-content:space-between;font-size:12px;color:#7b857a;border-bottom:2px solid #183a2f;padding-bottom:8px}
+.зв-сторінка>.пт-заг{font-size:34px}
+.зв-числа{grid-template-columns:repeat(2,minmax(0,1fr));align-self:center}
+.зв-числа>div:nth-child(3){border-left:0}
+@media print{
+  .ff-панелі,#контекст,.а-верх,.зв-без-друку,.ff-повернення{display:none!important}
+  body,html{background:#fff!important}
+  #тіло,main,.а-тіло{margin:0!important;padding:0!important}
+  :root{--ff-ліва:0px!important}
+  .зв-сторінка{break-before:page;border:0;padding:0}
+  .зв-сторінка:first-child{break-before:auto}
+  .фп .factor-card,.фп .context-card,.пт-блок,.пт-герой{break-inside:avoid}
+  .фп-вкладка .factor-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
