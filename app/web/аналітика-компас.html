@@ -29,7 +29,7 @@
       <div class="гасло" id="гасло">Звіти · вкладки для роботи</div>
     </div>
     <div class="шапка-права">
-      <a class="до-методу" href="/звіти">← звіти</a>
+      <a class="до-методу" id="до-звітів" href="/">← звіти</a>
       <a class="до-методу" id="до-книги" href="/звіти/книга">книга</a>
       <a class="до-методу" id="до-pdf" href="/звіти/pdf">завантажити PDF</a>
       <a class="до-методу" href="/">на головну</a>
@@ -70,6 +70,7 @@
   var запит = new URLSearchParams(location.search);
   // Господарство — з адреси; книга і PDF ведуть на нього ж, гасло — його назва.
   var ключ = запит.get('господарство') || '';
+  document.getElementById('до-звітів').href = ключ ? '/#' + encodeURIComponent(ключ) + '/' + encodeURIComponent('звіти') : '/';
   document.getElementById('до-книги').href = '/звіти/книга?господарство=' + encodeURIComponent(ключ);
   document.getElementById('до-pdf').href = '/звіти/pdf?господарство=' + encodeURIComponent(ключ);
   fetch('/api/звіти').then(function (в) { return в.json(); }).then(function (д) {
@@ -80,6 +81,7 @@
         + (госп['звіти'] && госп['звіти'][0] ? ' · ' + госп['звіти'][0]['назва'] : '');
       document.title = 'FieldFactor · ' + госп['назва'] + ' · звіт';
       if (!ключ) {
+        document.getElementById('до-звітів').href = '/#' + encodeURIComponent(госп['ключ']) + '/' + encodeURIComponent('звіти');
         document.getElementById('до-книги').href = '/звіти/книга?господарство=' + encodeURIComponent(госп['ключ']);
         document.getElementById('до-pdf').href = '/звіти/pdf?господарство=' + encodeURIComponent(госп['ключ']);
       }
