@@ -13,6 +13,7 @@ import datetime
 import json
 import hashlib
 import os
+import re
 import threading
 
 _ЗАМОК = threading.Lock()
@@ -786,12 +787,90 @@ def фактор_поля(корінь_картотеки, поле_ід, клю
         return {"є": False, "поле": р["поле"], "стан": екран.get("state") or проєкція.get("state"),
                 "чому": екран.get("why") or проєкція.get("why")}
     сезони = sorted(екран["cards_by_season"], key=lambda к: (int(к.split("|")[0]) if к.split("|")[0].isdigit() else 0, к))
+    try:
+        _живлення_по_зонах(корінь_картотеки, payload.get("farm") or ключ, р["поле"], екран)
+    except Exception:  # noqa: BLE001 — зони не прочитались: картка лишається такою, як її дав розрахунок
+        pass
     ревізія = payload.get("assessment_revision") or {}
     return {"є": True, "поле": р["поле"], "господарство": payload.get("farm"),
             "сезони": [{"ключ": к, "сезон": к.split("|")[0], "культура": к.split("|", 1)[1]} for к in сезони],
             "обраний_сезон": сезони[-1] if сезони else None,
             "свіжість": ревізія.get("freshness"), "знімок": р.get("знімок"),
             "екран": екран}
+
+
+# Рядки картки «Живлення», що судили ґрунт за середнім поля: замість них — оцінка по зонах (DEC-082, DEC-087).
+_СЕРЕДНЄ_ҐРУНТУ = re.compile(r"(у|в) ґрунті|Кислотність ґрунту|ґрунт.* реакц", re.I)
+
+
+def _живлення_по_зонах(корінь_картотеки, farm, поле, екран):
+    """Пелюстка «Живлення» по зонах відбору (АН-11): чинники, складові й причини — по кожному елементу з
+    площею, де він обмежує урожай культури сезону; гроші сезону — з прийнятого звіту. Решта картки (можливість
+    наступного сезону, внесене) — як дав розрахунок; гроші клітинок перераховуються тим самим правилом картки."""
+    from app.core import живлення_зон as ЖЗ
+    from app.core.catalog import Картотека
+    from app.core.атоми import картки_поля as КП, контракт as КТ
+    зони, протокол = ЖЗ.зони_поля(Картотека(корінь_картотеки), farm, поле)
+    if not зони:
+        return
+    дата = (протокол or {}).get("дата")
+    основа = "аналіз ґрунту" + (" від " + ".".join(reversed(str(дата)[:10].split("-"))) if дата else "") \
+        + (" · %d зон" % len(зони) if len(зони) > 1 else " · одна проба на поле")
+    for сезон, картки in (екран.get("cards_by_season") or {}).items():
+        рік, _, культура = сезон.partition("|")
+        к = next((х for х in картки if х.get("key") == "живлення"), None)
+        if not к:
+            continue
+        о = ЖЗ.оцінити(зони, культура or None)
+        гроші = ЖЗ.гроші_сезону_звіту(корінь_картотеки, поле, рік)
+        к["zones"] = {ключ: {"назва": е["назва"], "підсумок": ЖЗ.підсумок(е), "зони": е["зони"],
+                             "га_обмежено": е["га_обмежено"], "га_всього": е["га_всього"]} for ключ, е in о.items()}
+        к["drivers"] = [{"label": е["назва"], "kind": "ґрунт_зони_" + ключ, "value": ЖЗ.підсумок(е),
+                         "unknown_text": "не виміряно"} for ключ, е in о.items()] \
+            + [д for д in к.get("drivers") or [] if "внесено" in str(д.get("label", "")).lower()]
+        панелі = [п for п in к.get("panels") or [] if not (п.get("uah_per_ha") is None and _СЕРЕДНЄ_ҐРУНТУ.search(str(п.get("title") or "")))]
+        нові = []
+        for ключ, е in о.items():
+            грн = (гроші or {}).get(ключ)
+            обмежує = е["га_обмежено"] > 0
+            зони_текст = "; ".join("зона %s — %s%s" % (р["зона"], р["показ"] or "не виміряно",
+                                                    "" if р["стан"] == "достатньо" else ", " + р["стан"])
+                                   for р in е["зони"]) if len(е["зони"]) > 1 else (е["зони"][0]["показ"] or "не виміряно")
+            нові.append({
+                "key": "зона_" + ключ, "kind": "ґрунт_зони", "direction_key": "nutrition", "title": е["назва"],
+                "uah_per_ha": грн, "t_ha": None,
+                "money_type": КТ.ІСТОРИЧНА_ДІАГНОСТИКА if грн is not None else None,
+                "money_type_label": КТ.ГРОШІ_КОРОТКО.get(КТ.ІСТОРИЧНА_ДІАГНОСТИКА) if грн is not None else None,
+                "money_note": None,
+                "money_empty": None if грн is not None else (
+                    "гроші сезону звіт розклав лише за 2025 рік" if гроші is None
+                    else "поле зібрало досяжний урожай — втрат сезону немає" if not гроші.get("_розрив")
+                    else "втрат сезону від цього немає"),
+                "sign": КТ.МІНУС if обмежує else КТ.ПЛЮС, "confidence": "низька" if грн is not None else None,
+                "fact": ЖЗ.підсумок(е), "base": None, "chart": None,
+                "meaning": зони_текст, "reason": None, "basis": основа, "bring": None, "missing_code": None,
+                "bring_label": None, "interpretation_id": None, "evidence": {"atoms": []}, "zones": е["зони"]})
+        к["panels"] = (нові + панелі)[:8]
+        # Гроші клітинок — тим самим правилом картки: історія сезону першою, інакше можливість наступного.
+        складові = [п for п in к["panels"] if п.get("uah_per_ha") is not None and п.get("money_type")]
+        клітинки, тип, взяті, складаються = КП._клітинки(складові)
+        к["money"], к["money_basis"], к["cells_are_sums"] = клітинки, тип, складаються
+        if not складові:
+            к["mode"], к["total"] = "unknown", None
+        elif складаються and len(взяті) == len(складові):
+            к["mode"], к["total"] = "total", round(sum(с["uah_per_ha"] for с in взяті))
+        else:
+            к["mode"], к["total"] = "parts", None
+        к["parts"] = [{"label": с["title"], "uah_per_ha": round(с["uah_per_ha"]), "money_type_label": с.get("money_type_label")}
+                      for с in sorted(складові, key=lambda с: -abs(с["uah_per_ha"]))[:3]]
+        без_середнього = lambda р: not _СЕРЕДНЄ_ҐРУНТУ.search(str(р.get("title") or ""))  # noqa: E731
+        к["negatives"] = [{"title": "%s обмежує урожай на %s" % (е["назва"], ЖЗ.підсумок(е).replace("обмежує на ", "")),
+                           "uah_per_ha": (гроші or {}).get(ключ), "basis": основа, "confidence": "низька", "no_data": False}
+                          for ключ, е in о.items() if е["га_обмежено"] > 0] + [р for р in к.get("negatives") or [] if без_середнього(р)]
+        к["positives"] = [{"title": "%s — %s" % (е["назва"], ЖЗ.підсумок(е)), "uah_per_ha": None, "basis": основа,
+                           "confidence": None, "no_data": False}
+                          for ключ, е in о.items() if е["га_виміряно"] and all(р["стан"] in ("достатньо", "не виміряно") for р in е["зони"])] \
+            + [р for р in к.get("positives") or [] if без_середнього(р)]
 
 
 def _контекст_поля(корінь_картотеки, farm, payload, картка_компаса, кухня):

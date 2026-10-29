@@ -323,6 +323,13 @@ function chartScale(p, n) {
     : `<path d="M${x(до)} 36V76" stroke="#22331A" stroke-width="2"/><text x="${x(до)}" y="30" font-size="10" text-anchor="middle" fill="#34492E" font-weight="800">межа · ${h(p.base)}</text>`;
   return `<svg viewBox="0 0 400 112" class="chart-svg" style="height:112px" preserveAspectRatio="none"><rect x="10" y="48" width="380" height="16" rx="8" fill="#EDF0E7"/>${смуга}<circle cx="${x(поле)}" cy="56" r="6" fill="${колір}"/><text x="${x(поле)}" y="92" font-size="10" text-anchor="middle" fill="${колір}" font-weight="800">поле · ${h(p.fact)}</text></svg>`;
 }
+// Зони відбору смугами за площею: колір — стан елемента в зоні (DEC-082: висновок по зоні, поле — сума зон).
+const КОЛІР_ЗОНИ = {'обмежує': '#C46A4E', 'незначна втрата': '#E3B98F', 'достатньо': '#8FB37A', 'не виміряно': '#D9DED4'};
+function chartZones(p) {
+  const всього = p.zones.reduce((с, з) => с + (Number(з.га) || 0), 0) || 1;
+  const смуги = p.zones.map(з => `<div class="фп-зона" title="Зона ${h(з.зона)} · ${h(String(з.га).replace('.', ','))} га · ${h(з.показ || 'не виміряно')} · ${h(з.стан)}"><i style="width:${Math.max(2, 100 * (Number(з.га) || 0) / всього)}%;background:${КОЛІР_ЗОНИ[з.стан] || '#D9DED4'}"></i><span>${p.zones.length > 1 ? 'Зона ' + h(з.зона) + ' · ' : ''}${h(з.показ || 'не виміряно')}</span></div>`).join('');
+  return `<div class="фп-зони">${смуги}</div><div class="small-cap" style="margin-top:6px">${h(p.fact)}</div>`;
+}
 function chartValue(p) {
   return `<div style="height:112px;display:grid;place-items:center;text-align:center"><div><div style="font:800 26px Georgia,serif;color:#22331A">${h(p.fact)}</div><div class="small-cap">факт поля цього сезону</div></div></div>`;
 }
@@ -330,7 +337,8 @@ function effectPanel(p, i) {
   const unknown = p.uah_per_ha === null && p.fact === null;
   const low = p.confidence === 'низька';
   const n = p.uah_per_ha < 0 || p.sign === 'NEGATIVE' ? 'minus' : (p.uah_per_ha === null ? 'none' : 'plus');
-  const chart = p.fact === null
+  const chart = p.zones && p.zones.length ? chartZones(p)
+    : p.fact === null
     ? `<div style="height:112px;display:grid;place-items:center;color:#8E9B85;font-size:11px;text-align:center">Графік з'явиться, коли будуть дані${p.bring ? `<br><button class="text-link" style="margin-top:6px" onclick="ФП.відкрити_шухляду(${i})">${h(p.bring_label || 'Що принести')} ↗</button>` : ''}</div>`
     : p.chart === 'scale' ? chartScale(p, n)
     : p.chart === 'bars' ? chartBars(p, n, p.kind === 'сценарій_зміни' ? ['Після зміни', 'Основа'] : undefined) : chartValue(p);
@@ -338,6 +346,7 @@ function effectPanel(p, i) {
   const гроші = p.uah_per_ha !== null
     ? `<div class="effect-money ${n}">${fmt(p.uah_per_ha)} <span style="font-size:12px;font-weight:650">грн/га</span></div>`
     : тонни ? `<div class="effect-money ${p.t_ha < 0 ? 'minus' : p.t_ha > 0 ? 'plus' : 'none'}">${(p.t_ha > 0 ? '+' : p.t_ha < 0 ? '−' : '') + Math.abs(p.t_ha).toFixed(2).replace('.', ',')} <span style="font-size:12px;font-weight:650">т/га · у гривнях не оцінено</span></div>`
+    : p.money_empty ? `<div class="effect-money none" style="font-size:14px;line-height:1.35">${h(p.money_empty)}</div>`
     : p.money_type ? `<div class="effect-money none">немає даних</div>`
     : `<div class="effect-money none" style="font-size:15px">гроші не оцінюються</div>`;
   const стан = {POSITIVE: ['сприятливо', 'green'], NEGATIVE: ['обмежує', 'red'], NEUTRAL: ['без помітного ефекту', 'gray']}[p.sign] || ['не встановлено', 'gray'];
