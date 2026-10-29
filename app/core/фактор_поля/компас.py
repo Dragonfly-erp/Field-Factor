@@ -48,6 +48,7 @@ import json
 import pathlib
 import sys
 
+from . import радар_б as РБ
 from . import середовище as СР
 
 ПАРАМЕТРИ_ШЛЯХ = СР.ПАРАМЕТРИ_ТЕКА / "field_factor_params.json"
@@ -188,15 +189,25 @@ def _докази(П, поле, шапка, рА, рБ, тип, культури
     # ── живлення ──
     живлення = рБ["nutrition"]
     вап = живлення["atoms"].get("вапнування", {}) if живлення["atoms"] else {}
+    довіра_вапна = живлення["confidence"]
+    if вап.get("score") is None and рА["acidity"].get("score") is not None:
+        # Поле без журналу операцій, але з протоколом: радара Б немає, а
+        # кислотність виміряна. Вимір свіжий — у ньому вже все, що з полем
+        # робили, тож важіль стоїть на виміряній кислотності; чи вапнували,
+        # не видно, звідси й довіра нижча.
+        вап = РБ.вапнування(П, рА["acidity"]["atoms"], None)
+        довіра_вапна = "B"
     if вап.get("score") is None:
         д["s1"] = ("виміряти: кислотність невідома", "агрохімії немає", "D", None)
     elif вап["penalised_area_share"] > 0 and not вап["limed_in_journal"]:
-        д["s1"] = (1, "штрафна площа %.0f %%, вапнування в журналі не було"
-                   % (вап["penalised_area_share"] * 100),
-                   живлення["confidence"], None)
+        д["s1"] = (1, "штрафна площа %.0f %%, %s"
+                   % (вап["penalised_area_share"] * 100,
+                      "журналу операцій поля немає" if вап["limed_in_journal"] is None
+                      else "вапнування в журналі не було"),
+                   довіра_вапна, None)
     else:
         д["s1"] = (0, "штрафної площі немає" if вап["penalised_area_share"] == 0
-                   else "вапнування в журналі було", живлення["confidence"], None)
+                   else "вапнування в журналі було", довіра_вапна, None)
 
     елементи = (рА["limiting_elements"]["atoms"].get("elements", {})
                 if рА["limiting_elements"]["score"] is not None else {})

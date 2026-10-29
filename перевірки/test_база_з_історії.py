@@ -148,5 +148,54 @@ class ҐрунтПоля(unittest.TestCase):
         self.assertIsNone(р["Mg"], "невідоме — None, не нуль")
 
 
+class ПлощаЗКартки(unittest.TestCase):
+    setUp = БазаЗІсторії.setUp
+    tearDown = БазаЗІсторії.tearDown
+
+    def test_поле_без_площі_в_реєстрі_бере_площу_з_картки(self):
+        # Поле, заведене лише з контуром і аналізом: у реєстрі бази площі
+        # немає, у картці поля — є (з контуру). Без цього поле лічилося б у
+        # кількість полів звіту, а в площу господарства — ні.
+        with open(os.path.join(self.к, self.г, "F_2", "поле.json"), "w", encoding="utf-8") as ф:
+            json.dump({"field_id": "F_2", "площа_га": 41.357}, ф)
+        поля = [{"field_id": "F_1", "площа_га": 12.0}, {"field_id": "F_2", "площа_га": None},
+                {"field_id": "F_3", "площа_га": None}]
+        self.assertEqual(Б.площі_з_картки(self.к, self.г, поля), 1)
+        self.assertEqual(поля[0], {"field_id": "F_1", "площа_га": 12.0}, "заявлена площа не чіпається")
+        self.assertEqual(поля[1]["площа_га"], 41.36)
+        self.assertEqual(поля[1]["джерело_площі"], "картка поля (контур)")
+        self.assertIsNone(поля[2]["площа_га"], "без картки — лишається порожньо, не нуль")
+        ціль = os.path.join(self.к, "ціль")
+        Б.зібрати(self.к, self.г, ціль)
+        with open(os.path.join(ціль, "fields_all.json"), encoding="utf-8") as ф:
+            реєстр = {р["field_id"]: р for р in json.load(ф)}
+        self.assertEqual(реєстр["F_2"]["площа_га"], 41.36, "перерахунок доносить площу до бази")
+
+
+class ВапнуванняБезЖурналу(unittest.TestCase):
+    """Поле з протоколом, але без журналу операцій: вапнування стоїть на
+    виміряній кислотності, а не «агрохімії немає»."""
+
+    def test_атом_з_виміряної_кислотності(self):
+        from app.core.фактор_поля import компас as КМ, радар_б as РБ
+        П = КМ.параметри()
+        кисле = {"area_share": {"< 5,0": 0.6, "5,0–5,5": 0.4, "≥ 5,5": 0.0}}
+        а = РБ.вапнування(П, кисле, None)
+        self.assertIsNone(а["limed_in_journal"], "чи вапнували — невідомо, не «ні»")
+        self.assertEqual(а["penalised_area_share"], 0.88)
+        self.assertEqual(а["score"], 12.0)
+        self.assertEqual(РБ.вапнування(П, кисле, True)["score"], 100.0)
+        нейтральне = {"area_share": {"< 5,0": 0.0, "5,0–5,5": 0.0, "≥ 5,5": 1.0}}
+        self.assertEqual(РБ.вапнування(П, нейтральне, None)["penalised_area_share"], 0.0)
+
+    def test_компас_не_пише_агрохімії_немає_при_вимірі(self):
+        import inspect
+        from app.core.фактор_поля import компас as КМ
+        джерело = inspect.getsource(КМ._докази)
+        self.assertIn('РБ.вапнування(П, рА["acidity"]["atoms"], None)', джерело,
+                      "без журналу вапнування береться з виміряної кислотності радара А")
+        self.assertIn("журналу операцій поля немає", джерело)
+
+
 if __name__ == "__main__":
     unittest.main()
