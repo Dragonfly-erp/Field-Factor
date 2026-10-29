@@ -10,7 +10,8 @@
 // екран, невідомий параметр пропускається, повернення — лише внутрішній маршрут.
 'use strict';
 
-const КОНТЕКСТ_ПАРАМЕТРИ = ['history', 'plan', 'field', 'tab', 'filter', 'sort', 'case', 'row', 'offset', 'returnTo'];
+// unit — товариство групи компаній (ГС-16): огляд, поля й аналітика показують лише його поля.
+const КОНТЕКСТ_ПАРАМЕТРИ = ['history', 'plan', 'unit', 'field', 'tab', 'filter', 'sort', 'case', 'row', 'offset', 'returnTo'];
 
 function _розкодувати(с) {
   try { return decodeURIComponent(с); } catch (_) { return с; }

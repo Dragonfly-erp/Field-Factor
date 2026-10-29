@@ -12,7 +12,8 @@ const _т10а = т => String(т === null || т === undefined ? '' : т)
 const _ч10а = (в, з = 1) => в === null || в === undefined || в === '' || Number.isNaN(Number(в)) ? '—'
   : Number(в).toLocaleString('uk-UA', {maximumFractionDigits: з});
 const _д10а = д => { const т = String(д || ''); return /^\d{4}-\d\d-\d\d/.test(т) ? т.slice(0, 10).split('-').reverse().join('.') : т || '—'; };
-const _api10а = (дія, п) => fetch('/api/' + encodeURIComponent(дія) + '?' + Object.entries(п).filter(([, в]) => в !== null && в !== undefined)
+// Група компаній (ГС-16): вибране товариство йде в кожен запит аналітики — показники лише його полів.
+const _api10а = (дія, п) => fetch('/api/' + encodeURIComponent(дія) + '?' + Object.entries(Object.assign({товариство: Е.товариство || null}, п)).filter(([, в]) => в !== null && в !== undefined)
   .map(([к, в]) => encodeURIComponent(к) + '=' + encodeURIComponent(в)).join('&')).then(в => в.json());
 const ВКЛАДКИ_АНАЛІТИКИ = [['огляд', 'Огляд'], ['результати', 'Результати полів'], ['фактор', 'Фактор поля'], ['економіка', 'Економіка'], ['дослідити', 'Дослідити']];
 const ЗНАЧОК10 = {результати: 'M3 20L9 13L13 16L21 6', погода: 'M5 4H19V20H5ZM5 9H19M9 2V6M15 2V6', ґрунт: 'M12 3L21 8L12 13L3 8ZM3 12L12 17L21 12M3 16L12 21L21 16',
@@ -27,7 +28,7 @@ function екран_аналітика() {
   шапка(економіка ? 'Економічний аналіз' : вкладка === 'фактор' ? 'Фактор поля' : 'Аналітика господарства',
     економіка ? 'Аналітика / Економіка · чинні бюджетні оцінки' : вкладка === 'фактор' ? 'Аналітика / Фактор поля · історичні оцінки й підстави'
       : 'Результати, порівняння, пояснення та першоджерела');
-  тіло(`${вкладки(ВКЛАДКИ_АНАЛІТИКИ, вкладка)}<div id="аналітика-13"><div class="а-порожньо">читаю аналітику…</div></div>`);
+  тіло(`${вкладки(ВКЛАДКИ_АНАЛІТИКИ, вкладка)}${смуга_товариства(г)}<div id="аналітика-13"><div class="а-порожньо">читаю аналітику…</div></div>`);
   document.querySelectorAll('.а-вкладки [data-вкладка]').forEach(к => к.onclick = () => { Е.вкладка_аналітики = к.dataset.вкладка; намалювати(); });
   const м = document.getElementById('аналітика-13');
   ({огляд: огляд13, результати: результати13, фактор: фактор14, економіка: економіка15, дослідити: дослідити13}[вкладка] || огляд13)(м, г);
@@ -63,7 +64,7 @@ async function огляд13(м, г) {
     else _перейти10(а);
   });
   document.getElementById('до-результатів-13').onclick = () => _перейти10('результати');
-  if (typeof карта_господарства === 'function') карта_господарства(document.getElementById('карта-13'), {господарство: г.ключ});
+  if (typeof карта_господарства === 'function') карта_господарства(document.getElementById('карта-13'), {господарство: г.ключ, лише_ключі: Е.товариство ? new Set(поля_вибірки(г).map(п => п.ключ)) : null});
 }
 
 /* ── Результати полів (13-2) ── */
@@ -230,7 +231,7 @@ function дослідити13(м, г) {
     ['Звідки взято витрати та ціну?', 'Економіка → бюджет → джерело', () => _перейти10('економіка')],
     ['Що відбувалося на полях?', 'Журнал операцій → поле → походження запису', () => { location.hash = '#' + encodeURIComponent(г.ключ) + '/історія/операції'; }],
   ];
-  const поля = (г.поля || []).slice().sort((а, б) => String(а.назва).localeCompare(String(б.назва), 'uk'));
+  const поля = поля_вибірки(г).slice().sort((а, б) => String(а.назва).localeCompare(String(б.назва), 'uk'));
   м.innerHTML = `<div class="а-дві"><div class="а-ліва"><h2 class="а-заг">Дослідити підстави</h2><p class="а-під">Переходи до вже наявних даних і аналітичних подань</p>
       ${питання.map(([п, ш], і) => `<button type="button" class="ан-питання" data-і="${і}"><span><b>${п}</b><small>${ш}</small></span><span class="ан-стрілка">→</span></button>`).join('')}
       <details class="а-версії" style="margin-top:26px"><summary>Глибокі подання звіту</summary><div id="глибокі-13" style="margin-top:12px">читаю перелік…</div></details></div>
@@ -242,7 +243,7 @@ function дослідити13(м, г) {
   document.getElementById('поле-13д').onchange = е => {
     document.getElementById('джерела-13д').href = е.target.value ? '#' + encodeURIComponent(г.ключ) + '/поле/' + encodeURIComponent(е.target.value) + '/історія'
       : '#' + encodeURIComponent(г.ключ) + '/дані/прийом'; };
-  if (typeof карта_господарства === 'function') карта_господарства(document.getElementById('карта-13д'), {господарство: г.ключ});
+  if (typeof карта_господарства === 'function') карта_господарства(document.getElementById('карта-13д'), {господарство: г.ключ, лише_ключі: Е.товариство ? new Set(поля_вибірки(г).map(п => п.ключ)) : null});
   fetch('/api/звіт-дані?господарство=' + encodeURIComponent(г.ключ)).then(в => в.json()).then(д => {
     const місце = document.getElementById('глибокі-13');
     if (!місце) return;

@@ -587,3 +587,7 @@ body.режим-перевірки .лише-перевірка{display:inline-b
 .д06-група b{display:block;font-size:14px}.д06-група small{color:var(--тихий);font-size:12.5px}
 .д06-група.обрано{border-color:var(--зелень);background:#f1f6ec}
 @media (max-width:1100px){.д06-групи{grid-template-columns:1fr 1fr}.д06-порівняння{grid-template-columns:1fr}}
+/* Група компаній (ГС-16): смуга «показано одне товариство» під вкладками — нагадує, що це не вся група. */
+.а-смуга-вибірки{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px;padding:12px 16px;border-left:3px solid var(--акцент);background:var(--акцент-світлий);color:var(--текст);font-size:14px}
+.а-смуга-вибірки .а-посилання{margin:0 0 0 auto;background:none;border:0;padding:0;cursor:pointer;font:inherit;font-weight:600;color:var(--акцент);text-decoration:underline}
+.а-позначка-групи{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:10px;background:var(--акцент-світлий);color:var(--акцент);font-size:12px;font-weight:600}
