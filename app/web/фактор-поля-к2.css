@@ -41,3 +41,52 @@
 .фп .фп-сезон i{font-style:normal;font-size:10.5px;color:#8A6B2C}
 .фп .фп-сезон.є{border:2px solid #8A6B2C;padding:7px 13px;background:#FBF6EA}
 .фп-вкладка .section-heading:first-of-type{margin-top:18px}
+/* ── Атлас «Живлення» (DEC-087, погоджений макет 29.10) ── */
+.фп .атлас{display:flex;flex-direction:column;gap:14px}
+.фп .атлас-плитки{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.фп .атлас-плитка{border:1px solid #D7E0C6;background:#fff;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:5px;text-align:left;font:inherit;color:#22331A;cursor:pointer}
+.фп .атлас-плитка.є{border:2px solid #8A6B2C;padding:11px 13px;background:#FBF6EA}
+.фп .атлас-плитка small{font-size:11px;color:#6E7A66;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.фп .атлас-плитка b{font:normal 17px/1.25 Georgia,'Times New Roman',serif}
+.фп .атлас-плитка span{font-size:12px;color:#4F7D3F}
+.фп .атлас-плитка .pill{align-self:flex-start}
+.фп .атлас-два{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px}
+.фп .атлас-блок,.фп .атлас-картка-зони,.фп .атлас-контур{background:#fff;border:1px solid #D7E0C6;border-radius:13px;padding:16px 18px;min-width:0}
+.фп .атлас-блок-верх{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+.фп .атлас-блок h3,.фп .атлас-картка-зони h3,.фп .атлас-контур h3{margin:0 0 8px;font:normal 20px/1.2 Georgia,'Times New Roman',serif;color:#183a2f}
+.фп .атлас-блок-верх span{font-size:12px;color:#6E7A66}
+.фп .атлас-карта{display:block;width:100%;height:auto;background:#F4F6EF;border-radius:10px}
+.фп .атлас-зона{cursor:pointer}
+.фп .атлас-зона:hover path{opacity:.85}
+.фп .атлас-без-карти{padding:40px;text-align:center;color:#8E9B85}
+.фп .атлас-легенда{display:flex;gap:16px;font-size:11px;color:#5F6E54;margin-top:8px}
+.фп .атлас-легенда i,.фп .атлас-таблиця td i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.фп .атлас-картка-зони h3 small{font:12px Inter,'Segoe UI',sans-serif;color:#6E7A66}
+.фп .атлас-показник{display:grid;grid-template-columns:90px 1fr 10px auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #EEF1E8;font-size:12px}
+.фп .атлас-показник.є{background:#FBF6EA;margin:0 -8px;padding:8px}
+.фп .атлас-показник small{color:#6E7A66}
+.фп .атлас-показник i{width:10px;height:10px;border-radius:2px}
+.фп .атлас-показник span{color:#6E7A66;font-size:11px}
+.фп .атлас-реостат{margin-top:14px;padding:12px;background:#F7F8F2;border-radius:10px}
+.фп .атлас-реостат-верх{display:flex;justify-content:space-between;font-size:12px;gap:8px}
+.фп .атлас-шкала{position:relative;height:10px;border-radius:5px;margin:12px 0 6px;background:linear-gradient(90deg,#E6CDA4,#C9D8B5 60%,#9DBE8C)}
+.фп .атлас-шкала i{position:absolute;top:-4px;width:3px;height:18px;border-radius:2px}
+.фп .атлас-шкала i.зараз{background:#183a2f}.фп .атлас-шкала i.до{background:#8A6B2C}
+.фп .атлас-реостат-низ{display:flex;justify-content:space-between;font-size:10.5px;color:#6E7A66}
+.фп .атлас-таблиця{width:100%;border-collapse:collapse;font-size:12px}
+.фп .атлас-таблиця th{text-align:left;font-size:11px;color:#6E7A66;font-weight:700;padding:7px 8px;border-bottom:1px solid #D7E0C6}
+.фп .атлас-таблиця td{padding:7px 8px;border-bottom:1px solid #EEF1E8;white-space:nowrap}
+.фп .атлас-таблиця tr{cursor:pointer}.фп .атлас-таблиця tr.є td{background:#FBF6EA}
+.фп .атлас-контури{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.фп .атлас-контур .money-box{min-height:76px;padding:10px 12px;gap:6px}
+.фп .атлас-порожньо{font-size:12px;color:#8E9990}
+.фп .атлас-рядок-грн{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+.фп .атлас-рядок-грн b{font-weight:800}
+.фп .атлас-компаси{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.фп .атлас-компас{background:#fff;border:1px solid #D7E0C6;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.фп .атлас-компас small{font-size:10.5px;font-weight:800;letter-spacing:.5px;color:#8A6B2C}
+.фп .атлас-компас.green small{color:#4F7D3F}.фп .атлас-компас.gray small{color:#8E9B85}.фп .атлас-компас.yellow small{color:#9A7A1E}
+.фп .атлас-компас b{font:normal 18px/1.2 Georgia,'Times New Roman',serif;color:#183a2f}
+.фп .атлас-компас span{font-size:12px;color:#5F6E54}
+@media(max-width:1100px){.фп .атлас-плитки,.фп .атлас-компаси{grid-template-columns:repeat(2,minmax(0,1fr))}.фп .атлас-два,.фп .атлас-контури{grid-template-columns:1fr}}
+
