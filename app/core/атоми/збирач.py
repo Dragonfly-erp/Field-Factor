@@ -685,13 +685,25 @@ def ґрунт_зон(зб, payload, рядки):
                        zone=р.get("zone_id"), temporal_view="дата відбору %s" % (дата or "невідома"),
                        input_snapshot=payload.get("data_snapshot_id"), method_version=payload.get("version"))
         джерело = "протокол %s · відбір %s" % (р.get("протокол") or "без номера", дата or "без дати")
+        ід = {}
         for ключ, одиниця in ҐРУНТ_ОДИНИЦІ.items():
             if ключ not in р:
                 continue
-            зб.атоми.append(К.атом(адр, "склад" if ключ in ҐРУНТ_СКЛАД else "хімія", "measured · %s" % ключ,
-                                   р.get(ключ), одиниця=одиниця,
-                                   метод=р.get("P_method") if ключ == "P_Bray_норм" else None,
-                                   origin=К.ВИМІРЯНО if р.get(ключ) is not None else None, джерело=джерело))
+            # Фосфор, зведений з Olsen до Bray правилом Власника, — не вимір Bray, а перерахунок (ДП-96):
+            # походження «перераховано», правило й посилання на виміряний атом Olsen — у примітці.
+            зведений = ключ == "P_Bray_норм" and "→" in str(р.get("P_method") or "")
+            примітка = None
+            if зведений and р.get(ключ) is not None:
+                примітка = "перераховано з Olsen: P(Bray) = P(Olsen) × 1,4 — правило Власника; вимір — атом %s" % (
+                    ід.get("P_Olsen") or "measured · P_Olsen")
+            а = К.атом(адр, "склад" if ключ in ҐРУНТ_СКЛАД else "хімія", "measured · %s" % ключ,
+                       р.get(ключ), одиниця=одиниця,
+                       метод=р.get("P_method") if ключ == "P_Bray_норм" else None,
+                       origin=(None if р.get(ключ) is None
+                               else К.ПЕРЕРАХОВАНО if зведений else К.ВИМІРЯНО), джерело=джерело,
+                       примітка=примітка)
+            ід[ключ] = а["id"]
+            зб.атоми.append(а)
         if р.get("USDA_texture"):
             зб.атоми.append(К.атом(адр, "склад", "measured · USDA_texture", р["USDA_texture"],
                                    origin=К.ВИМІРЯНО, джерело=джерело))

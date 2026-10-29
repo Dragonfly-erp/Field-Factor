@@ -78,6 +78,26 @@ class ҐрунтНаЗону(unittest.TestCase):
         self.assertEqual(k["state"], К.НЕВІДОМО, "порожній вимір — невідомо, не нуль")
         p = next(а for а in зонові if а["name"] == "measured · P_Bray_норм")
         self.assertEqual(p["method"], "Olsen→Bray")
+        # ДП-96: фосфор, зведений з Olsen до Bray, — перерахунок, не вимір; довіра як у виміру.
+        self.assertEqual((p["origin"], p["confidence"]), (К.ПЕРЕРАХОВАНО, "B"))
+        self.assertEqual(К.ПОХОДЖЕННЯ_ПІДПИС[p["origin"]], "перераховано з виміру іншого методу")
+
+    def test_перерахований_фосфор_посилається_на_вимір_olsen(self):
+        рядки = [{"zone_id": "П_Z1", "field_id": "П", "протокол": "77/1", "дата_відбору": "2026-08-12",
+                  "P_Olsen": 20.0, "P_Bray_норм": 28.0, "P_method": "Olsen→Bray"}]
+        атоми = З.зібрати(payload(), рядки_ґрунту=рядки)["atoms"]
+        olsen = next(а for а in атоми if а["name"] == "measured · P_Olsen")
+        p = next(а for а in атоми if а["name"] == "measured · P_Bray_норм")
+        self.assertEqual(olsen["origin"], К.ВИМІРЯНО, "лабораторний Olsen лишається виміром")
+        self.assertIn(olsen["id"], p["note"])
+        self.assertIn("× 1,4", p["note"])
+
+    def test_фосфор_bray_виміряний_лишається_виміром(self):
+        рядки = [{"zone_id": "П_Z1", "field_id": "П", "протокол": "77/1", "дата_відбору": "2026-08-12",
+                  "P_Bray_норм": 41.0, "P_Bray": 41.0, "P_method": "Bray"}]
+        атоми = З.зібрати(payload(), рядки_ґрунту=рядки)["atoms"]
+        p = next(а for а in атоми if а["name"] == "measured · P_Bray_норм")
+        self.assertEqual(p["origin"], К.ВИМІРЯНО)
 
     def test_без_рядків_зонових_атомів_немає(self):
         self.assertFalse([а for а in З.зібрати(payload())["atoms"] if а["address"]["zone"]])
