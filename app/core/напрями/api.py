@@ -842,10 +842,8 @@ def _живлення_по_зонах(корінь_картотеки, farm, п�
                 "money_type": КТ.ІСТОРИЧНА_ДІАГНОСТИКА if грн is not None else None,
                 "money_type_label": КТ.ГРОШІ_КОРОТКО.get(КТ.ІСТОРИЧНА_ДІАГНОСТИКА) if грн is not None else None,
                 "money_note": None,
-                "money_empty": None if грн is not None else (
-                    "гроші сезону звіт розклав лише за 2025 рік" if гроші is None
-                    else "поле зібрало досяжний урожай — втрат сезону немає" if not гроші.get("_розрив")
-                    else "втрат сезону від цього немає"),
+                # Порожня клітинка — просто «не розраховано», без пояснень (слово Власника 29.10.2026).
+                "money_empty": None if грн is not None else "не розраховано",
                 "sign": КТ.МІНУС if обмежує else КТ.ПЛЮС, "confidence": "низька" if грн is not None else None,
                 "fact": ЖЗ.підсумок(е), "base": None, "chart": None,
                 "meaning": зони_текст, "reason": None, "basis": основа, "bring": None, "missing_code": None,
