@@ -246,8 +246,7 @@ def ворота(П, yields_all, agronomy, protection, soil_field, fields_all):
                 "reason": "%s не входить у референс радара А (%d зон); у реєстрі "
                           "полів %s"
                           % (коротко(s["field_id"]), s.get("n_зон") or 0,
-                             "Є — 133 = 132 картки + 1923.1, тому history 133 і "
-                             "soil 22 сходяться одночасно"
+                             "є, але код господарство вказало зайвим"
                              if s["field_id"] in реєстр else "немає"),
                 "source": "проміжне/soil_field.json + проміжне/fields_all.json"})
     return записи
