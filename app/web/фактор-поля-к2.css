@@ -9,7 +9,6 @@
 .фп .money-box.lowneg{background:#EEF5E7;color:#B4502C}
 .фп .effect-panel.lowc{background:#F6FAF1}
 .фп .factor-card{color:var(--txt);font:inherit}
-.фп .factor-card.без-грошей{background:#FBFBF7}
 .фп select{width:auto}
 .фп .фп-рядок select{min-width:220px}
 .фп .фп-бракує{font-size:11px;line-height:1.5;color:#6E7A66}
@@ -20,4 +19,21 @@
 .фп .фп-немає p{font-size:14px;line-height:1.6;color:#53684B;margin:0 0 8px}
 .фп-вкладка{background:transparent}
 .фп-вкладка .frame{max-width:none;padding:0}
+/* У картці поля — шість напрямів 3×2 (DEC-086): кожна картка за контрактом 21.10, але вдвічі ширша. */
+.фп-вкладка .factor-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.фп-вкладка .factor-card{padding:16px 18px 13px;gap:12px;min-height:0}
+.фп-вкладка .factor-card.selected{padding:15px 17px 12px}
+.фп-вкладка .factor-name{font:normal 19px/1.2 Georgia,'Times New Roman',serif;letter-spacing:-.2px}
+.фп-вкладка .factor-top{min-height:0}
+.фп-вкладка .money-box{min-height:62px;padding:9px 11px}
+.фп-вкладка .m-label{font-size:10px;min-height:0}
+.фп-вкладка .m-number{font-size:20px}
+.фп-вкладка .money-head,.фп-вкладка .driver-head,.фп-вкладка .driver,.фп-вкладка .driver strong,.фп-вкладка .result-note,.фп-вкладка .factor-foot{font-size:11.5px}
+.фп-вкладка .driver{white-space:normal}
+.фп .фп-сезони{display:flex;gap:8px;flex-wrap:wrap}
+.фп .фп-сезон{border:1px solid #D7E0C6;background:#fff;border-radius:10px;padding:8px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;color:#22331A;font:inherit;cursor:pointer;text-align:left}
+.фп .фп-сезон b{font:normal 18px/1.1 Georgia,'Times New Roman',serif}
+.фп .фп-сезон span{font-size:11.5px;color:#5F6E54}
+.фп .фп-сезон i{font-style:normal;font-size:10.5px;color:#8A6B2C}
+.фп .фп-сезон.є{border:2px solid #8A6B2C;padding:7px 13px;background:#FBF6EA}
 .фп-вкладка .section-heading:first-of-type{margin-top:18px}

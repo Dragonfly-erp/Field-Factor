@@ -85,9 +85,18 @@ async function завантажити() {
   в_адресу();
   render();
 }
+// Сезон, який відкривається першим: останній, де в грошах оцінено найбільше напрямів (так само, як у
+// прийнятому звіті), а не просто останній зібраний — інакше гроші гібрида, норми й строків сівби, вже
+// пораховані за попередній сезон, не видно (слово Власника 29.10).
+function сезон_з_грошима() {
+  const к = С.дані.екран.cards_by_season, ключі = С.дані.сезони.map(с => с.ключ);
+  const скільки = ключ => (к[ключ] || []).filter(с => с.money.some(н => н !== null)).length;
+  return ключі.reduce((кращий, ключ) => скільки(ключ) >= скільки(кращий) ? ключ : кращий, ключі[0]) || С.дані.обраний_сезон;
+}
+function гроші_сезону(ключ) { return ((С.дані.екран.cards_by_season[ключ]) || []).filter(с => с.money.some(н => н !== null)).length; }
 function підготувати_сезон() {
   if (!С.дані || !С.дані.є) return;
-  if (!С.сезон || !С.дані.екран.cards_by_season[С.сезон]) С.сезон = С.дані.обраний_сезон;
+  if (!С.сезон || !С.дані.екран.cards_by_season[С.сезон]) С.сезон = сезон_з_грошима();
   const wy = (С.дані.екран.context || {}).weather_and_yield || {};
   const роки = (wy.роки || []).map(р => р.рік);
   С.погода.рік = роки.includes(+String(С.сезон).split('|')[0]) ? +String(С.сезон).split('|')[0] : роки[роки.length - 1];
@@ -173,8 +182,9 @@ function hero() {
   const к = С.дані.екран.context || {}, ш = к.header || {};
   const [рік, культура] = String(С.сезон).split('|');
   if (С.вбудовано) {
-    const сезони = С.дані.сезони.map(с => `<option value="${h(с.ключ)}" ${с.ключ === С.сезон ? 'selected' : ''}>${h(с.сезон)} · ${h(с.культура)}</option>`).join('');
-    return `<div class="фп-рядок"><span>Сезон оцінки</span><select class="btn small" onchange="ФП.обрати_сезон(this.value)">${сезони}</select><span class="фп-тихо">дані станом на ${h(дата_людська(ш.data_as_of))}</span></div>`;
+    const сезони = С.дані.сезони.map(с => { const н = гроші_сезону(с.ключ);
+      return `<button class="фп-сезон ${с.ключ === С.сезон ? 'є' : ''}" onclick="ФП.обрати_сезон('${h(с.ключ)}')"><b>${h(с.сезон)}</b><span>${h(с.культура)}</span><i>${н ? 'у грошах: ' + н + ' ' + (н === 1 ? 'напрям' : 'напрями') : 'без грошей'}</i></button>`; }).join('');
+    return `<div class="фп-сезони">${сезони}</div><div class="фп-тихо" style="margin-top:6px">Дані станом на ${h(дата_людська(ш.data_as_of))}</div>`;
   }
   const назва = (С.поля.find(п => п.ключ === С.дані.поле) || {}).назва || С.дані.поле;
   const сезони = С.дані.сезони.map(с => `<option value="${h(с.ключ)}" ${с.ключ === С.сезон ? 'selected' : ''}>${h(с.сезон)} · ${h(с.культура)}</option>`).join('');
@@ -214,10 +224,6 @@ function картка_html(card) {
     результат = `<div class="caps-label">Окремі складові · не додавати</div>` + card.parts.map(p => `<div class="result-big" style="margin-top:5px"><span style="font-size:10px;color:#71816B">${h(p.label)}</span><strong style="font-size:12px;white-space:nowrap;color:${p.uah_per_ha < 0 ? 'var(--red)' : 'var(--green)'}">${fmt(p.uah_per_ha)}</strong></div>`).join('');
   }
   const чинники = card.drivers.map(d => `<div class="driver"><span title="${h(d.label)}">${h(d.label)}</span><strong ${d.value ? '' : 'style="color:#8E9B85;font-weight:600"'}>${h(d.value || d.unknown_text)}</strong></div>`).join('');
-  // Напрям без грошей — без порожньої сітки 2×2: стан, рядок про гроші й факти напряму (DEC-086).
-  if (card.money.every(n => n === null)) {
-    return `<button class="factor-card без-грошей ${is ? 'selected' : ''}" onclick="ФП.обрати_картку('${h(card.key)}')" aria-pressed="${is}"><div class="factor-top"><span class="factor-name">${h(card.name)}</span></div><div style="margin-top:-5px">${chip(card.state, card.tone)}</div><div class="фп-бракує">Грошової оцінки за цей сезон немає</div><div class="driver-head">З чого складається</div><div class="drivers">${чинники}</div><div class="factor-foot"><span>Інсайтів: ${card.insights}</span><span class="open">${is ? 'Обрано ✓' : 'Розгорнути →'}</span></div></button>`;
-  }
   return `<button class="factor-card ${is ? 'selected' : ''}" onclick="ФП.обрати_картку('${h(card.key)}')" aria-pressed="${is}"><div class="factor-top"><span class="factor-name">${h(card.name)}</span></div><div style="margin-top:-5px">${chip(card.state, card.tone)}</div><div><div class="money-head"><span>Економічний вплив</span><span>грн/га</span></div><div class="money-matrix">${клітинки}</div></div><div class="factor-result">${результат}</div><div class="driver-head">З чого складається</div><div class="drivers">${чинники}</div><div class="factor-foot"><span>Інсайтів: ${card.insights}</span><span class="open">${is ? 'Обрано ✓' : 'Розгорнути →'}</span></div></button>`;
 }
 

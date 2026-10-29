@@ -45,7 +45,6 @@ const api = д => АДРЕСА + "/api/" + encodeURIComponent(д);
     const р = await с.evaluate(() => ({
       карток: document.querySelectorAll(".factor-card").length,
       клітинок: document.querySelectorAll(".factor-card .money-box").length,
-      з_грошима: ФП.картки().filter(к => к.money.some(н => н !== null)).length,
       погода: !!document.querySelector(".context-card.wy"),
       розділів: document.querySelectorAll(".section-heading").length,
       ширина: document.documentElement.scrollWidth,
@@ -53,7 +52,7 @@ const api = д => АДРЕСА + "/api/" + encodeURIComponent(д);
       панелей: document.querySelectorAll(".effect-panel").length,
     }));
     if (р.карток !== 6) проблеми.push(картка + ": карток " + р.карток);
-    if (р.клітинок !== 4 * р.з_грошима) проблеми.push(картка + ": клітинок " + р.клітинок + " замість " + 4 * р.з_грошима);
+    if (р.клітинок !== 24) проблеми.push(картка + ": клітинок " + р.клітинок);
     if (!р.погода) проблеми.push(картка + ": немає погоди по роках");
     if (р.розділів !== 4) проблеми.push(картка + ": розділів " + р.розділів);
     if (р.ширина > 1440) проблеми.push(картка + ": горизонтальна прокрутка " + р.ширина);
