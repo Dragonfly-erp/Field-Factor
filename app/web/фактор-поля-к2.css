@@ -90,3 +90,16 @@
 .фп .атлас-компас span{font-size:12px;color:#5F6E54}
 @media(max-width:1100px){.фп .атлас-плитки,.фп .атлас-компаси{grid-template-columns:repeat(2,minmax(0,1fr))}.фп .атлас-два,.фп .атлас-контури{grid-template-columns:1fr}}
 
+
+/* Наповнення поля значками (DEC-088): є джерело — зелений контур, немає — червоний перекреслений. */
+.фп-джерела { display: inline-flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.фп-дж { display: inline-flex; align-items: center; gap: 3px; line-height: 1; }
+.фп-дж svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.фп-дж.є { color: #3F6B2F; }
+.фп-дж.немає { color: #B4502C; }
+.фп-дж small { font-size: 11px; color: #5E6E57; font-weight: 600; white-space: nowrap; }
+.фп-дж.немає small { color: #B4502C; }
+.фп-наповнення { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+.factor-top .фп-дж { margin-left: auto; }
+.атлас-рядок-грн.разом { border-top: 1px solid #D9E2CF; margin-top: 4px; padding-top: 4px; font-weight: 700; }
+td .фп-джерела { flex-wrap: nowrap; gap: 6px; }
