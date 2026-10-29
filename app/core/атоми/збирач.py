@@ -453,7 +453,8 @@ def _знайти_грн(д, глибина=0):
         if "uah" in к.lower() and _число(v) is not None and "field" not in к:
             return _число(v)
     for к, v in sorted(д.items()):
-        if isinstance(v, dict) and к in ("valuation", "money", "gross", "central_valuation", "money_valuation"):
+        # scenario_money — умовна гривня сценарію норми висіву (сценарне_число.гривня): ΔY × ціна культури.
+        if isinstance(v, dict) and к in ("valuation", "money", "gross", "central_valuation", "money_valuation", "scenario_money"):
             з = _знайти_грн(v, глибина + 1)
             if з is not None:
                 return з

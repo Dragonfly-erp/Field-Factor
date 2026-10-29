@@ -271,6 +271,15 @@ class ГрошіСценарію(unittest.TestCase):
         self.assertEqual(гр["state"],
                          "NO_SIGNED_DELTA_Y_SO_MONEY_IS_UNDEFINED")
 
+    def test_23a_власна_ціна_господарства_теж_дає_гривню_сценарію(self):
+        # Ціна, що пройшла всі ворота (eligible), не має гіршої долі за чуже котирування (29.10.2026).
+        ворота = {"eligible": True, "price_uah_t": "7000.0", "price_class": "FARM_PRICE", "as_of_date": "2026-10-01"}
+        гр = СЧ.гривня({"low": 0.1, "central": 0.5, "high": 0.9}, ворота)
+        self.assertEqual(гр["gross_uah_ha"], 3500.0)
+        self.assertEqual(гр["pricing_class"], "FARM_PRICE")
+        self.assertFalse(гр["is_canonical_envelope_money"])
+        self.assertTrue(гр["canonical_uah_remains_null"])
+
 
 ОБЛАСТЬ = {
     "genotype_era_trial_series": "CIMMYT_ESA_EARLY_MAIZE_2000_2018",
