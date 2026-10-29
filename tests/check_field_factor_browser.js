@@ -25,10 +25,10 @@ const api = д => АДРЕСА + "/api/" + encodeURIComponent(д);
   let поле = null;
   const господарства = (картотека.господарства || []).slice().sort((а, б) => (б.поля || []).length - (а.поля || []).length);
   for (const г of господарства) {
-    for (const п of (г.поля || []).slice(0, 8)) {
+    for (const п of (г.поля || []).slice(0, 40)) {
       const д = await (await fetch(api("фактор-поля") + "?поле=" + encodeURIComponent(п.ключ)
         + "&господарство=" + encodeURIComponent(г.ключ))).json();
-      if (д.є) { поле = п.ключ; break; }
+      if (д.є && (д.сезони || []).length) { поле = п.ключ; break; }
     }
     if (поле) break;
   }
@@ -40,11 +40,12 @@ const api = д => АДРЕСА + "/api/" + encodeURIComponent(д);
   await с.goto(АДРЕСА + "/" + encodeURIComponent("фактор-поля") + "?" + encodeURIComponent("поле") + "=" + encodeURIComponent(поле));
   await с.waitForSelector(".factor-grid", { timeout: 90000 });
   const проблеми = [];
-  for (const картка of await с.evaluate(() => картки().map(к => к.key))) {
-    await с.evaluate(к => обрати_картку(к), картка);
+  for (const картка of await с.evaluate(() => ФП.картки().map(к => к.key))) {
+    await с.evaluate(к => ФП.обрати_картку(к), картка);
     const р = await с.evaluate(() => ({
       карток: document.querySelectorAll(".factor-card").length,
       клітинок: document.querySelectorAll(".factor-card .money-box").length,
+      з_грошима: ФП.картки().filter(к => к.money.some(н => н !== null)).length,
       погода: !!document.querySelector(".context-card.wy"),
       розділів: document.querySelectorAll(".section-heading").length,
       ширина: document.documentElement.scrollWidth,
@@ -52,16 +53,16 @@ const api = д => АДРЕСА + "/api/" + encodeURIComponent(д);
       панелей: document.querySelectorAll(".effect-panel").length,
     }));
     if (р.карток !== 6) проблеми.push(картка + ": карток " + р.карток);
-    if (р.клітинок !== 24) проблеми.push(картка + ": клітинок " + р.клітинок);
+    if (р.клітинок !== 4 * р.з_грошима) проблеми.push(картка + ": клітинок " + р.клітинок + " замість " + 4 * р.з_грошима);
     if (!р.погода) проблеми.push(картка + ": немає погоди по роках");
     if (р.розділів !== 4) проблеми.push(картка + ": розділів " + р.розділів);
     if (р.ширина > 1440) проблеми.push(картка + ": горизонтальна прокрутка " + р.ширина);
     const погане = р.текст.match(/\bundefined\b|\bnull\b|\bNaN\b|\[object|[a-z]+_[a-z_]+/);
     if (погане) проблеми.push(картка + ": службове в тексті «" + погане[0] + "»");
     if (р.панелей) {
-      await с.evaluate(() => відкрити_шухляду(0));
+      await с.evaluate(() => ФП.відкрити_шухляду(0));
       if (!await с.$(".drawer")) проблеми.push(картка + ": шухляда доказів не відкрилась");
-      await с.evaluate(() => закрити_шухляду());
+      await с.evaluate(() => ФП.закрити_шухляду());
     }
   }
   // «Як визначено впевненість?» у «Розборі причин» (контракт 21.10, Е4.1).
@@ -71,7 +72,7 @@ const api = д => АДРЕСА + "/api/" + encodeURIComponent(д);
     await кнопка.click();
     const заголовок = await с.evaluate(() => document.querySelector(".drawer h2")?.innerText || "");
     if (!/Як визначено впевненість/.test(заголовок)) проблеми.push("шухляда впевненості не відкрилась");
-    await с.evaluate(() => закрити_шухляду());
+    await с.evaluate(() => ФП.закрити_шухляду());
   }
   if (process.argv[2]) await с.screenshot({ path: process.argv[2] + "/фактор_поля.png", fullPage: true });
   await б.close();

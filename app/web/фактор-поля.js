@@ -5,11 +5,17 @@
    (`docs/product/implementation/visual/fieldfactor_combined_contract_v0_1.html`):
    ті самі функції малювання (картки, погода по роках, складові, причини,
    шухляда доказів), але дані живі — `/api/фактор-поля`. Нічого не
-   вигадується: немає числа — «немає даних» і що принести, ніколи не нуль. */
+   вигадується: немає числа — «немає даних» і що принести, ніколи не нуль.
 
+   29.10.2026 (DEC-086, ЗВ-11): той самий екран живе вкладкою «Фактор поля» в картці поля
+   (`ФП.вбудувати`); окрема сторінка `/фактор-поля` лишається для старих посилань. Усе — в
+   області `ФП`, щоб назви не змішувались зі скриптами робочого простору; стилі сторінки у
+   вкладці обмежено класом `.фп`. Заголовки — прості, без гасел; порожній напрям — коротка картка. */
+
+const ФП = (() => {
 const С = {поле: null, господарство: null, дані: null, сезон: null, картка: null, шухляда: null,
-           погода: {режим: 'rain', база: 10, рік: null}, помилка: null, поля: []};
-const root = document.getElementById('root');
+           погода: {режим: 'rain', база: 10, рік: null}, помилка: null, поля: [], вбудовано: false};
+let root = document.getElementById('root');
 
 function h(s) { return String(s ?? '').replace(/[&<>"']/g, v => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[v])); }
 function fmt(n) {
@@ -17,8 +23,8 @@ function fmt(n) {
     : (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(Math.round(n)).toLocaleString('uk-UA').replace(/ /g, ' ');
 }
 function chip(t, tone) { return `<span class="pill ${tone}">${h(t)}</span>`; }
-function sectionTitle(num, title, desc, right = '') {
-  return `<div class="section-heading"><div><div class="line-note"><span class="section-index">${h(num)}</span><span class="section-kicker">${h(desc)}</span></div><h2 style="margin-top:11px">${h(title)}</h2></div>${right}</div>`;
+function sectionTitle(title, right = '') {
+  return `<div class="section-heading"><div><h2>${h(title)}</h2></div>${right}</div>`;
 }
 function дата_людська(iso) {
   if (!iso) return '—';
@@ -39,6 +45,7 @@ function з_адреси() {
   }
 }
 function в_адресу() {
+  if (С.вбудовано) return;
   const п = new URLSearchParams();
   // Господарство лишається в адресі (К1): рамка бере його звідти.
   if (С.господарство) п.set('господарство', С.господарство);
@@ -74,14 +81,73 @@ async function завантажити() {
     в_адресу();
     if (typeof намалювати_меню === 'function') намалювати_меню();
   }
-  if (С.дані && С.дані.є) {
-    if (!С.сезон || !С.дані.екран.cards_by_season[С.сезон]) С.сезон = С.дані.обраний_сезон;
-    const wy = (С.дані.екран.context || {}).weather_and_yield || {};
-    const роки = (wy.роки || []).map(р => р.рік);
-    С.погода.рік = роки.includes(+String(С.сезон).split('|')[0]) ? +String(С.сезон).split('|')[0] : роки[роки.length - 1];
-  }
+  підготувати_сезон();
   в_адресу();
   render();
+}
+function підготувати_сезон() {
+  if (!С.дані || !С.дані.є) return;
+  if (!С.сезон || !С.дані.екран.cards_by_season[С.сезон]) С.сезон = С.дані.обраний_сезон;
+  const wy = (С.дані.екран.context || {}).weather_and_yield || {};
+  const роки = (wy.роки || []).map(р => р.рік);
+  С.погода.рік = роки.includes(+String(С.сезон).split('|')[0]) ? +String(С.сезон).split('|')[0] : роки[роки.length - 1];
+}
+/* Вкладка «Фактор поля» картки поля: той самий екран у контейнері вкладки. Дані — один запит,
+   відповідь віддається й картці (портрет бере з неї урожай по роках). */
+async function вбудувати(контейнер, господарство, поле, готові) {
+  root = контейнер;
+  root.classList.add('фп', 'фп-вкладка');
+  обмежити_стилі();
+  Object.assign(С, {поле, господарство, вбудовано: true, сезон: null, картка: null, шухляда: null});
+  С.дані = готові || null;
+  if (!С.дані) {
+    root.innerHTML = '<div class="info-band">Читаю оцінки поля…</div>';
+    С.дані = await дані_поля(господарство, поле);
+  }
+  if (root !== контейнер || С.поле !== поле) return;
+  підготувати_сезон();
+  render();
+}
+async function дані_поля(господарство, поле) {
+  try {
+    const в = await fetch('/api/' + encodeURIComponent('фактор-поля') + '?поле=' + encodeURIComponent(поле)
+      + '&господарство=' + encodeURIComponent(господарство));
+    return await в.json();
+  } catch (е) { return {є: false, чому: 'програма не відповіла'}; }
+}
+/* Стилі окремої сторінки (контракт 21.10) у робочому просторі діють лише всередині `.фп`:
+   кожен селектор отримує префікс, `:root`/`html`/`body` стають самою областю. */
+let _стилі_є = false;
+async function обмежити_стилі() {
+  if (_стилі_є || document.getElementById('стилі-фп')) return;
+  _стилі_є = true;
+  const css = await fetch('/web/' + encodeURIComponent('фактор-поля.css')).then(в => в.text()).catch(() => '');
+  const ст = document.createElement('style');
+  ст.id = 'стилі-фп';
+  ст.textContent = обмежити_css(css.replace(/\/\*[\s\S]*?\*\//g, ''), '.фп');
+  document.head.prepend(ст);
+}
+function обмежити_css(css, обл) {
+  let вихід = '', і = 0;
+  while (і < css.length) {
+    const від = css.indexOf('{', і);
+    if (від < 0) break;
+    const сел = css.slice(і, від).trim();
+    if (сел.startsWith('@')) {
+      let глиб = 1, к = від + 1;
+      while (к < css.length && глиб) { if (css[к] === '{') глиб++; else if (css[к] === '}') глиб--; к++; }
+      вихід += сел + '{' + обмежити_css(css.slice(від + 1, к - 1), обл) + '}';
+      і = к;
+      continue;
+    }
+    const до = css.indexOf('}', від);
+    const тіло = css.slice(від + 1, до);
+    const нові = сел.split(',').map(с => с.trim()).filter(Boolean).map(с =>
+      /^(:root|html|body)$/.test(с) ? обл : с === '*' ? обл + ' *' : обл + ' ' + с);
+    вихід += [...new Set(нові)].join(',') + '{' + тіло + '}';
+    і = до + 1;
+  }
+  return вихід;
 }
 
 /* ── вибір поля ───────────────────────────────────────────────────────── */
@@ -91,7 +157,7 @@ function вибір_поля_екран(чому) {
   <div class="empty-view" style="background:white;border:1px solid var(--border);border-radius:13px"><div class="empty-icon">▤</div>
   <h3>${h(чому || 'Оберіть поле')}</h3><p>Шість напрямів економіки поля, погода й урожай по роках, пояснення і причини — для одного поля.</p>
   <div style="display:flex;gap:8px;justify-content:center;margin-top:10px"><select class="btn" id="вибір-поля" style="min-width:240px">${опції || '<option>полів немає</option>'}</select>
-  <button class="btn primary" onclick="обрати_поле(document.getElementById('вибір-поля').value)">Відкрити поле</button></div></div></main>`;
+  <button class="btn primary" onclick="ФП.обрати_поле(document.getElementById('вибір-поля').value)">Відкрити поле</button></div></div></main>`;
 }
 function обрати_поле(ключ) { if (!ключ) return; С.поле = ключ; С.сезон = null; С.картка = null; в_адресу(); завантажити(); }
 function обрати_сезон(ключ) {
@@ -106,6 +172,10 @@ function обрати_сезон(ключ) {
 function hero() {
   const к = С.дані.екран.context || {}, ш = к.header || {};
   const [рік, культура] = String(С.сезон).split('|');
+  if (С.вбудовано) {
+    const сезони = С.дані.сезони.map(с => `<option value="${h(с.ключ)}" ${с.ключ === С.сезон ? 'selected' : ''}>${h(с.сезон)} · ${h(с.культура)}</option>`).join('');
+    return `<div class="фп-рядок"><span>Сезон оцінки</span><select class="btn small" onchange="ФП.обрати_сезон(this.value)">${сезони}</select><span class="фп-тихо">дані станом на ${h(дата_людська(ш.data_as_of))}</span></div>`;
+  }
   const назва = (С.поля.find(п => п.ключ === С.дані.поле) || {}).назва || С.дані.поле;
   const сезони = С.дані.сезони.map(с => `<option value="${h(с.ключ)}" ${с.ключ === С.сезон ? 'selected' : ''}>${h(с.сезон)} · ${h(с.культура)}</option>`).join('');
   const поля = С.поля.map(п => `<option value="${h(п.ключ)}" ${п.ключ === С.дані.поле ? 'selected' : ''}>${h(п.назва || п.ключ)}</option>`).join('');
@@ -114,10 +184,10 @@ function hero() {
   <h1 class="title-xl">Поле ${h(назва)} <span style="font:700 16px Inter,'Segoe UI',sans-serif;color:#66785C">/ ${h(площа)}</span></h1>
   <div class="hero-info"><span class="hero-item"><span class="ico-box">♧</span> ${h(культура)} · ${h(рік)}</span><span class="hero-divider"></span>
   <span class="hero-item">${ш.field_type ? chip(ш.field_type, /нестаб/i.test(ш.field_type) ? 'yellow' : 'green') : chip('тип поля не встановлено', 'gray')}</span><span class="hero-divider"></span>
-  <span class="hero-item"><span style="color:#71846A">Сезон:</span> <select class="btn small" onchange="обрати_сезон(this.value)">${сезони}</select></span>
-  ${поля ? `<span class="hero-divider"></span><span class="hero-item"><span style="color:#71846A">Поле:</span> <select class="btn small" onchange="обрати_поле(this.value)">${поля}</select></span>` : ''}</div></div>
+  <span class="hero-item"><span style="color:#71846A">Сезон:</span> <select class="btn small" onchange="ФП.обрати_сезон(this.value)">${сезони}</select></span>
+  ${поля ? `<span class="hero-divider"></span><span class="hero-item"><span style="color:#71846A">Поле:</span> <select class="btn small" onchange="ФП.обрати_поле(this.value)">${поля}</select></span>` : ''}</div></div>
   <div class="hero-right"><span class="hero-meta">ДАНІ СТАНОМ НА</span><span class="hero-year">${h(дата_людська(ш.data_as_of))}</span>
-  <a class="btn small" href="/#${encodeURIComponent(С.господарство || '')}/поле/${encodeURIComponent(С.дані.поле)}">Паспорт поля ↗</a></div></div>`;
+  <a class="btn small" href="/#${encodeURIComponent(С.господарство || '')}/поле/${encodeURIComponent(С.дані.поле)}/${encodeURIComponent('фактор')}">Картка поля ↗</a></div></div>`;
 }
 
 function смуга_свіжості() {
@@ -144,7 +214,11 @@ function картка_html(card) {
     результат = `<div class="caps-label">Окремі складові · не додавати</div>` + card.parts.map(p => `<div class="result-big" style="margin-top:5px"><span style="font-size:10px;color:#71816B">${h(p.label)}</span><strong style="font-size:12px;white-space:nowrap;color:${p.uah_per_ha < 0 ? 'var(--red)' : 'var(--green)'}">${fmt(p.uah_per_ha)}</strong></div>`).join('');
   }
   const чинники = card.drivers.map(d => `<div class="driver"><span title="${h(d.label)}">${h(d.label)}</span><strong ${d.value ? '' : 'style="color:#8E9B85;font-weight:600"'}>${h(d.value || d.unknown_text)}</strong></div>`).join('');
-  return `<button class="factor-card ${is ? 'selected' : ''}" onclick="обрати_картку('${h(card.key)}')" aria-pressed="${is}"><div class="factor-top"><span class="factor-name">${h(card.name)}</span></div><div style="margin-top:-5px">${chip(card.state, card.tone)}</div><div><div class="money-head"><span>Економічний вплив</span><span>грн/га</span></div><div class="money-matrix">${клітинки}</div></div><div class="factor-result">${результат}</div><div class="driver-head">З чого складається</div><div class="drivers">${чинники}</div><div class="factor-foot"><span>Інсайтів: ${card.insights}</span><span class="open">${is ? 'Обрано ✓' : 'Розгорнути →'}</span></div></button>`;
+  // Напрям без грошей — без порожньої сітки 2×2: стан, рядок про гроші й факти напряму (DEC-086).
+  if (card.money.every(n => n === null)) {
+    return `<button class="factor-card без-грошей ${is ? 'selected' : ''}" onclick="ФП.обрати_картку('${h(card.key)}')" aria-pressed="${is}"><div class="factor-top"><span class="factor-name">${h(card.name)}</span></div><div style="margin-top:-5px">${chip(card.state, card.tone)}</div><div class="фп-бракує">Грошової оцінки за цей сезон немає</div><div class="driver-head">З чого складається</div><div class="drivers">${чинники}</div><div class="factor-foot"><span>Інсайтів: ${card.insights}</span><span class="open">${is ? 'Обрано ✓' : 'Розгорнути →'}</span></div></button>`;
+  }
+  return `<button class="factor-card ${is ? 'selected' : ''}" onclick="ФП.обрати_картку('${h(card.key)}')" aria-pressed="${is}"><div class="factor-top"><span class="factor-name">${h(card.name)}</span></div><div style="margin-top:-5px">${chip(card.state, card.tone)}</div><div><div class="money-head"><span>Економічний вплив</span><span>грн/га</span></div><div class="money-matrix">${клітинки}</div></div><div class="factor-result">${результат}</div><div class="driver-head">З чого складається</div><div class="drivers">${чинники}</div><div class="factor-foot"><span>Інсайтів: ${card.insights}</span><span class="open">${is ? 'Обрано ✓' : 'Розгорнути →'}</span></div></button>`;
 }
 
 /* ── 02 · загальне по полю ───────────────────────────────────────────── */
@@ -155,7 +229,7 @@ function setW(m, b) { С.погода.режим = m; if (b !== undefined) С.п
 function setWY(y) { С.погода.рік = y; render(); }
 function weatherYield(wy) {
   if (!wy || wy.стан !== 'OK') {
-    return `<div class="context-card wy"><h3>Погода і врожайність поля по роках</h3><div class="cap">${h((wy && wy.чому) || 'погодного ряду для поля немає')}</div></div>`;
+    return `<div class="context-card wy"><h3>Погода й урожай по роках</h3><div class="cap">${h((wy && wy.чому) || 'погодного ряду для поля немає')}</div></div>`;
   }
   const ключ = wКлюч(), Y = wy.роки, tot = Y.map(р => (р[ключ] || {}).сезон), med = (wy.медіани[ключ] || {}).сезон;
   const числа = tot.filter(v => v !== null && v !== undefined).concat(med || []);
@@ -164,17 +238,17 @@ function weatherYield(wy) {
   const рікС = С.погода.рік;
   const top = Y.map((р, i) => {
     const x = L + i * step + step / 2, v = tot[i], hgt = v ? v / mx * 120 : 0, sel = р.рік === рікС;
-    return `<g style="cursor:pointer" onclick="setWY(${р.рік})"><rect x="${x - bw / 2}" y="${140 - hgt}" width="${bw}" height="${hgt}" rx="4" fill="${sel ? '#8A6B2C' : '#C9D6B4'}" ${р.погода_повна ? '' : 'opacity=".55"'}/><text x="${x}" y="${134 - hgt}" text-anchor="middle" font-size="10" fill="#34492E" font-weight="${sel ? 800 : 600}">${wFmt(v)}${р.погода_повна ? '' : '*'}</text></g>`;
+    return `<g style="cursor:pointer" onclick="ФП.setWY(${р.рік})"><rect x="${x - bw / 2}" y="${140 - hgt}" width="${bw}" height="${hgt}" rx="4" fill="${sel ? '#8A6B2C' : '#C9D6B4'}" ${р.погода_повна ? '' : 'opacity=".55"'}/><text x="${x}" y="${134 - hgt}" text-anchor="middle" font-size="10" fill="#34492E" font-weight="${sel ? 800 : 600}">${wFmt(v)}${р.погода_повна ? '' : '*'}</text></g>`;
   }).join('');
   const medY = 140 - (med || 0) / mx * 120;
   const bot = Y.map((р, i) => {
     const x = L + i * step + step / 2, v = р.урожай_відносний, sel = р.рік === рікС;
     const підпис = `<text x="${x}" y="138" text-anchor="middle" font-size="11" fill="${sel ? '#8A6B2C' : '#6E7B66'}" font-weight="${sel ? 800 : 600}">${р.рік}</text><text x="${x}" y="152" text-anchor="middle" font-size="9.5" fill="#8E9A80">${h(String(р.культура || '—').toLowerCase())}</text>`;
     if (v === null || v === undefined) {
-      return `<g style="cursor:pointer" onclick="setWY(${р.рік})"><text x="${x}" y="64" text-anchor="middle" font-size="9.5" fill="#8E9B85">${h(р.стан_урожаю)}</text>${підпис}</g>`;
+      return `<g style="cursor:pointer" onclick="ФП.setWY(${р.рік})"><text x="${x}" y="64" text-anchor="middle" font-size="9.5" fill="#8E9B85">${h(р.стан_урожаю)}</text>${підпис}</g>`;
     }
     const hgt = Math.min(Math.abs(v - 100) * 2.4, 44), up = v >= 100;
-    return `<g style="cursor:pointer" onclick="setWY(${р.рік})"><rect x="${x - bw / 2}" y="${up ? 60 - hgt : 60}" width="${bw}" height="${Math.max(hgt, 1)}" rx="3" fill="${up ? (sel ? '#3F7A28' : '#9CBF8B') : (sel ? '#B4502C' : '#E3B3A0')}"/><text x="${x}" y="${up ? 54 - hgt : 74 + hgt}" text-anchor="middle" font-size="10" font-weight="${sel ? 800 : 600}" fill="${up ? '#3F7A28' : '#B4502C'}">${v} %</text>${підпис}</g>`;
+    return `<g style="cursor:pointer" onclick="ФП.setWY(${р.рік})"><rect x="${x - bw / 2}" y="${up ? 60 - hgt : 60}" width="${bw}" height="${Math.max(hgt, 1)}" rx="3" fill="${up ? (sel ? '#3F7A28' : '#9CBF8B') : (sel ? '#B4502C' : '#E3B3A0')}"/><text x="${x}" y="${up ? 54 - hgt : 74 + hgt}" text-anchor="middle" font-size="10" font-weight="${sel ? 800 : 600}" fill="${up ? '#3F7A28' : '#B4502C'}">${v} %</text>${підпис}</g>`;
   }).join('');
   const рік = Y.find(р => р.рік === рікС) || Y[Y.length - 1];
   const ms = (рік[ключ] || {}).по_місяцях || [], mm = (wy.медіани[ключ] || {}).по_місяцях || [];
@@ -184,16 +258,16 @@ function weatherYield(wy) {
     const d = ms[i] === null || ms[i] === undefined ? null : ms[i] - mm[i];
     return `<rect x="${x - 34}" y="${100 - a}" width="30" height="${a}" rx="3" fill="#8A6B2C"/><rect x="${x + 4}" y="${100 - b}" width="30" height="${b}" rx="3" fill="#C9D6B4"/><text x="${x - 19}" y="${94 - a}" text-anchor="middle" font-size="10" fill="#34492E" font-weight="700">${wFmt(ms[i])}</text><text x="${x}" y="116" text-anchor="middle" font-size="11" fill="#6E7B66">${m}</text><text x="${x}" y="130" text-anchor="middle" font-size="10" font-weight="800" fill="${d < 0 ? '#B4502C' : '#3F7A28'}">${d === null ? '' : (d > 0 ? '+' : d < 0 ? '−' : '') + wFmt(Math.abs(d))}</text>`;
   }).join('');
-  const btn = (m, t) => `<button class="btn small ${С.погода.режим === m ? 'primary' : ''}" onclick="setW('${m}')">${t}</button>`;
+  const btn = (m, t) => `<button class="btn small ${С.погода.режим === m ? 'primary' : ''}" onclick="ФП.setW('${m}')">${t}</button>`;
   const неповні = Y.some(р => !р.погода_повна) ? ' · * — рік ще не завершився' : '';
   const урожай_року = рік.урожай_відносний === null || рік.урожай_відносний === undefined ? рік.стан_урожаю : рік.урожай_відносний + ' %';
-  return `<div class="context-card wy"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><div><h3>Погода і врожайність поля по роках</h3><div class="cap">Одна шкала років: угорі погода сезону, під нею урожай цього поля проти господарства · клікніть рік</div></div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${btn('rain', 'Опади')}${btn('heat', 'Тепло')}<select class="btn small" style="padding:5px 8px" onchange="setW('heat',+this.value)">${wy.бази_тепла.map(б => `<option value="${б}" ${С.погода.база === б ? 'selected' : ''}>база ${б} °C</option>`).join('')}</select>${btn('rad', 'Сонячна радіація')}</div></div>
+  return `<div class="context-card wy"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><div><h3>Погода й урожай по роках</h3><div class="cap">Угорі погода сезону, під нею урожай поля проти господарства · натисніть рік</div></div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${btn('rain', 'Опади')}${btn('heat', 'Тепло')}<select class="btn small" style="padding:5px 8px" onchange="ФП.setW('heat',+this.value)">${wy.бази_тепла.map(б => `<option value="${б}" ${С.погода.база === б ? 'selected' : ''}>база ${б} °C</option>`).join('')}</select>${btn('rad', 'Сонячна радіація')}</div></div>
 <div class="wy-label">Погода сезону, ${unit} <span style="color:#8A6B2C">· пунктир — медіана ${h(wy.медіана_за_роки)}: ${wFmt(med)}</span>${неповні}</div>
 <svg viewBox="0 0 ${W} 146" class="wy-svg" style="height:146px"><path d="M${L} 140H${W - R}" stroke="#D7E2CA"/><path d="M${L} ${medY}H${W - R}" stroke="#8A6B2C" stroke-dasharray="5 4"/>${top}</svg>
 <div class="wy-label">Урожайність поля відносно господарства, % <span style="color:#7E8B75">· 100 = середнє господарства того року й культури</span></div>
 <svg viewBox="0 0 ${W} 158" class="wy-svg" style="height:158px"><path d="M${L} 60H${W - R}" stroke="#8A6B2C" stroke-dasharray="5 4"/><text x="${L - 8}" y="64" text-anchor="end" font-size="10" fill="#8A6B2C">100</text>${bot}</svg>
 <div class="wy-month"><div class="wy-label" style="margin:0 0 2px">${рік.рік} помісячно проти медіани · <span style="color:#8A6B2C">■ ${рік.рік}</span> <span style="color:#9CB487">■ медіана</span> · урожай поля ${h(урожай_року)} · ${h(String(рік.культура || '—').toLowerCase())}</div><svg viewBox="0 0 ${MW} 136" class="wy-svg" style="height:136px"><path d="M${L} 100H${MW - R}" stroke="#D7E2CA"/>${months}</svg></div>
-<div class="cap" style="margin-top:6px">Метеоточка поля · добовий ряд ${h(wy.джерело)}; медіана за ${wy.років_у_медіані} років із повним вікном ${h(wy.вікно || 'квітень–вересень')} (${h(wy.медіана_за_роки || '')})</div></div>`;
+<div class="cap" style="margin-top:6px">Погодна зона поля · добовий ряд ${h(wy.джерело)}; медіана за ${wy.років_у_медіані} років із повним вікном ${h(wy.вікно || 'квітень–вересень')} (${h(wy.медіана_за_роки || '')})</div></div>`;
 }
 function рядки_контексту(рядки) {
   return рядки.map(р => `<div class="soil-cell"><small>${h(р.label)}</small><span class="val" ${р.value ? '' : 'style="color:#8E9B85;font-size:13px"'}>${h(р.value || р.unknown_text)}</span>${р.zones_range ? `<small style="display:block">по зонах ${h(р.zones_range)}</small>` : ''}</div>`).join('');
@@ -202,18 +276,19 @@ function contextCards() {
   const к = С.дані.екран.context || {}, wy = к.weather_and_yield || {}, ш = к.header || {};
   const роки = (wy.роки || []);
   const rot = роки.map(р => `<div class="rot-cell"><span>${р.рік}</span><b>${h(р.культура || '—')}</b><i style="background:${р.урожай_відносний === null || р.урожай_відносний === undefined ? '#E2E6DD' : р.урожай_відносний >= 100 ? '#9CBF8B' : '#E3B3A0'}"></i></div>`).join('');
-  const ґрунт = (к.ґрунт || []).filter(р => !['Відбір зразків', 'Виміряних зон'].includes(р.label));
-  const відбір = (к.ґрунт || []).find(р => р.label === 'Відбір зразків'), зон = (к.ґрунт || []).find(р => р.label === 'Виміряних зон');
+  const СЛУЖБОВІ = ['Відбір зразків', 'Протокол аналізу', 'Виміряних зон'];
+  const ґрунт = (к.ґрунт || []).filter(р => !СЛУЖБОВІ.includes(р.label));
+  const відбір = (к.ґрунт || []).find(р => р.label === 'Протокол аналізу' || р.label === 'Відбір зразків'), зон = (к.ґрунт || []).find(р => р.label === 'Виміряних зон');
   const стаб = к.стабільність || [], мінл = стаб.find(р => р.label === 'Мінливість урожаю');
   const вище = роки.filter(р => р.урожай_відносний !== null && р.урожай_відносний !== undefined);
   const нижче = вище.filter(р => р.урожай_відносний < 100).length;
   return `<div class="context-wide">${weatherYield(wy)}</div><div class="context-grid3">
-<div class="context-card"><h3>Ґрунт поля</h3><div class="cap">Аналізи господарства${зон && зон.value ? ' · ' + h(зон.value) : ''}${відбір && відбір.value ? ' · протокол від ' + h(відбір.value) : ' · дату протоколу не записано'}</div><div class="soil-grid">${рядки_контексту(ґрунт)}</div></div>
-<div class="context-card"><h3>Тип поля та стабільність</h3><div class="cap">Усі зібрані сезони поля · ${вище.length} ${вище.length === 1 ? 'рік' : 'років'}</div><div style="margin-top:15px">${ш.field_type ? chip(ш.field_type, /нестаб/i.test(ш.field_type) ? 'yellow' : 'green') : chip('тип поля не встановлено', 'gray')}</div>
+<div class="context-card"><h3>Ґрунт</h3><div class="cap">Аналізи господарства${зон && зон.value ? ' · ' + h(зон.value) : ''}${відбір && відбір.value ? ' · протокол від ' + h(відбір.value) : ''}</div><div class="soil-grid">${рядки_контексту(ґрунт)}</div></div>
+<div class="context-card"><h3>Тип поля й стабільність</h3><div class="cap">Усі зібрані сезони поля · ${вище.length} ${вище.length === 1 ? 'рік' : 'років'}</div><div style="margin-top:15px">${ш.field_type ? chip(ш.field_type, /нестаб/i.test(ш.field_type) ? 'yellow' : 'green') : chip('тип поля не встановлено', 'gray')}</div>
 <div class="stability-main"><strong>${h((мінл && мінл.value) || '—')}</strong><span>мінливість урожаю</span></div>
 ${стаб.filter(р => р !== мінл).map(р => `<div class="stability-rows"><span>${h(р.label)}</span><strong ${р.value ? '' : 'style="color:#8E9B85"'}>${h(р.value || р.unknown_text)}</strong></div>`).join('')}
 <div class="stability-rows"><span>Років нижче господарства</span><strong>${нижче} з ${вище.length}</strong></div></div>
-<div class="context-card"><h3>Культури на полі по роках</h3><div class="cap">Колір — урожай вище / нижче господарства</div><div class="rot-grid">${rot}</div></div></div>`;
+<div class="context-card"><h3>Культури по роках</h3><div class="cap">Колір — урожай вище / нижче господарства</div><div class="rot-grid">${rot}</div></div></div>`;
 }
 
 /* ── 03 · пояснення обраного напряму ─────────────────────────────────── */
@@ -250,7 +325,7 @@ function effectPanel(p, i) {
   const low = p.confidence === 'низька';
   const n = p.uah_per_ha < 0 || p.sign === 'NEGATIVE' ? 'minus' : (p.uah_per_ha === null ? 'none' : 'plus');
   const chart = p.fact === null
-    ? `<div style="height:112px;display:grid;place-items:center;color:#8E9B85;font-size:11px;text-align:center">Графік з'явиться, коли будуть дані${p.bring ? `<br><button class="text-link" style="margin-top:6px" onclick="відкрити_шухляду(${i})">${h(p.bring_label || 'Що принести')} ↗</button>` : ''}</div>`
+    ? `<div style="height:112px;display:grid;place-items:center;color:#8E9B85;font-size:11px;text-align:center">Графік з'явиться, коли будуть дані${p.bring ? `<br><button class="text-link" style="margin-top:6px" onclick="ФП.відкрити_шухляду(${i})">${h(p.bring_label || 'Що принести')} ↗</button>` : ''}</div>`
     : p.chart === 'scale' ? chartScale(p, n)
     : p.chart === 'bars' ? chartBars(p, n, p.kind === 'сценарій_зміни' ? ['Після зміни', 'Основа'] : undefined) : chartValue(p);
   const тонни = p.t_ha !== null && p.t_ha !== undefined && p.money_type;
@@ -262,7 +337,7 @@ function effectPanel(p, i) {
   const стан = {POSITIVE: ['сприятливо', 'green'], NEGATIVE: ['обмежує', 'red'], NEUTRAL: ['без помітного ефекту', 'gray']}[p.sign] || ['не встановлено', 'gray'];
   const впевн = p.uah_per_ha !== null ? chip(p.confidence + ' впевненість', p.confidence === 'висока' ? 'green' : 'yellow')
     : p.money_note ? chip('обмеження для інших напрямів', 'gray') : chip(стан[0], стан[1]);
-  return `<div class="effect-panel ${low ? 'lowc' : ''}"><div class="effect-left"><div class="effect-no">СКЛАДОВА ${String(i + 1).padStart(2, '0')}</div><h3>${h(p.title)}</h3>${гроші}${впевн}${p.money_type_label ? `<div class="small-cap" style="margin-top:6px">${h(p.money_type_label)}</div>` : ''}</div><div class="effect-chart"><div class="chart-title">${h(p.title)}</div><div class="small-cap">${p.kind === 'сценарій_зміни' ? 'Урожай після зміни / основа, т/га' : p.base ? 'Факт / база порівняння' : 'Факт поля'}</div>${chart}</div><div class="effect-why"><div class="why-label">Що це означає</div><div class="why-stat">${p.fact === null ? '—' : h(p.fact) + (p.base ? ' <span style="color:#889781">проти</span> ' + h(p.base) : '')}</div><div class="effect-explain">${h(p.reason || p.meaning || '')}${p.money_note ? '<br><span style="color:#889781">' + h(p.money_note) + '</span>' : ''}</div><div class="evidence-row"><span>Основа: ${h(p.basis)}</span><button class="text-link" onclick="відкрити_шухляду(${i})">${unknown && p.bring ? h(p.bring_label || 'Що принести') + ' ↗' : 'Докази ↗'}</button></div></div></div>`;
+  return `<div class="effect-panel ${low ? 'lowc' : ''}"><div class="effect-left"><div class="effect-no">СКЛАДОВА ${String(i + 1).padStart(2, '0')}</div><h3>${h(p.title)}</h3>${гроші}${впевн}${p.money_type_label ? `<div class="small-cap" style="margin-top:6px">${h(p.money_type_label)}</div>` : ''}</div><div class="effect-chart"><div class="chart-title">${h(p.title)}</div><div class="small-cap">${p.kind === 'сценарій_зміни' ? 'Урожай після зміни / основа, т/га' : p.base ? 'Факт / база порівняння' : 'Факт поля'}</div>${chart}</div><div class="effect-why"><div class="why-label">Що це означає</div><div class="why-stat">${p.fact === null ? '—' : h(p.fact) + (p.base ? ' <span style="color:#889781">проти</span> ' + h(p.base) : '')}</div><div class="effect-explain">${h(p.reason || p.meaning || '')}${p.money_note ? '<br><span style="color:#889781">' + h(p.money_note) + '</span>' : ''}</div><div class="evidence-row"><span>Основа: ${h(p.basis)}</span><button class="text-link" onclick="ФП.відкрити_шухляду(${i})">${unknown && p.bring ? h(p.bring_label || 'Що принести') + ' ↗' : 'Докази ↗'}</button></div></div></div>`;
 }
 
 /* ── 04 · розбір причин ──────────────────────────────────────────────── */
@@ -284,24 +359,24 @@ function шухляда_html(card) {
   if (!p) return '';
   const д = p.evidence || {};
   const атоми = (д.atoms || []).map(а => `<div class="mini-source">◫ ${h(а.name)} · <b>${h(а.value ?? 'невідомо')}</b> <span class="pill ${а.confidence === 'A' || а.confidence === 'B' ? 'green' : 'yellow'}">${h(а.origin || '')}</span></div>`).join('');
-  return `<div class="overlay" onclick="закрити_шухляду(event)"><aside class="drawer"><div class="drawer-head"><div><span class="section-kicker">Пояснення та докази</span><h2>${h(p.title)}</h2></div><button class="icon-btn" onclick="закрити_шухляду()">×</button></div><div class="drawer-body">
+  return `<div class="overlay" onclick="ФП.закрити_шухляду(event)"><aside class="drawer"><div class="drawer-head"><div><span class="section-kicker">Пояснення та докази</span><h2>${h(p.title)}</h2></div><button class="icon-btn" onclick="ФП.закрити_шухляду()">×</button></div><div class="drawer-body">
   <div class="drawer-section"><h3>Про цей показник</h3><div style="font-size:13px;line-height:1.7;color:#53684B">${h(p.meaning || '')}${p.reason ? '<br>' + h(p.reason) : ''}</div></div>
   ${чому_так_html(p)}
   ${p.bring ? `<div class="drawer-section"><h3>${h(p.bring_label || 'Що принести')}</h3><div style="font-size:13px;line-height:1.7;color:#53684B">${h(p.bring)}</div></div>` : ''}
   <div class="drawer-section"><h3>З чого складено</h3>${атоми || '<div class="muted">атомів із значенням для цієї оцінки немає</div>'}${д.comparison_base ? `<div class="mini-source">◧ База порівняння: ${h(д.comparison_base)}</div>` : ''}${p.money_type_label ? `<div class="mini-source">◧ Вид грошей: ${h(p.money_type_label)}${д.money_type_meaning ? ' — ' + h(д.money_type_meaning) : ''}</div>` : ''}</div>
   <div class="drawer-alert">Гроші напрямів між собою не складаються; «немає даних» не дорівнює нулю.</div></div>
-  <div class="drawer-footer"><button class="btn primary" onclick="закрити_шухляду()">Зрозуміло</button></div></aside></div>`;
+  <div class="drawer-footer"><button class="btn primary" onclick="ФП.закрити_шухляду()">Зрозуміло</button></div></aside></div>`;
 }
 
 /* «Як визначено впевненість?» (контракт 21.10, Е4.1): звідки висока й низька впевненість у плитках і складових. */
 function впевненість_html() {
   const ряд = (н, т) => `<div class="mini-source"><b>${h(н)}</b> — ${h(т)}</div>`;
-  return `<div class="overlay" onclick="закрити_шухляду(event)"><aside class="drawer"><div class="drawer-head"><div><span class="section-kicker">Як читати картки</span><h2>Як визначено впевненість</h2></div><button class="icon-btn" onclick="закрити_шухляду()">×</button></div><div class="drawer-body">
+  return `<div class="overlay" onclick="ФП.закрити_шухляду(event)"><aside class="drawer"><div class="drawer-head"><div><span class="section-kicker">Як читати картки</span><h2>Як визначено впевненість</h2></div><button class="icon-btn" onclick="ФП.закрити_шухляду()">×</button></div><div class="drawer-body">
   <div class="drawer-section"><h3>Звідки береться</h3><div style="font-size:13px;line-height:1.7;color:#53684B">Впевненість кожної складової — від сили доказу напряму на цьому полі: скільки сезонів і полів господарства підтримують оцінку, чи є виміри на самому полі, чи лише модель або перенесене з літератури.</div></div>
-  <div class="drawer-section"><h3>Висока й низька</h3>${ряд('Висока', 'сильний або середній доказ: виміряно чи записано на цьому полі й підтверджено сезонами господарства — суцільна плитка')}${ряд('Низька', 'слабкий доказ: модель, реаналіз, перенесене з літератури чи припущення за браком запису — штрихована плитка')}${ряд('Немає даних', 'оцінки немає, і це не нуль: у складовій видно, що принести, щоб вона з’явилась')}</div>
+  <div class="drawer-section"><h3>Висока й низька</h3>${ряд('Висока', 'сильний або середній доказ: виміряно чи записано на цьому полі й підтверджено сезонами господарства — насичена плитка')}${ряд('Низька', 'слабкий доказ: модель, реаналіз, перенесене з літератури чи припущення за браком запису — світла плитка')}${ряд('Немає даних', 'оцінки немає, і це не нуль: у складовій видно, що принести, щоб вона з’явилась')}</div>
   <div class="drawer-section"><h3>Плитки 2×2</h3><div style="font-size:13px;line-height:1.7;color:#53684B">Рядки — плюс і мінус, колонки — висока й низька впевненість. Клітинка бере один вид грошей картки: історію сезону, коли вона є, інакше — можливість наступного. Гроші різних карток між собою не складаються.</div></div>
   <div class="drawer-alert">Впевненість — не рекомендація: вона каже, наскільки оцінці можна вірити, а не що робити.</div></div>
-  <div class="drawer-footer"><button class="btn primary" onclick="закрити_шухляду()">Зрозуміло</button></div></aside></div>`;
+  <div class="drawer-footer"><button class="btn primary" onclick="ФП.закрити_шухляду()">Зрозуміло</button></div></aside></div>`;
 }
 
 /* «Чому так» (вигляд Г5, Е3.6): факти поля → знання, що ввімкнулись → висновок і хто його бере;
@@ -323,30 +398,45 @@ function чому_так_html(p) {
 }
 
 /* ── збірка екрана ───────────────────────────────────────────────────── */
+function немає_оцінки_html() {
+  const чому = С.дані && (С.дані.чому || С.дані.стан);
+  return `<div class="фп-немає"><h2>Оцінок напрямів для поля ще немає</h2><p>${h(чому ? 'Причина: ' + чому + '.' : '')} Оцінки напрямів рахуються з історії поля: культури й урожаю за сезонами, а з журналом операцій — і з робіт.</p><p class="фп-тихо">Що вже виміряно на полі — у вкладках «Ґрунт», «Погода» і «Шари».</p></div>`;
+}
 function render() {
+  if (С.вбудовано && (!С.дані || !С.дані.є)) { root.innerHTML = немає_оцінки_html(); return; }
   if (!С.поле || !С.дані) { root.innerHTML = вибір_поля_екран(); return; }
   if (!С.дані.є) { root.innerHTML = вибір_поля_екран('Поле ще не розраховано або його немає: ' + (С.дані.чому || С.дані.стан || '')); return; }
+  if (С.вбудовано && !(С.дані.сезони || []).length) {
+    root.innerHTML = `<main class="frame" id="factor-screen"><div class="фп-немає"><h2>Оцінок напрямів ще немає</h2><p>Історії врожаїв на полі немає, а оцінки напрямів рахуються із сезонів поля: культури, урожаю, а з журналом операцій — і робіт. Нижче — що вже відомо.</p></div>
+${sectionTitle('Загальне по полю')}${contextCards()}</main>`;
+    return;
+  }
   const cards = картки();
   if (!С.картка || !cards.some(к => к.key === С.картка)) С.картка = (cards.find(к => к.mode !== 'unknown') || cards[0] || {}).key;
   const fac = cards.find(к => к.key === С.картка) || cards[0];
   const панелі = fac && fac.panels.length
     ? `<div class="detail-panels">${fac.panels.map((p, i) => effectPanel(p, i)).join('')}</div>`
-    : `<div class="empty-view" style="background:white;border:1px solid var(--border);border-radius:13px"><div class="empty-icon">▤</div><h3>Поки немає оцінки: ${h(fac ? fac.name : '')}</h3><p>Для цього напряму в сезоні немає ні числа, ні запису, з якого його можна прочитати. Жодне порожнє значення не замінюємо нулем.</p></div>`;
+    : `<div class="empty-view" style="background:white;border:1px solid var(--border);border-radius:13px"><h3>Оцінки немає: ${h(fac ? fac.name : '')}</h3><p>Для цього напряму в сезоні немає ні числа, ні запису, з якого його можна прочитати.</p></div>`;
   const причини = fac && (fac.positives.length || fac.negatives.length)
     ? `<div class="reason-columns">${reasonBox(fac.positives, false)}${reasonBox(fac.negatives, true)}</div>`
-    : `<div class="empty-view" style="border:1px solid var(--border);border-radius:12px;background:white"><h3>Причини поки не встановлені</h3><p>Немає підтверджених даних, щоб розділити переваги та ризики.</p></div>`;
+    : `<div class="empty-view" style="border:1px solid var(--border);border-radius:12px;background:white"><h3>Переваг і ризиків не встановлено</h3><p>Немає підтверджених даних, щоб їх розділити.</p></div>`;
   root.innerHTML = `<main class="frame" id="factor-screen">${hero()}${смуга_свіжості()}
-${sectionTitle('01', 'Шість напрямів економіки', 'Гроші · грн/га', '<span class="pill bronze">Оцінки напрямів не підсумовуються</span>')}
+${sectionTitle('Шість напрямів', '<span class="pill bronze">Гроші напрямів не складаються</span>')}
 <div class="factor-grid">${cards.map(картка_html).join('')}</div>
-<div class="info-band"><strong>Як читати:</strong> <span>рядки — плюс / мінус; колонки — висока / низька впевненість. Світлі штриховані комірки — низька впевненість. <b>«Немає даних» не дорівнює 0.</b> Клітинка бере один вид грошей картки — історію сезону, а коли її немає, можливість наступного. Складаються лише історичні оцінки різних напрямів; можливі зміни взаємодіють, тому в клітинці — найбільша окрема оцінка.</span></div>
-${sectionTitle('02', 'Загальне по полю', 'Єдиний контекст для всіх напрямів', '<span class="section-note">Показники не змінюються при виборі картки</span>')}
+<div class="info-band"><strong>Як читати:</strong> <span>рядки — плюс / мінус, колонки — висока / низька впевненість; світла клітинка — низька впевненість. <b>«Немає даних» не дорівнює 0.</b> Клітинка бере один вид грошей картки — історію сезону, а коли її немає, можливість наступного; у клітинці — найбільша окрема оцінка.</span></div>
+${sectionTitle('Загальне по полю', '<span class="section-note">Не змінюється при виборі напряму</span>')}
 ${contextCards()}
-<div id="пояснення"></div>${sectionTitle('03', 'Пояснення: ' + (fac ? fac.name : ''), 'Від грошей до фактів', `<span class="section-note">${fac ? fac.panels.length : 0} складових · активний напрям</span>`)}
+<div id="пояснення"></div>${sectionTitle('Пояснення: ' + (fac ? fac.name : ''), `<span class="section-note">${fac ? fac.panels.length : 0} складових</span>`)}
 ${панелі}
-${sectionTitle('04', 'Розбір причин', 'Що підтримує результат і що його погіршує', '<span class="section-note">Лише про результат цього сезону; можливості наступного — у складових</span> <button class="btn small" onclick="відкрити_шухляду(\'впевненість\')">Як визначено впевненість?</button>')}
+${sectionTitle('Переваги · Ризики та втрати', '<span class="section-note">Лише результат цього сезону</span> <button class="btn small" onclick="ФП.відкрити_шухляду(\'впевненість\')">Як визначено впевненість?</button>')}
 ${причини}
 <div class="fine-print">Тексти пояснень складено за шаблонами довідника «Тексти пояснень» без штучного інтелекту. Гроші — валова оцінка в гривнях на гектар, не чистий прибуток; оцінки напрямів між собою не складаються.</div></main>${шухляда_html(fac)}`;
 }
 
-document.addEventListener('keydown', п => { if (п.key === 'Escape' && С.шухляда !== null) закрити_шухляду(); });
-document.addEventListener('DOMContentLoaded', завантажити);
+document.addEventListener('keydown', п => { if (п.key === 'Escape' && С.шухляда !== null && root && root.isConnected) закрити_шухляду(); });
+// Окрема сторінка має #root; у робочому просторі екран малює вкладка картки поля.
+document.addEventListener('DOMContentLoaded', () => { if (document.getElementById('root')) завантажити(); });
+// `картки` і `стан` — для браузерних перевірок (tests/check_field_factor_browser.js, check_why_browser.js).
+return {вбудувати, дані_поля, обрати_поле, обрати_сезон, обрати_картку, setW, setWY, відкрити_шухляду, закрити_шухляду,
+        картки, стан: () => С};
+})();

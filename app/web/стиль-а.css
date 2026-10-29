@@ -591,3 +591,37 @@ body.режим-перевірки .лише-перевірка{display:inline-b
 .а-смуга-вибірки{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px;padding:12px 16px;border-left:3px solid var(--акцент);background:var(--акцент-світлий);color:var(--текст);font-size:14px}
 .а-смуга-вибірки .а-посилання{margin:0 0 0 auto;background:none;border:0;padding:0;cursor:pointer;font:inherit;font-weight:600;color:var(--акцент);text-decoration:underline}
 .а-позначка-групи{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:10px;background:var(--акцент-світлий);color:var(--акцент);font-size:12px;font-weight:600}
+
+/* ── Портрет поля (DEC-086, 29.10.2026): вигляд атласу з макетів К2 — висновок про поле й справжній контур,
+   головні числа, урожай по роках, що відомо; нижче — паспорт поля. Заголовки — Georgia, без гасел. ── */
+.пт{display:flex;flex-direction:column;gap:18px}
+.пт-герой{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:stretch;background:linear-gradient(135deg,#eef3e8,#f7f4ed);border:1px solid #dfe5d6;border-radius:14px;padding:28px 30px}
+.пт-теза{display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0}
+.пт-заг{margin:0;font:normal 38px/1.12 Georgia,'Times New Roman',serif;letter-spacing:-1px;color:#183a2f}
+.пт-теза p{margin:0;font-size:15px;line-height:1.65;color:#4f6356;max-width:620px}
+.пт-теза .а-кн{align-self:flex-start;margin-top:6px}
+.пт-мапа .а-карта{height:330px;margin:0;border-radius:10px;border:1px solid #d5ddcc;z-index:0}
+.пт-числа{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#fffef9;border:1px solid #e3e3d8;border-radius:12px}
+.пт-числа>div{padding:18px 24px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.пт-числа>div+div{border-left:1px solid #ecebe2}
+.пт-числа b{font:normal 32px/1.1 Georgia,'Times New Roman',serif;color:#183a2f;letter-spacing:-.5px}
+.пт-числа span{font-size:13px;color:#4f6356}
+.пт-числа small{font-size:11px;color:#a07447}
+.пт-два{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}
+.пт-два.один{grid-template-columns:1fr}
+.пт-паспорт{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.пт-блок{background:#fffef9;border:1px solid #e3e3d8;border-radius:12px;padding:20px 24px;min-width:0}
+.пт-заг2{margin:12px 0 -4px;font:normal 27px/1.2 Georgia,'Times New Roman',serif;letter-spacing:-.3px;color:#183a2f}
+.пт-заг3{margin:0 0 12px;font:normal 21px/1.25 Georgia,'Times New Roman',serif;color:#183a2f}
+.пт-заг3 small{font:12px var(--шрифт)}
+.пт-графік{display:block;width:100%;height:auto}
+.пт-примітка{margin:8px 0 0;padding:9px 12px;border-left:3px solid #b48245;background:#f6f3ea;font-size:12px;color:#5d6b5f}
+.пт-тихо{color:#7b857a;font-size:13px}
+.пт-відомо{list-style:none;margin:0;padding:0}
+.пт-відомо li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:baseline;padding:11px 0;border-bottom:1px solid #ecebe2;cursor:pointer}
+.пт-відомо li:last-child{border-bottom:0}
+.пт-відомо li:hover b{color:#1c6046}
+.пт-відомо span{font-weight:700;color:#29453a}
+.пт-відомо b{font-weight:400;color:#5d6b5f;text-align:right}
+.пт-відомо i{font-style:normal;color:#a07447}
+@media(max-width:1100px){.пт-герой,.пт-два,.пт-паспорт{grid-template-columns:1fr}.пт-числа{grid-template-columns:repeat(2,minmax(0,1fr))}.пт-числа>div:nth-child(3){border-left:0}}

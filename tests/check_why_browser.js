@@ -22,9 +22,9 @@ const СЛУЖБОВЕ = /\bundefined\b|\bnull\b|\bNaN\b|\[object|[a-z]+_[a-z_]+
   const поля = [];
   const господарства = (картотека.господарства || []).slice().sort((а, б) => (б.поля || []).length - (а.поля || []).length);
   for (const г of господарства) {
-    for (const п of (г.поля || []).slice(0, 12)) {
+    for (const п of (г.поля || []).slice(0, 40)) {
       const д = await (await fetch(api("фактор-поля") + "?поле=" + encodeURIComponent(п.ключ) + "&господарство=" + encodeURIComponent(г.ключ))).json();
-      if (д.є) поля.push([г.ключ, п.ключ]);
+      if (д.є && (д.сезони || []).length) поля.push([г.ключ, п.ключ]);
       if (поля.length === 3) break;
     }
     if (поля.length === 3) break;
@@ -40,10 +40,10 @@ const СЛУЖБОВЕ = /\bundefined\b|\bnull\b|\bNaN\b|\[object|[a-z]+_[a-z_]+
     await с.goto(АДРЕСА + "/" + encodeURIComponent("фактор-поля") + "?поле=" + encodeURIComponent(поле) + "&господарство=" + encodeURIComponent(г));
     await с.waitForSelector(".factor-grid", { timeout: 90000 });
     // Перша картка зі складовими, де є факти поля.
-    const картка = await с.evaluate(() => (картки().find(к => (к.panels || []).some(п => (п.why?.facts || []).length)) || {}).key);
-    if (картка) await с.evaluate(к => обрати_картку(к), картка);
-    const номер = await с.evaluate(() => { const к = картки().find(к_ => к_.key === С.картка); return (к.panels || []).findIndex(п => (п.why?.facts || []).length); });
-    await с.evaluate(і => відкрити_шухляду(Math.max(0, і)), номер);
+    const картка = await с.evaluate(() => (ФП.картки().find(к => (к.panels || []).some(п => (п.why?.facts || []).length)) || {}).key);
+    if (картка) await с.evaluate(к => ФП.обрати_картку(к), картка);
+    const номер = await с.evaluate(() => { const к = ФП.картки().find(к_ => к_.key === ФП.стан().картка); return (к.panels || []).findIndex(п => (п.why?.facts || []).length); });
+    await с.evaluate(і => ФП.відкрити_шухляду(Math.max(0, і)), номер);
     await с.waitForSelector(".drawer", { timeout: 15000 });
     const т = await с.evaluate(() => document.querySelector(".drawer").innerText);
     const кроків = await с.$$eval(".drawer .чт-крок", к => к.length);
@@ -51,7 +51,7 @@ const СЛУЖБОВЕ = /\bundefined\b|\bnull\b|\bNaN\b|\[object|[a-z]+_[a-z_]+
       "поле " + поле + ": «Чому так» — три кроки, власник висновку");
     перевірити(!СЛУЖБОВЕ.test(т), "поле " + поле + ": пояснення без службових кодів" + ((т.match(СЛУЖБОВЕ) || [""])[0] ? " — «" + т.match(СЛУЖБОВЕ)[0] + "»" : ""));
     if (process.argv[2]) await с.screenshot({ path: process.argv[2] + "/чому_так_" + поля.findIndex(п => п[1] === поле) + ".png" });
-    await с.evaluate(() => закрити_шухляду());
+    await с.evaluate(() => ФП.закрити_шухляду());
   }
   перевірити(!помилки.length, "помилок сторінки немає" + (помилки.length ? ": " + помилки.join(" | ") : ""));
   await б.close();

@@ -1,0 +1,23 @@
+/* «Фактор поля» у вигляді атласу (DEC-086, 29.10.2026): поверх стилів контракту 21.10 (`фактор-поля.css`).
+   Заголовки — Georgia, як у погоджених макетах К2; низька впевненість — світла заливка, не штрих (DEC-075);
+   порожній напрям — коротка картка. `.фп-вкладка` — екран усередині картки поля. */
+.фп .section-heading{margin:34px 0 14px;align-items:flex-end}
+.фп .section-heading h2{margin:0;font:normal 27px/1.2 Georgia,'Times New Roman',serif;letter-spacing:-.3px;color:#183a2f}
+.фп .context-card h3,.фп .reason-top h3,.фп .effect-left h3,.фп .empty-view h3{font-family:Georgia,'Times New Roman',serif;font-weight:normal;letter-spacing:-.2px}
+.фп .context-card h3{font-size:20px}
+.фп .money-box.lowpos{background:#EEF5E7;color:#4F7D3F}
+.фп .money-box.lowneg{background:#EEF5E7;color:#B4502C}
+.фп .effect-panel.lowc{background:#F6FAF1}
+.фп .factor-card{color:var(--txt);font:inherit}
+.фп .factor-card.без-грошей{background:#FBFBF7}
+.фп select{width:auto}
+.фп .фп-рядок select{min-width:220px}
+.фп .фп-бракує{font-size:11px;line-height:1.5;color:#6E7A66}
+.фп .фп-тихо{font-size:11px;color:#82907C}
+.фп .фп-рядок{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:#5F6E54;margin:0 0 4px}
+.фп .фп-немає{background:#fff;border:1px solid #D7E0C6;border-radius:13px;padding:26px 30px;max-width:900px}
+.фп .фп-немає h2{margin:0 0 10px;font:normal 27px/1.2 Georgia,'Times New Roman',serif;color:#183a2f}
+.фп .фп-немає p{font-size:14px;line-height:1.6;color:#53684B;margin:0 0 8px}
+.фп-вкладка{background:transparent}
+.фп-вкладка .frame{max-width:none;padding:0}
+.фп-вкладка .section-heading:first-of-type{margin-top:18px}

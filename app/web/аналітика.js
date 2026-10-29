@@ -146,7 +146,7 @@ async function фактор14(м, г) {
         <li><span>Культура</span><b>${_т10а(п.культура || '—')}</b></li><li><span>Погода</span><b>${_т10а(п.зона || '—')}</b></li>
         ${п.бракує.length ? `<li class="увага"><span>Бракує</span><b>${_т10а(п.бракує.join(', '))}</b></li>` : ''}</ul>
       <div class="а-примітка"><b>Оцінки не додаються довільно</b>Метод, впевненість і межі залишаються видимими.</div>
-      <a class="а-кн головна широка" style="margin-top:22px" href="/фактор-поля?господарство=${encodeURIComponent(г.ключ)}&поле=${encodeURIComponent(п.поле)}">Відкрити Фактор поля →</a>`;
+      <a class="а-кн головна широка" style="margin-top:22px" href="/#${encodeURIComponent(г.ключ)}/${encodeURIComponent('поле')}/${encodeURIComponent(п.поле)}/${encodeURIComponent('фактор')}">Відкрити Фактор поля →</a>`;
     if (typeof карта_господарства === 'function') {
       карта_господарства(document.getElementById('карта-14'), {господарство: г.ключ, вибране: п.поле});
     }
