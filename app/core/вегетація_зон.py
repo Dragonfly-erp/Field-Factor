@@ -210,11 +210,9 @@ def номер_зони(значення):
 
 
 def _зсув(запис):
-    """Зсув відбивної здатності L2A: з обробки 04.00 до значень додано 1000."""
-    try:
-        return 1000.0 if float(запис.properties.get("s2:processing_baseline") or 0) >= 4.0 else 0.0
-    except (TypeError, ValueError):
-        return 0.0
+    """Зсув відбивної здатності L2A — спільне правило модуля знімків (`satellite.зсув_l2a`)."""
+    from app.core import satellite as С
+    return С.зсув_l2a(запис)
 
 
 def _ndre_сцени(запис, сітка, кеш):
