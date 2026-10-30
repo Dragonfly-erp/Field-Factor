@@ -371,7 +371,7 @@ function effectPanel(p, i) {
   const n = p.uah_per_ha < 0 || p.sign === 'NEGATIVE' ? 'minus' : (p.uah_per_ha === null ? 'none' : 'plus');
   const chart = p.zones && p.zones.length ? chartZones(p)
     : p.fact === null
-    ? `<div style="height:112px;display:grid;place-items:center;color:#8E9B85;font-size:11px;text-align:center">Графік з'явиться, коли будуть дані${p.bring ? `<br><button class="text-link" style="margin-top:6px" onclick="ФП.відкрити_шухляду(${i})">${h(p.bring_label || 'Що принести')} ↗</button>` : ''}</div>`
+    ? (p.bring ? `<div style="height:112px;display:grid;place-items:center"><button class="text-link" onclick="ФП.відкрити_шухляду(${i})">${h(p.bring_label || 'Що принести')} ↗</button></div>` : '')
     : p.chart === 'scale' ? chartScale(p, n)
     : p.chart === 'bars' ? chartBars(p, n, p.kind === 'сценарій_зміни' ? ['Після зміни', 'Основа'] : undefined) : chartValue(p);
   const тонни = p.t_ha !== null && p.t_ha !== undefined && p.money_type;
