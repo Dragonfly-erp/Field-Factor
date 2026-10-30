@@ -163,3 +163,13 @@ td .фп-джерела { flex-wrap: nowrap; gap: 6px; }
 @media (max-width:900px){.фп .рт-два{grid-template-columns:1fr}.фп .рт-клітинки{grid-template-columns:repeat(2,1fr)}
   .фп .рт-смуга-років{grid-auto-flow:column;grid-auto-columns:140px;grid-template-columns:none;overflow-x:auto}}
 .фп .фп-гіпотеза{background:#FFF6E6;border-left:3px solid #D5A13B;color:#7A5410;font-size:12.5px;padding:9px 12px;border-radius:0 8px 8px 0;margin:4px 0 12px}
+/* Деталі «Сівби», «Гібрида», «Захисту», «Обробітку» (DEC-105) — поверх рамки «Ротації». */
+.фп .пд-шкала{position:relative;height:34px;margin:18px 0 8px;border-bottom:2px solid #DCE4E7}
+.фп .пд-вікно{position:absolute;top:8px;height:18px;background:#BFE3D6;border:1px solid #7CC0AA;border-radius:5px}
+.фп .пд-дата{position:absolute;top:0;width:3px;height:34px;background:#C75547;border-radius:2px}
+.фп .пд-велике{font-size:38px;font-weight:700;color:#2F5D6B;margin:4px 0 8px}
+.фп .пд-стовпці{display:flex;align-items:flex-end;gap:10px;height:170px;margin:12px 0 4px}
+.фп .пд-стовпці div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.фп .пд-стовпці i{display:block;width:60%;background:#9DBDB9;border-radius:4px 4px 0 0;min-height:2px}
+.фп .пд-стовпці div.є i{background:#087F7B}.фп .пд-стовпці b{font-size:12px}.фп .пд-стовпці span{font-size:11px;color:#82907C}
+.фп .рт-порушення.пд-ризик{grid-template-columns:1fr auto}
