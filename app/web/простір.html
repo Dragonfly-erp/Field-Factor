@@ -120,6 +120,7 @@ table.список tr:hover td{background:var(--картка2);cursor:pointer}
 table.список td.ч{font-family:var(--числа);text-align:right}
 .джерела-правила{margin-top:8px;font-size:12.5px;color:var(--тихий)}
 .джерела-правила div{margin-top:4px}
+.джерела-правила .ліцензія-джерела{color:#8B989C;font-size:11.5px}
 table.список th.ч{text-align:right}
 .розділ-заг{font:650 15px var(--шрифт);margin:18px 0 6px}
 table.список .мета{font-size:11px;color:var(--тихий);margin-top:2px}
@@ -746,7 +747,8 @@ async function екран_правила() {
   тіло(розділи.map(р => `<h2 class="розділ">${е(р)}</h2><table class="список"><tr><th>правило</th><th>як рахує</th><th>впевненість</th><th>коли · чиє слово</th></tr>`
     + д.правила.filter(п => п.розділ === р).map(п => `<tr><td><b>${е(п.назва)}</b></td><td>${е(п.правило)}${(п.джерела || []).length
         ? '<div class="джерела-правила">' + п.джерела.map(д_ => `<div><b>${е(д_.що)}</b> — ${е(д_.звідки)}${/^https:\/\//.test(д_.посилання || '')
-          ? ` · <a href="${е(д_.посилання)}" target="_blank" rel="noopener">джерело</a>` : ''}</div>`).join('') + '</div>' : ''}</td>
+          ? ` · <a href="${е(д_.посилання)}" target="_blank" rel="noopener">джерело</a>` : ''}${д_.ліцензія
+          ? `<small class="ліцензія-джерела"> · ${е(д_.ліцензія)}${д_.відкрита_заміна ? '; ' + е(д_.відкрита_заміна) : ''}</small>` : ''}</div>`).join('') + '</div>' : ''}</td>
       <td>${е(п.впевненість || '—')}</td><td>${е(дата(п.дата))} · ${е(п.слово)}${п.рішення ? ' · ' + е(п.рішення) : ''}</td></tr>`).join('')
     + '</table>').join(''));
 }
