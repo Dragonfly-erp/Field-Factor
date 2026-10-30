@@ -3,7 +3,7 @@
   "status": "VERSIONED PRODUCT SNAPSHOT / MACHINE-VERIFIED WHEN PRIVATE SOURCE IS AVAILABLE",
   "source_snapshot": {
     "private_composition_parameters_sha256": "18f1b4f0efe24e72f2c047870f504fe6847553682454bbd33f0338a8f6770f6b",
-    "screen_03_population_payload_sha256": "210ee6544b1151b6f5e04bb4ff8ec845ca19224d4f85372bc7fc170b7796f0b5"
+    "screen_03_population_payload_sha256": "49877e9f8e283c09a397a1f167ab65ec2446fc2404d23c225a4f894e4df21f08"
   },
   "period": {
     "completed_yield_history": "all harvested field-seasons; a season closes per field (DEC-058)",
@@ -13,7 +13,7 @@
   },
   "populations": {
     "total_product_fields": {
-      "count": 133,
+      "count": 148,
       "meaning": "all fields in the product registry"
     },
     "fields_with_yield_history": {
@@ -25,7 +25,7 @@
       "meaning": "typed/index-eligible core; not the full product universe"
     },
     "deep_profile": {
-      "count": 22,
+      "count": 41,
       "meaning": "yield history + laboratory soil + partial operations history"
     },
     "strict_all_season_operations": {
@@ -39,7 +39,7 @@
   "area_ha": {
     "total_product_fields": 6435.1,
     "fields_with_yield_history": 6427.1,
-    "deep_profile": 1454.2
+    "deep_profile": 2525.8
   },
   "provenance": {
     "private_raw_data": "local work root only; never tracked",
