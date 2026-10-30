@@ -445,6 +445,21 @@ def _браузер():
     return next((б for б in БРАУЗЕРИ if os.path.isfile(б)), None)
 
 
+def _дочекатися(шлях, секунд=60):
+    """Браузер у режимі без вікна завершує свій процес раніше, ніж допише файл (~1 с): чекаємо, доки файл з'явиться й
+    перестане рости. Не дочекались — помилка з назвою файла, а не мовчазне «готово» без файла."""
+    import time
+    кінець, розмір = time.time() + секунд, -1
+    while time.time() < кінець:
+        if os.path.isfile(шлях):
+            новий = os.path.getsize(шлях)
+            if новий > 0 and новий == розмір:
+                return шлях
+            розмір = новий
+        time.sleep(0.25)
+    raise RuntimeError("Браузер не дописав файл звіту: %s" % os.path.basename(шлях))
+
+
 def сформувати(картотека, господарство, поле, тека_прогону, вихід=None):
     """→ {"html", "pdf", "png"}: сторінка з даних прогону, PDF A4 (одна сторінка) і PNG 300 dpi."""
     браузер = _браузер()
@@ -458,6 +473,9 @@ def сформувати(картотека, господарство, поле,
     with open(шлях_html, "w", encoding="utf-8") as ф:
         ф.write(html(д))
     pdf, png = os.path.join(вихід, назва + ".pdf"), os.path.join(вихід, назва + ".png")
+    for старий in (pdf, png):        # очікування файла не має спрацювати на попередньому звіті
+        if os.path.isfile(старий):
+            os.remove(старий)
     адреса = "file:///" + шлях_html.replace("\\", "/")
     # Дочірній процес браузера ще тримає lockfile профілю, коли тека прибирається (аудит 30.10, A7-6).
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as профіль:
@@ -465,8 +483,10 @@ def сформувати(картотека, господарство, поле,
                    "--user-data-dir=" + профіль, "--hide-scrollbars"]
         subprocess.run(спільне + ["--no-pdf-header-footer", "--print-to-pdf=" + pdf, адреса],
                        check=True, timeout=180, capture_output=True)
+        _дочекатися(pdf)
         subprocess.run(спільне + ["--window-size=794,1123", "--force-device-scale-factor=3.125",
                                   "--screenshot=" + png, адреса], check=True, timeout=180, capture_output=True)
+        _дочекатися(png)
     with open(os.path.join(вихід, назва + ".json"), "w", encoding="utf-8") as ф:
         json.dump(dict(д["метадані"], сформовано=dt.datetime.now().isoformat(timespec="seconds")), ф, ensure_ascii=False, indent=1)
     return {"html": шлях_html, "pdf": pdf, "png": png}

@@ -22,7 +22,8 @@ for (const text of [
   'def _фосфор_провенанс(виміряні):',
   '"ґрунт_факти": _ґрунт_факти_поля(атлас_поле)',
   '"ЛАБОРАТОРНИЙ_ВИМІР"',
-  '(("P", "P_Bray"), "Фосфор P", "мг/кг")',
+  '(("P", "P_Bray"), "Фосфор P (Bray)", "мг/кг")',
+  '"назва": "Фосфор P (Olsen)"',
   'виміряні = [з for з in зони if з.get("виміряно")]',
   'хімія = з.get("хімія") or {}',
 ]) assert.ok(data.includes(text), `missing factual soil producer boundary: ${text}`);
@@ -107,29 +108,31 @@ const state = html => (html.match(/data-screen03-soil-facts="([^"]+)"/) || [])[1
     'MISSING INDICATOR must not be rendered as NO PROTOCOL');
 }
 
-// D · phosphorus method provenance survives into "Деталі вимірювання"
+// D · phosphorus: each method on its own laboratory scale (DEC-083, Owner 29.10.2026) — Bray and Olsen are two
+// separate rows, never harmonised into one number by a multiplier.
 {
   const html = render({
     'стан': 'ВИМІР_І_ПОКАЗНИКИ', 'є_лабораторні': true, 'є_показники': true,
     'зон_усього': 2, 'зон_з_вимірами': 2,
-    'показники': [{ 'ключ': 'P', 'назва': 'Фосфор P', 'одиниця': 'мг/кг', 'мін': 7.2075, 'макс': 50, 'зон': 2, 'стан': 'ЛАБОРАТОРНИЙ_ВИМІР' }],
+    'показники': [
+      { 'ключ': 'P', 'назва': 'Фосфор P (Bray)', 'одиниця': 'мг/кг', 'мін': 50, 'макс': 50, 'зон': 1, 'стан': 'ЛАБОРАТОРНИЙ_ВИМІР' },
+      { 'ключ': 'P_Olsen', 'назва': 'Фосфор P (Olsen)', 'одиниця': 'мг/кг', 'мін': 14.4, 'макс': 14.4, 'зон': 1, 'стан': 'ЛАБОРАТОРНИЙ_ВИМІР' },
+    ],
     'текстури': [], 'дати_відбору': [], 'протоколи': [],
     'фосфор': {
-      'методи': ['Bray', 'Olsen→Bray'], 'зон_переведено': 1, 'зон_з_вимірами': 2,
-      'примітка': 'Фосфор для 1 з 2 виміряних зон переведено з Olsen у шкалу Bray. Показане число — переведене; сире Olsen-число є окремим записом протоколу й не є другим значенням фосфору. Olsen і Bray між собою не порівнюються.',
+      'методи': ['Bray', 'Olsen'], 'зон_переведено': 1, 'зон_з_вимірами': 2,
+      'примітка': 'Фосфор 1 з 2 виміряних зон — за Olsen: рівень за шкалою Olsen лабораторії, кожен метод — своєю шкалою; числа Olsen і Bray між собою не порівнюються й не зводяться множником (слово Власника 29.10.2026).',
     },
     'обмеження': 'Зональні лабораторні виміри: діапазон не є середнім по полю.',
   });
   assert.ok(html.includes('Деталі вимірювання'), 'provenance lives in the details block');
   assert.ok(html.includes('Метод фосфору'), 'the phosphorus method must be shown');
-  assert.ok(html.includes('Bray') && html.includes('Olsen→Bray'),
-    'both recorded phosphorus methods must be visible');
-  assert.ok(html.includes('переведено Olsen→Bray'),
-    'harmonised phosphorus must be visibly flagged');
-  assert.ok(html.includes('не є другим значенням фосфору'),
-    'raw Olsen and harmonised P must not read as two equivalent values');
-  assert.ok(!/4[.,]4945/.test(html),
-    'the raw Olsen number must not be rendered as a second phosphorus value');
+  assert.ok(html.includes('Фосфор P (Bray)') && html.includes('Фосфор P (Olsen)'),
+    'Bray and Olsen phosphorus are two separate rows, each on its own scale');
+  assert.ok(html.includes('за шкалою Olsen'), 'the Olsen zones must be named as Olsen-scale zones');
+  assert.ok(html.includes('не зводяться множником'), 'no multiplier between Olsen and Bray');
+  assert.ok(!html.includes('Olsen→Bray') && !html.includes('переведено'),
+    'phosphorus may not be presented as harmonised Olsen→Bray');
 }
 
 // D' · no recorded method → nothing invented
