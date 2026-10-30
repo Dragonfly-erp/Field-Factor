@@ -3019,7 +3019,9 @@ def дві_на_дві(норма, знак, контекст, ворота, п�
             if cell.get("computed_from") != ДЖЕРЕЛО_ОПУБЛІКОВАНЕ:
                 valuation = експертний.get(temporal + "_money_valuation") or {}
                 ft = експертний.get("future_conditional_delta_t_ha")
-                if temporal == "future" and ft and not експертний["count_input"]["modelled"]:
+                # Норма в кг/га через модельну М1000 — теж число, з низькою впевненістю (DEC-098 п. 4, 30.10.2026,
+                # замість D18 «порожня з причиною»); ознака «модельна М1000» лишається біля числа.
+                if temporal == "future" and ft:
                     cell.update(signed_t_ha=ft["central"], signed_low_t_ha=ft["min"],
                                 signed_high_t_ha=ft["max"], why_absent=None,
                                 state=ОЦІНЕНО_ЧИСЛОМ, computed_from=ДЖЕРЕЛО_ЕКСПЕРТНЕ,
@@ -3036,14 +3038,14 @@ def дві_на_дві(норма, знак, контекст, ворота, п�
                     cell["positive_prospective_gross_opportunity_t_ha"] = ft["central"]
                     cell["positive_prospective_gross_uah_per_ha"] = valuation.get("signed_uah_per_ha")
                 cell["owner_money_valuation"] = valuation
-                # A modelled M1000 stays in its separate scenario, not in the
-                # observed-input 2x2 numerical channel.
-                if not експертний["count_input"]["modelled"]:
-                    for key in ("signed_uah_per_ha", "signed_low_uah_per_ha",
-                                "signed_high_uah_per_ha", "money_stream",
-                                "money_withheld_because", "price_provenance"):
-                        cell[key] = valuation.get(key)
-                    cell["money_is_modelled_not_proven"] = True
+                # Модельна М1000 (DEC-098 п. 4): гроші йдуть у клітинку з низькою впевненістю й позначкою.
+                for key in ("signed_uah_per_ha", "signed_low_uah_per_ha",
+                            "signed_high_uah_per_ha", "money_stream",
+                            "money_withheld_because", "price_provenance"):
+                    cell[key] = valuation.get(key)
+                cell["money_is_modelled_not_proven"] = True
+                if експертний["count_input"]["modelled"]:
+                    cell.update(evidence_strength="LOW", count_is_modelled_m1000=True)
             if cell.get("computed_from") != ДЖЕРЕЛО_ОПУБЛІКОВАНЕ:
                 cell["rate_suitability"] = None
                 cell["condition_reference_low"] = assessment.get("reference_low")

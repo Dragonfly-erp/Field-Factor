@@ -227,10 +227,17 @@ class OwnerV2(unittest.TestCase):
         from перевірки.d1_owner_v2_acceptance import validate
         self.assertEqual(validate(result,6), [])
         matrix=D.дві_на_дві({'subtype':N.ГУСТОТА},{'actual_yield_t_ha':6,'season':2025},ctx,{}, {},{},експертний=result)
+        # DEC-098 п. 4 (30.10.2026, замість D18): норма в кг/га через модельну М1000 дає число майбутнього з
+        # низькою впевненістю й позначкою; минулий полюс тонн і далі не має — історичного факту з припущення немає.
+        past=matrix['past'][D.ЗОВНІШНІЙ]
+        self.assertIsNone(past['signed_t_ha'])
+        self.assertIn('модельної М1000',past['why_absent'])
+        future=matrix['future'][D.ЗОВНІШНІЙ]
+        self.assertAlmostEqual(future['signed_t_ha'],8*p/(100-p))
+        self.assertEqual(future['evidence_strength'],'LOW')
+        self.assertTrue(future['count_is_modelled_m1000'])
         for pole in ('past','future'):
             cell=matrix[pole][D.ЗОВНІШНІЙ]
-            self.assertIsNone(cell['signed_t_ha'])
-            self.assertIn('модельної М1000',cell['why_absent'])
             self.assertTrue(cell['owner_count_is_modelled'])
             self.assertTrue(cell['they_must_never_be_summed'])
 

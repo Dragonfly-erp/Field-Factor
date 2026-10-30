@@ -56,17 +56,20 @@ class Картка(unittest.TestCase):
             _т("1", "sowing", "строк сівби · клітина F_local", "NEGATIVE", -495, -0.07, К.ПРОСПЕКТИВНА_ВАЛОВА)], журнал=False)
         self.assertEqual(с["money"], [None, None, None, None], "без дати сівби — без грошей сівби")
         з = self._картка(_полиця("гібрид", ["hybrid"]), тл)
-        self.assertEqual(з["money"], [None, None, None, -1290], "із записом журналу — як і було")
+        self.assertEqual(з["money"], [None, None, None, None],
+                         "сценарій моделі — окремим рядком, не в клітинках, і з журналом (Р-27, питання 16)")
+        self.assertTrue(any(п["kind"] == "сценарій_зміни" for п in з["panels"]), "рядок сценарію лишається")
 
     def test_історичні_гроші_мають_перевагу_над_можливістю(self):
         к = self._картка(_полиця("сівба", ["sowing"]), [
             _т("1", "sowing", "строк сівби · клітина S_local", "NEGATIVE", -490, -0.07, К.ІСТОРИЧНА_ДІАГНОСТИКА,
                база="власні поля"),
             _т("2", "sowing", "строк сівби · клітина F_local", "POSITIVE", 300, 0.04, К.ПРОСПЕКТИВНА_ВАЛОВА)])
-        self.assertEqual(к["money"], [None, None, None, -490])
-        self.assertEqual(к["money_basis"], "історія сезону")
-        self.assertEqual(к["mode"], "parts")                 # два види грошей — не підсумовуємо
-        self.assertIsNone(к["total"])
+        # DEC-098: мінус — що втратили в сезоні, плюс — скільки можна взяти (оцінка наступного сезону).
+        self.assertEqual(к["money"], [None, 300, None, -490])
+        self.assertEqual(к["money_basis"], "історія сезону · можливість наступного сезону")
+        self.assertEqual((к["mode"], к["total"]), ("contours", None))
+        self.assertEqual((к["contours"]["втрачено"], к["contours"]["можна_взяти"]), (-490, 300))
         self.assertEqual(len(к["parts"]), 2)
 
     def test_перекриття_рахується_один_раз(self):
@@ -74,8 +77,8 @@ class Картка(unittest.TestCase):
             _т("1", "hybrid", "норма висіву · читання майбутнє за власні поля господарства", "POSITIVE", 1334, 0.19,
                К.ПРОСПЕКТИВНА_ВАЛОВА, база="власні поля господарства"),
             _т("2", "hybrid", "можлива зміна: Змінити норму висіву", "POSITIVE", 900, 0.1, К.ПРОСПЕКТИВНА_ВАЛОВА)])
-        self.assertEqual(к["money"], [None, 1334, None, None])
-        self.assertEqual(к["mode"], "parts")                 # дві оцінки одного — не підсумок
+        self.assertEqual(к["money"], [None, 1334, None, None], "сценарій моделі в клітинки не йде")
+        self.assertEqual(к["mode"], "contours")
 
     def test_сценарії_взаємодіють_і_не_складаються(self):
         # Вапнування змінює доступність фосфору: прибавки сценаріїв перекриваються (розрахунок,
@@ -84,9 +87,9 @@ class Картка(unittest.TestCase):
             _т("1", "nutrition", "можлива зміна: Скоригувати калій", "POSITIVE", 5581, 0.4, К.ПРОСПЕКТИВНА_ВАЛОВА),
             _т("2", "nutrition", "можлива зміна: Скоригувати фосфор", "POSITIVE", 4785, 0.3, К.ПРОСПЕКТИВНА_ВАЛОВА),
             _т("3", "liming", "можлива зміна: Провести вапнування", "POSITIVE", 11656, 0.8, К.ПРОСПЕКТИВНА_ВАЛОВА)])
-        self.assertEqual(к["money"], [None, 11656, None, None])
-        self.assertFalse(к["cells_are_sums"])
-        self.assertEqual(к["mode"], "parts")
+        # Сценарії моделі — окремими рядками (Р-27, питання 16): у клітинки не йдуть і не складаються.
+        self.assertEqual(к["money"], [None, None, None, None])
+        self.assertEqual(к["mode"], "unknown")
         self.assertIsNone(к["total"])
         self.assertEqual(к["positives"], [])                 # можливість наступного сезону — не причина сезону
 
@@ -97,9 +100,9 @@ class Картка(unittest.TestCase):
             _т("2", "liming", "оцінка внеску причини «soil acidity constraint»", "NEGATIVE", -300, -0.04,
                К.ІСТОРИЧНА_ДІАГНОСТИКА)])
         self.assertTrue(к["cells_are_sums"])
-        self.assertEqual(к["money"], [None, None, None, -1000])
-        self.assertEqual(к["mode"], "total")
-        self.assertEqual(к["total"], -1000)
+        self.assertEqual(к["money"], [None, 1000, None, -1000], "можна взяти — стільки, скільки втратили")
+        self.assertEqual((к["mode"], к["total"]), ("contours", None))
+        self.assertEqual(к["contours"], {"втрачено": -1000, "можна_взяти": 1000, "добре": None, "погода": None})
 
     def test_без_чисел_немає_даних_і_що_принести(self):
         к = self._картка(_полиця("гібрид", ["hybrid"], "partial"), [
@@ -116,8 +119,8 @@ class Картка(unittest.TestCase):
                  К.СУВОРА_ІСТОРИЧНА, довіра="B"),
               _т("2", "precision", "суттєва виміряна неоднорідність між зонами ґрунту", "NEUTRAL")]
         сівба = self._картка(_полиця("сівба", ["sowing", "water"]), тл)
-        self.assertEqual(сівба["money"], [None, None, None, None])
-        self.assertEqual(сівба["mode"], "unknown")
+        self.assertEqual(сівба["money"], [None, None, None, None], "вода — не мінус господарству")
+        self.assertEqual(сівба["contours"]["погода"], -800, "«погода забрала» — окремо під таблицею (DEC-099 п. 3)")
         обробіток = self._картка(_полиця("обробіток", ["tillage", "water"]), тл)
         self.assertEqual(обробіток["panels"], [])
         захист = self._картка(_полиця("захист", ["protection", "precision"]), тл)
@@ -172,8 +175,9 @@ class Пілот(unittest.TestCase):
                     for т in тексти:
                         if т:
                             self.assertEqual(Т.проблеми_тексту(т), [], (поле, ключ, т))
-                    if к["mode"] == "total":
-                        self.assertEqual(к["total"], sum(v for v in к["money"] if v is not None) or к["total"])
+                    # DEC-098: втратили з високою впевненістю — є й «можна взяти» тієї самої впевненості.
+                    if к["mode"] == "contours" and к["money"][2] is not None:
+                        self.assertIsNotNone(к["money"][0], (поле, ключ, к["key"]))
                     if к["mode"] == "unknown":
                         self.assertEqual(к["money"], [None, None, None, None])
                 перевірено += 1
