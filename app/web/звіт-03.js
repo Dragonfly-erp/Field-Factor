@@ -3593,6 +3593,16 @@ window.Фактор03 = (() => {
     const d2=sowing?selectedD2DirectionProjection(direction):null;
     return `<div class="е03-event-facts"><section><span>Фактична врожайність</span><strong>${hasMoneyValue(yieldValue)?num(yieldValue,2)+' т/га':'Не записана'}</strong><small>${esc(season.crop)} · урожай ${esc(season.season)}</small></section><section><span>${sowing?'Фактична сівба':'Записана норма'}</span><strong>${esc(sowing?(row?.factual_date||(row?.factual_interval?`${row.factual_interval.from} — ${row.factual_interval.to}`:'Дата не визначена')):d1RateNumber(direction.component_assessments?.rate_expert_response?.recorded_rate,direction.component_assessments?.rate_expert_response?.recorded_rate_basis))}</strong><small>${sowing?'Дата, записана в джерелі':esc(unit||'Одиницю потрібно уточнити')}</small></section><section><span>${sowing?'Відповідність строку':'Підстава аналізу'}</span><strong>${sowing?esc({CORE:'У ядрі',ACCEPTABLE:'Допустимий',OUTSIDE:'Поза вікном'}[d2?.J?.class]||'Не встановлено'):'Практика → результат'}</strong><small>${sowing?'Оцінка строку окрема від оцінки грошей':'Зв’язок норми та врожаю перевіряється окремо'}</small></section></div><div class="е03-analysis-grid"><section class="е03-analysis-card"><h4>${sowing?'Строки сівби цього поля':'Як змінювалася норма на полі'}</h4><p>${esc(season.crop)} · ${records.length} завершених подій</p>${sowing?`<div class="е03-date-history">${records.map(r=>`<div class="${r.event.production_event_id===selected?'selected':''}"><b>${esc(r.event.harvest_season)}</b><span>${esc(r.factual_date||'Дату не записано')}</span><small>${esc(r.j_class==='CORE'?'У ядрі':r.j_class==='ACCEPTABLE'?'Допустимий':r.j_class==='OUTSIDE'?'Поза вікном':'Відповідність не оцінено')}</small></div>`).join('')}</div>`:observationPlot(points,'Рік урожаю',unit||'Норма')}<details><summary>Фактичні записи</summary>${records.map(r=>`<p>${esc(r.event.harvest_season)} · ${esc(r.factual_date||'Дату не записано')} · ${esc(r.recorded_rate??'Норму не записано')} ${esc(r.recorded_rate_unit||'')}</p>`).join('')}</details></section><section class="е03-analysis-card"><h4>${sowing?'Погода навколо фактичної сівби':'Норма та результат на інших полях'}</h4><div data-event-analysis="${sowing?'weather':'rate'}"><p>Завантажуємо записи обраної події…</p></div></section></div>${sowing?'<section class="е03-analysis-card"><h4>Дата сівби та врожайність інших полів</h4><div data-event-analysis="date"><p>Завантажуємо порівняння…</p></div></section>':''}${consultationMarkup(direction,row,season)}`;
   }
+  const fieldFactorCache=new Map();
+  function ensureFieldFactor() {
+    const mount=document.querySelector('.е03-фп[data-fp-field]');
+    if(!mount||typeof ФП==='undefined'||mount.dataset.fpMounted)return;
+    mount.dataset.fpMounted='1';
+    const farm=new URLSearchParams(location.search).get('господарство')||'';
+    const id=mount.dataset.fpField;
+    const ready=fieldFactorCache.get(farm+'|'+id);
+    ФП.вбудувати(mount,farm,id,ready).then(()=>{if(!ready&&ФП.стан)fieldFactorCache.set(farm+'|'+id,ФП.стан().дані);});
+  }
   const eventAnalyticsCache=new Map();
   function ensureEventAnalytics() {
     if(state.tab!=='money')return;
@@ -4086,7 +4096,10 @@ window.Фактор03 = (() => {
     const payload=currentPayload();
     // Шість карток — перше, що бачить консультант; схема дев'яти напрямів
     // лишається в DOM (ключі, тести, навігація не змінюються), але згорнута.
-    const shelves=payload?shelfCardsMarkup(payload,selectedApiSeason(payload),profile()):'';
+    // Звіт складається з «Фактора поля» (DEC-101): та сама картка поля, що й у робочому просторі (вбудовується після
+    // малювання — ensureFieldFactor); старі полиці лишаються запасом, якщо картки на сторінці немає.
+    const fpField=payload?.canonical_field_id||state.field;
+    const shelves=!payload?'':(typeof ФП!=='undefined'&&fpField)?`<section class="е03-фп" data-fp-field="${esc(fpField)}"><p class="е03-shelves-hold">Читаю «Фактор поля»…</p></section>`:shelfCardsMarkup(payload,selectedApiSeason(payload),profile());
     const graph=payload?`<details class="е03-nine-scheme"><summary>Схема девʼяти напрямів і розбір обраного</summary>${screen03DecisionGraph('new')}</details>`:screen03StatusMarkup();
     return `<section class="е03-new-workspace" data-screen03-new="1">${fieldHead}${workTabs(true)}<div class="е03-new-main ${state.fieldListCollapsed?'is-field-list-collapsed':''}">${newFieldNavigator()}<main class="е03-new-focus" data-context="${esc(JSON.stringify([state.field,state.decisionGroup,selectedEventBinding()?.event?.production_event_id,state.petalViewMode]))}">${shelves}${graph}<section class="е03-new-analysis">${newMoneyAnalysisBody()}</section><details class="е03-new-support"><summary>Збережені оцінки, оновлення та експорт</summary>${assessmentHistoryMarkup()}</details></main></div></section>`;
   }
@@ -4256,6 +4269,7 @@ window.Фактор03 = (() => {
     }
     if(current)current.outerHTML=dossier();
     ensureEventAnalytics();
+    ensureFieldFactor();
     syncFieldStatusStrip();
     host.scrollTop=top;
     if(state.field && !profile() && Ф04.вантажиться!==state.field && Ф04.збій?.поле!==state.field)
@@ -4286,6 +4300,7 @@ window.Фактор03 = (() => {
     revealSelectedInNavigator();
     revealSelectedTimeline(document.getElementById('екран'));
     ensureEventAnalytics();
+    ensureFieldFactor();
     syncFieldStatusStrip();
     if(state.field)loadScreen03(state.field);
     if(state.bound)return;

@@ -710,9 +710,10 @@ def _збережене_поле(корінь_картотеки, поле_ід,
     except (OSError, ValueError):
         пер = {}
     останній = пер.get("last") or {}
+    # Перерахунок не перезаписує оцінку, що не змінилась, тож дата запису може бути старшою за перерахунок —
+    # поточна та, чий знімок даних збігається з останнім свіжим перерахунком (аудит картки 30.10: хибне «застаріло»).
     поточна = (пер.get("state") == "FRESH"
-               and останній.get("input_snapshot_id") == опис.get("input_snapshot_id")
-               and str(опис.get("recorded_at") or "") >= str(останній.get("recalculated_at") or "")[:10])
+               and останній.get("input_snapshot_id") == опис.get("input_snapshot_id"))
     payload = _анотувати_причини(dict(payload, assessment_revision=dict(
         опис, state="ARCHIVED",
         freshness="CURRENT_SAVED_BY_LAST_RECALCULATION" if поточна else "STALE_NOT_RECALCULATED_IN_THIS_SESSION")))

@@ -198,6 +198,19 @@ def зібрати_кандидата(корінь, господарство, py
         пайп, база_змінена = пісочниця(корінь, господарство, тимчасова)
         книга = _книга(тимчасова, python) if база_змінена else {"state": "UNCHANGED_BASE"}
         скрипти = []
+        # Звіт складається з «Фактора поля» (DEC-101): гроші пелюсток господарства рахуються тим самим кодом, що й
+        # картка поля, зі справжньої картотеки (пісочниця тек полів не має), і лягають у вихід кандидата.
+        if кроки is ПОРЯДОК:
+            from app.core import пелюстки_господарства as ПГ_
+            почато = time.time()
+            try:
+                os.makedirs(os.path.join(пайп, "out"), exist_ok=True)
+                with open(os.path.join(пайп, "out", ПГ_.ФАЙЛ), "w", encoding="utf-8") as ф:
+                    json.dump(ПГ_.зібрати(корінь, господарство), ф, ensure_ascii=False, indent=1)
+                скрипти.append({"script": "пелюстки_господарства", "state": "OK", "seconds": round(time.time() - почато, 1)})
+            except Exception as помилка:  # noqa: BLE001 — крок звітує, а не валить збірку
+                скрипти.append({"script": "пелюстки_господарства", "state": "FAILED",
+                                "error": "%s: %s" % (type(помилка).__name__, помилка)})
         for ім in кроки:
             if not os.path.isfile(os.path.join(пайп, ім + ".py")):
                 скрипти.append({"script": ім, "state": "ABSENT"})
