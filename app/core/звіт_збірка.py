@@ -198,19 +198,29 @@ def зібрати_кандидата(корінь, господарство, py
         пайп, база_змінена = пісочниця(корінь, господарство, тимчасова)
         книга = _книга(тимчасова, python) if база_змінена else {"state": "UNCHANGED_BASE"}
         скрипти = []
+        дані = None
         # Звіт складається з «Фактора поля» (DEC-101): гроші пелюсток господарства рахуються тим самим кодом, що й
         # картка поля, зі справжньої картотеки (пісочниця тек полів не має), і лягають у вихід кандидата.
+        # Склад полів — з історії полів одним джерелом (DEC-103): склад бази конвеєра перераховується в пісочниці з
+        # власної бази господарства, «дані в роботі» — з реєстру полів програми.
         if кроки is ПОРЯДОК:
             from app.core import пелюстки_господарства as ПГ_
-            почато = time.time()
-            try:
-                os.makedirs(os.path.join(пайп, "out"), exist_ok=True)
-                with open(os.path.join(пайп, "out", ПГ_.ФАЙЛ), "w", encoding="utf-8") as ф:
-                    json.dump(ПГ_.зібрати(корінь, господарство), ф, ensure_ascii=False, indent=1)
-                скрипти.append({"script": "пелюстки_господарства", "state": "OK", "seconds": round(time.time() - почато, 1)})
-            except Exception as помилка:  # noqa: BLE001 — крок звітує, а не валить збірку
-                скрипти.append({"script": "пелюстки_господарства", "state": "FAILED",
-                                "error": "%s: %s" % (type(помилка).__name__, помилка)})
+            from app.core import склад_звіту as СЗ
+            os.makedirs(os.path.join(пайп, "out"), exist_ok=True)
+            скрипти.append(СЗ.перерахувати_склад(тимчасова, python, _корінь_продукту()))
+            for ім, файл, рахувати in (("пелюстки_господарства", ПГ_.ФАЙЛ, ПГ_.зібрати),
+                                       ("дані_в_роботі", СЗ.ФАЙЛ, СЗ.дані_в_роботі)):
+                почато = time.time()
+                try:
+                    вихід = рахувати(корінь, господарство)
+                    with open(os.path.join(пайп, "out", файл), "w", encoding="utf-8") as ф:
+                        json.dump(вихід, ф, ensure_ascii=False, indent=1)
+                    if ім == "дані_в_роботі":
+                        дані = вихід
+                    скрипти.append({"script": ім, "state": "OK", "seconds": round(time.time() - почато, 1)})
+                except Exception as помилка:  # noqa: BLE001 — крок звітує, а не валить збірку
+                    скрипти.append({"script": ім, "state": "FAILED",
+                                    "error": "%s: %s" % (type(помилка).__name__, помилка)})
         for ім in кроки:
             if not os.path.isfile(os.path.join(пайп, ім + ".py")):
                 скрипти.append({"script": ім, "state": "ABSENT"})
@@ -226,6 +236,20 @@ def зібрати_кандидата(корінь, господарство, py
             if р.returncode:
                 запис["error"] = (р.stderr.strip().splitlines() or [""])[-1][:300]
             скрипти.append(запис)
+        if кроки is ПОРЯДОК:
+            # Чому поле в цьому типі (DEC-103): читає типи й рельєф кандидата, пелюстки по полях і історію полів.
+            from app.core import ознаки_типів as ОТ
+            почато = time.time()
+            try:
+                вихід = ОТ.зібрати(корінь, господарство, os.path.join(пайп, "out"))
+                if вихід:
+                    with open(os.path.join(пайп, "out", ОТ.ФАЙЛ), "w", encoding="utf-8") as ф:
+                        json.dump(вихід, ф, ensure_ascii=False, indent=1)
+                скрипти.append({"script": "ознаки_типів", "state": "OK" if вихід else "ABSENT",
+                                "seconds": round(time.time() - почато, 1)})
+            except Exception as помилка:  # noqa: BLE001 — крок звітує, а не валить збірку
+                скрипти.append({"script": "ознаки_типів", "state": "FAILED",
+                                "error": "%s: %s" % (type(помилка).__name__, помилка)})
         показаний = os.path.join(тека_конвеєра, "out")
         новий = os.path.join(пайп, "out")
         різні, нові = [], []
@@ -247,6 +271,10 @@ def зібрати_кандидата(корінь, господарство, py
                     "changed_files": різні, "new_files": нові,
                     "headline_before": _заголовок(показаний), "headline_after": _заголовок(новий),
                     "pipeline": склад_конвеєра(тека_конвеєра, кроки)}
+        if дані:
+            from app.core import склад_звіту as СЗ
+            # Полів у звіті стільки ж, скільки в програмі; розбіжний кандидат не приймається (DEC-103).
+            підсумок["field_count_mismatch"] = СЗ.звірити(дані, пайп)
         кандидат = os.path.join(os.path.dirname(тека_конвеєра), КАНДИДАТ)
         if not різні and not нові:
             підсумок["state"] = "SAME_AS_PUBLISHED_WITH_FAILURES" if провали else "SAME_AS_PUBLISHED"
@@ -330,6 +358,9 @@ def прийняти_кандидата(корінь, господарство, 
         return {"ok": False, "why": "немає кандидата звіту"}
     if not (підпис or "").strip():
         return {"ok": False, "why": "заміна показаного звіту потребує підпису"}
+    if підсумок.get("field_count_mismatch"):
+        return {"ok": False, "why": "поля звіту розходяться з програмою: "
+                + "; ".join(підсумок["field_count_mismatch"])}
     звіт = os.path.dirname(тека_конвеєра)
     мітка = datetime.datetime.now().strftime("%Y-%m-%d_%H%M%S")
     архів = os.path.join(звіт, АРХІВ, мітка)
