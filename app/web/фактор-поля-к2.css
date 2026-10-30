@@ -103,3 +103,63 @@
 .factor-top .фп-дж { margin-left: auto; }
 .атлас-рядок-грн.разом { border-top: 1px solid #D9E2CF; margin-top: 4px; padding-top: 4px; font-weight: 700; }
 td .фп-джерела { flex-wrap: nowrap; gap: 6px; }
+/* Деталь «Ротація» (макет 31.10, DEC-104): смуга років, оцінка сезону, урожай проти звичного, гроші, джерела. */
+.фп .рт-смуга-років{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.фп .рт-рік{display:flex;flex-direction:column;gap:6px;text-align:left;background:#fff;border:1px solid #D8DDCE;border-radius:12px;padding:12px 14px;cursor:pointer;font:inherit;color:#17231A}
+.фп .рт-рік.є{border:2px solid #087F7B;padding:11px 13px}
+.фп .рт-рік-верх{display:flex;justify-content:space-between;align-items:center}
+.фп .рт-рік-верх b{font-size:18px}
+.фп .рт-культура{font-size:13px;font-weight:600}
+.фп .рт-урожай{font-size:12px;color:#617064}.фп .рт-урожай b{font-size:20px;color:#17231A}
+.фп .рт-мітка{font-size:11px;font-weight:650;border-top:3px solid #D8DDCE;padding-top:6px;color:#617064}
+.фп .рт-мітка.втрата{color:#C75547;border-top-color:#C75547}.фп .рт-мітка.ризик{color:#A66C13;border-top-color:#D5A13B}
+.фп .рт-мітка.чисто{color:#355A31;border-top-color:#355A31}
+.фп .рт-крапка{display:inline-block;width:9px;height:9px;border-radius:50%;background:#B8C0B4}
+.фп .рт-крапка.втрата{background:#C75547}.фп .рт-крапка.ризик{background:#D5A13B}.фп .рт-крапка.чисто{background:#355A31}
+.фп .рт-легенда{display:flex;gap:16px;flex-wrap:wrap;font-size:11px;color:#617064;margin:10px 0 0}
+.фп .рт-легенда span{display:flex;align-items:center;gap:6px}
+.фп .рт-два{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;margin-top:14px}
+.фп .рт-висновок,.фп .рт-блок{background:#fff;border:1px solid #D8DDCE;border-radius:12px;padding:16px 18px}
+.фп .рт-блок{margin-top:14px}.фп .рт-два .рт-блок{margin-top:0}
+.фп .рт-висновок small{font-size:11px;font-weight:700;letter-spacing:.06em;color:#C75547}
+.фп .рт-висновок h3,.фп .рт-блок h3{margin:6px 0 6px;font:normal 21px/1.25 Georgia,'Times New Roman',serif;color:#183a2f}
+.фп .рт-висновок p{font-size:13px;color:#617064;margin:0 0 10px}
+.фп .рт-мітки{display:flex;gap:8px;flex-wrap:wrap}
+.фп .рт-чип{font-size:11px;font-weight:650;background:#F2F4EE;color:#617064;border-radius:6px;padding:4px 8px}
+.фп .рт-чип.висока{background:#FBE8E4;color:#C75547}
+.фп .рт-сума{background:#12403A;color:#fff;border-radius:12px;padding:16px 18px}
+.фп .рт-сума.тихо{background:#EEF3F2;color:#17231A}
+.фп .рт-сума small{font-size:12px;font-weight:650;opacity:.85}
+.фп .рт-сума b{display:block;font-size:34px;margin:8px 0}.фп .рт-сума b span{font-size:15px;font-weight:500}
+.фп .рт-сума.тихо b{font-size:18px;color:#617064}
+.фп .рт-сума p{font-size:12px;opacity:.85;margin:0}
+.фп .рт-тихо{font-size:12px;color:#82907C;margin:0 0 10px}
+.фп .рт-ряд{display:grid;grid-template-columns:110px 1fr 80px;gap:12px;align-items:center;padding:8px 6px;border-bottom:1px solid #EEF1EA}
+.фп .рт-ряд.є{background:#F4F8F7}.фп .рт-ряд span b{display:block;font-size:13px}.фп .рт-ряд span small{font-size:11px;color:#82907C}
+.фп .рт-ряд em{font-style:normal;font-weight:700;font-size:13px;text-align:right}
+.фп .рт-смуги{display:flex;flex-direction:column;gap:4px}
+.фп .рт-смуга{height:7px;background:#EEF1EA;border-radius:4px;overflow:hidden}.фп .рт-смуга i{display:block;height:100%;border-radius:4px}
+.фп .рт-смуга.факт i,.фп .рт-лінія.факт{background:#087F7B}.фп .рт-смуга.звичний i,.фп .рт-лінія.звичний{background:#AFC0C4}
+.фп .рт-смуга.господарство i,.фп .рт-лінія.господарство{background:#DDB27A}
+.фп .рт-лінія{display:inline-block;width:16px;height:4px;border-radius:2px}
+.фп .рт-орієнтир{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin:10px 0}.фп .рт-орієнтир span{font-size:12px;color:#617064}
+.фп .рт-орієнтир b{font-size:13px}.фп .рт-орієнтир .рт-смуга{grid-column:1/-1;height:9px}
+.фп .рт-примітка{font-size:11.5px;color:#617064;background:#F4F7F5;border-left:3px solid #AFC0C4;padding:8px 10px;margin:12px 0 0}
+.фп .рт-клітинки{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.фп .рт-клітинка{border:1px solid #E3E8E0;border-radius:9px;padding:10px;background:#F7F9F7}
+.фп .рт-клітинка small{display:block;font-size:10.5px;font-weight:650;color:#617064;min-height:26px}
+.фп .рт-клітинка b{display:block;font-size:20px;margin-top:6px}.фп .рт-клітинка span{font-size:10.5px;color:#82907C}
+.фп .рт-клітинка.втрата{background:#FDF1EE;border-color:#F0C9C0}.фп .рт-клітинка.втрата b{color:#C75547}
+.фп .рт-клітинка.можна{background:#EEF6EC;border-color:#CFE3C8}.фп .рт-клітинка.можна b{color:#355A31}
+.фп .рт-клітинка.порожньо b{font-size:12px;font-weight:600;color:#82907C}
+.фп .рт-чинник{display:flex;justify-content:space-between;gap:10px;border:1px solid #E3E8E0;border-radius:8px;padding:9px 12px;margin:6px 0;font-size:12.5px}
+.фп .рт-чинник span{color:#617064}
+.фп .рт-порушення{display:grid;grid-template-columns:60px 1fr auto;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid #EEF1EA}
+.фп .рт-порушення>span{font-weight:700;color:#617064}.фп .рт-порушення b{display:block;font-size:13px}.фп .рт-порушення small{font-size:11px;color:#82907C}
+.фп .рт-порушення em{font-style:normal;font-weight:700;font-size:13px}.фп .рт-порушення em.втрата{color:#C75547}.фп .рт-порушення em.ризик{color:#A66C13}
+.фп .рт-джерела details{border-top:1px solid #EEF1EA;padding:12px 0}.фп .рт-джерела summary{cursor:pointer;font-weight:650;font-size:13px}
+.фп .рт-джерела ul{margin:10px 0 0;padding-left:18px;font-size:12.5px;line-height:1.55}.фп .рт-джерела p{font-size:12.5px;line-height:1.55;color:#455A48}
+.фп .рт-джерела a{color:#087F7B}
+@media (max-width:900px){.фп .рт-два{grid-template-columns:1fr}.фп .рт-клітинки{grid-template-columns:repeat(2,1fr)}
+  .фп .рт-смуга-років{grid-auto-flow:column;grid-auto-columns:140px;grid-template-columns:none;overflow-x:auto}}
+.фп .фп-гіпотеза{background:#FFF6E6;border-left:3px solid #D5A13B;color:#7A5410;font-size:12.5px;padding:9px 12px;border-radius:0 8px 8px 0;margin:4px 0 12px}

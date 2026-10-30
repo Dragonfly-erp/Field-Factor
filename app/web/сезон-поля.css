@@ -1,0 +1,63 @@
+/* Вкладка «Сезон поля» (погоджений макет 31.10, DEC-104, варіант 1): атлас сезону — великий графік, коротко, факти
+   за кліком. Кольори — стиль A: бірюзовий акцент, теракотовий для втрат, синій для погоди. */
+.сп{color:#172D35}
+.сп-сезони{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
+.сп-сезони button{display:flex;flex-direction:column;align-items:flex-start;border:1px solid #DCE4E7;background:#fff;border-radius:9px;padding:7px 12px;cursor:pointer;font:inherit;color:#172D35}
+.сп-сезони button b{font-size:14px}.сп-сезони button span{font-size:11px;color:#687C83}
+.сп-сезони button.є{border:2px solid #087F7B;padding:6px 11px;background:#F2FAF9}
+.сп-герой{display:grid;grid-template-columns:2fr 1fr;gap:20px;background:#fff;border:1px solid #DCE4E7;border-radius:12px;padding:18px 22px}
+.сп-герой small,.сп-плитки small,.сп-сигнал small{display:block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#087F7B}
+.сп-герой h1{margin:8px 0 6px;font-size:26px;line-height:1.25;color:#172D35}
+.сп-герой p{margin:0;font-size:13.5px;color:#687C83}
+.сп-герой aside{border-left:1px solid #DCE4E7;padding-left:18px}.сп-герой aside p{color:#172D35;font-weight:600;font-size:13.5px;margin-top:8px}
+.сп-плитки{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 4px}
+.сп-плитки>div{background:#fff;border:1px solid #DCE4E7;border-radius:10px;padding:12px 14px}
+.сп-плитки b{display:block;font-size:24px;margin:8px 0 2px}.сп-плитки b.мінус{color:#C75547}.сп-плитки span{font-size:11px;color:#687C83}
+.сп-розділ{margin:26px 0 2px;font-size:11px;font-weight:700;letter-spacing:.05em;color:#087F7B}
+.сп-заг{margin:0 0 10px;font-size:21px;color:#172D35}
+.сп-блок{background:#fff;border:1px solid #DCE4E7;border-radius:12px;padding:14px 16px}
+.сп-блок h3{margin:0 0 6px;font-size:14px}.сп-блок h4{margin:12px 0 6px;font-size:12.5px}
+.сп-тихо{color:#687C83;font-size:12.5px}
+.сп-вісь{width:100%;height:auto;display:block}
+.сп-легенда{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:#687C83;margin-top:6px}
+.сп-легенда span{display:flex;align-items:center;gap:6px}.сп-легенда i{display:inline-block;width:14px;height:8px;border-radius:2px}
+.сп-фази{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.сп-фази>div{background:#fff;border:1px solid #DCE4E7;border-top:3px solid #DCE4E7;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.сп-фази>div.погано{border-top-color:#C75547}
+.сп-фази b{font-size:13px}.сп-фази small{font-size:11px;color:#687C83}.сп-фази em{font-style:normal;font-weight:700;font-size:18px;color:#087F7B}
+.сп-фази>div.погано em{color:#C75547}
+.сп-смуга{display:block;height:6px;border-radius:3px;background:#EEF3F2;overflow:hidden;flex:1}
+.сп-смуга i{display:block;height:100%;background:#087F7B;border-radius:3px}.сп-фази .погано .сп-смуга i{background:#C75547}
+.сп-примітка{background:#EEF3F2;border-radius:10px;padding:10px 14px;margin:10px 0 0;font-size:12.5px;display:flex;flex-direction:column;gap:3px}
+.сп-строк{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+.сп-строк svg{width:100%;height:auto}
+.сп-сигнал{background:#FFF7EE;border:1px solid #F0D9BC;border-radius:12px;padding:14px 16px}
+.сп-сигнал small{color:#A66C13}.сп-сигнал b{display:block;font-size:32px;color:#C75547;margin:8px 0 2px}
+.сп-сигнал em{display:block;font-style:normal;font-size:18px;font-weight:700;margin-top:12px}
+.сп-сигнал p{font-size:12.5px;margin:2px 0 6px;color:#455A5F}
+.сп-стан b{font-size:15px}.сп-стан p{font-size:13px;color:#687C83;margin:6px 0 0}
+.сп-супутник{display:grid;grid-template-columns:1fr 1.4fr;gap:16px;align-items:start}
+.сп-акцент{color:#087F7B;font-size:15px}
+.сп-супутник p{font-size:12.5px;margin:6px 0}
+.сп-таблиця{width:100%;border-collapse:collapse;font-size:12px}
+.сп-таблиця th,.сп-таблиця td{border-bottom:1px solid #EEF3F2;padding:5px 6px;text-align:left}.сп-таблиця th{color:#687C83;font-weight:600}
+.сп-пелюстки{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.сп-пелюстки article{background:#fff;border:1px solid #DCE4E7;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.сп-пелюстки header{display:flex;gap:10px;align-items:flex-start}
+.сп-пелюстки header>span{width:22px;height:22px;border-radius:6px;background:#DFF3F1;color:#087F7B;font-weight:700;font-size:12px;display:grid;place-items:center}
+.сп-пелюстки header b{display:block;font-size:13.5px}.сп-пелюстки header small{font-size:11px;color:#687C83}
+.сп-пелюстки p{margin:0;font-size:12px;color:#455A5F;min-height:32px}
+.сп-клітинки{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.сп-клітинки>div{border-radius:8px;padding:7px 9px;background:#F5F7F7}
+.сп-клітинки small{display:block;font-size:10px;color:#687C83}.сп-клітинки b{font-size:15px}
+.сп-клітинки .мінус{background:#FDF1EE}.сп-клітинки .мінус b{color:#C75547}.сп-клітинки .плюс{background:#EEF6EC}.сп-клітинки .плюс b{color:#355A31}
+.сп-клітинки .порожньо b{font-size:11px;color:#8B989C;font-weight:600}
+.сп-без-грошей{background:#F5F7F7;border-radius:8px;padding:18px 10px;text-align:center;font-size:12px;color:#687C83}
+.сп-пелюстки footer{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:11px;color:#687C83;margin-top:auto}
+.сп-пелюстки footer button{border:0;background:none;color:#087F7B;font:inherit;font-weight:700;cursor:pointer}
+.сп-зона{display:grid;grid-template-columns:70px 1fr 60px;gap:10px;align-items:center;font-size:12px;margin:5px 0}
+.сп-зона b{text-align:right}
+.сп-підвал{font-size:11px;color:#8B989C;margin:18px 0 6px}
+@media (max-width:900px){.сп-герой,.сп-строк,.сп-супутник{grid-template-columns:1fr}.сп-герой aside{border-left:0;padding-left:0}
+  .сп-фази,.сп-пелюстки{grid-template-columns:1fr 1fr}.сп-плитки{grid-template-columns:1fr}}
+@media (max-width:520px){.сп-фази,.сп-пелюстки{grid-template-columns:1fr}.сп-герой h1{font-size:21px}}
