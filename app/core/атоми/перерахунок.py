@@ -115,6 +115,9 @@ def відпечатки(корінь, farm):
             "calculation_code": _відпечаток_коду()}
 
 
+_КЕШ_КОДУ = {}
+
+
 def відпечаток_коду(корінь_пакета=None):
     """Публічне ім'я: той самий відбиток пише прийняття еталона (DEC-058)."""
     return _відпечаток_коду(корінь_пакета)
@@ -137,6 +140,18 @@ def _відпечаток_коду(корінь_пакета=None):
         підтеки[:] = sorted(п for п in підтеки if п != "__pycache__")
         файли += [os.path.join(тека, ім) for ім in імена if ім.endswith(".py")]
     файли.append(os.path.join(корінь_пакета, "перевірки", "y0_factual_data_truth.py"))
+    # Той самий набір файлів з тим самим часом змін і розміром — той самий відбиток: читати й хешувати весь код ядра на
+    # кожен запит поля (~0,1 с) не треба.
+    стан = []
+    for шлях in файли:
+        try:
+            с_ = os.stat(шлях)
+            стан.append((шлях, с_.st_mtime_ns, с_.st_size))
+        except OSError:
+            стан.append((шлях, None, None))
+    стан = tuple(стан)
+    if _КЕШ_КОДУ.get(корінь_пакета, (None,))[0] == стан:
+        return _КЕШ_КОДУ[корінь_пакета][1]
     h = hashlib.sha256()
     for шлях in sorted(файли, key=lambda ш: os.path.relpath(ш, корінь_пакета).replace(os.sep, "/")):
         if not os.path.isfile(шлях):
@@ -144,7 +159,8 @@ def _відпечаток_коду(корінь_пакета=None):
         h.update(os.path.relpath(шлях, корінь_пакета).replace(os.sep, "/").encode("utf-8") + b"\0")
         with open(шлях, "rb") as ф:
             h.update(ф.read().replace(b"\r\n", b"\n") + b"\0")
-    return h.hexdigest()
+    _КЕШ_КОДУ[корінь_пакета] = (стан, h.hexdigest())
+    return _КЕШ_КОДУ[корінь_пакета][1]
 
 
 def записати(корінь, farm, підпис, хто, знімок, провенанс=None, архів=None, тип=ПЕРЕРАХУНОК,
