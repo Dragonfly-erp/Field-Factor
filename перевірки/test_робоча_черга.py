@@ -29,7 +29,7 @@ class РобочаЧерга(unittest.TestCase):
         os.makedirs(os.path.join(self.tmp.name, "СИНТ"))
         self.к = _Картотека(self.tmp.name)
         self.виявлені = [_причина("без-контуру", ["П1", "П2", "П3"])]
-        p = patch.object(РЧ, "причини", lambda картотека, г: [dict(х) for х in self.виявлені])
+        p = patch.object(РЧ, "причини", lambda картотека, г, не_прочитано=None: [dict(х) for х in self.виявлені])
         p.start()
         self.addCleanup(p.stop)
 
