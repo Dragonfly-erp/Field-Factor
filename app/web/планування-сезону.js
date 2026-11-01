@@ -4,7 +4,7 @@
 // (DEC-108); передачі на виконання немає. Замінює стару «Планування» (ротація, варіанти, порівняння, бюджет).
 'use strict';
 
-const ПС = {ключ: null, крок: null, контейнер: null};
+const ПС = {ключ: null, крок: null, контейнер: null, запис: null};
 
 async function екран_планування() {
   const г = Е.обране;
@@ -14,6 +14,9 @@ async function екран_планування() {
   шапка('Планування сезону', `Сезон ${рік} · поля із закритим сезоном ${рік - 1} · від рамки до затвердженого плану`, '');
   тіло('<div id="пл-сезон"><div class="а-порожньо">читаю дані планування…</div></div>');
   const м = document.getElementById('пл-сезон');
+  // Рішення, записане щойно при виході з кроку, має дійти до програми раніше, ніж екран перечитає план.
+  await new Promise(р => setTimeout(р, 0));
+  await ПС.запис;
   let д;
   for (let спроба = 0; ; спроба++) {
     д = await fetch('/api/' + encodeURIComponent('планування/дані') + '?' + new URLSearchParams({господарство: г.ключ, рік}))
@@ -39,8 +42,8 @@ async function екран_планування() {
       history.pushState(null, '', '#' + encodeURIComponent(г.ключ) + '/планування' + (крок && крок !== 'home' ? '/' + крок : '')
         + (запит ? '?' + запит : ''));
     },
-    зберегти: стан => fetch('/api/' + encodeURIComponent('планування/стан'), {
+    зберегти: стан => (ПС.запис = fetch('/api/' + encodeURIComponent('планування/стан'), {
       method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({господарство: г.ключ, рік, стан})}).catch(() => null),
+      body: JSON.stringify({господарство: г.ключ, рік, стан})}).catch(() => null)),
   });
 }
