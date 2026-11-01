@@ -31,7 +31,8 @@ class Затвердження(unittest.TestCase):
     def test_затверджена_редакція_незмінна(self):
         тека = tempfile.mkdtemp()
         try:
-            знімок = {"revision": 1, "who": "Консультант", "when": "2026-11-02T10:00:00Z", "назва": "Ощадливий"}
+            знімок = {"revision": 1, "who": "Консультант", "when": "2026-11-02T10:00:00Z", "назва": "Ощадливий",
+                      "reason": "менші витрати", "finance": [{"cost": 1, "margin": 1}] * 3, "risks": [], "riskAnswers": {}}
             гаразд, _ = ПА.затвердити(тека, "Г", 2027, знімок)
             self.assertTrue(гаразд)
             гаразд, що = ПА.затвердити(тека, "Г", 2027, dict(знімок, who="Хтось інший"))
@@ -40,6 +41,31 @@ class Затвердження(unittest.TestCase):
             self.assertEqual(ПА.затверджені(тека, "Г", 2027)[0]["хто"], "Консультант")
             self.assertTrue(ПА.затвердити(тека, "Г", 2027, dict(знімок, revision=2))[0])
             self.assertEqual([з["редакція"] for з in ПА.затверджені(тека, "Г", 2027)], [2, 1])
+        finally:
+            shutil.rmtree(тека, ignore_errors=True)
+
+    def test_неповний_план_сервер_не_затверджує(self):
+        тека = tempfile.mkdtemp()
+        try:
+            база = {"revision": 1, "who": "А", "when": "x", "reason": "р", "finance": [{"cost": 1, "margin": 1}] * 3,
+                    "risks": [{"id": "р1"}], "riskAnswers": {"р1": {}}}
+            self.assertTrue(ПА._бракує_для_затвердження(база) == [])
+            for зміна in ({"finance": [{"cost": None, "margin": None}] * 3}, {"riskAnswers": {}}, {"reason": " "},
+                          {"множники": {"ціна": 0.7, "витрати": 1}}, {"заборон": 1},
+                          {"бюджет": [{"поле": "П", "статті": [{"грн": None}]}]}):
+                self.assertFalse(ПА.затвердити(тека, "Г", 2027, dict(база, **зміна))[0], зміна)
+            self.assertEqual(ПА.затверджені(тека, "Г", 2027), [])
+        finally:
+            shutil.rmtree(тека, ignore_errors=True)
+
+    def test_зіпсований_стан_відкладається(self):
+        тека = tempfile.mkdtemp()
+        try:
+            ПА.зберегти_стан(тека, "Г", 2027, {"a": 1})
+            with open(ПА._шлях_стану(тека, "Г", 2027), "w", encoding="utf-8") as ф:
+                ф.write("{зіпсовано")
+            self.assertIsNone(ПА.стан(тека, "Г", 2027))
+            self.assertTrue(any(".зіпсований-" in ім for ім in os.listdir(os.path.join(тека, "Г", "_планування"))))
         finally:
             shutil.rmtree(тека, ignore_errors=True)
 
