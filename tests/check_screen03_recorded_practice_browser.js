@@ -25,6 +25,9 @@ const formatted=(n,d=2)=>Number(n).toLocaleString('uk-UA',{maximumFractionDigits
  await page.goto(base+'/звіт?'+query({екран:'03',подія:event}));
  await page.locator('[data-f03-tab="money"]').click();
  const petal=key=>page.locator('[data-graph-scope="new"] [data-f03-group="'+key+'"]');
+ /* Схема пелюсток з 20.10.2026 — під розкриттям (як у check_d2_browser.js): відкриваємо, як користувач. */
+ await page.locator('[data-graph-scope="new"]').first().waitFor({state:'attached',timeout:240000});
+ await page.locator('[data-graph-scope="new"]').first().evaluate(n=>{for(let q=n.parentElement;q;q=q.parentElement)if(q.tagName==='DETAILS'&&!q.open)q.open=true;});
  await petal('hybrid').waitFor({timeout:240000});await petal('hybrid').click();
  const table=page.locator('[data-event-analysis="practice"] table');
  await table.waitFor({timeout:180000});
@@ -42,7 +45,11 @@ const formatted=(n,d=2)=>Number(n).toLocaleString('uk-UA',{maximumFractionDigits
  };
  await checkTable();
  const d1=season.directions.find(d=>d.direction_key==='hybrid').component_assessments;
- assert(await page.locator('.е03-rate-position svg').isVisible());
+ /* З 19.10.2026 (3585b4f) графік норми замінено «Історичною довідкою»: картка «Факт проти орієнтиру» зі смугою. */
+ const band=page.locator('.е03-band-card .е03-band-track').first();
+ await band.evaluate(n=>{for(let q=n.parentElement;q;q=q.parentElement)if(q.tagName==='DETAILS'&&!q.open)q.open=true;});
+ assert(await band.isVisible());
+ await page.locator('.е03-new-context').first().evaluate(n=>{for(let q=n;q;q=q.parentElement)if(q.tagName==='DETAILS'&&!q.open)q.open=true;});
  const summary=compact(await page.locator('.е03-new-context').innerText());
  assert(summary.includes(compact(formatted(d1.rate_expert_response.recorded_rate))));
  const resource=d1.rate_expert_response.seed_resource_loss;
@@ -52,7 +59,7 @@ const formatted=(n,d=2)=>Number(n).toLocaleString('uk-UA',{maximumFractionDigits
    assert(resourceText.includes('Недодається'),'Seed cost remains separate from yield valuations');
  }
  if(d1.rate_expert_response.state==='OUTSIDE_APPROVED_RESPONSE_DOMAIN'){
-   assert((await page.locator('.е03-rate-position').innerText()).includes('модель не визначає'));
+   assert(compact(await page.locator('#е03-new-detail').innerText()).includes('модельневизначає'));
    assert(summary.includes('Неоцінено'));
  }
  if(d1.rate_expert_response.past_assessment?.response_extension){
@@ -63,7 +70,7 @@ const formatted=(n,d=2)=>Number(n).toLocaleString('uk-UA',{maximumFractionDigits
      const cell=d1.rate_bipolar_2x2[pole].EXTERNAL_LIBRARY_EVIDENCE;
      const amount=cell.owner_count_is_modelled?cell.owner_money_valuation?.signed_uah_per_ha:cell.signed_uah_per_ha;
      if(amount!=null)assert(summary.includes(compact(formatted(Math.abs(amount)))),'Approved capped amount reaches the right context');
-     if(cell.owner_count_is_modelled)assert(summary.includes('М1000—припущення'));
+     if(cell.owner_count_is_modelled){const всё=summary+compact(await page.locator('#е03-new-detail').innerText());assert(/М1000/.test(всё)&&/припущ/i.test(всё),'Modelled count must name the assumed M1000');}
    }
  }
  const shot=async(selector,name)=>{
@@ -78,14 +85,16 @@ const formatted=(n,d=2)=>Number(n).toLocaleString('uk-UA',{maximumFractionDigits
  assert(await page.locator('.е03-new-analysis [data-d1-pair-form]').isVisible());
  await page.locator('[data-f03-open-tool="fact"]').click();
  assert(await page.locator('.е03-new-analysis [data-d1-rate-fact]').isVisible());
- await petal('sowing').click();await table.waitFor();await checkTable();
- await page.locator('[data-event-analysis="weather"] svg').first().waitFor();
+ await petal('sowing').click();
+ /* З 19.10.2026 (3585b4f) під «Сівбою» замість таблиці операцій — погода навколо сівби; таблицю перевірено під нормою. */
+ await page.locator('[data-event-analysis="weather"] svg').first().waitFor({state:'attached'});
+ await page.locator('.е03-new-context').first().evaluate(n=>{for(let q=n;q;q=q.parentElement)if(q.tagName==='DETAILS'&&!q.open)q.open=true;});
  const d2=season.directions.find(d=>d.direction_key==='sowing').component_assessments.d2_client_projection;
  const d2Summary=compact(await page.locator('.е03-new-context').innerText());
  for(const cell of Object.values(d2.cells))if(cell.value_uah_per_ha!=null)
    assert(d2Summary.includes(compact(formatted(Math.abs(cell.value_uah_per_ha)))),'Every calculated D2 amount remains visible');
  await shot('.е03-new-focus','d2-workspace');await shot('#е03-new-detail','d2-analysis');
- await shot('[data-event-analysis="weather"]','d2-weather');await shot('[data-event-analysis="practice"]','d2-practice');
+ await shot('[data-event-analysis="weather"]','d2-weather');
  assert.deepEqual(errors,[]);
  fs.writeFileSync(path.join(out,'recorded-practice-results.json'),JSON.stringify({passed:true,event,historyRows:analytics.practice_history.rows.length,d1State:d1.rate_expert_response.state,pageErrors:errors},null,2));
  await browser.close();console.log('PASS: recorded practice, model range, real nutrient values, missing versus zero, same event, accessible pair/fact forms, D2 values and weather');

@@ -19,8 +19,11 @@ async function payload(id){const r=await fetch(`${base}/api/${encodeURIComponent
  await page.context().tracing.start({screenshots:true,snapshots:true,sources:false});
  page.on('request',r=>{if(r.url().includes('/api/'))requests.push(r.url());});
  page.on('pageerror',e=>errors.push(e.message));
+ /* Схема дев'яти пелюсток з 20.10.2026 лежить під своїм розкриттям (як у check_d2_browser.js):
+  * відкриваємо його так само, як користувач, перед кожним зверненням до пелюстки. */
+ const розкрити=async()=>{const s=page.locator('[data-graph-scope="new"]').first();await s.waitFor({state:'attached',timeout:180000});await page.evaluate(()=>{for(const n of document.querySelectorAll('[data-graph-scope="new"], .е03-new-context, #е03-new-detail'))for(let q=n;q;q=q.parentElement)if(q.tagName==='DETAILS'&&!q.open)q.open=true;});};
  const ready=async()=>{await page.locator('[data-f03-tab="money"]').first().waitFor({timeout:180000});};
- const money=async()=>{await page.locator('[data-f03-tab="money"]').first().click();await page.locator('[data-graph-scope="new"] [data-f03-group="hybrid"]').waitFor({timeout:180000});};
+ const money=async()=>{await page.locator('[data-f03-tab="money"]').first().click();await розкрити();await page.locator('[data-graph-scope="new"] [data-f03-group="hybrid"]').waitFor({timeout:180000});};
  const capture=async name=>{await page.screenshot({path:path.join(out,name+'.png')});};
  if(process.env.FF_SCREEN03_BEFORE_BASE){
    await page.goto(url(process.env.FF_SCREEN03_BEFORE_BASE));await ready();await money();
@@ -47,7 +50,7 @@ async function payload(id){const r=await fetch(`${base}/api/${encodeURIComponent
  assert(await page.locator('.е03-new-field-scroll [data-f03-field]').count()<fieldCount);
  await query.fill('');
  assert.equal(await page.locator('.е03-new-field-scroll [data-f03-field]').count(),fieldCount);
- await page.locator('[data-f03-group="hybrid"]').click();
+ await розкрити();await page.locator('[data-f03-group="hybrid"]').click();
  await page.locator('[data-event-analysis="rate"] svg').waitFor({timeout:180000});
  assert.equal(await page.locator('.е03-new-context .е03-supported-money .е03-money-quad-cell').count(),4,'All four independent D1 readings stay visible');
  assert.equal(await page.locator('.е03-rate-history-plot').count(),1,'D1 history pairs recorded rate with yield');
@@ -73,13 +76,13 @@ async function payload(id){const r=await fetch(`${base}/api/${encodeURIComponent
  // All petals update both the context and detail without replacing the field list.
  const nav=await page.locator('.е03-new-field-scroll').elementHandle();
  for(const key of await page.locator('[data-f03-group]').evaluateAll(xs=>xs.map(x=>x.dataset.f03Group))){
-   await page.locator(`[data-f03-group="${key}"]`).click();
+   await розкрити();await page.locator(`[data-f03-group="${key}"]`).click();await розкрити();
    assert.equal(await page.locator(`[data-f03-group="${key}"]`).getAttribute('aria-pressed'),'true');
    assert.equal(await page.locator('.е03-new-context h3').innerText(),await page.locator('.е03-new-detail-head h3').innerText());
    assert(await nav.evaluate(el=>el.isConnected));
  }
- await page.locator('[data-f03-group="sowing"]').click();
- await page.locator('[data-weather-day]').waitFor({timeout:180000});
+ await розкрити();await page.locator('[data-f03-group="sowing"]').click();
+ await page.locator('[data-weather-day]').first().waitFor({state:'attached',timeout:180000});await розкрити();
  assert.equal(await page.locator('.е03-new-context .е03-supported-money .е03-money-quad-cell').count(),4,'All four independent D2 readings stay visible');
  assert.equal(await page.locator('.е03-sowing-window').count(),1,'D2 explains the factual date and timing class');
  const windowText=await page.locator('.е03-sowing-window').innerText();
@@ -127,7 +130,7 @@ async function payload(id){const r=await fetch(`${base}/api/${encodeURIComponent
  // Rapid field changes: the last selection owns both the summary and analysis.
  await page.locator(`[data-f03-field="${other}"]`).click();
  await page.locator(`[data-f03-field="${field}"]`).click();
- await page.locator('[data-graph-scope="new"] [data-f03-group="hybrid"]').waitFor({timeout:180000});
+ await розкрити();await page.locator('[data-graph-scope="new"] [data-f03-group="hybrid"]').waitFor({timeout:180000});
  assert.equal(new URL(page.url()).searchParams.get('поле'),field);
  assert((await page.locator('.е03-selected-event-summary').innerText()).includes(String(before.shared_selection.context.harvest_season)),'AUTO uses the latest completed event');
  assert(await nav.evaluate(el=>el.isConnected),'Field navigation stays mounted');
