@@ -1,0 +1,93 @@
+{
+ "пакет": "класифікації_груп",
+ "зібрано": "2026-11-03",
+ "збирач": "app/core/довідники/пакети/класифікації_груп.py",
+ "джерела": [
+  {
+   "файл": "hrac-2026-master-list.xlsx",
+   "шлях": "C:\\WORK D\\FieldFactor\\робота\\_дослідження\\класифікації_2026-11-03\\hrac-2026-master-list.xlsx",
+   "sha256": "44f7b0727c5eb8a726a8631e5a266055b31c849e72f046795d0f94582848b1a2",
+   "байтів": 28496,
+   "класифікація": "HRAC",
+   "версія": "HRAC 2026 Master List",
+   "url": "https://hracglobal.com/getdoc.php?file=2026-Herbicide-MoA-Classification-Master-List-without-Molecular-Structures.xlsx",
+   "завантажено": "2026-11-03"
+  },
+  {
+   "файл": "frac-code-list-2026.pdf",
+   "шлях": "C:\\WORK D\\FieldFactor\\робота\\_дослідження\\класифікації_2026-11-03\\frac-code-list-2026.pdf",
+   "sha256": "18147746e0da078c5e0047a4820cdc00faa09772d7002b84135ee159e589987e",
+   "байтів": 911769,
+   "класифікація": "FRAC",
+   "версія": "FRAC Code List 2026 (Last update: May 2026)",
+   "url": "https://www.frac.info/media/bfjnhtl5/frac-code-list-2026.pdf",
+   "завантажено": "2026-11-03"
+  },
+  {
+   "файл": "irac-moa-classification.pdf",
+   "шлях": "C:\\WORK D\\FieldFactor\\робота\\_дослідження\\класифікації_2026-11-03\\irac-moa-classification.pdf",
+   "sha256": "74641b0f56bcfb46574fd0dc815ee136170af66385950ad61045a0692ea750d6",
+   "байтів": 1480259,
+   "класифікація": "IRAC",
+   "версія": "IRAC MoA Classification v11.5 (February 2026)",
+   "url": "https://irac-online.org/documents/moa-classification/",
+   "завантажено": "2026-11-03"
+  },
+  {
+   "файл": "zzr_catalog_registry_moa_eu_2026-01-30.xlsx",
+   "шлях": "C:\\WORK D\\Agroplace-weather\\data\\research_inputs\\owner_2026-07-06\\zzr_catalog_registry_moa_eu_2026-01-30.xlsx",
+   "sha256": "d06b32879c061c2abdd26de28db1d6c40e9eda9b1b09d7b83ff138d3bcf3a7c6",
+   "байтів": 888391,
+   "аркуші": [
+    "HRAC",
+    "FRAC",
+    "IRAC"
+   ]
+  },
+  {
+   "шлях": "C:\\WORK D\\Agroplace-weather\\data\\atom_kb\\04_atom_facts.csv"
+  },
+  {
+   "файл": "hrac_crop_sensitivity.ts",
+   "шлях": "C:\\WORK D\\Agroplace-weather\\lib\\data\\hrac_crop_sensitivity.ts",
+   "sha256": "18ec6f2004bb47c4010cd2062b2f6f16e26fb1dd5e269c2c1ee866604a6984e1",
+   "байтів": 18321
+  },
+  {
+   "шлях": "C:\\WORK D\\FieldFactor\\робота\\_дослідження\\ефективність_2026-10-28",
+   "колонки": [
+    "група_HRAC",
+    "група_FRAC_IRAC"
+   ]
+  }
+ ],
+ "канонічна_форма_коду": "HRAC «15»; FRAC «7», «M01», «U12», «BM02», «P07»; IRAC «4A», «UNB»",
+ "рядків": {
+  "речовини.jsonl": 1605,
+  "групи.jsonl": 166,
+  "зіставлення_кодів.jsonl": 63,
+  "конфлікти.jsonl": 26
+ },
+ "речовин_за_джерелом": {
+  "HRAC 2026 Master List (офіційний)": 365,
+  "FRAC Code List 2026 (офіційний)": 194,
+  "IRAC MoA Classification v11.5 (офіційний)": 294,
+  "книга Власника 30.01.2026, аркуш «HRAC»": 89,
+  "книга Власника 30.01.2026, аркуш «FRAC»": 88,
+  "книга Власника 30.01.2026, аркуш «IRAC»": 54,
+  "AgroPlace atom_kb": 271,
+  "дослідження ефективності 28.10.2026": 250
+ },
+ "груп_за_класифікацією": {
+  "HRAC · HRAC 2026 Master List (офіційний)": 25,
+  "FRAC · FRAC Code List 2026 (офіційний)": 91,
+  "IRAC · IRAC MoA Classification v11.5 (офіційний)": 34,
+  "HRAC · AgroPlace lib/data/hrac_crop_sensitivity.ts": 16
+ },
+ "конфліктів_за_класифікацією": {
+  "FRAC": 5,
+  "HRAC": 15,
+  "IRAC": 6
+ },
+ "frac_речовин_неоднозначних": 10
+}
