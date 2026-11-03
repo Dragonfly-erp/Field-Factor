@@ -1,5 +1,5 @@
 {
- "_про": "Післядія гербіцидів від діючої речовини, а не з етикетки (рішення Власника 2026-08-21; DEC-067 п. 2). «групи» — чутливість культури до залишку за групою HRAC (EXPERT_MAPPING за міжнародною практикою; шкала порядкова, не множиться). «ґрунт» — поведінка 45 гербіцидів у ґрунті й обмеження сівозміни (PPDB, етикетки ЄС/США). Перенесено без змін з AgroPlace Weather.",
+ "_про": "Післядія гербіцидів від діючої речовини, а не з етикетки (рішення Власника 2026-08-21; DEC-067 п. 2). «групи» — чутливість культури до залишку за групою HRAC (EXPERT_MAPPING за міжнародною практикою; шкала порядкова, не множиться). «ґрунт» — поведінка 45 гербіцидів у ґрунті й обмеження сівозміни (PPDB, етикетки ЄС/США). Перенесено без змін з AgroPlace Weather. · 04.11.2026: додано сою, горох, гречку (DEC-118 п. 4) — NDSU, UW–Madison, Cornell, Purdue, Ontario, рецензовані статті; розбіжність джерел — UNRESOLVED з переліком.",
  "джерела": [
   {
    "назва": "AgroPlace Weather · lib/data/hrac_crop_sensitivity.ts (рішення Власника 2026-08-21)",
@@ -8,13 +8,30 @@
   {
    "назва": "AgroPlace Weather · data/research_inputs/herbicide_soil_behavior_ppdb.csv (PPDB, етикетки)",
    "посилання": "https://github.com/Dragonfly-erp/agroplace-weather/blob/main/data/research_inputs/herbicide_soil_behavior_ppdb.csv"
-  }
+  },
+  "Bayer Crop Science Australia, етикетка Brodal Options (лише довідка) (n.d.)",
+  "Björkman T. et al. Buckwheat Cover Crop Handbook, Cornell University (SARE LNE05-214) (2008)",
+  "NDSU North Dakota Weed Control Guide (W253), табл. Y15 (2024)",
+  "NDSU North Dakota Weed Control Guide, гербіциди малих культур (2024)",
+  "OMAFA / Field Crop News: Buckwheat as a cover crop for Ontario field crop production (2026)",
+  "Ontario Grain Farmer: дослід D. Robinson, University of Guelph Ridgetown (2015)",
+  "Purdue Extension, Herbicide Rotation Restrictions for Cover Crops and Fall Forages (2012)",
+  "SARE LNE05-214, Annual Report 2007 (T. Björkman, Cornell) (2007)",
+  "Take Action (USB; Ohio State, Purdue): Herbicide Persistence and Carryover to Cover Crops (2021)",
+  "UW–Madison, Herbicide Rotational Restrictions for Cover and Forage Cropping Systems (2024)",
+  "Weed Research Organization, Technical Report No. 80 (1984)",
+  "Woolard M.C., Norsworthy J.K. et al. Frontiers in Agronomy 7 (2025)",
+  "Yu L., Van Eerd L.L., O'Halloran I., Sikkema P.H., Robinson D.E. Can. J. Plant Sci. 95:303–313 (2015)",
+  "— (—)"
  ],
  "культури_таблиці": {
   "maize": "Кукурудза",
   "winter_wheat": "Пшениця озима",
   "sunflower": "Соняшник",
-  "rapeseed": "Ріпак озимий"
+  "rapeseed": "Ріпак озимий",
+  "soybean": "Соя",
+  "field_pea": "Горох",
+  "buckwheat": "Гречка"
  },
  "шкала": {
   "TOLERANT": "толерантна",
@@ -33,9 +50,17 @@
     "maize": "SENSITIVE",
     "winter_wheat": "SENSITIVE",
     "sunflower": "TOLERANT",
-    "rapeseed": "TOLERANT"
+    "rapeseed": "TOLERANT",
+    "soybean": "TOLERANT",
+    "field_pea": "TOLERANT",
+    "buckwheat": "TOLERANT"
    },
-   "підстава": "HRAC класифікація механізму · злакова спрямованість групи"
+   "підстава": "HRAC класифікація механізму · злакова спрямованість групи",
+   "підстава_культур": {
+    "soybean": "Протизлакові «фопи» й «дими» зареєстровані на сої; ґрунтової післядії на дводольні немає.",
+    "field_pea": "Клетодим, квізалофоп, сетоксидим зареєстровані на горосі; Assure II — 0 міс. до гороху.",
+    "buckwheat": "Сетоксидим (Poast) зареєстровано на гречці в Північній Дакоті; на дводольні не діє."
+   }
   },
   {
    "hrac": "2",
@@ -45,9 +70,17 @@
     "maize": "MODERATE",
     "winter_wheat": "TOLERANT",
     "sunflower": "VERY_SENSITIVE",
-    "rapeseed": "VERY_SENSITIVE"
+    "rapeseed": "VERY_SENSITIVE",
+    "soybean": "MODERATE",
+    "field_pea": "SENSITIVE",
+    "buckwheat": "VERY_SENSITIVE"
    },
-   "підстава": "міжнародні rotational restrictions для ALS · класика культур-індикаторів"
+   "підстава": "міжнародні rotational restrictions для ALS · класика культур-індикаторів",
+   "підстава_культур": {
+    "soybean": "Імідазолінони, хлоримурон, клорансулам — 0 міс. до сої; сульфонілсечовини зернових (Ally Extra) — до 22 міс.",
+    "field_pea": "Імазетапір, імазамокс зареєстровані; сульфонілсечовини обмежують горох: Ally Extra 10–22 міс., римсульфурон 18.",
+    "buckwheat": "Залишок імазетапіру через рік дав 75 % ушкоджень гречки; не сіяти наступного року."
+   }
   },
   {
    "hrac": "3",
@@ -57,9 +90,20 @@
     "maize": "MODERATE",
     "winter_wheat": "MODERATE",
     "sunflower": "MODERATE",
-    "rapeseed": "MODERATE"
+    "rapeseed": "MODERATE",
+    "soybean": "TOLERANT",
+    "field_pea": "TOLERANT",
+    "buckwheat": "UNRESOLVED"
    },
-   "підстава": "висока сорбція · практика мінімальних обмежень"
+   "підстава": "висока сорбція · практика мінімальних обмежень",
+   "підстава_культур": {
+    "soybean": "Пендиметалін і трифлуралін зареєстровані на сої; 0 міс. до сої.",
+    "field_pea": "Пендиметалін, трифлуралін, етальфлуралін — 0 міс. до польового гороху.",
+    "buckwheat": "Prowl і Treflan — у переліку «без проблем післядії» для гречки.; Сходи гречки ушкоджувалися залишками трифлураліну; перед сівбою перевіряти сумісність."
+   },
+   "розбіжності": {
+    "buckwheat": "TOLERANT: Björkman T. et al. Buckwheat Cover Crop Handbook, Cornell University (SARE LNE05-214); SENSITIVE: OMAFA / Field Crop News: Buckwheat as a cover crop for Ontario field crop production"
+   }
   },
   {
    "hrac": "4",
@@ -69,9 +113,17 @@
     "maize": "TOLERANT",
     "winter_wheat": "TOLERANT",
     "sunflower": "VERY_SENSITIVE",
-    "rapeseed": "VERY_SENSITIVE"
+    "rapeseed": "VERY_SENSITIVE",
+    "soybean": "VERY_SENSITIVE",
+    "field_pea": "VERY_SENSITIVE",
+    "buckwheat": "SENSITIVE"
    },
-   "підстава": "ауксинова природа групи · класичні обмеження для дводольних"
+   "підстава": "ауксинова природа групи · класичні обмеження для дводольних",
+   "підстава_культур": {
+    "soybean": "2,4-Д і дикамба — до 4 міс.; клопіралід 10,5–18 міс.; піклорам — другий сезон; амінопіралід — біотест.",
+    "field_pea": "Клопіралід 18 міс.; піклорам — другий сезон; амінопіралід — лише після біотесту; МЦПА — короткий залишок.",
+    "buckwheat": "Дикамба (Status) — 4 міс.; прямих даних про піколінові немає, етикетки вимагають біотесту для дводольних."
+   }
   },
   {
    "hrac": "5",
@@ -81,9 +133,17 @@
     "maize": "TOLERANT",
     "winter_wheat": "MODERATE",
     "sunflower": "SENSITIVE",
-    "rapeseed": "SENSITIVE"
+    "rapeseed": "SENSITIVE",
+    "soybean": "MODERATE",
+    "field_pea": "VERY_SENSITIVE",
+    "buckwheat": "SENSITIVE"
    },
-   "підстава": "кукурудза — цільова культура триазинів · обмеження для буряку й дводольних"
+   "підстава": "кукурудза — цільова культура триазинів · обмеження для буряку й дводольних",
+   "підстава_культур": {
+    "soybean": "Метрибузин зареєстрований на сої; атразин — 10 міс., ризик на лужних ґрунтах і в посуху.",
+    "field_pea": "Атразин понад 0,38 lb д.р./акр — горох лише в другий сезон; метрибузин — 8 міс.",
+    "buckwheat": "Не сіяти гречку після атразину того ж сезону; метрибузин (Sencor) — без проблем."
+   }
   },
   {
    "hrac": "6",
@@ -93,9 +153,17 @@
     "maize": "TOLERANT",
     "winter_wheat": "TOLERANT",
     "sunflower": "MODERATE",
-    "rapeseed": "MODERATE"
+    "rapeseed": "MODERATE",
+    "soybean": "TOLERANT",
+    "field_pea": "TOLERANT",
+    "buckwheat": "TOLERANT"
    },
-   "підстава": "коротка персистентність групи"
+   "підстава": "коротка персистентність групи",
+   "підстава_культур": {
+    "soybean": "Бентазон зареєстрований на сої; бентазон і бромоксиніл дозволяють більшість культур наступного року.",
+    "field_pea": "Бентазон зареєстрований на горосі; короткий залишок, обмежень наступного року немає.",
+    "buckwheat": "Basagran (бентазон) — у переліку «без проблем післядії» для гречки."
+   }
   },
   {
    "hrac": "9",
@@ -105,9 +173,17 @@
     "maize": "NO_SOIL_RESIDUE",
     "winter_wheat": "NO_SOIL_RESIDUE",
     "sunflower": "NO_SOIL_RESIDUE",
-    "rapeseed": "NO_SOIL_RESIDUE"
+    "rapeseed": "NO_SOIL_RESIDUE",
+    "soybean": "NO_SOIL_RESIDUE",
+    "field_pea": "NO_SOIL_RESIDUE",
+    "buckwheat": "NO_SOIL_RESIDUE"
    },
-   "підстава": "сорбція гліфосату ґрунтом · відсутність ґрунтової активності"
+   "підстава": "сорбція гліфосату ґрунтом · відсутність ґрунтової активності",
+   "підстава_культур": {
+    "soybean": "Гліфосат: безпечно для всіх культур, ушкоджень немає — ґрунтом інактивується.",
+    "field_pea": "Гліфосат: безпечно для всіх культур, ушкоджень немає — ґрунтом інактивується.",
+    "buckwheat": "Гліфосат зареєстровано на гречці до сівби; біодоступного залишку немає."
+   }
   },
   {
    "hrac": "10",
@@ -117,9 +193,17 @@
     "maize": "NO_SOIL_RESIDUE",
     "winter_wheat": "NO_SOIL_RESIDUE",
     "sunflower": "NO_SOIL_RESIDUE",
-    "rapeseed": "NO_SOIL_RESIDUE"
+    "rapeseed": "NO_SOIL_RESIDUE",
+    "soybean": "NO_SOIL_RESIDUE",
+    "field_pea": "NO_SOIL_RESIDUE",
+    "buckwheat": "NO_SOIL_RESIDUE"
    },
-   "підстава": "швидка деградація діючої речовини"
+   "підстава": "швидка деградація діючої речовини",
+   "підстава_культур": {
+    "soybean": "Глюфосинат: безпечно для всіх культур; ризик лише залишків у кормі, не фітотоксичності.",
+    "field_pea": "Ушкоджень немає; 6 міс. до гороху на етикетці Liberty — про залишки в продукції, не фітотоксичність.",
+    "buckwheat": "Liberty у дослідах Ріджтауна — безпечний для всіх покривних культур, зокрема гречки."
+   }
   },
   {
    "hrac": "12",
@@ -129,9 +213,16 @@
     "maize": "MODERATE",
     "winter_wheat": "TOLERANT",
     "sunflower": "SENSITIVE",
-    "rapeseed": "SENSITIVE"
+    "rapeseed": "SENSITIVE",
+    "soybean": "TOLERANT",
+    "field_pea": "TOLERANT"
    },
-   "підстава": "зернові — цільова культура групи · обмеження для дрібнонасінних"
+   "підстава": "зернові — цільова культура групи · обмеження для дрібнонасінних",
+   "підстава_культур": {
+    "soybean": "Дифлюфенікан — у суміші для сої; імітація післядії без втрат урожаю. Флурохлоридон — даних немає.",
+    "field_pea": "Дифлюфенікан зареєстровано на польовому горосі; на лужних ґрунтах із вільним вапном толерантність нижча.",
+    "buckwheat": "Джерел про післядію дифлюфенікану чи флурохлоридону на гречку не знайдено."
+   }
   },
   {
    "hrac": "13",
@@ -141,9 +232,20 @@
     "maize": "MODERATE",
     "winter_wheat": "MODERATE",
     "sunflower": "MODERATE",
-    "rapeseed": "SENSITIVE"
+    "rapeseed": "SENSITIVE",
+    "soybean": "TOLERANT",
+    "field_pea": "MODERATE",
+    "buckwheat": "UNRESOLVED"
    },
-   "підстава": "чутливість хрестоцвітих до кломазону"
+   "підстава": "чутливість хрестоцвітих до кломазону",
+   "підстава_культур": {
+    "soybean": "Кломазон зареєстровано на сої; 0 міс. до сої.",
+    "field_pea": "Command 3ME — 9 міс. до польового гороху за етикеткою.",
+    "buckwheat": "Command (кломазон) — у переліку «без проблем післядії» для гречки.; За дослідами інших авторів, після кломазону в тому ж сезоні очікується післядія на гречку."
+   },
+   "розбіжності": {
+    "buckwheat": "TOLERANT: Björkman T. et al. Buckwheat Cover Crop Handbook, Cornell University (SARE LNE05-214); MODERATE: SARE LNE05-214, Annual Report 2007 (T. Björkman, Cornell)"
+   }
   },
   {
    "hrac": "14",
@@ -153,9 +255,17 @@
     "maize": "MODERATE",
     "winter_wheat": "MODERATE",
     "sunflower": "SENSITIVE",
-    "rapeseed": "SENSITIVE"
+    "rapeseed": "SENSITIVE",
+    "soybean": "TOLERANT",
+    "field_pea": "MODERATE",
+    "buckwheat": "SENSITIVE"
    },
-   "підстава": "довга персистентність сульфентразону · pH-залежність розпаду"
+   "підстава": "довга персистентність сульфентразону · pH-залежність розпаду",
+   "підстава_культур": {
+    "soybean": "Флуміоксазин, сульфентразон, фомесафен, карфентразон зареєстровані на сої; 0 міс. до сої.",
+    "field_pea": "Сульфентразон — 0 міс., флуміоксазин — 3; фомесафен (Reflex, Flexstar) — 12 міс. до гороху.",
+    "buckwheat": "Фомесафен (Reflex) сильно пригнічував гречку через 7 тижнів; карфентразон, пірафлуфен зареєстровані до сівби."
+   }
   },
   {
    "hrac": "15",
@@ -165,9 +275,17 @@
     "maize": "TOLERANT",
     "winter_wheat": "MODERATE",
     "sunflower": "MODERATE",
-    "rapeseed": "MODERATE"
+    "rapeseed": "MODERATE",
+    "soybean": "TOLERANT",
+    "field_pea": "TOLERANT",
+    "buckwheat": "TOLERANT"
    },
-   "підстава": "кукурудза — цільова культура групи · внутрішньосезонний розпад"
+   "підстава": "кукурудза — цільова культура групи · внутрішньосезонний розпад",
+   "підстава_культур": {
+    "soybean": "S-метолахлор, ацетохлор, диметенамід зареєстровані на сої; більшість культур — наступного року.",
+    "field_pea": "Dual II Magnum — 0 міс., Outlook — 4, Zidua — 2 міс. до польового гороху.",
+    "buckwheat": "Dual Magnum — без проблем післядії; Dual II Magnum, Warrant — гречку можна наступної весни."
+   }
   },
   {
    "hrac": "22",
@@ -177,9 +295,17 @@
     "maize": "NO_SOIL_RESIDUE",
     "winter_wheat": "NO_SOIL_RESIDUE",
     "sunflower": "NO_SOIL_RESIDUE",
-    "rapeseed": "NO_SOIL_RESIDUE"
+    "rapeseed": "NO_SOIL_RESIDUE",
+    "soybean": "NO_SOIL_RESIDUE",
+    "field_pea": "NO_SOIL_RESIDUE",
+    "buckwheat": "NO_SOIL_RESIDUE"
    },
-   "підстава": "необоротна сорбція глинистими мінералами"
+   "підстава": "необоротна сорбція глинистими мінералами",
+   "підстава_культур": {
+    "soybean": "Біпіридилії безпечні для всіх культур — незворотно зв'язуються глинистими мінералами.",
+    "field_pea": "Reglone (дикват) — 0 міс. для всіх культур; дикват — десикант гороху.",
+    "buckwheat": "Біпіридилії безпечні для всіх покривних культур — ґрунтом не переносяться на сходи."
+   }
   },
   {
    "hrac": "27",
@@ -189,9 +315,17 @@
     "maize": "TOLERANT",
     "winter_wheat": "MODERATE",
     "sunflower": "SENSITIVE",
-    "rapeseed": "SENSITIVE"
+    "rapeseed": "SENSITIVE",
+    "soybean": "SENSITIVE",
+    "field_pea": "SENSITIVE",
+    "buckwheat": "SENSITIVE"
    },
-   "підстава": "кукурудза — цільова культура HPPD · обмеження для буряку й дводольних"
+   "підстава": "кукурудза — цільова культура HPPD · обмеження для буряку й дводольних",
+   "підстава_культур": {
+    "soybean": "Мезотріон — 10 міс. до сої за 20 дюймів опадів; Laudis — 8, Impact — 9 міс.",
+    "field_pea": "Мезотріон — 10 міс. за 20 дюймів опадів; Balance Flexx, Impact — до 18 міс. до гороху.",
+    "buckwheat": "Callisto, Laudis, Impact, Balance Flexx — 18 міс. до гречки за етикетками (максимальний інтервал)."
+   }
   },
   {
    "hrac": "29",
@@ -201,9 +335,16 @@
     "maize": "VERY_SENSITIVE",
     "winter_wheat": "VERY_SENSITIVE",
     "sunflower": "VERY_SENSITIVE",
-    "rapeseed": "VERY_SENSITIVE"
+    "rapeseed": "VERY_SENSITIVE",
+    "soybean": "SENSITIVE",
+    "field_pea": "VERY_SENSITIVE"
    },
-   "підстава": "багаторічна персистентність групи · непризначеність для польової сівозміни"
+   "підстава": "багаторічна персистентність групи · непризначеність для польової сівозміни",
+   "підстава_культур": {
+    "soybean": "Квінклорак (Facet L) — 10 міс. до сої; індазифлам персистентний (DT50 95–161 діб), післядія на сою можлива.",
+    "field_pea": "Квінклорак (Facet L) — 24 міс. і обов'язковий біотест до польового гороху.",
+    "buckwheat": "Джерел про післядію ізоксабену, індазифламу чи квінклораку на гречку не знайдено."
+   }
   },
   {
    "hrac": "32",
@@ -213,9 +354,16 @@
     "maize": "UNRESOLVED",
     "winter_wheat": "UNRESOLVED",
     "sunflower": "UNRESOLVED",
-    "rapeseed": "UNRESOLVED"
+    "rapeseed": "UNRESOLVED",
+    "soybean": "TOLERANT",
+    "field_pea": "TOLERANT"
    },
-   "підстава": "збірна група — узагальнення неправомірне"
+   "підстава": "збірна група — узагальнення неправомірне",
+   "підстава_культур": {
+    "soybean": "Аклоніфен: висока толерантність багатьох бобових; сою окремо не підтверджено. Біоактивність у ґрунті 5–11 тижнів.",
+    "field_pea": "Горох і квасоля добре переносили аклоніфен; у Великій Британії дозволено на горосі (2024).",
+    "buckwheat": "Джерел про післядію аклоніфену на гречку не знайдено."
+   }
   }
  ],
  "ґрунт": [
