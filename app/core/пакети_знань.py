@@ -136,6 +136,75 @@ def реєстрація(назва_препарату):
             "записів": len(зз), "джерело": ЗНІМОК_ПЕРЕЛІКУ}
 
 
+КУЛЬТУРИ_ІНТЕРВАЛІВ = (("пшениц", "winter wheat"), ("жит", "winter rye"), ("ячмін", "barley (spring)"),
+                       ("кукурудз", "maize (grain corn)"), ("соняшник", "sunflower"), ("ріпак", "winter oilseed rape"),
+                       ("со", "soybean"), ("горох", "field pea"), ("гречк", "buckwheat"))
+
+
+def інтервал_сівозміни(назви_англ, культура):
+    """Інтервал сівозміни після гербіциду для культури (пакет «інтервали_сівозміни»: NDSU, Saskatchewan, етикетки,
+    LfL) → {"місяців", "джерело", "умова"} — найдовший серед числових рядків джерел; немає числа — None."""
+    if "інтервали" not in _КЕШ:
+        т = {}
+        for з in _читати("інтервали_сівозміни/інтервали.csv", _csv):
+            try:
+                м = float(з.get("interval_months_min") or "")
+            except ValueError:
+                continue
+            if з.get("proxy") and з["follow_crop"].startswith("winter"):
+                continue   # ярий аналог (яра пшениця, канола) не описує озимину, посіяну тієї ж осені
+
+            т.setdefault((ключ(з["substance"]), з["follow_crop"]), []).append((м, з))
+        _КЕШ["інтервали"] = т
+    н = ключ(культура)
+    к_англ = next((е for у, е in КУЛЬТУРИ_ІНТЕРВАЛІВ if н.startswith(у) or (" " + у) in н), None)
+    if not к_англ:
+        return None
+    for назва in назви_англ or []:
+        к = ключ(назва)
+        for кк in [к] + _базові(к):
+            рр = _КЕШ["інтервали"].get((кк, к_англ))
+            if рр:
+                # «Наступний сезон» (next season, year following, no restriction the year after) збирач записав як 11
+                # міс. для ярих культур: це дозвіл сіяти яру культуру наступної весни, а не число місяців.
+                сезон = lambda з: re.search(r"next|following|year after|spring after|no restriction", str(з.get("interval_months_text")), re.I)
+                явні = [(м, з) for м, з in рр if not (м == 11 and сезон(з))]
+                if not явні:
+                    з = рр[0][1]
+                    return {"місяців": None, "наступний_сезон": True, "джерело": з.get("source_name"),
+                            "умова": з.get("condition") or None, "текст": з.get("interval_months_text"), "джерел": len(рр)}
+                м, з = max(явні, key=lambda х: х[0])
+                return {"місяців": м, "джерело": з.get("source_name"), "умова": з.get("condition") or None,
+                        "текст": з.get("interval_months_text"), "джерел": len(рр)}
+    return None
+
+
+def _латина(т):
+    """Біноміальні латинські назви з тексту: «Zymoseptoria tritici», «Fusarium graminearum / F. culmorum» → ключі."""
+    вихід, рід = [], None
+    for р, в in re.findall(r"\b([A-Z][a-z]+|[A-Z]\.)\s+([a-z][a-z-]+)", str(т or "")):
+        рід = рід if р.endswith(".") and рід else р
+        вихід.append(("%s %s" % (рід, в)).lower())
+    return вихід
+
+
+def оцінки_фунгіцидів_інсектицидів():
+    """Оцінки ефективності фунгіцидів та інсектицидів (AHDB, LfL, CPN, NC State, NDSU; пакет 03.11) →
+    [(речовина англ., [латинські ключі об'єкта], об'єкт як написано, бал 0–5, джерело)]; без бала 0–5 — пропуск."""
+    if "фі" not in _КЕШ:
+        в = []
+        for з in _читати("ефективність_фунгіцидів_інсектицидів/ефективність.csv", _csv):
+            try:
+                б = float(з.get("rating_0_5") or "")
+            except ValueError:
+                continue
+            лат = _латина(з.get("object"))
+            if лат:
+                в.append((ключ(з.get("substance")), лат, з.get("object"), б, з.get("source_name")))
+        _КЕШ["фі"] = в
+    return _КЕШ["фі"]
+
+
 def ефективність_записи(назва_англ, культура_шаблони):
     """Записи досліджень для речовини на культурі: {"записів", "джерел", "рівні": {A: n…}, "фази": [...]} або None.
     `культура_шаблони` — підрядки нормалізованої культури пакета («кукурудз», «зернов»)."""
