@@ -9,12 +9,14 @@
 "механізми": [
 "механізми_дії-157c2b707b90"
 ],
-"статус_єс": "banned_EU",
+"статус_єс": "banned",
+"статус_україна": "unknown",
 "код_agroplace": "ef2ebe82-c853-43e0-90a3-335a8d2de454"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv"
 ]
 },
 {
@@ -26,11 +28,18 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "90",
+"koc": "17000",
+"післядія": "мінімальні обмеження",
+"безпечний_інтервал": "3–4",
 "код_agroplace": "b9cecbe8-af3b-4d0b-a24c-e9aa5a45e72c"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -42,11 +51,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "not_approved",
+"статус_україна": "registered",
+"dt50_днів": "4",
+"koc": "220",
 "код_agroplace": "6a837058-9407-4110-aaf1-8bbd96fbfe62"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -56,11 +70,16 @@
 "клас": "chemical",
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "12",
+"koc": "617",
 "код_agroplace": "b1b14b23-3fba-4162-b6ee-b60a3625f8f1"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -82,12 +101,17 @@
 "механізми_дії-80249479620b"
 ],
 "ризик_резистентності": "3",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "180",
+"koc": "289",
 "код_agroplace": "7d7b0811-c2be-48a2-9e05-580a501bd2e9"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -119,7 +143,8 @@
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -131,11 +156,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "80",
+"koc": "3456",
 "код_agroplace": "519eb6a6-2b7e-4350-a5a7-74608dfa9f1a"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -212,12 +242,17 @@
 "механізми_дії-52f8ac0329be"
 ],
 "ризик_резистентності": "2",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "10",
+"koc": "500",
 "код_agroplace": "0c68f008-11f1-48c3-825f-335093808de2"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -227,12 +262,14 @@
 "механізми": [
 "механізми_дії-37a2099f7e31"
 ],
-"статус_єс": "not_approved",
+"статус_єс": "banned",
+"статус_україна": "unknown",
 "код_agroplace": "ae2eca8b-eeb3-457e-b99e-bb4ac7eb0009"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv"
 ]
 },
 {
@@ -259,11 +296,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "8",
+"koc": "10222",
 "код_agroplace": "acf156ab-9910-481c-9c6a-c1d380ed1b6c"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -274,11 +316,13 @@
 "механізми_дії-37a2099f7e31"
 ],
 "статус_єс": "approved",
+"статус_україна": "unknown",
 "код_agroplace": "dc9d2080-0315-4be3-b5fd-5265a7665ee1"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv"
 ]
 },
 {
@@ -301,12 +345,17 @@
 "механізми_дії-308be7e376ff"
 ],
 "ризик_резистентності": "3",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "30",
+"koc": "615",
 "код_agroplace": "031bc4e9-a83b-487a-83c0-832aaf9594ee"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -318,11 +367,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "32",
+"koc": "9304",
 "код_agroplace": "114fb46f-febc-421d-9b4e-096efffa7892"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -362,7 +416,8 @@
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -399,7 +454,8 @@
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -426,11 +482,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "25",
+"koc": "145600",
 "код_agroplace": "8cdf3009-3b7c-44f2-9bc7-8c910de3aee2"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -441,12 +502,17 @@
 "механізми_дії-0e16f26c4339"
 ],
 "ризик_резистентності": "3",
-"статус_єс": "approved",
+"статус_єс": "not_approved",
+"статус_україна": "registered",
+"dt50_днів": "30",
+"koc": "59677",
 "код_agroplace": "20eb30a1-da3d-4faf-91f8-ec8a24bf9f5f"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -469,12 +535,17 @@
 "механізми_дії-308be7e376ff"
 ],
 "ризик_резистентності": "2",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "200",
+"koc": "123",
 "код_agroplace": "2a13889b-472c-432c-a7b2-74fddee43eaf"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -498,11 +569,14 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
 "код_agroplace": "0baab751-fe49-4e82-baaf-5667b129ab6f"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -514,12 +588,19 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "25",
+"koc": "150",
+"післядія": "цукровий буряк, овочі",
+"безпечний_інтервал": "9–12",
 "код_agroplace": "ca04aaed-e2a4-445e-be81-c345893573ca",
 "назва_англ": "clomazone"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -552,11 +633,14 @@
 "клас": "chemical",
 "ризик_резистентності": "3",
 "статус_єс": "not_approved",
+"статус_україна": "registered",
 "код_agroplace": "d5c61b20-151c-4cd2-82ec-70035a40dba2"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -578,11 +662,13 @@
 "механізми_дії-dd578d4a9b54"
 ],
 "статус_єс": "approved",
+"статус_україна": "registered",
 "код_agroplace": "6cfa4ec0-1201-449b-aeed-db8ac8c19266"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv"
 ]
 },
 {
@@ -649,12 +735,14 @@
 "механізми": [
 "механізми_дії-7cf13012061f"
 ],
-"статус_єс": "pending",
+"статус_єс": "not_approved",
+"статус_україна": "unknown",
 "код_agroplace": "b53fdc50-53dd-4d48-a6d5-3465433cdf3c"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv"
 ]
 },
 {
@@ -666,11 +754,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "240",
+"koc": "278.9",
 "код_agroplace": "b8b6f107-9cb2-439d-aec7-7d9c00192d8b"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -694,11 +787,18 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "30",
+"koc": "147.22",
+"післядія": "цукровий буряк, соняшник, бобові, овочі",
+"безпечний_інтервал": "12",
 "код_agroplace": "28f8a8a1-ff27-4730-a134-3803fbf2061c"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -734,11 +834,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "11",
+"koc": "1765",
 "код_agroplace": "ca0f0111-553d-4e59-b0ba-8a66114e2bb7"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -761,11 +866,16 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "3",
+"koc": "3627",
 "код_agroplace": "3d0307ae-67f7-4b8a-9726-7cb282d4f2e4"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -776,12 +886,17 @@
 "механізми_дії-7cf13012061f"
 ],
 "ризик_резистентності": "2",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "200",
+"koc": "279.9",
 "код_agroplace": "d27db938-452a-4306-8d9a-256f5e548601"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -804,11 +919,18 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "15",
+"koc": "74",
+"післядія": "бобові, соняшник, картопля, овочі, ріпак",
+"безпечний_інтервал": "12–18",
 "код_agroplace": "a57ad0e5-9b5d-46d0-ad69-da5735d16b2f"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -831,11 +953,16 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "20",
+"koc": "55.3",
 "код_agroplace": "75106021-ad0b-45c9-94b8-6711b3c03808"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -846,11 +973,13 @@
 "механізми_дії-0e16f26c4339"
 ],
 "статус_єс": "approved",
+"статус_україна": "unknown",
 "код_agroplace": "f79a9055-e447-4872-9663-727ab2c84e8e"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv"
 ]
 },
 {
@@ -884,12 +1013,19 @@
 "механізми_дії-5b4f154772da"
 ],
 "ризик_резистентності": "2",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "10",
+"koc": "171",
+"післядія": "бобові, соняшник, картопля, овочі, ріпак",
+"безпечний_інтервал": "12–18",
 "код_agroplace": "f4b7fa4a-7918-41af-ba93-2862a6d4efbe"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -912,12 +1048,17 @@
 "механізми_дії-ab11a99739d7"
 ],
 "ризик_резистентності": "3",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "50",
+"koc": "5509",
 "код_agroplace": "a04bbcd5-3d55-4837-86ba-8e5dca06a696"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -940,11 +1081,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "17",
+"koc": "308",
 "код_agroplace": "9f581d3d-9595-435c-b961-746eb9f289f2"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -972,11 +1118,16 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "2",
+"koc": "5.4",
 "код_agroplace": "fb25b6eb-3bec-41a1-911e-87134e791a26"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -998,12 +1149,16 @@
 "механізми_дії-1bb20a30e9bc"
 ],
 "ризик_резистентності": "3",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"dt50_днів": "2",
+"koc": "903012",
 "код_agroplace": "980866d9-d713-4c50-9cfe-5cf8820c14ff"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -1036,12 +1191,14 @@
 "механізми_дії-74e7de1cfc84"
 ],
 "ризик_резистентності": "2",
-"статус_єс": "not_approved",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
 "код_agroplace": "30e3bc41-ddcf-4792-8be1-83c572647952"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv"
 ]
 },
 {
@@ -1052,12 +1209,17 @@
 "механізми_дії-1bb20a30e9bc"
 ],
 "ризик_резистентності": "3",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "5",
+"koc": "9629",
 "код_agroplace": "bb82b001-b70b-4dd8-a074-cf09f278ac53"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -1092,11 +1254,16 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "7",
+"koc": "40.8",
 "код_agroplace": "98beb664-c279-4593-a514-cda1536f77f4"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -1120,7 +1287,8 @@
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -1133,7 +1301,8 @@
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -1144,11 +1313,13 @@
 "механізми_дії-7cf13012061f"
 ],
 "статус_єс": "approved",
+"статус_україна": "unknown",
 "код_agroplace": "fe27a8ea-c141-4c35-bf00-5209383ccc5b"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv"
 ]
 },
 {
@@ -1160,11 +1331,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "47.1",
+"koc": "769",
 "код_agroplace": "72180f4d-9849-4c79-b805-43af8e9928a7"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -1186,11 +1362,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "3",
+"koc": "362",
 "код_agroplace": "cdc7d387-d4c0-46ca-94f2-769fd258d302"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -1227,11 +1408,13 @@
 "механізми_дії-b523e678b3c9"
 ],
 "статус_єс": "approved",
+"статус_україна": "registered",
 "код_agroplace": "3f9a8d24-0efd-4f9a-8cc9-9b76e4553535"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv"
 ]
 },
 {
@@ -1243,11 +1426,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "15",
+"koc": "349",
 "код_agroplace": "0d4dd825-2fc8-4e64-8715-61d084dc012b"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -1280,11 +1468,14 @@
 "назва_англ": "ammonium sulfate",
 "клас": "fertilizer",
 "ризик_резистентності": "3",
+"статус_єс": "not_approved",
 "код_agroplace": "4db78147-4589-46db-8873-cd26303d2557"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -1293,12 +1484,16 @@
 "назва_англ": "propineb",
 "клас": "chemical",
 "ризик_резистентності": "3",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "4.3",
 "код_agroplace": "19c86385-c53a-4d1f-a11f-b7ffa2acb323"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -1342,12 +1537,17 @@
 "механізми_дії-fcc5715e61f9"
 ],
 "ризик_резистентності": "3",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "60",
+"koc": "6303",
 "код_agroplace": "cca2f75a-5816-46a5-8708-0569640d426a"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -1374,11 +1574,16 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "40",
+"koc": "1816",
 "код_agroplace": "8df20a19-7ac1-4b97-ad4b-2dfccc88422e"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -1389,12 +1594,17 @@
 "механізми_дії-fbdab89d3a84"
 ],
 "ризик_резистентності": "3",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "30",
+"koc": "50491",
 "код_agroplace": "48d18c69-b29d-40f2-bb1d-674bc27dfcad"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -1430,12 +1640,17 @@
 "механізми_дії-308be7e376ff"
 ],
 "ризик_резистентності": "3",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "191",
+"koc": "225",
 "код_agroplace": "31e40afb-eb00-4c1f-bb57-da3026d8e61c"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -1458,11 +1673,16 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "130",
+"koc": "2205",
 "код_agroplace": "8fa0caec-7c8b-414a-89ce-d0a696b739a9"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -1496,11 +1716,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "30",
+"koc": "78.95",
 "код_agroplace": "80e3c4ba-fe70-49ac-94ec-04c19874a510"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -1511,12 +1736,17 @@
 "механізми_дії-0e16f26c4339"
 ],
 "ризик_резистентності": "2",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "180",
+"koc": "236610",
 "код_agroplace": "adea20c2-b716-4df9-911a-f89d8a681f89"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -1526,11 +1756,16 @@
 "клас": "chemical",
 "ризик_резистентності": "3",
 "статус_єс": "not_approved",
+"статус_україна": "registered",
+"dt50_днів": "6.4",
+"koc": "4675",
 "код_agroplace": "679a1f52-6678-4b9d-8554-956c9fb734a0"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -1577,12 +1812,17 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "70",
+"koc": "562",
 "код_agroplace": "beef0781-0658-4aa8-84d0-5c0a4dbb4b9f",
 "назва_англ": "flurochloridone"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -1593,12 +1833,17 @@
 "механізми_дії-c9403acb743d"
 ],
 "ризик_резистентності": "3",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "3",
+"koc": "1049",
 "код_agroplace": "381d5e65-9ecf-4cf3-bed1-f22b6160f24e"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -1622,7 +1867,8 @@
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -1633,11 +1879,13 @@
 "механізми_дії-705063c1880f"
 ],
 "статус_єс": "approved",
+"статус_україна": "registered",
 "код_agroplace": "b645ec1d-d429-4e59-93f6-d0fa96ba9975"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv"
 ]
 },
 {
@@ -1671,11 +1919,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "25",
+"koc": "1116",
 "код_agroplace": "cc7719dd-780b-423d-8251-83453402baaf"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -1687,11 +1940,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "34",
+"koc": "355.7",
 "код_agroplace": "727f19b6-af9c-4951-b215-35a7cae20799"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -1702,12 +1960,19 @@
 "механізми_дії-fd1bf724c1ab"
 ],
 "ризик_резистентності": "2",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "7",
+"koc": "302",
+"післядія": "бобові, соняшник, картопля, овочі, ріпак",
+"безпечний_інтервал": "12–18",
 "код_agroplace": "04d91a63-38c6-4503-a2c2-2a933ba96efe"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -1744,12 +2009,17 @@
 "механізми_дії-3612aa48f8b9"
 ],
 "ризик_резистентності": "3",
-"статус_єс": "approved",
+"статус_єс": "pending",
+"статус_україна": "registered",
+"dt50_днів": "70",
+"koc": "4155",
 "код_agroplace": "8419f723-672c-40e6-be77-4eeb2befa768"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -1761,11 +2031,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "6",
+"koc": "2287",
 "код_agroplace": "90bdc674-0048-4a0e-b734-ec215d9dd65a"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -1813,12 +2088,19 @@
 "механізми_дії-705063c1880f"
 ],
 "ризик_резистентності": "2",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "90",
+"koc": "100",
+"післядія": "цукровий буряк, соняшник, ріпак, бобові, овочі",
+"безпечний_інтервал": "12–24",
 "код_agroplace": "54bf99fc-6259-4ab2-a090-539a34dc4aa2"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -1827,12 +2109,19 @@
 "назва_англ": "ethametsulfuron-methyl",
 "клас": "chemical",
 "ризик_резистентності": "3",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "22.6",
+"koc": "220.7",
+"післядія": "цукровий буряк, соняшник, ріпак, бобові, овочі",
+"безпечний_інтервал": "12–24",
 "код_agroplace": "ff984543-6bb5-4a39-8886-1101b3d11f44"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -1844,11 +2133,16 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "7",
+"koc": "241",
 "код_agroplace": "36b2f63f-1ca0-412d-9065-1387c54e62c5"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -1876,7 +2170,8 @@
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -1919,11 +2214,14 @@
 "клас": "chemical",
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
 "код_agroplace": "f0b098ae-9cde-423b-8c33-9dd5d9ad9c40"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -1935,11 +2233,18 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "60",
+"koc": "67",
+"післядія": "цукровий буряк, соняшник, ріпак, бобові, овочі",
+"безпечний_інтервал": "12–24",
 "код_agroplace": "2762a593-4e84-4262-b58f-b3f0c800b2a6"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -1950,11 +2255,13 @@
 "механізми_дії-705063c1880f"
 ],
 "статус_єс": "approved",
+"статус_україна": "registered",
 "код_agroplace": "b02fa30b-d369-4f8b-b051-324e34a4ba49"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv"
 ]
 },
 {
@@ -2016,7 +2323,8 @@
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -2037,11 +2345,15 @@
 "назва_англ": "flusulfamide",
 "клас": "chemical",
 "ризик_резистентності": "3",
+"статус_єс": "not_approved",
+"koc": "3276",
 "код_agroplace": "edb19224-04ed-4283-8339-e0974e19a755"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -2052,12 +2364,17 @@
 "механізми_дії-f718f9a62b4b"
 ],
 "ризик_резистентності": "2",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "24",
+"koc": "4382",
 "код_agroplace": "5ac9b97e-fd9c-4216-b629-15291c6ede5a"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -2069,11 +2386,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "1",
+"koc": "7713",
 "код_agroplace": "0fb7d18b-038d-4c36-8c80-409d9fde39c8"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -2085,11 +2407,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "100",
+"koc": "200",
 "код_agroplace": "362f58b0-f3c6-41c1-98c6-7bede99185da"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -2099,11 +2426,15 @@
 "клас": "chemical",
 "ризик_резистентності": "3",
 "статус_єс": "not_approved",
+"dt50_днів": "169.3",
+"koc": "22929",
 "код_agroplace": "16034644-5006-4b7c-9198-52e94dc2c9d6"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -2114,12 +2445,19 @@
 "механізми_дії-c62b0a67c29c"
 ],
 "ризик_резистентності": "3",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "57",
+"koc": "15800",
+"післядія": "мінімальні обмеження",
+"безпечний_інтервал": "3–4",
 "код_agroplace": "679fff38-b3cd-4f73-988d-b481607169ed"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -2162,12 +2500,14 @@
 "механізми": [
 "механізми_дії-705063c1880f"
 ],
-"статус_єс": "not_approved",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
 "код_agroplace": "52dade2a-0e3e-440f-ab69-45df71c9786f"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv"
 ]
 },
 {
@@ -2179,11 +2519,16 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "12",
+"koc": "4236500",
 "код_agroplace": "f1fda42b-cd23-468f-b746-c19acc088dc2"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -2270,7 +2615,8 @@
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -2280,11 +2626,14 @@
 "клас": "chemical",
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
 "код_agroplace": "89137a58-1916-4add-bac3-ef4a982dbc32"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -2308,11 +2657,16 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "13",
+"koc": "7061",
 "код_agroplace": "41d1dc7e-0735-4f1d-8b72-732a28da9038"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -2348,11 +2702,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "7",
+"koc": "9673.8",
 "код_agroplace": "89458f37-c647-4db3-81b2-932034fe71ac"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -2365,7 +2724,8 @@
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -2389,11 +2749,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "banned_EU",
+"dt50_днів": "4",
+"koc": "4124",
+"післядія": "цукровий буряк, соняшник, бобові, овочі",
+"безпечний_інтервал": "12",
 "код_agroplace": "24caf6a4-a10d-460e-8a7b-385aa247a618"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -2447,11 +2812,17 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "2",
+"післядія": "бобові, соняшник, картопля, овочі, ріпак",
+"безпечний_інтервал": "12–18",
 "код_agroplace": "cb198b3d-ab6e-4c85-8e14-f2e4a1948e0c"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -2461,11 +2832,16 @@
 "клас": "chemical",
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "23.2",
+"koc": "132",
 "код_agroplace": "0cdf2308-da59-4bf7-815a-466fef109553"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -2499,7 +2875,8 @@
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -2561,11 +2938,16 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "3",
+"koc": "475",
 "код_agroplace": "95af92be-8414-4c58-a9be-02493278243d"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -2575,12 +2957,14 @@
 "механізми": [
 "механізми_дії-fd1bf724c1ab"
 ],
-"статус_єс": "not_approved",
+"статус_єс": "banned",
+"статус_україна": "unknown",
 "код_agroplace": "3dd3ee3e-0e15-4732-bcb9-6cd44dac2bff"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv"
 ]
 },
 {
@@ -2592,11 +2976,13 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
 "код_agroplace": "485cfe2f-cd45-4683-a4a5-1ae5caf0e66d"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv"
 ]
 },
 {
@@ -2607,12 +2993,17 @@
 "механізми_дії-52f8ac0329be"
 ],
 "ризик_резистентності": "2",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "170",
+"koc": "2431",
 "код_agroplace": "678095cd-6733-4361-94ec-d3e2f56cf1e8"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -2635,11 +3026,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "11",
+"koc": "848",
 "код_agroplace": "c5ff126b-2b8e-4135-aa43-0b2bfc2f19e0"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -2651,11 +3047,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "3",
+"koc": "0.1",
 "код_agroplace": "567fd1cc-aee3-45dc-bfbe-8aa953545b8c"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -2667,11 +3068,16 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "35",
+"koc": "7566",
 "код_agroplace": "7a72031d-2afb-40ef-b6ef-a524ba0f843c"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -2682,12 +3088,17 @@
 "механізми_дії-308be7e376ff"
 ],
 "ризик_резистентності": "2",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "50",
+"koc": "56.2",
 "код_agroplace": "94298a0f-ce00-46c4-b437-db13e326cdab"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -2726,11 +3137,18 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "18",
+"koc": "14.2",
+"післядія": "цукровий буряк, соняшник, ріпак, бобові, овочі",
+"безпечний_інтервал": "12–24",
 "код_agroplace": "a2e27d9e-2b3c-4453-8a45-26cf372ed1aa"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -2753,11 +3171,18 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "7",
+"koc": "76.8",
+"післядія": "бобові, соняшник, картопля, овочі, ріпак",
+"безпечний_інтервал": "12–18",
 "код_agroplace": "0e2c42ac-18f5-41e7-abb5-79a63663d16a"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -2802,12 +3227,17 @@
 "механізми_дії-637fe783a389"
 ],
 "ризик_резистентності": "3",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "45",
+"koc": "26062",
 "код_agroplace": "7166f0ab-52b7-445a-96ec-c9094b56699a"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -2819,11 +3249,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "28",
+"koc": "13073",
 "код_agroplace": "4f862755-949b-46d4-9270-790d1f42e4c9"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -2835,11 +3270,18 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "25",
+"koc": "86",
+"післядія": "бобові, соняшник, картопля, овочі, ріпак",
+"безпечний_інтервал": "12–18",
 "код_agroplace": "2611e022-5015-467a-b5a9-80f5aaf70a8f"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -2862,11 +3304,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "2",
+"koc": "19.6",
 "код_agroplace": "c49aa129-f36c-43ed-9c7e-1b7bed3d286d"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -2878,11 +3325,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "70",
+"koc": "534",
 "код_agroplace": "eedb5801-5129-43c4-b1ea-797b464798ca"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -2894,11 +3346,18 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "14",
+"koc": "66",
+"післядія": "цукровий буряк, дрібнонасінні овочі",
+"безпечний_інтервал": "10–12",
 "код_agroplace": "98c74db2-7ee4-4e93-b8f6-2d4e23a89635"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -2910,11 +3369,18 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "35",
+"koc": "10",
+"післядія": "бобові, соняшник, картопля, овочі, ріпак",
+"безпечний_інтервал": "12–18",
 "код_agroplace": "02e4a1b9-d193-4a76-9d79-6fbb92456797"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -2927,7 +3393,8 @@
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -2948,11 +3415,16 @@
 "клас": "chemical",
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "14.6",
+"koc": "280",
 "код_agroplace": "017cef13-ed55-4ec2-a6c0-6e496a7ec034"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -2985,11 +3457,13 @@
 "механізми_дії-37a2099f7e31"
 ],
 "статус_єс": "approved",
+"статус_україна": "unknown",
 "код_agroplace": "d0eba2de-cf93-40cd-a0aa-fcac133fa9c6"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv"
 ]
 },
 {
@@ -3013,11 +3487,16 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "30",
+"koc": "98.4",
 "код_agroplace": "062f2f61-0971-49f3-973b-d6e69242bfeb"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -3029,11 +3508,16 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "28",
+"koc": "377000",
 "код_agroplace": "bbc3a269-78c5-48e7-af21-25b741614518"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -3045,11 +3529,18 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "15",
+"koc": "29.3",
+"післядія": "цукровий буряк, соняшник, ріпак, бобові, овочі",
+"безпечний_інтервал": "12–24",
 "код_agroplace": "d80561cb-5b48-489c-98ee-7c8e6b6da992"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -3060,12 +3551,17 @@
 "механізми_дії-5bab78eaa6e7"
 ],
 "ризик_резистентності": "3",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "7",
+"koc": "22836",
 "код_agroplace": "30931531-d050-4716-b032-bf5b258a7628"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -3077,11 +3573,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "35",
+"koc": "3983",
 "код_agroplace": "48ff9678-1a6a-495b-8433-5c5b5ecb5291"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -3105,11 +3606,18 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "7",
+"koc": "10",
+"післядія": "цукровий буряк, соняшник, ріпак, бобові, овочі",
+"безпечний_інтервал": "12–24",
 "код_agroplace": "8ff7142e-6dc0-4adb-a852-3da44a28f819"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -3154,12 +3662,17 @@
 "механізми_дії-7e96279f8adc"
 ],
 "ризик_резистентності": "3",
-"статус_єс": "banned_EU",
+"статус_єс": "banned",
+"статус_україна": "registered",
+"dt50_днів": "7",
+"koc": "600",
 "код_agroplace": "577d56bb-7625-49bd-9cb0-c0c81db036ba"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -3194,11 +3707,18 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "15",
+"koc": "30",
+"післядія": "цукровий буряк, соняшник, ріпак, бобові, овочі",
+"безпечний_інтервал": "12–24",
 "код_agroplace": "0c8b3506-ece8-4ecc-bdaa-c5e0c4965ba5"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -3210,11 +3730,18 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "90",
+"koc": "13",
+"післядія": "бобові, соняшник, картопля, овочі, ріпак",
+"безпечний_інтервал": "12–18",
 "код_agroplace": "79e154fe-f8d6-4ccc-bb55-e4912107e195"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -3238,11 +3765,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "194",
+"koc": "772",
 "код_agroplace": "128d9b03-bc4b-42a6-9152-0bd8939061b4"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -3254,11 +3786,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "176",
+"koc": "3869",
 "код_agroplace": "d3a92775-d80d-4454-aebf-149cae8d64e2"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -3291,12 +3828,14 @@
 "механізми": [
 "механізми_дії-dd578d4a9b54"
 ],
-"статус_єс": "approved",
+"статус_єс": "not_approved",
+"статус_україна": "unknown",
 "код_agroplace": "8c6e6218-b2b8-4763-85e2-38a3973c74fe"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv"
 ]
 },
 {
@@ -3306,12 +3845,14 @@
 "механізми": [
 "механізми_дії-9d38b30b52d4"
 ],
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
 "код_agroplace": "f3b6c141-bac2-42f0-9d8b-4014cf61da08"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv"
 ]
 },
 {
@@ -3335,7 +3876,8 @@
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -3358,7 +3900,8 @@
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -3369,11 +3912,13 @@
 "механізми_дії-914bd6563269"
 ],
 "статус_єс": "approved",
+"статус_україна": "registered",
 "код_agroplace": "fa4cfb3f-092e-4bb9-b2c3-7802e43d4f33"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv"
 ]
 },
 {
@@ -3383,11 +3928,16 @@
 "клас": "chemical",
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "55",
+"koc": "2000",
 "код_agroplace": "e69f5fe2-8f59-4342-ad19-4c079f33e522"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -3398,12 +3948,17 @@
 "механізми_дії-52f8ac0329be"
 ],
 "ризик_резистентності": "2",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "100",
+"koc": "517",
 "код_agroplace": "71f9584f-0c0c-4cfb-a63d-104d85ae6d31"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -3415,11 +3970,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "84",
+"koc": "3697",
 "код_agroplace": "63369944-a16f-4e3a-bd0e-e676624d4201"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -3430,11 +3990,13 @@
 "механізми_дії-52f8ac0329be"
 ],
 "статус_єс": "not_approved",
+"статус_україна": "unknown",
 "код_agroplace": "d340600f-cabe-4372-8add-a7bd6da52a2a"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv"
 ]
 },
 {
@@ -3447,7 +4009,8 @@
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -3469,11 +4032,13 @@
 "механізми_дії-5bab78eaa6e7"
 ],
 "статус_єс": "approved",
+"статус_україна": "registered",
 "код_agroplace": "f8b83445-1f8d-41d0-bd57-cb863be87123"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv"
 ]
 },
 {
@@ -3511,12 +4076,19 @@
 "механізми_дії-157c2b707b90"
 ],
 "ризик_резистентності": "3",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "60",
+"koc": "400",
+"післядія": "цукровий буряк, соняшник, бобові, овочі",
+"безпечний_інтервал": "12",
 "код_agroplace": "021d81c0-5eda-475b-abb5-40f39b31e381"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -3528,11 +4100,16 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "35",
+"koc": "847",
 "код_agroplace": "939ff13c-fc46-4954-a78f-d1cf6b8cdc37"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -3555,11 +4132,17 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "2",
+"післядія": "бобові, соняшник, картопля, овочі, ріпак",
+"безпечний_інтервал": "12–18",
 "код_agroplace": "b6153825-6958-4b49-b030-f2674372c759"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -3571,11 +4154,18 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "13",
+"koc": "35",
+"післядія": "цукровий буряк, соняшник, ріпак, бобові, овочі",
+"безпечний_інтервал": "12–24",
 "код_agroplace": "38f1293e-fd5a-4e9a-8b3b-2cc8766b68ee"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -3588,7 +4178,8 @@
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -3625,12 +4216,14 @@
 "механізми": [
 "механізми_дії-157c2b707b90"
 ],
-"статус_єс": "not_approved",
+"статус_єс": "banned",
+"статус_україна": "banned",
 "код_agroplace": "51b14eb5-93f5-4de6-aca9-5d8c6f178e53"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv"
 ]
 },
 {
@@ -3643,7 +4236,8 @@
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -3667,11 +4261,16 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "1",
+"koc": "1800",
 "код_agroplace": "a0f02b16-3335-4f92-9822-78c8da5d7ba9"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -3731,11 +4330,13 @@
 "механізми_дії-dd578d4a9b54"
 ],
 "статус_єс": "not_approved",
+"статус_україна": "unknown",
 "код_agroplace": "ad43d4d4-533b-4419-8c67-9d405f8b93b2"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv"
 ]
 },
 {
@@ -3758,11 +4359,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "130",
+"koc": "16430",
 "код_agroplace": "1c276e7a-4ee7-4aee-add6-e7f6fe2de163"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -3773,12 +4379,17 @@
 "механізми_дії-637fe783a389"
 ],
 "ризик_резистентності": "3",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "30",
+"koc": "41182",
 "код_agroplace": "331b75f8-03e9-437b-aa15-eb6265a49f3e"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -3861,12 +4472,17 @@
 "механізми_дії-52f8ac0329be"
 ],
 "ризик_резистентності": "2",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "97",
+"koc": "1086",
 "код_agroplace": "d58e951d-e965-4d61-8aa2-b05c316a15ea"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -3887,12 +4503,14 @@
 "механізми": [
 "механізми_дії-705063c1880f"
 ],
-"статус_єс": "banned_EU",
+"статус_єс": "not_approved",
+"статус_україна": "registered",
 "код_agroplace": "4b468b4e-d3d0-4b00-8366-6ef70fd01c8a"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv"
 ]
 },
 {
@@ -3904,11 +4522,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "85",
+"koc": "589",
 "код_agroplace": "61c0d0ad-d1ad-4db1-986c-db23e2a9fdeb"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -3931,11 +4554,18 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "12",
+"koc": "145",
+"післядія": "цукровий буряк, соняшник, ріпак, бобові, овочі",
+"безпечний_інтервал": "12–24",
 "код_agroplace": "6949c317-f69c-4a4e-b14a-11f7cde1cbd8"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -3970,7 +4600,8 @@
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -3982,11 +4613,17 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "20",
+"післядія": "цукровий буряк, соняшник, ріпак, бобові, овочі",
+"безпечний_інтервал": "12–24",
 "код_agroplace": "67561c16-2e7b-495f-a64e-d333d4a23847"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4009,11 +4646,18 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "30",
+"koc": "77.7",
+"післядія": "цукровий буряк, соняшник, бобові, овочі",
+"безпечний_інтервал": "12",
 "код_agroplace": "86390087-5660-4c78-96bc-042eee0a381c"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4050,12 +4694,14 @@
 "механізми_дії-52f8ac0329be"
 ],
 "ризик_резистентності": "2",
-"статус_єс": "not_approved",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
 "код_agroplace": "d0cd6532-b387-4761-aab0-b20b4243670c"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv"
 ]
 },
 {
@@ -4067,11 +4713,16 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "45",
+"koc": "411.3",
 "код_agroplace": "c7a256be-8122-4e1c-b42d-a6c45bb77cd3"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4082,13 +4733,18 @@
 "механізми_дії-637fe783a389"
 ],
 "ризик_резистентності": "2",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "18",
+"koc": "9598",
 "код_agroplace": "5fc34b0c-de66-4205-a66a-f61bae0695e2",
 "назва_англ": "novaluron"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4098,12 +4754,14 @@
 "механізми": [
 "механізми_дії-7cf13012061f"
 ],
-"статус_єс": "pending",
+"статус_єс": "not_approved",
+"статус_україна": "unknown",
 "код_agroplace": "89d92ad0-863a-4f8e-8341-d3e128173491"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv"
 ]
 },
 {
@@ -4138,11 +4796,16 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "3",
+"koc": "44.6",
 "код_agroplace": "1997bb02-f438-4b5d-ae53-744e1e0630c7"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4156,7 +4819,8 @@
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv"
 ]
 },
 {
@@ -4167,12 +4831,19 @@
 "механізми_дії-b6fd37b4f6ac"
 ],
 "ризик_резистентності": "3",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "14",
+"koc": "156",
+"післядія": "дрібнонасінні овочі (за високих доз)",
+"безпечний_інтервал": "4–6",
 "код_agroplace": "b4817387-5a91-4b6f-ad0e-98758cb5768b"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4184,11 +4855,18 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "20",
+"koc": "15",
+"післядія": "цукровий буряк, соняшник, ріпак, бобові, овочі",
+"безпечний_інтервал": "12–24",
 "код_agroplace": "6d1f6c00-2b8f-43b9-9e99-13a2f51e6d72"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4211,11 +4889,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "21",
+"koc": "10240000",
 "код_agroplace": "f6c41ec5-1bda-4390-9050-00b9cbd27da8"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4263,12 +4946,17 @@
 "механізми_дії-9d38b30b52d4"
 ],
 "ризик_резистентності": "2",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "116",
+"koc": "382.5",
 "код_agroplace": "916d4cbf-5666-47c6-9d34-dc2993bd3998"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4280,12 +4968,19 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "20",
+"koc": "54",
+"післядія": "дрібнонасінні овочі (за високих доз)",
+"безпечний_інтервал": "4–6",
 "код_agroplace": "4ec0f1fc-667a-4e0f-9369-681eefc62dc5",
 "назва_англ": "metazachlor"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4341,12 +5036,17 @@
 "механізми_дії-0e16f26c4339"
 ],
 "ризик_резистентності": "3",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "30",
+"koc": "288735",
 "код_agroplace": "6569dde5-f7ab-4473-8fef-fd436de9494c"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4367,11 +5067,16 @@
 "клас": "chemical",
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "13.5",
+"koc": "2540",
 "код_agroplace": "1c467cc2-0bd0-4c1d-bfe0-48bc293227ff"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4383,11 +5088,16 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "35",
+"koc": "7126",
 "код_agroplace": "be86969c-7cd9-4989-a793-dc9734fe1c84"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4399,11 +5109,17 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "20",
+"післядія": "цукровий буряк, соняшник, бобові, овочі",
+"безпечний_інтервал": "12",
 "код_agroplace": "3774f65f-1a1a-4992-b456-9d6408853040"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4414,12 +5130,17 @@
 "механізми_дії-9252474e351a"
 ],
 "ризик_резистентності": "3",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "120",
+"koc": "727",
 "код_agroplace": "3edf49a8-3ad7-4426-a086-d912917714f4"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4432,7 +5153,8 @@
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4454,11 +5176,16 @@
 "механізми_дії-b523e678b3c9"
 ],
 "ризик_резистентності": "2",
+"статус_єс": "approved",
+"dt50_днів": "60",
+"koc": "7175",
 "код_agroplace": "33002e8a-bb5e-4005-af8c-9c39fd52c029"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4520,11 +5247,18 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "25",
+"koc": "30",
+"післядія": "бобові, соняшник, картопля, овочі, ріпак",
+"безпечний_інтервал": "12–18",
 "код_agroplace": "1a3ca022-ceda-4983-95fc-05b5eed26d7e"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4536,11 +5270,16 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "1",
+"koc": "1950",
 "код_agroplace": "c8311334-19fa-49f6-a3c3-2b261a36e6b4"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4552,11 +5291,18 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "not_approved",
+"статус_україна": "registered",
+"dt50_днів": "25",
+"koc": "120",
+"післядія": "дрібнонасінні овочі (за високих доз)",
+"безпечний_інтервал": "4–6",
 "код_agroplace": "d874cf37-d713-46fc-8d34-3eea0f034d09"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4567,11 +5313,13 @@
 "механізми_дії-0e16f26c4339"
 ],
 "статус_єс": "approved",
+"статус_україна": "registered",
 "код_agroplace": "63499330-b7a1-460c-80cf-b32447711d36"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv"
 ]
 },
 {
@@ -4599,7 +5347,8 @@
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4610,12 +5359,17 @@
 "механізми_дії-1dbec851b8ff"
 ],
 "ризик_резистентності": "2",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "70",
+"koc": "419.4",
 "код_agroplace": "60ed3749-7ef4-4667-9ed9-4f4f7b25d505"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4639,11 +5393,16 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "13",
+"koc": "900",
 "код_agroplace": "f0f44711-d070-4944-88d4-b8bc3ebec401"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4685,12 +5444,17 @@
 "механізми_дії-52f8ac0329be"
 ],
 "ризик_резистентності": "2",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "70",
+"koc": "364",
 "код_agroplace": "5490eef5-1716-47e6-ad25-3cb42d64c840"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4715,7 +5479,8 @@
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4737,11 +5502,18 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "15",
+"koc": "100",
+"післядія": "цукровий буряк, соняшник, ріпак, бобові, овочі",
+"безпечний_інтервал": "12–24",
 "код_agroplace": "862feb96-1538-4c7b-bd94-fd3311499198"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4753,11 +5525,18 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "80",
+"koc": "200",
+"післядія": "цукровий буряк, соняшник, бобові, овочі",
+"безпечний_інтервал": "12",
 "код_agroplace": "1a8c432e-2811-4d08-a3c2-967335de4890"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4768,12 +5547,17 @@
 "механізми_дії-33ee3745e117"
 ],
 "ризик_резистентності": "3",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "30",
+"koc": "225",
 "код_agroplace": "5e97a73e-be46-45b6-ab2a-37ac797c5390"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4807,11 +5591,18 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "25",
+"koc": "35",
+"післядія": "цукровий буряк, соняшник, ріпак, бобові, овочі",
+"безпечний_інтервал": "12–24",
 "код_agroplace": "34f6bc4f-4d26-407d-b6ac-aa35f14f56bb"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4849,12 +5640,17 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "3",
+"koc": "304",
 "код_agroplace": "470370e4-4351-445e-9148-0b567054d943",
 "назва_англ": "folpet"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4866,11 +5662,16 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "24",
+"koc": "9455",
 "код_agroplace": "d892c141-b487-49d1-9509-44fffacf84b9"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4882,11 +5683,16 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "3",
+"koc": "1338",
 "код_agroplace": "4028bc5a-ad35-4cd2-bb05-c04e540b367c"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4897,11 +5703,13 @@
 "механізми_дії-0e16f26c4339"
 ],
 "статус_єс": "approved",
+"статус_україна": "registered",
 "код_agroplace": "f059b229-e8fb-47ae-8c1e-75a2fbf6375c"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv"
 ]
 },
 {
@@ -4912,12 +5720,17 @@
 "механізми_дії-1bb20a30e9bc"
 ],
 "ризик_резистентності": "3",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "5",
+"koc": "998",
 "код_agroplace": "c4c8886a-8af9-43bb-8ba4-18cf78eb6b00"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4928,12 +5741,19 @@
 "механізми_дії-705063c1880f"
 ],
 "ризик_резистентності": "3",
-"статус_єс": "banned_EU",
+"статус_єс": "banned",
+"статус_україна": "registered",
+"dt50_днів": "10",
+"koc": "58",
+"післядія": "цукровий буряк, соняшник, ріпак, бобові, овочі",
+"безпечний_інтервал": "12–24",
 "код_agroplace": "82d417a4-d51d-4924-9c97-1982a1f40a34"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4945,7 +5765,8 @@
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4957,11 +5778,18 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "7",
+"koc": "28",
+"післядія": "цукровий буряк, соняшник, ріпак, бобові, овочі",
+"безпечний_інтервал": "12–24",
 "код_agroplace": "dc56ca4e-1fb5-40e8-9cd8-ddbaaa1e2c20"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -4982,12 +5810,17 @@
 "механізми_дії-3c46df6cf90a"
 ],
 "ризик_резистентності": "3",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "100",
+"koc": "2197",
 "код_agroplace": "1bfd729d-97d9-4d5b-8bdc-c4db5bfa991a"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5000,7 +5833,8 @@
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5026,11 +5860,13 @@
 "механізми_дії-52f8ac0329be"
 ],
 "статус_єс": "approved",
+"статус_україна": "registered",
 "код_agroplace": "1c5eab1f-b6ec-437f-be49-6621022475cf"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv"
 ]
 },
 {
@@ -5068,11 +5904,18 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "120",
+"koc": "165",
+"післядія": "цукровий буряк, соняшник, бобові, овочі",
+"безпечний_інтервал": "12",
 "код_agroplace": "a9f2b0ef-0dad-4455-8744-b7ff7f716947"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5084,11 +5927,16 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "banned_EU",
+"статус_україна": "registered",
+"dt50_днів": "7",
+"koc": "224",
 "код_agroplace": "c66bcfcc-93b9-4b85-a5bd-a315ce1043ef"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5100,11 +5948,16 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "15",
+"koc": "3394",
 "код_agroplace": "f0428a3c-14a3-46b6-848a-0d0b011d3a73"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5138,12 +5991,17 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "82",
+"koc": "1781",
 "код_agroplace": "a5649f96-63dc-4203-bae6-8ad8d812ee56",
 "назва_англ": "cyprodinil"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5192,11 +6050,18 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "20",
+"koc": "39",
+"післядія": "бобові, соняшник, картопля, овочі, ріпак",
+"безпечний_інтервал": "12–18",
 "код_agroplace": "63d2e325-2175-43ac-8a69-39eacf35950e"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5231,12 +6096,17 @@
 "механізми_дії-ab11a99739d7"
 ],
 "ризик_резистентності": "2",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "4",
+"koc": "28.3",
 "код_agroplace": "458dde59-e01d-457a-83f4-734bbae6b2e9"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5248,12 +6118,19 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "60",
+"koc": "118",
+"післядія": "цукровий буряк, соняшник, бобові, овочі",
+"безпечний_інтервал": "12",
 "код_agroplace": "81e13cf2-7cd8-4d84-8d62-76725e851a88",
 "назва_англ": "ethofumesate"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5300,11 +6177,16 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "25",
+"koc": "66503",
 "код_agroplace": "909c6223-6935-47d1-a348-7b8028ff554e"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5317,7 +6199,8 @@
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5339,12 +6222,17 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "banned_EU",
+"dt50_днів": "30",
+"koc": "38",
+"післядія": "цукровий буряк, соняшник, бобові, овочі",
+"безпечний_інтервал": "12",
 "код_agroplace": "e484bf95-cd11-48c5-b8ee-7e201353b1db",
 "назва_англ": "metribuzin"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5357,7 +6245,8 @@
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5379,11 +6268,13 @@
 "механізми_дії-5b4f154772da"
 ],
 "статус_єс": "approved",
+"статус_україна": "unknown",
 "код_agroplace": "02c2ea73-1599-4b8e-a657-e101d0f9c7af"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv"
 ]
 },
 {
@@ -5395,11 +6286,16 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "21",
+"koc": "6631",
 "код_agroplace": "2f126f86-40bc-4711-8d3b-c318acc075ca"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5409,11 +6305,16 @@
 "клас": "chemical",
 "ризик_резистентності": "3",
 "статус_єс": "not_approved",
+"статус_україна": "registered",
+"dt50_днів": "157",
+"koc": "9155",
 "код_agroplace": "8e78fda7-5948-4658-b8a3-c4a52fb156e4"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5423,11 +6324,14 @@
 "клас": "chemical",
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
 "код_agroplace": "f29d5f60-dbb9-4623-be04-995485fd347e"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5486,12 +6390,17 @@
 "механізми_дії-52f8ac0329be"
 ],
 "ризик_резистентності": "2",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "78",
+"koc": "205",
 "код_agroplace": "61baf529-4a79-42d7-a1d7-558500d05cdf"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5529,11 +6438,18 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "15",
+"koc": "50",
+"післядія": "бобові, соняшник, картопля, овочі, ріпак",
+"безпечний_інтервал": "12–18",
 "код_agroplace": "e456b6e0-2770-496e-b246-9c0cf6ad1d53"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5567,12 +6483,19 @@
 "механізми_дії-705063c1880f"
 ],
 "ризик_резистентності": "3",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "60",
+"koc": "48",
+"післядія": "цукровий буряк, соняшник, ріпак, бобові, овочі",
+"безпечний_інтервал": "12–24",
 "код_agroplace": "ed1f6a33-ac99-4498-af72-a35652a20368"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5582,12 +6505,14 @@
 "механізми": [
 "механізми_дії-52f8ac0329be"
 ],
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
 "код_agroplace": "563cea1a-8dc0-4eed-8aee-ad49e07ddaef"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv"
 ]
 },
 {
@@ -5600,7 +6525,8 @@
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5612,11 +6538,18 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "12",
+"koc": "30",
+"післядія": "бобові, соняшник, картопля, овочі, ріпак",
+"безпечний_інтервал": "12–18",
 "код_agroplace": "b59b8f7a-b756-418d-a4c1-930016e1e002"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5654,11 +6587,16 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "123",
+"koc": "728",
 "код_agroplace": "66b1e67d-abd3-4984-a0ef-48ff1289a102"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5671,7 +6609,8 @@
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5684,7 +6623,8 @@
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5696,12 +6636,17 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "200",
+"koc": "890",
 "код_agroplace": "4e347397-1df1-4cca-8774-b7903a8de8c7",
 "назва_англ": "tetraconazole"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5712,12 +6657,17 @@
 "механізми_дії-0e16f26c4339"
 ],
 "ризик_резистентності": "2",
-"статус_єс": "approved",
+"статус_єс": "not_approved",
+"статус_україна": "registered",
+"dt50_днів": "30",
+"koc": "307558",
 "код_agroplace": "a95145ae-49e9-406b-9866-52ff3677190d"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5752,11 +6702,18 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "25",
+"koc": "1424",
+"післядія": "немає обмежень",
+"безпечний_інтервал": "0",
 "код_agroplace": "16a7b1f8-2b5e-45a4-b0de-27f18470d64b"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5768,11 +6725,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "32",
+"koc": "321.1",
 "код_agroplace": "dd4f79fe-fb23-462b-86f5-91f0b53d07a4"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5793,11 +6755,16 @@
 "клас": "chemical",
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "18",
+"koc": "71790",
 "код_agroplace": "04b726d2-c033-42c2-8a8a-466a667969d5"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5807,11 +6774,18 @@
 "клас": "chemical",
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "13",
+"koc": "33.22",
+"післядія": "цукровий буряк, соняшник, ріпак, бобові, овочі",
+"безпечний_інтервал": "12–24",
 "код_agroplace": "a45c9449-d567-42ab-9eed-5265e54bb9c5"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5822,12 +6796,17 @@
 "механізми_дії-dd578d4a9b54"
 ],
 "ризик_резистентності": "2",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "10",
+"koc": "113",
 "код_agroplace": "6dc29261-12b4-46fb-b063-94e546772ff1"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5854,11 +6833,15 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "20",
 "код_agroplace": "09dc023f-0b96-4fd7-90c8-4981bbeca869"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5870,11 +6853,18 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "14",
+"koc": "2",
+"післядія": "бобові, соняшник, картопля, овочі, ріпак",
+"безпечний_інтервал": "12–18",
 "код_agroplace": "5e89138e-b187-4e04-ba88-4c177889d088"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5907,12 +6897,17 @@
 "механізми_дії-48aefe746d8c"
 ],
 "ризик_резистентності": "2",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "6",
+"koc": "1816",
 "код_agroplace": "6e17001d-e027-40d7-a6b1-defdc24f44ae"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5947,12 +6942,17 @@
 "механізми_дії-1dbec851b8ff"
 ],
 "ризик_резистентності": "2",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "9",
+"koc": "3847",
 "код_agroplace": "249e8672-69a3-4260-9ac8-2051136c02ed"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -5972,12 +6972,15 @@
 "назва_англ": "Bradyrhizobium japonicum",
 "клас": "inoculant",
 "ризик_резистентності": "2",
+"статус_україна": "registered",
 "код_agroplace": "895e1923-e95c-4ddf-8860-a2a4ed73bc1e",
 "штам": "532 C"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -6010,11 +7013,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "70",
+"koc": "3522",
 "код_agroplace": "c7e58a26-8a9f-412b-9daf-4659cc96d19f"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -6024,11 +7032,16 @@
 "клас": "chemical",
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "11",
+"koc": "107.8",
 "код_agroplace": "05423fa3-5184-4190-a1b7-31e688ca9664"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -6041,7 +7054,8 @@
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -6053,11 +7067,18 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "40",
+"koc": "5",
+"післядія": "бобові, соняшник, картопля, овочі, ріпак",
+"безпечний_інтервал": "12–18",
 "код_agroplace": "a216fbcf-70de-41ce-8b94-139ba7c5bec4"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -6070,11 +7091,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"dt50_днів": "3",
+"koc": "1775",
+"післядія": "цукровий буряк, соняшник, бобові, овочі",
+"безпечний_інтервал": "12",
 "код_agroplace": "704fa7b3-6b37-4780-8b77-2b7d822a2450"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -6084,12 +7110,14 @@
 "механізми": [
 "механізми_дії-0e16f26c4339"
 ],
-"статус_єс": "not_approved",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
 "код_agroplace": "65a6af22-206b-47a0-8cfc-c1e7c5d95d27"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv"
 ]
 },
 {
@@ -6101,11 +7129,16 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "5",
+"koc": "1778",
 "код_agroplace": "3ba6a720-6cd9-47d8-a46d-d9dac7c64de6"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -6129,11 +7162,16 @@
 ],
 "ризик_резистентності": "3",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "3",
+"koc": "200",
 "код_agroplace": "1446332f-6625-4c36-8cc2-2b91a65f2aee"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -6146,11 +7184,14 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"dt50_днів": "30",
+"koc": "283707",
 "код_agroplace": "c8609e1a-c892-48a0-8296-e9695de3b5cd"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -6161,12 +7202,19 @@
 "механізми_дії-705063c1880f"
 ],
 "ризик_резистентності": "3",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "7",
+"koc": "30",
+"післядія": "цукровий буряк, соняшник, ріпак, бобові, овочі",
+"безпечний_інтервал": "12–24",
 "код_agroplace": "5db4db05-6756-445b-a914-dc2f80160934"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -6188,12 +7236,19 @@
 "механізми_дії-705063c1880f"
 ],
 "ризик_резистентності": "2",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "14",
+"koc": "28",
+"післядія": "цукровий буряк, соняшник, ріпак, бобові, овочі",
+"безпечний_інтервал": "12–24",
 "код_agroplace": "3e087e74-8d47-461c-ae46-5c1517b3cedf"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -6247,12 +7302,19 @@
 "механізми_дії-b6fd37b4f6ac"
 ],
 "ризик_резистентності": "3",
-"статус_єс": "banned_EU",
+"статус_єс": "banned_withdrawn",
+"статус_україна": "registered",
+"dt50_днів": "20",
+"koc": "291",
+"післядія": "дрібнонасінні овочі (за високих доз)",
+"безпечний_інтервал": "4–6",
 "код_agroplace": "359542d3-789a-48ac-a97f-2913425f0230"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 },
 {
@@ -6322,11 +7384,16 @@
 ],
 "ризик_резистентності": "2",
 "статус_єс": "approved",
+"статус_україна": "registered",
+"dt50_днів": "25",
+"koc": "14567",
 "код_agroplace": "5edcd617-692e-42dd-968e-8c0487994cba"
 },
 "джерела": [
 "agroplace:atom_kb/00_raw_snapshot/active_ingredient_passport.csv",
-"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv"
+"agroplace:atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"ff:довідники_ротації/післядія_ЗЗР.json"
 ]
 }
 ]

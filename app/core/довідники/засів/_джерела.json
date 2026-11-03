@@ -12,6 +12,12 @@
 "посилання": "https://github.com/Dragonfly-erp/agroplace-weather/blob/main/data/atom_kb/00_raw_snapshot/active_ingredients_moa.csv",
 "тип": "каталог"
 },
+"agroplace:atom_kb/00_raw_snapshot/ingredient_regulatory.csv": {
+"автор": "AgroPlace (Власник)",
+"назва": "Реєстр ЗЗР власника: статус у ЄС і в Україні",
+"посилання": "https://github.com/Dragonfly-erp/agroplace-weather/blob/main/data/atom_kb/00_raw_snapshot/ingredient_regulatory.csv",
+"тип": "каталог"
+},
 "agroplace:atom_kb/01_atom_entities.csv": {
 "автор": "AgroPlace (Власник)",
 "назва": "Бібліотека атомів AgroPlace · речовини",
@@ -3249,6 +3255,11 @@
 "ff:довідник_цін": {
 "назва": "Довідник цін FieldFactor",
 "тип": "ціни консультанта"
+},
+"ff:довідники_ротації/післядія_ЗЗР.json": {
+"назва": "Довідник післядії ЗЗР (AgroPlace, 2026-08-22)",
+"посилання": "https://github.com/Dragonfly-erp/agroplace-weather",
+"тип": "каталог"
 },
 "ff:одиниці": {
 "назва": "Стандартні перерахунки одиниць (молярні маси, визначення)",

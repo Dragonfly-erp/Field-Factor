@@ -251,12 +251,16 @@ def речовини(з, дані):
     дж = з.файл("atom_kb/00_raw_snapshot/active_ingredients_moa.csv")
     дж_п = з.файл("atom_kb/00_raw_snapshot/active_ingredient_passport.csv")
     паспорт = {_норм(р["ingredient_name_ua"]): р for р in _csv(дані, "atom_kb/00_raw_snapshot/active_ingredient_passport.csv")}
+    дж_рег = з.файл("atom_kb/00_raw_snapshot/ingredient_regulatory.csv", "Реєстр ЗЗР власника: статус у ЄС і в Україні")
+    регуляторне = {}
+    for р in _csv(дані, "atom_kb/00_raw_snapshot/ingredient_regulatory.csv"):
+        регуляторне.setdefault(_норм(р["name_ua"]), р)
     післядія = {}
     шлях_п = os.path.join(КОРІНЬ_FF, "довідники_ротації", "післядія_ЗЗР.json")
     if os.path.isfile(шлях_п):
         with open(шлях_п, encoding="utf-8") as ф:
             сирі = json.load(ф)
-        for р in (сирі.get("записи") if isinstance(сирі, dict) else сирі) or []:
+        for р in ((сирі.get("rows") or сирі.get("записи")) if isinstance(сирі, dict) else сирі) or []:
             if isinstance(р, dict):
                 ім = р.get("діюча_речовина") or р.get("назва") or р.get("name_ua")
                 if ім:
@@ -275,17 +279,18 @@ def речовини(з, дані):
                 if к:
                     к = re.sub(r"\.0$", "", к)
                     механізми.append(з.додати("механізми_дії", dict(класифікація=клас, код=к), [дж]))
-        п, пс = паспорт.get(_норм(ім), {}), післядія.get(_норм(ім), {})
+        п, пс, рг = паспорт.get(_норм(ім), {}), післядія.get(_норм(ім), {}), регуляторне.get(_норм(ім), {})
         ід[_норм(ім)] = з.додати("діючі_речовини", dict(
             назва=ім, назва_англ=_з(р.get("name_en")), cas=_з(р.get("cas_number")),
             клас=_з(п.get("action_type")) or _з(р.get("ingredient_class")), механізми=sorted(set(механізми)) or None,
-            ризик_резистентності=_з(п.get("resistance_risk")), статус_єс=_з(р.get("eu_status")) or _з(п.get("eu_status")),
-            статус_україна=_з(п.get("ua_status")), штам=_з(р.get("organism_strain")),
-            dt50_днів=_з(str(пс.get("dt50") or пс.get("dt50_днів") or "")),
+            ризик_резистентності=_з(п.get("resistance_risk")),
+            статус_єс=_з(рг.get("eu_status")) or _з(р.get("eu_status")) or _з(п.get("eu_status")),
+            статус_україна=_з(рг.get("ua_status")) or _з(п.get("ua_status")), штам=_з(р.get("organism_strain")),
+            dt50_днів=_з(str(пс.get("dt50_days") or пс.get("dt50") or пс.get("dt50_днів") or "")),
             koc=_з(str(пс.get("koc") or "")),
             післядія=_з(str(пс.get("обмежені_культури") or пс.get("restricted_next_crops") or "")),
-            безпечний_інтервал=_з(str(пс.get("безпечний_інтервал") or пс.get("safe_interval") or "")),
-            код_agroplace=_з(р.get("id"))), [дж, дж_п if п else None, дж_пр if пс else None])
+            безпечний_інтервал=_з(str(пс.get("safe_interval_months") or пс.get("безпечний_інтервал") or пс.get("safe_interval") or "")),
+            код_agroplace=_з(р.get("id"))), [дж, дж_п if п else None, дж_пр if пс else None, дж_рег if рг else None])
         uuid[р.get("id")] = ід[_норм(ім)]
     # Бібліотека атомів AgroPlace: речовини, яких немає в переліку вище (ефіри, солі,
     # штами), заводяться окремими записами; синоніми назв ведуть на той самий запис.
