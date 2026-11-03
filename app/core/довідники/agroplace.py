@@ -398,10 +398,13 @@ def шкідливі(з, дані):
     шлях_р = "proposals/weed_herbicide_resistance_2026-07-23.csv"
     if os.path.isfile(os.path.join(дані, шлях_р)):
         for р in _csv(дані, шлях_р):
-            ключ = _норм(р.get("weed_latin") or р.get("name_latin") or р.get("weed") or "")
+            # Колонки файла: latin, resistant_hrac, regions, first_case_year (ДП-21: раніше читались чужі назви).
+            ключ = _норм(р.get("latin") or р.get("weed_latin") or р.get("name_latin") or "")
             if ключ:
-                резистентність.setdefault(ключ, []).append(" ".join(x for x in (_з(р.get("herbicide_group") or р.get("moa")),
-                                                                                _з(р.get("region") or р.get("country"))) if x))
+                резистентність.setdefault(ключ, []).append(" · ".join(x for x in (
+                    "HRAC " + _з(р.get("resistant_hrac")) if _з(р.get("resistant_hrac")) else None,
+                    _з(р.get("regions")), "з %s" % _з(р.get("first_case_year")) if _з(р.get("first_case_year")) else None,
+                    _з(р.get("source_url"))) if x))
     ід = {}
     for р in _csv(дані, відн):
         ім = _з(р["name_ua"])

@@ -1,0 +1,860 @@
+{
+ "_про": "Вибіркова перевірка таблиці ефективності без джерел (засів AgroPlace, 800 рядків), 03.11.2026: 30 рядків — за західними джерелами (AHDB, CPN, етикетки, університети), 19 — звіркою з таблицями ефективності 28.10. Застосовується модулем перевірка_ефективності.py. Висновок вибірки: близько половини рядків завищено на 1+ зірку, занижених майже немає.",
+ "дата": "2026-11-03",
+ "рядки": [
+  {
+   "речовина": "хлорпірифос",
+   "обєкт": "Кукурудзяний метелик",
+   "ефективність_у_таблиці": "4 з 5",
+   "вердикт": "підтверджено",
+   "оцінка_за_джерелом_0_10": 7,
+   "джерела": [
+    {
+     "назва": "J. Econ. Entomol. 83(3):1049 — chlorpyrifos and fenvalerate vs Ostrinia nubilalis (chemigation)",
+     "посилання": "https://academic.oup.com/jee/article/83/3/1049/868901"
+    },
+    {
+     "назва": "J. Pest Sci. (2009) 82:311–319 — OP and pyrethroids vs European corn borer: moderate to good",
+     "посилання": "https://wiki.pestinfo.org/wiki/Journal_of_Pest_Science_(2009)_82,_311-319"
+    }
+   ],
+   "чому": "Хлорпірифос дає добрий контроль кукурудзяного метелика при влучанні в строк (до входу личинок у стебло); твердження про кращу проникність, ніж у піретроїдів, джерела не підтверджують. У ЄС не схвалений з 2020 р."
+  },
+  {
+   "речовина": "дифлуфенікан",
+   "обєкт": "Метлиця звичайна",
+   "ефективність_у_таблиці": "4 з 5",
+   "вердикт": "підтверджено",
+   "оцінка_за_джерелом_0_10": 8,
+   "джерела": [
+    {
+     "назва": "Julius-Kühn-Archiv (2012) — herbicide efficacy vs Apera spica-venti, trials 2001–2011",
+     "посилання": "https://doaj.org/article/e69f5922a5d446a6a688f388be239af2"
+    },
+    {
+     "назва": "Bayer UK Agronomy ID — Loose silky-bent",
+     "посилання": "https://cropscience.bayer.co.uk/agronomy-id/grass-weeds/loose-silky-bent"
+    }
+   ],
+   "чому": "Дифлуфенікан (особливо з флуфенацетом) високоефективний проти метлиці в досходовому/ранньому внесенні. Пропізамід у зернових не застосовують — примітка неточна."
+  },
+  {
+   "речовина": "флутріафол",
+   "обєкт": "Борошниста роса зернових",
+   "ефективність_у_таблиці": "4 з 5",
+   "вердикт": "завищено",
+   "оцінка_за_джерелом_0_10": 6,
+   "джерела": [
+    {
+     "назва": "Kansas State Univ. / NCERA-184 — Foliar Fungicide Efficacy Ratings for Wheat 2026 (EP130)",
+     "посилання": "https://bookstore.ksre.ksu.edu/download/foliar-fungicide-efficacy-ratings-for-wheat-disease-management-2026_EP130"
+    },
+    {
+     "назва": "NCERA-184 / Crop Protection Network — Fungicide Efficacy for Control of Wheat Diseases (03/2025)",
+     "посилання": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/media/file/2025-Fungicide-Efficacy-Wheat-Diseases.pdf"
+    }
+   ],
+   "чому": "NCERA-184: флутріафол (Topguard SC) проти борошнистої роси = G (3-й щабель з 5: P/F/G/VG/E). Різниця на одну зірку."
+  },
+  {
+   "речовина": "флуроксипір",
+   "обєкт": "Осот польовий",
+   "ефективність_у_таблиці": "4 з 5",
+   "вердикт": "завищено",
+   "оцінка_за_джерелом_0_10": 4,
+   "джерела": [
+    {
+     "назва": "Corteva US — Starane Ultra (fluroxypyr) target weeds",
+     "посилання": "https://corteva.us/products-and-solutions/crop-protection/starane-ultra.html"
+    },
+    {
+     "назва": "PNW Weed Management Handbook — Bedstraw and Canada thistle management",
+     "посилання": "https://pnwhandbooks.org/weed/agronomic/grass-seed/bedstraw-canada-thistle-management"
+    },
+    {
+     "назва": "NDSU North Central REC — Canada thistle (and perennial sowthistle) control with Varro tank mixes in wheat",
+     "посилання": "https://www.ag.ndsu.edu/northcentralrec/archive/weed-science-research/2017/canada-thistle-control-with-varro-tank-mixes-in-wheat"
+    }
+   ],
+   "чому": "Флуроксипір — препарат проти підмаренника, кохії, березки; осотів у цільовому списку немає. Багаторічні осоти контролює клопіралід; флуроксипір у сумішах лише частково пригнічує осот."
+  },
+  {
+   "речовина": "йодосульфурон-метил",
+   "обєкт": "Фіалка польова",
+   "ефективність_у_таблиці": "5 з 5",
+   "вердикт": "завищено",
+   "оцінка_за_джерелом_0_10": 5,
+   "джерела": [
+    {
+     "назва": "Adamczewski et al. 2001, J. Plant Prot. Res. 41(2) — iodosulfuron+amidosulfuron in cereals",
+     "посилання": "https://www.journals.pan.pl//Content/131136/PDF/4_PLANT_41_2_2001_Adamczewski_Evaluation.pdf"
+    },
+    {
+     "назва": "AHDB — Distribution and biology of field pansy in the UK",
+     "посилання": "https://ahdb.org.uk/knowledge-library/distribution-and-biology-of-field-pansy-in-the-uk"
+    },
+    {
+     "назва": "Weed Technology — Effect of herbicides on field violet (Viola arvensis) in direct-seeded spring wheat",
+     "посилання": "https://www.cambridge.org/core/journals/weed-technology/article/abs/effect-of-herbicides-on-field-violet-viola-arvensis-in-directseeded-spring-wheat/C9A8754704ACCDAF7FA5EED9BBF4E721"
+    }
+   ],
+   "чому": "Фіалка польова — відомий слабкий об'єкт для сульфонілсечовин: у польових дослідах із йодосульфуроном вона не ввійшла до видів, які надійно знищувались. 5 з 5 завищено."
+  },
+  {
+   "речовина": "флуксапіроксад",
+   "обєкт": "Бура іржа пшениці",
+   "ефективність_у_таблиці": "4 з 5",
+   "вердикт": "підтверджено",
+   "оцінка_за_джерелом_0_10": 8,
+   "джерела": [
+    {
+     "назва": "AHDB — Fungicide activity ratings, wheat (1–5)",
+     "посилання": "https://ahdb.org.uk/fungicide-activity-wheat"
+    },
+    {
+     "назва": "AHDB — Fungicide performance in wheat, barley and OSR 2015–18",
+     "посилання": "https://ahdb.org.uk/fungicide-performance-in-wheat-barley-and-oilseed-rape-2015-18"
+    }
+   ],
+   "чому": "AHDB: флуксапіроксад проти бурої іржі пшениці = 4 з 5; Imtrex дає ефективний контроль бурої іржі."
+  },
+  {
+   "речовина": "біфентрин",
+   "обєкт": "Попелиця злакова",
+   "ефективність_у_таблиці": "4 з 5",
+   "вердикт": "підтверджено",
+   "оцінка_за_джерелом_0_10": 7,
+   "джерела": [
+    {
+     "назва": "AHDB — Alternative insecticides to control pyrethroid-resistant grain aphids",
+     "посилання": "https://ahdb.org.uk/alternative-insecticides-to-control-grain-aphids-sitobion-avenae-that-are-resistant-to-pyrethroids"
+    },
+    {
+     "назва": "Rothamsted / Pest Manag. Sci. 2014 — L1014F kdr in Sitobion avenae",
+     "посилання": "https://repository.rothamsted.ac.uk/item/8qy26/a-mutation-l1014f-in-the-voltage-gated-sodium-channel-of-the-grain-aphid-sitobion-avenae-is-associated-with-resistance-to-pyrethroid-insecticides"
+    },
+    {
+     "назва": "AHDB — Grain aphid populations and frequency of pyrethroid resistance",
+     "посилання": "https://ahdb.org.uk/analysis-of-grain-aphid-sitobion-avenae-populations-genetic-composition-and-the-frequency-of-pyrethroid-resistance"
+    }
+   ],
+   "чому": "Піретроїди добре контролюють чутливу злакову попелицю; kdr (L1014F, гетерозигота) у 35–50 % S. avenae у Британії знижує дію. Примітка про ризик kdr правильна."
+  },
+  {
+   "речовина": "фенпропідин",
+   "обєкт": "Іржа зернових",
+   "ефективність_у_таблиці": "4 з 5",
+   "вердикт": "завищено",
+   "оцінка_за_джерелом_0_10": 4,
+   "джерела": [
+    {
+     "назва": "Agriland — 'Mildew control: Tern makes a return' (AHDB 2019 ratings for fenpropidin)",
+     "посилання": "https://www.agriland.co.uk/farming-news/mildew-control-tern-makes-a-return/"
+    },
+    {
+     "назва": "AERU PPDB — Fenpropidin (efficacy: wheat/barley rust = Low)",
+     "посилання": "https://sitem.herts.ac.uk/aeru/ppdb/en/Reports/307.htm"
+    }
+   ],
+   "чому": "Фенпропідин — переважно мілдьюцид: AHDB (2019) жовта іржа 2 з 5, роса 3 з 5; PPDB: дія на іржу пшениці й ячменю низька."
+  },
+  {
+   "речовина": "трифлоксистробін",
+   "обєкт": "Борошниста роса зернових",
+   "ефективність_у_таблиці": "4 з 5",
+   "вердикт": "завищено",
+   "оцінка_за_джерелом_0_10": 3,
+   "джерела": [
+    {
+     "назва": "AHDB — Fungicide activity ratings, wheat (1–5)",
+     "посилання": "https://ahdb.org.uk/fungicide-activity-wheat"
+    },
+    {
+     "назва": "AHDB — Foliar fungicide activity for barley (1–5, reviewed Apr 2026)",
+     "посилання": "https://ahdb.org.uk/knowledge-library/foliar-fungicide-activity-and-seed-treatment-options-for-barley"
+    },
+    {
+     "назва": "FRAC — QoI working group (QoI resistance in Blumeria graminis)",
+     "посилання": "https://www.frac.info/"
+    }
+   ],
+   "чому": "AHDB: трифлоксистробін проти борошнистої роси — «-» (даних замало); стійкість Blumeria graminis до QoI у Європі поширена, стробілурини проти роси не розраховують."
+  },
+  {
+   "речовина": "триасульфурон",
+   "обєкт": "Однорічні дводольні бур'яни (загальний спектр)",
+   "ефективність_у_таблиці": "4 з 5",
+   "вердикт": "підтверджено",
+   "оцінка_за_джерелом_0_10": 7,
+   "джерела": [
+    {
+     "назва": "BCPC Weeds Conference 1989, Session 3C/3D — triasulfuron in cereals",
+     "посилання": "https://bcpc.org/wp-content/uploads/2022/05/BCPC-Conference-Weeds-1989-Session-3C-and-3D.pdf"
+    },
+    {
+     "назва": "AERU IUPAC/PPDB — Triasulfuron",
+     "посилання": "https://aeru.herts.ac.uk/aeru/iupac/Reports/674.htm"
+    }
+   ],
+   "чому": "Триасульфурон контролює широке коло однорічних дводольних у зернових; слабкі місця — підмаренник і вероніки, тому для повного спектра потрібні суміші."
+  },
+  {
+   "речовина": "фосетил алюмінію",
+   "обєкт": "Кореневі гнилі оомікетного походження",
+   "ефективність_у_таблиці": "4 з 5",
+   "вердикт": "підтверджено",
+   "оцінка_за_джерелом_0_10": 7,
+   "джерела": [
+    {
+     "назва": "UC IPM — Citrus Phytophthora root rot (fosetyl-Al, mefenoxam)",
+     "посилання": "https://ipm.ucanr.edu/agriculture/citrus/phytophthora-root-rot/"
+    },
+    {
+     "назва": "UC IPM — Lettuce downy mildew (treatment table)",
+     "посилання": "https://ipm.ucanr.edu/agriculture/lettuce/downy-mildew/"
+    }
+   ],
+   "чому": "Фосетил-Al (Aliette) рекомендований UC IPM проти фітофторозних кореневих гнилей; проти Pythium слабший. 4 з 5 — у межах."
+  },
+  {
+   "речовина": "імідаклоприд",
+   "обєкт": "Злаковий трипс",
+   "ефективність_у_таблиці": "4 з 5",
+   "вердикт": "завищено",
+   "оцінка_за_джерелом_0_10": 4,
+   "джерела": [
+    {
+     "назва": "PubMed 28401732 — neonicotinoid resistance status and Frankliniella fusca response",
+     "посилання": "https://pubmed.ncbi.nlm.nih.gov/28401732/"
+    },
+    {
+     "назва": "ESA 2015 — Impacts of neonicotinoid resistance on tobacco thrips in the Mid-South",
+     "посилання": "https://esa.confex.com/esa/2015/webprogram/Paper101792.html"
+    }
+   ],
+   "чому": "Імідаклоприд — слабкий-середній інсектицид проти трипсів (і стійкість у Frankliniella); на злакові трипси реєстрацій і рейтингів немає."
+  },
+  {
+   "речовина": "есфенвалерат",
+   "обєкт": "Луговий метелик",
+   "ефективність_у_таблиці": "5 з 5",
+   "вердикт": "не знайдено",
+   "оцінка_за_джерелом_0_10": null,
+   "джерела": [
+    {
+     "назва": "UC IPM — Sugarbeet: webworms (treatment table)",
+     "посилання": "https://ipm.ucanr.edu/agriculture/sugarbeet/webworms"
+    }
+   ],
+   "чому": "Незалежного західного рейтингу есфенвалерату проти лугового метелика не знайдено; UC IPM для вебворму на буряку піретроїдів не наводить."
+  },
+  {
+   "речовина": "пікоксистробін",
+   "обєкт": "Ринхоспоріоз ячменю",
+   "ефективність_у_таблиці": "3 з 5",
+   "вердикт": "завищено",
+   "оцінка_за_джерелом_0_10": 4,
+   "джерела": [
+    {
+     "назва": "AHDB — Foliar fungicide activity for barley (1–5, reviewed Apr 2026)",
+     "посилання": "https://ahdb.org.uk/knowledge-library/foliar-fungicide-activity-and-seed-treatment-options-for-barley"
+    },
+    {
+     "назва": "AHDB — Fungicide programmes for effective control of Rhynchosporium on winter barley",
+     "посилання": "https://ahdb.org.uk/fungicide-programmes-for-effective-control-of-rhynchosporium-on-winter-barley"
+    }
+   ],
+   "чому": "AHDB для ячменю: стробілурини проти ринхоспоріозу 1–2 з 5 (азоксі 1, піракло 2, трифлокс [2]); пікоксистробін окремо не оцінено. Різниця на одну зірку."
+  },
+  {
+   "речовина": "бета-цифлутрін",
+   "обєкт": "Попелиця злакова",
+   "ефективність_у_таблиці": "4 з 5",
+   "вердикт": "підтверджено",
+   "оцінка_за_джерелом_0_10": 7,
+   "джерела": [
+    {
+     "назва": "AHDB — Alternative insecticides to control pyrethroid-resistant grain aphids",
+     "посилання": "https://ahdb.org.uk/alternative-insecticides-to-control-grain-aphids-sitobion-avenae-that-are-resistant-to-pyrethroids"
+    },
+    {
+     "назва": "Rothamsted / Pest Manag. Sci. 2014 — L1014F kdr in Sitobion avenae",
+     "посилання": "https://repository.rothamsted.ac.uk/item/8qy26/a-mutation-l1014f-in-the-voltage-gated-sodium-channel-of-the-grain-aphid-sitobion-avenae-is-associated-with-resistance-to-pyrethroid-insecticides"
+    }
+   ],
+   "чому": "Піретроїди проти попелиці — так, з поправкою на kdr. Але «трансламінарна дія» — помилка: піретроїди діють контактно."
+  },
+  {
+   "речовина": "піметрозин",
+   "обєкт": "Злаковий трипс",
+   "ефективність_у_таблиці": "2 з 5",
+   "вердикт": "об'єкт не цільовий",
+   "оцінка_за_джерелом_0_10": 1,
+   "джерела": [
+    {
+     "назва": "EPPO 2017 IPM meeting, Slater — pymetrozine spectrum (sucking Hemiptera)",
+     "посилання": "https://www.eppo.int/media/uploaded_images/MEETINGS/Meetings_2017/ipm/21-Slater.pdf"
+    },
+    {
+     "назва": "AERU PPDB — Pymetrozine",
+     "посилання": "https://sitem.herts.ac.uk/aeru/ppdb/en/Reports/562.htm"
+    }
+   ],
+   "чому": "Піметрозин (9B) діє на сисних Hemiptera (попелиці, білокрилки, цикадки); трипси поза спектром. Оцінку 2 з 5 слід замінити на «не діє / не застосовується»."
+  },
+  {
+   "речовина": "флуазифоп-П-бутил",
+   "обєкт": "Вівсюг звичайний",
+   "ефективність_у_таблиці": "5 з 5",
+   "вердикт": "підтверджено",
+   "оцінка_за_джерелом_0_10": 9,
+   "джерела": [
+    {
+     "назва": "Nufarm UK — Fusilade Max (fluazifop-P-butyl) label: wild oats",
+     "посилання": "https://nufarm.com/uk/product/fusilade-max/"
+    },
+    {
+     "назва": "APVMA label — fluazifop-P product, wild oats",
+     "посилання": "https://elabels.apvma.gov.au/46959ELBL.pdf"
+    }
+   ],
+   "чому": "Вівсюг є на етикетках флуазифопу (UK, AU) за 2–5 листків; ризик стійкості до ACCase."
+  },
+  {
+   "речовина": "клофентезин",
+   "обєкт": "Кліщ бавовниковий",
+   "ефективність_у_таблиці": "5 з 5",
+   "вердикт": "завищено",
+   "оцінка_за_джерелом_0_10": 7,
+   "джерела": [
+    {
+     "назва": "IRAC — Mode of Action Classification (clofentezine = 10A; organotins = 12B)",
+     "посилання": "https://irac-online.org/"
+    }
+   ],
+   "чому": "Клофентезин (10A) — лише овіцид: діє на яйця, на дорослих — ні; є перехресна стійкість із гекситіазоксом. 5 з 5 завищено."
+  },
+  {
+   "речовина": "трибенурон-метил",
+   "обєкт": "Ромашка непахуча",
+   "ефективність_у_таблиці": "5 з 5",
+   "вердикт": "підтверджено",
+   "оцінка_за_джерелом_0_10": 9,
+   "джерела": [
+    {
+     "назва": "AHDB — Distribution and biology of scentless mayweed in the UK (ALS resistance noted)",
+     "посилання": "https://ahdb.org.uk/knowledge-library/distribution-and-biology-of-scentless-mayweed-in-the-uk"
+    },
+    {
+     "назва": "Plant Soil Environ. 2023, 69(2):81–87 — first cases of herbicide resistance of Tripleurospermum inodorum (CZ)",
+     "посилання": "https://pse.agriculturejournals.cz/artkey/pse-202302-0005_first-cases-of-herbicide-resistance-of-tripleurospermum-inodorum-in-the-czech-republic.php"
+    }
+   ],
+   "чому": "Ромашка непахуча чутлива до трибенурону, але в Британії, Скандинавії й Чехії задокументовано популяції зі стійкістю до ALS (Pro-197)."
+  },
+  {
+   "речовина": "піридабен",
+   "обєкт": "Кліщ Brevipalpus",
+   "ефективність_у_таблиці": "4 з 5",
+   "вердикт": "не знайдено",
+   "оцінка_за_джерелом_0_10": null,
+   "джерела": [
+    {
+     "назва": "UC IPM — Citrus flat mite (Brevipalpus spp.) treatment table",
+     "посилання": "https://ipm.ucanr.edu/PMG/r107400811.html"
+    }
+   ],
+   "чому": "Даних про піридабен проти Brevipalpus не знайдено. UC IPM: плоскі кліщі легко контролюються акарицидами, але піридабену в таблиці немає."
+  },
+  {
+   "речовина": "мезотріон",
+   "обєкт": "Куряче просо",
+   "ефективність_у_таблиці": "4 з 5",
+   "вердикт": "завищено",
+   "оцінка_за_джерелом_0_10": 2,
+   "джерела": [
+    {
+     "назва": "Syngenta Callisto label (US) — 'not effective for the control of most grass weeds'",
+     "посилання": "https://assets.greenbook.net/17-10-18-21-08-2026-Callisto_-_label.pdf"
+    },
+    {
+     "назва": "Univ. of Wisconsin — Bollman, sweet corn herbicide ratings (Callisto barnyardgrass = P)",
+     "посилання": "https://extension.soils.wisc.edu/wp-content/uploads/sites/68/2016/07/Bollman.pdf"
+    },
+    {
+     "назва": "Weed Technology — Mesotrione combinations in no-till corn",
+     "посилання": "https://www.cambridge.org/core/journals/weed-technology/article/abs/mesotrione-combinations-in-notill-corn-zea-mays/3C197CAD0D6D8631E5812786450BBFEA"
+    }
+   ],
+   "чому": "Етикетка Callisto: мезотріон не діє на більшість злакових; у рейтингу Wisconsin проти курячого проса — P. Після сходів просо контролюють лише в суміші (з атразином чи нікосульфуроном)."
+  },
+  {
+   "речовина": "тебуфенпірад",
+   "обєкт": "Кліщ Panonychus citri",
+   "ефективність_у_таблиці": "4 з 5",
+   "вердикт": "підтверджено",
+   "оцінка_за_джерелом_0_10": 7,
+   "джерела": [
+    {
+     "назва": "Nichino Europe — Tebufenpyrad (METI, IRAC 21A) product profile",
+     "посилання": "https://nichino-europe.com/products/tebufenpyrad/"
+    }
+   ],
+   "чому": "Тебуфенпірад заявлений проти цитрусового червоного кліща (виробник); відома перехресна стійкість у групі METI. «Зареєстрований у цитрусових повсюдно» — перебільшення."
+  },
+  {
+   "речовина": "есфенвалерат",
+   "обєкт": "Попелиця злакова",
+   "ефективність_у_таблиці": "4 з 5",
+   "вердикт": "підтверджено",
+   "оцінка_за_джерелом_0_10": 7,
+   "джерела": [
+    {
+     "назва": "AHDB — Alternative insecticides to control pyrethroid-resistant grain aphids",
+     "посилання": "https://ahdb.org.uk/alternative-insecticides-to-control-grain-aphids-sitobion-avenae-that-are-resistant-to-pyrethroids"
+    },
+    {
+     "назва": "Rothamsted / Pest Manag. Sci. 2014 — L1014F kdr in Sitobion avenae",
+     "посилання": "https://repository.rothamsted.ac.uk/item/8qy26/a-mutation-l1014f-in-the-voltage-gated-sodium-channel-of-the-grain-aphid-sitobion-avenae-is-associated-with-resistance-to-pyrethroid-insecticides"
+    }
+   ],
+   "чому": "Як і для інших піретроїдів: добрий контроль чутливої попелиці, kdr знижує дію."
+  },
+  {
+   "речовина": "клофентезин",
+   "обєкт": "Руський пшеничний кліщ",
+   "ефективність_у_таблиці": "2 з 5",
+   "вердикт": "об'єкт не цільовий",
+   "оцінка_за_джерелом_0_10": 0,
+   "джерела": [
+    {
+     "назва": "IRAC — Mode of Action Classification (clofentezine = 10A; organotins = 12B)",
+     "посилання": "https://irac-online.org/"
+    },
+    {
+     "назва": "K-State Agronomy eUpdate (Jul 2025) — no recommended insecticides for wheat curl mite",
+     "посилання": "https://eupdate.agronomy.ksu.edu/eupdates/eUpdate071025.pdf"
+    },
+    {
+     "назва": "Colorado State Univ. — Wheat curl mite, Aceria tosichella",
+     "посилання": "https://agsci.colostate.edu/agbio/?p=28572"
+    }
+   ],
+   "чому": "Проти пшеничного кліща (Aceria, ериофіїд) немає рекомендованих акарицидів, контроль — через «зелений міст». Примітка помилкова: клофентезин — тетразин (10A), не оловоорганічна сполука (12B)."
+  },
+  {
+   "речовина": "ціазофамід",
+   "обєкт": "Пероноспороз салату",
+   "ефективність_у_таблиці": "5 з 5",
+   "вердикт": "завищено",
+   "оцінка_за_джерелом_0_10": 7,
+   "джерела": [
+    {
+     "назва": "UC IPM — Lettuce downy mildew (treatment table)",
+     "посилання": "https://ipm.ucanr.edu/agriculture/lettuce/downy-mildew/"
+    },
+    {
+     "назва": "Proc. Florida State Hort. Soc. 125 (2012) — lettuce downy mildew control in south Florida",
+     "посилання": "https://journals.flvc.org/fshs/article/view/83982"
+    },
+    {
+     "назва": "Univ. of Arizona — 2023–2024 downy mildew of lettuce fungicide trial",
+     "посилання": "https://acis.cals.arizona.edu/agricultural-ipm/vegetables/vipm-archive/vipm-plant-view/2023-2024-downy-mildew-of-lettuce-fungicide-trial"
+    }
+   ],
+   "чому": "Ціазофамід дає значущий контроль Bremia в дослідах Флориди й Аризони, але UC IPM його не наводить; популяції Bremia мінливі. 5 з 5 завищено."
+  },
+  {
+   "речовина": "амінопіралід",
+   "обєкт": "Будяк польовий",
+   "ефективність_у_таблиці": "5 з 5",
+   "вердикт": "підтверджено",
+   "оцінка_за_джерелом_0_10": 9,
+   "джерела": [
+    {
+     "назва": "NA-IPC 2008 poster — efficacy of four common herbicides on Canada thistle (aminopyralid best at 1 YAT)",
+     "посилання": "https://www.na-ipc.org/policy-positions/2008-Conference/posters/talk/?id=388"
+    },
+    {
+     "назва": "Univ. of Wisconsin (Renz lab) — Canada thistle trial update 2021",
+     "посилання": "https://renzweedscience.cals.wisc.edu/wp-content/uploads/sites/177/2025/05/20-6-Corteva-Canada-thistle-2021-update.pdf"
+    },
+    {
+     "назва": "NDSU Carrington REC — Canada thistle trial report",
+     "посилання": "https://www.ag.ndsu.edu/carringtonrec/archive/documents/agronomyrd/docs2013/cath10-edco-reptab.pdf"
+    }
+   ],
+   "чому": "Амінопіралід — найсильніший проти осоту рожевого (Cirsium arvense): 92–97 % через три роки (NDSU). Якщо «будяк польовий» означає Carduus, вердикт той самий."
+  },
+  {
+   "речовина": "бромоксиніл",
+   "обєкт": "Ромашка непахуча",
+   "ефективність_у_таблиці": "4 з 5",
+   "вердикт": "завищено",
+   "оцінка_за_джерелом_0_10": 6,
+   "джерела": [
+    {
+     "назва": "WSU — Postemergence mayweed chamomile control in spring wheat without clopyralid",
+     "посилання": "https://wpcdn.web.wsu.edu/cahnrs/uploads/sites/16/ICB3417-Postemergence-Mayweed-Chamomile-Control-in-Spring-Wheat-without-Clopyralid.pdf"
+    },
+    {
+     "назва": "Weed Technology — Chemical control of mayweed chamomile in winter wheat (bromoxynil inconsistent on larger plants)",
+     "посилання": "https://resolve.cambridge.org/core/journals/weed-technology/article/abs/chemical-control-of-mayweed-chamomile-anthemis-cotula-in-winter-wheat-triticum-aestivum/0FD4B0007A47408A5EE07048A0671A1E"
+    }
+   ],
+   "чому": "Бромоксиніл діє лише контактно: на сходах ромашкових добре, на більших рослинах непослідовно. Дані — для ромашки собачої як найближчого аналога."
+  },
+  {
+   "речовина": "епоксиконазол",
+   "обєкт": "Рамуляріоз ячменю",
+   "ефективність_у_таблиці": "4 з 5",
+   "вердикт": "завищено",
+   "оцінка_за_джерелом_0_10": 4,
+   "джерела": [
+    {
+     "назва": "AHDB — Foliar fungicide activity for barley (1–5, reviewed Apr 2026)",
+     "посилання": "https://ahdb.org.uk/knowledge-library/foliar-fungicide-activity-and-seed-treatment-options-for-barley"
+    },
+    {
+     "назва": "Fungicide resistance evolving in Ramularia collo-cygni population in Estonia (Microorganisms, 2021)",
+     "посилання": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8307248/"
+    },
+    {
+     "назва": "SRUC / F. Burnett — decline of azole efficacy vs Ramularia (Scottish Farmer)",
+     "посилання": "https://www.thescottishfarmer.co.uk/arable/15251238.disease-resistance-in-barley-is-now-an-issue/"
+    }
+   ],
+   "чому": "Дія азолів на рамуляріоз падає через мутації CYP51; AHDB: протіоконазол 2, мефентрифлуконазол 3, а епоксиконазолу в таблицях вже немає. Він у ЄС не продовжений з 2019 р. — примітка «після 2025» хибна."
+  },
+  {
+   "речовина": "протіоконазол",
+   "обєкт": "Бура іржа пшениці",
+   "ефективність_у_таблиці": "5 з 5",
+   "вердикт": "завищено",
+   "оцінка_за_джерелом_0_10": 6,
+   "джерела": [
+    {
+     "назва": "AHDB — Fungicide activity ratings, wheat (1–5)",
+     "посилання": "https://ahdb.org.uk/fungicide-activity-wheat"
+    },
+    {
+     "назва": "Kansas State Univ. / NCERA-184 — Foliar Fungicide Efficacy Ratings for Wheat 2026 (EP130)",
+     "посилання": "https://bookstore.ksre.ksu.edu/download/foliar-fungicide-efficacy-ratings-for-wheat-disease-management-2026_EP130"
+    },
+    {
+     "назва": "NCERA-184 / Crop Protection Network — Fungicide Efficacy for Control of Wheat Diseases (03/2025)",
+     "посилання": "https://cropwatch.unl.edu/sites/unl.edu.ianr.extension.cropwatch/files/media/file/2025-Fungicide-Efficacy-Wheat-Diseases.pdf"
+    }
+   ],
+   "чому": "Протіоконазол проти бурої іржі: AHDB (Британія) 2 з 5 і поступається Folicur; NCERA-184 (США) — VG. 5 з 5 не підтверджено ніде."
+  },
+  {
+   "речовина": "клотіанідин",
+   "обєкт": "Цикадка",
+   "ефективність_у_таблиці": "5 з 5",
+   "вердикт": "завищено",
+   "оцінка_за_джерелом_0_10": 5,
+   "джерела": [
+    {
+     "назва": "AHDB — Management of wheat dwarf virus (no products authorised vs Psammotettix alienus in UK)",
+     "посилання": "https://ahdb.org.uk/knowledge-library/management-of-wheat-dwarf-virus-wdv-in-cereals"
+    },
+    {
+     "назва": "Danish Parliament answer — clothianidin seed treatment vs BYDV-transmitting aphids",
+     "посилання": "https://www.ft.dk/samling/20191/almdel/mof/spm/143/svar/1617064/2121676.pdf"
+    }
+   ],
+   "чому": "Протруйник клотіанідин діє проти попелиць — переносників BYDV; цикадка (Psammotettix) переносить WDV, і для неї в Британії немає зареєстрованих препаратів. У ЄС клотіанідин не дозволений з 2018 р. Посилання на дані господарства не є незалежним джерелом."
+  },
+  {
+   "речовина": "фолпет",
+   "обєкт": "Борошниста роса (обмежена дія)",
+   "ефективність_у_таблиці": "2 з 5",
+   "вердикт": "підтверджено",
+   "оцінка_за_джерелом_0_10": 2.0,
+   "джерела": [
+    {
+     "назва": "AHDB · Foliar fungicide activity and seed treatment options for barley (Table 1)",
+     "посилання": "https://ahdb.org.uk/knowledge-library/foliar-fungicide-activity-and-seed-treatment-options-for-barley"
+    }
+   ],
+   "чому": "звірка з таблицями ефективності 28.10 (медіана 1 рядків)"
+  },
+  {
+   "речовина": "метазахлор",
+   "обєкт": "Зірочник середній",
+   "ефективність_у_таблиці": "5 з 5",
+   "вердикт": "підтверджено",
+   "оцінка_за_джерелом_0_10": 8.5,
+   "джерела": [
+    {
+     "назва": "LfL Bayern — Wirkungsspektren Herbizide im Raps (Unkräuter und Ungräser)",
+     "посилання": "https://www.lfl.bayern.de/mam/cms07/ips/dateien/raps_3_unkraut_wirkungseinstufung.pdf"
+    }
+   ],
+   "чому": "звірка з таблицями ефективності 28.10 (медіана 1 рядків)"
+  },
+  {
+   "речовина": "азоксистробін",
+   "обєкт": "Північний гельмінтоспоріоз",
+   "ефективність_у_таблиці": "4 з 5",
+   "вердикт": "підтверджено",
+   "оцінка_за_джерелом_0_10": 6.0,
+   "джерела": [
+    {
+     "назва": "CPN-2011-W · Fungicide Efficacy for Control of Corn Foliar Diseases (CDWG)",
+     "посилання": "https://cropprotectionnetwork.s3.amazonaws.com/corn-foliar-efficacy-guide-2026-1774465867.pdf"
+    }
+   ],
+   "чому": "звірка з таблицями ефективності 28.10 (медіана 1 рядків)"
+  },
+  {
+   "речовина": "ацетаміприд",
+   "обєкт": "Ріпаковий квіткоїд",
+   "ефективність_у_таблиці": "4 з 5",
+   "вердикт": "підтверджено",
+   "оцінка_за_джерелом_0_10": 9.0,
+   "джерела": [
+    {
+     "назва": "NORBARAG (2025)",
+     "посилання": "https://projects.au.dk/fileadmin/projects/norbarag/Annual_meetings/Vilnius_2025/Report_insecticides_2025.pdf"
+    }
+   ],
+   "чому": "звірка з таблицями ефективності 28.10 (медіана 1 рядків)"
+  },
+  {
+   "речовина": "тебуконазол",
+   "обєкт": "Північний гельмінтоспоріоз",
+   "ефективність_у_таблиці": "4 з 5",
+   "вердикт": "підтверджено",
+   "оцінка_за_джерелом_0_10": 8.0,
+   "джерела": [
+    {
+     "назва": "CPN-2011-W · Fungicide Efficacy for Control of Corn Foliar Diseases (CDWG)",
+     "посилання": "https://cropprotectionnetwork.s3.amazonaws.com/corn-foliar-efficacy-guide-2026-1774465867.pdf"
+    }
+   ],
+   "чому": "звірка з таблицями ефективності 28.10 (медіана 1 рядків)"
+  },
+  {
+   "речовина": "флурохлоридон",
+   "обєкт": "Щириця звичайна",
+   "ефективність_у_таблиці": "3 з 5",
+   "вердикт": "занижено",
+   "оцінка_за_джерелом_0_10": 10.0,
+   "джерела": [
+    {
+     "назва": "Jursík M. et al. Efficacy and selectivity of pre-emergent sunflower herbicides under different soil moisture conditions. Plant Protection Science 51(4):214-222",
+     "посилання": "https://doi.org/10.17221/82/2014-PPS"
+    }
+   ],
+   "чому": "звірка з таблицями ефективності 28.10 (медіана 2 рядків)"
+  },
+  {
+   "речовина": "азоксистробін",
+   "обєкт": "Антракноз",
+   "ефективність_у_таблиці": "5 з 5",
+   "вердикт": "завищено",
+   "оцінка_за_джерелом_0_10": 4.0,
+   "джерела": [
+    {
+     "назва": "CPN-1019-W · Fungicide Efficacy for Control of Soybean Foliar Diseases (NCERA-137)",
+     "посилання": "https://cropprotectionnetwork.s3.amazonaws.com/reduced-size_soybean-foliar-efficacy-guide-2026.pdf"
+    }
+   ],
+   "чому": "звірка з таблицями ефективності 28.10 (медіана 1 рядків)"
+  },
+  {
+   "речовина": "тебуконазол",
+   "обєкт": "Жовта іржа",
+   "ефективність_у_таблиці": "5 з 5",
+   "вердикт": "підтверджено",
+   "оцінка_за_джерелом_0_10": 9.0,
+   "джерела": [
+    {
+     "назва": "AHDB · Foliar fungicide activity and seed treatment options for wheat (Table 1)",
+     "посилання": "https://ahdb.org.uk/knowledge-library/foliar-fungicide-activity-and-seed-treatment-options-for-wheat"
+    },
+    {
+     "назва": "CPN-3002-W · Fungicide Efficacy for Control of Wheat Diseases (NCERA-184)",
+     "посилання": "https://cropprotectionnetwork.s3.amazonaws.com/fungicide-efficacy-for-control-of-wheat-diseases-2026-1774465800.pdf"
+    }
+   ],
+   "чому": "звірка з таблицями ефективності 28.10 (медіана 2 рядків)"
+  },
+  {
+   "речовина": "тебуконазол",
+   "обєкт": "Склеротиніоз",
+   "ефективність_у_таблиці": "4 з 5",
+   "вердикт": "підтверджено",
+   "оцінка_за_джерелом_0_10": 7.0,
+   "джерела": [
+    {
+     "назва": "Terres Inovia (2026)",
+     "посилання": "https://www.terresinovia.fr/sites/default/files/2026-03/tableau_fongicides_colza_032026.pdf"
+    }
+   ],
+   "чому": "звірка з таблицями ефективності 28.10 (медіана 1 рядків)"
+  },
+  {
+   "речовина": "дельтаметрин",
+   "обєкт": "Клоп шкідлива черепашка",
+   "ефективність_у_таблиці": "5 з 5",
+   "вердикт": "підтверджено",
+   "оцінка_за_джерелом_0_10": 9.0,
+   "джерела": [
+    {
+     "назва": "Mohammadipour et al. · Plant Pest Research 5(1):13–25 (анотація; розподіл значень за варіантами — висновок укладача)",
+     "посилання": "https://iprj.guilan.ac.ir/article_273.html"
+    }
+   ],
+   "чому": "звірка з таблицями ефективності 28.10 (медіана 1 рядків)"
+  },
+  {
+   "речовина": "піраклостробін",
+   "обєкт": "Північний гельмінтоспоріоз",
+   "ефективність_у_таблиці": "4 з 5",
+   "вердикт": "підтверджено",
+   "оцінка_за_джерелом_0_10": 8.0,
+   "джерела": [
+    {
+     "назва": "CPN-2011-W · Fungicide Efficacy for Control of Corn Foliar Diseases (CDWG)",
+     "посилання": "https://cropprotectionnetwork.s3.amazonaws.com/corn-foliar-efficacy-guide-2026-1774465867.pdf"
+    }
+   ],
+   "чому": "звірка з таблицями ефективності 28.10 (медіана 1 рядків)"
+  },
+  {
+   "речовина": "хлорантраніліпрол",
+   "обєкт": "Кукурудзяний метелик",
+   "ефективність_у_таблиці": "5 з 5",
+   "вердикт": "підтверджено",
+   "оцінка_за_джерелом_0_10": 9.1,
+   "джерела": [
+    {
+     "назва": "FMC · Coragen Mais (флаєр ABR2026)",
+     "посилання": "https://ag.fmc.com/de/sites/default/files/2025-11/ABR2026_Coragen_Mais.pdf"
+    },
+    {
+     "назва": "Agroznanje (Сербія, анотація)",
+     "посилання": "https://doisrpska.nub.rs/index.php/agroznanje/article/view/13255"
+    }
+   ],
+   "чому": "звірка з таблицями ефективності 28.10 (медіана 2 рядків)"
+  },
+  {
+   "речовина": "боскалід",
+   "обєкт": "Склеротиніоз",
+   "ефективність_у_таблиці": "5 з 5",
+   "вердикт": "завищено",
+   "оцінка_за_джерелом_0_10": 6.5,
+   "джерела": [
+    {
+     "назва": "AHDB · Fungicide performance dose-response curves: Sclerotinia 2015–17 (історичні)",
+     "посилання": "https://ahdb.org.uk/knowledge-library/fungicide-performance-dose-response-curves-for-winter-oilseed-rape"
+    },
+    {
+     "назва": "Terres Inovia (2026)",
+     "посилання": "https://www.terresinovia.fr/sites/default/files/2026-03/tableau_fongicides_colza_032026.pdf"
+    }
+   ],
+   "чому": "звірка з таблицями ефективності 28.10 (медіана 2 рядків)"
+  },
+  {
+   "речовина": "бензовіндіфлупір",
+   "обєкт": "Жовта іржа",
+   "ефективність_у_таблиці": "5 з 5",
+   "вердикт": "завищено",
+   "оцінка_за_джерелом_0_10": 7.65,
+   "джерела": [
+    {
+     "назва": "AHDB · Foliar fungicide activity and seed treatment options for wheat (Table 1)",
+     "посилання": "https://ahdb.org.uk/knowledge-library/foliar-fungicide-activity-and-seed-treatment-options-for-wheat"
+    },
+    {
+     "назва": "AHDB · Fungicide performance dose-response curves: Wheat yellow rust 2025",
+     "посилання": "https://ahdb.org.uk/knowledge-library/fungicide-performance-dose-response-curves-for-rusts-and-fusarium-in-winter-wheat"
+    }
+   ],
+   "чому": "звірка з таблицями ефективності 28.10 (медіана 2 рядків)"
+  },
+  {
+   "речовина": "протіоконазол",
+   "обєкт": "Північний гельмінтоспоріоз",
+   "ефективність_у_таблиці": "5 з 5",
+   "вердикт": "підтверджено",
+   "оцінка_за_джерелом_0_10": 8.0,
+   "джерела": [
+    {
+     "назва": "CPN-2011-W · Fungicide Efficacy for Control of Corn Foliar Diseases (CDWG)",
+     "посилання": "https://cropprotectionnetwork.s3.amazonaws.com/corn-foliar-efficacy-guide-2026-1774465867.pdf"
+    }
+   ],
+   "чому": "звірка з таблицями ефективності 28.10 (медіана 1 рядків)"
+  },
+  {
+   "речовина": "флутріафол",
+   "обєкт": "Жовта іржа",
+   "ефективність_у_таблиці": "5 з 5",
+   "вердикт": "підтверджено",
+   "оцінка_за_джерелом_0_10": 8.0,
+   "джерела": [
+    {
+     "назва": "CPN-3002-W · Fungicide Efficacy for Control of Wheat Diseases (NCERA-184)",
+     "посилання": "https://cropprotectionnetwork.s3.amazonaws.com/fungicide-efficacy-for-control-of-wheat-diseases-2026-1774465800.pdf"
+    }
+   ],
+   "чому": "звірка з таблицями ефективності 28.10 (медіана 1 рядків)"
+  },
+  {
+   "речовина": "мефентрифлуконазол",
+   "обєкт": "Жовта іржа",
+   "ефективність_у_таблиці": "5 з 5",
+   "вердикт": "завищено",
+   "оцінка_за_джерелом_0_10": 5.7,
+   "джерела": [
+    {
+     "назва": "AHDB · Foliar fungicide activity and seed treatment options for wheat (Table 1)",
+     "посилання": "https://ahdb.org.uk/knowledge-library/foliar-fungicide-activity-and-seed-treatment-options-for-wheat"
+    },
+    {
+     "назва": "AHDB · Fungicide performance dose-response curves: Wheat yellow rust 2025",
+     "посилання": "https://ahdb.org.uk/knowledge-library/fungicide-performance-dose-response-curves-for-rusts-and-fusarium-in-winter-wheat"
+    }
+   ],
+   "чому": "звірка з таблицями ефективності 28.10 (медіана 2 рядків)"
+  },
+  {
+   "речовина": "флурохлоридон",
+   "обєкт": "Лобода біла",
+   "ефективність_у_таблиці": "4 з 5",
+   "вердикт": "підтверджено",
+   "оцінка_за_джерелом_0_10": 9.5,
+   "джерела": [
+    {
+     "назва": "Jursík M. et al. Effect of different soil and weather conditions on efficacy, selectivity and dissipation of herbicides in sunflower. Plant, Soil and Environment 66(9):468-476",
+     "посилання": "https://www.agriculturejournals.cz/pdfs/pse/2020/09/07.pdf"
+    },
+    {
+     "назва": "Jursík M. et al. Efficacy and selectivity of pre-emergent sunflower herbicides under different soil moisture conditions. Plant Protection Science 51(4):214-222",
+     "посилання": "https://doi.org/10.17221/82/2014-PPS"
+    }
+   ],
+   "чому": "звірка з таблицями ефективності 28.10 (медіана 3 рядків)"
+  },
+  {
+   "речовина": "флуоксастробін",
+   "обєкт": "Антракноз",
+   "ефективність_у_таблиці": "4 з 5",
+   "вердикт": "завищено",
+   "оцінка_за_джерелом_0_10": 4.0,
+   "джерела": [
+    {
+     "назва": "CPN-1019-W · Fungicide Efficacy for Control of Soybean Foliar Diseases (NCERA-137)",
+     "посилання": "https://cropprotectionnetwork.s3.amazonaws.com/reduced-size_soybean-foliar-efficacy-guide-2026.pdf"
+    }
+   ],
+   "чому": "звірка з таблицями ефективності 28.10 (медіана 1 рядків)"
+  }
+ ]
+}
