@@ -16,7 +16,7 @@ sys.path.insert(0, КОРІНЬ)
 from app.core import матриця_ефективності as МЕ  # noqa: E402
 
 ЗНІМОК = os.path.join(КОРІНЬ, "пакети_даних", "захист_ріпаку", "матриця_ефективності.csv")
-ПОЛЯ = ("обʼєкт", "речовини", "клас", "джерело", "як_написано", "строк", "суперечність", "інші")
+ПОЛЯ = ("таблиця", "обʼєкт", "речовини", "клас", "джерело", "як_написано", "строк", "суперечність", "інші")
 
 
 def _записати():
@@ -36,8 +36,8 @@ class Матриця(unittest.TestCase):
         е = _пара("alopecurus myosuroides", "clethodim")
         self.assertEqual(е["клас"], "висока")
         self.assertIn("LfL", е["джерело"])
-        # Нижчі джерела лишаються в доказах, оцінку не перераховують.
-        self.assertTrue(е["інші"])
+        # LfL позначає «слабше на резистентних біотипах» — досліди на стійких популяціях живуть у таблиці профілю.
+        self.assertTrue(е["слабша_на_резистентних"])
 
     def test_фунгіциди_lfl_перед_ahdb(self):
         е = _пара("sclerotinia sclerotiorum", "prothioconazole")
@@ -63,6 +63,32 @@ class Матриця(unittest.TestCase):
     def test_строк_до_сходів_критичний(self):
         вв = МЕ.варіанти("Ріпак озимий", "гербіцид", [{"ключ": "alopecurus myosuroides"}], ("PRE",))
         self.assertFalse(any(х["ключ"] == "clethodim" for х in вв))
+
+    def test_профіль_стійкого_лисохвосту(self):
+        об = [{"ключ": "alopecurus myosuroides"}]
+        база = {в["ключ"]: в["оцінки"]["alopecurus myosuroides"] for в in МЕ.варіанти("Ріпак озимий", "гербіцид", об, None, {"строк": "POST"})}
+        вибір_б = dict(МЕ._ВИБІР)["alopecurus myosuroides"]
+        стійкий = {в["ключ"]: в["оцінки"]["alopecurus myosuroides"] for в in МЕ.варіанти(
+            "Ріпак озимий", "гербіцид", об, None,
+            {"строк": "POST", "стійкість": [{"лат": "Alopecurus myosuroides", "група": "HRAC 1"}]})}
+        вибір_с = dict(МЕ._ВИБІР)["alopecurus myosuroides"]
+        self.assertEqual((вибір_б["ід"], вибір_с["ід"]), ("Г-ПО", "Г-ПО-ACCase"))
+        self.assertEqual(база["cycloxydim"]["клас"], "висока")
+        self.assertEqual(стійкий["cycloxydim"]["клас"], "немає дії")       # досліди на стійких популяціях
+        self.assertEqual(стійкий["propyzamide"]["клас"], "висока")         # інша група — та сама сила
+        # Немає досліду на стійкій популяції — немає застосовної оцінки, а не мовчазна база.
+        self.assertNotIn("fluazifop-p-butyl", стійкий)
+        self.assertIn("fluazifop-p-butyl", вибір_с["без_оцінки_через_профіль"])
+
+    def test_база_інсектицидів_припущення(self):
+        об = [{"ключ": "brassicogethes aeneus"}]
+        МЕ.варіанти("Ріпак озимий", "інсектицид", об, None, {})
+        self.assertEqual(dict(МЕ._ВИБІР)["brassicogethes aeneus"]["ід"], "І-ЄВР")
+        self.assertTrue(dict(МЕ._ВИБІР)["brassicogethes aeneus"]["припущення"])    # планове припущення, не вимір
+        чутл = {в["ключ"]: в["оцінки"]["brassicogethes aeneus"]["клас"] for в in МЕ.варіанти(
+            "Ріпак озимий", "інсектицид", об, None, {"чутливість": [{"лат": "Brassicogethes aeneus", "група": "IRAC 3"}]})}
+        self.assertNotIn("lambda-cyhalothrin", чутл)          # «слабка» бази не переноситься на чутливу популяцію
+        self.assertEqual(чутл["acetamiprid"], "середня")       # без IRAC 3 — успадковано з бази
 
     def test_латинські_ключі(self):
         self.assertEqual(МЕ.лат_ключі("Leptosphaeria maculans / L. biglobosa"),
