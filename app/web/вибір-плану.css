@@ -286,3 +286,9 @@
 .вп .об-відмічено{margin-top:12px;background:var(--sage2);border-radius:9px;padding:10px 12px}
 .вп .об-типи{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
 .вп .об-типи .eyebrow{margin-bottom:4px}
+.вп .об-ворота{margin-top:12px;border-color:#ebd8aa}
+.вп .об-джерела{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.вп .об-джерело{border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:var(--warn-bg)}
+.вп .об-джерело.є{background:var(--ok-bg)}
+.вп .об-джерело b{display:block;font-size:22px}
+.вп .об-джерело span{font-size:11px;color:var(--muted)}
