@@ -3,16 +3,18 @@
  "зібрано": "2026-11-04",
  "збирач": "зібрати.py",
  "рядків": {
-  "записи.csv": 192,
-  "клітинки.csv": 192,
-  "джерела.jsonl": 10
+  "записи.csv": 230,
+  "клітинки.csv": 230,
+  "джерела.jsonl": 12
  },
  "за_класом_обʼєкта": {
-  "інсектицид": 192
+  "інсектицид": 192,
+  "гербіцид": 14,
+  "фунгіцид": 24
  },
  "вхід_sha256": {
-  "клітинки.csv": "9304db54e08f8ca7d7c250fa05dc125ae7588e26c99edee45e51338b08b22ae5",
-  "джерела.jsonl": "b859e2efec80c2640fe632c7ac8ff75bb11987481d68080119684b0cf6e00657"
+  "клітинки.csv": "03e685bddf817c9beee3e93b991c14118a723410f238984b73c2a0d18b959a51",
+  "джерела.jsonl": "67d07b6bf05a54a8ee2eef4d5a1f3a195687761e66afa8c033f6242137fac3ff"
  },
  "джерела": [
   {
@@ -93,6 +95,22 @@
    "url": "https://projectbluearchive.blob.core.windows.net/media/Default/Research%20Papers/Horticulture/FV%20440_Report_Final_2017.pdf",
    "sha256": "e8c52fd2638e8b55384014bad243f82789b1b9caaf0bb1c22fc08c913f3ded4d",
    "байтів": 4287840,
+   "прочитано": "2026-11-04"
+  },
+  {
+   "ід": "ДЖК-NDSU-W253-2026",
+   "назва": "NDSU Extension — North Dakota Weed Control Guide (W253-26), Herbicide Effectiveness tables",
+   "url": "https://www.ndsu.edu/agriculture/sites/default/files/2025-12/W-253%20-%20ND%20Weed%20Control%20Guide%20-%20Final_Color%20cover%20-%202026_2.pdf",
+   "sha256": "02ac396315cb13cf4b3aa676a48f9fc3f0766b535879b5afbf4549e84eff372e",
+   "байтів": 4621451,
+   "прочитано": "2026-11-04"
+  },
+  {
+   "ід": "ДЖК-TI-FONG-2023",
+   "назва": "Terres Inovia · Fongicides colza, tableau (mai 2023)",
+   "url": "https://www.agribourgogne.fr/media/terrebourgogne/1776/Reg/tableaux-fongicides-colza-2023-Terres-Inovia.pdf",
+   "sha256": "54f6268bb26ee5c870aae251824a49b4ebe349011a3c19a368f4040e435770c6",
+   "байтів": 312641,
    "прочитано": "2026-11-04"
   }
  ]
