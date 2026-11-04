@@ -1,0 +1,59 @@
+{
+ "пакет": "ефективність_книги_2026-11-04",
+ "зібрано": "2026-11-04",
+ "збирач": "зібрати.py",
+ "рядків": {
+  "записи.csv": 140,
+  "клітинки.csv": 140,
+  "джерела.jsonl": 5
+ },
+ "за_класом_обʼєкта": {
+  "інсектицид": 140
+ },
+ "вхід_sha256": {
+  "клітинки.csv": "609cda0f7f03b9136c5972763fe164ebd1da0eda0b35fde5962579447d909892",
+  "джерела.jsonl": "783d92831a6068f7009b9b27cfde8f15d85eb03d4d80b92419a9662157625c66"
+ },
+ "джерела": [
+  {
+   "ід": "ДЖК-SEVCH-2026",
+   "назва": "Southeastern U.S. Vegetable Crop Handbook 2026 · Table 2-25 Relative effectiveness of insecticides (Southeastern Vegetable Extension Workers)",
+   "url": "https://vegetables.ces.ncsu.edu/documents/1111162/2026-Southeastern-U.S.-Vegetable-Crop-Handbook.pdf",
+   "sha256": "f7b07e9d630a39a998d0ed5da717a73cd3de5306773695b4d83b16f1ddd27e9c",
+   "байтів": 3991344,
+   "прочитано": "2026-11-04"
+  },
+  {
+   "ід": "ДЖК-UAZ-DBM-2023",
+   "назва": "University of Arizona (J.C. Palumbo) · 2023 Guidelines for Diamondback Moth Management in Desert Cole Crops, Table 2",
+   "url": "https://www.vegetableipmupdates.arizona.edu/sites/default/files/2023-01/Diamondback%20Moth%20Guidelines%202023%20Final.pdf",
+   "sha256": "e5740377d7d8f571513eade59ee47898fb11cd6bf716e20da1cccfb59809cd02",
+   "байтів": 600356,
+   "прочитано": "2026-11-04"
+  },
+  {
+   "ід": "ДЖК-UAZ-APH-2023",
+   "назва": "University of Arizona (J.C. Palumbo) · Aphid Management in Desert Produce Crops 2023 · Relative Efficacy Index",
+   "url": "https://www.vegetableipmupdates.arizona.edu/sites/default/files/2023-02/Aphid%20Control%20Chart_2023.pdf",
+   "sha256": "334935f817b281dfd6d78a6026d8c789542781f3552f8aca9709ace89e4ab051",
+   "байтів": 204216,
+   "прочитано": "2026-11-04"
+  },
+  {
+   "ід": "ДЖК-IRAG-OSR-2022",
+   "назва": "AHDB / IRAG-UK · Insecticide resistance status in UK oilseed rape crops, version 5 (01.2022)",
+   "url": "https://projectblue.blob.core.windows.net/media/Default/Imported%20Publication%20Docs/AHDB%20Cereals%20&%20Oilseeds/Pests/IRAG/IRAG3%20Insecticide%20resistance%20status%20in%20UK%20oilseed%20rape%20crops%20(2022).pdf",
+   "sha256": "d29a5e1392ef0a280775bababda3252fef7e44710c6552b251bf0462ac47d817",
+   "байтів": 181190,
+   "прочитано": "2026-11-04"
+  },
+  {
+   "ід": "ДЖК-ROTH-2024",
+   "назва": "AHDB / Rothamsted · Project 21510015 Monitoring and managing insecticide resistance in UK pests, Annual report 2023-24",
+   "url": "https://projectblue.blob.core.windows.net/media/Default/Research%20Papers/Cereals%20and%20Oilseed/2024/21510015%20Annual%20Project%20Report%20(2023-24).pdf",
+   "sha256": "26bf94df212d24ec609be3941ddfb049b240d01edf35ac22e1c8e44c891ea9be",
+   "байтів": 1358754,
+   "прочитано": "2026-11-04"
+  }
+ ]
+}
