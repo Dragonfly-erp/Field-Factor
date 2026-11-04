@@ -922,6 +922,54 @@ document.addEventListener('submit',e=>{const f=e.target;if(!f||f.id!=='вп-до
     тестовий_режим:д.тестовий_режим||null,умови:д.умови||null,збережено:new Date().toLocaleString('uk-UA')}}
   _програма_кеш.clear();S.revision++;closeModal&&closeModal();render();toast(вид==='А'?'У кошик · '+names[сц]+': система «'+с.назва+'»':'Збережено як історію: '+с.назва)},true);
 КОНТ.addEventListener('change',e=>{const el=e.target;if(el.hasAttribute&&el.hasAttribute('data-вп-кошик-сц')){e.stopPropagation();S.вп.кошик_сц=Number(el.value);render();return}if(el.dataset&&el.dataset.вп_вісь!==undefined||el.hasAttribute&&el.hasAttribute('data-вп-вісь')){e.stopPropagation();S.осі_захисту[el.getAttribute('data-вп-вісь')]=el.value;render()}},true);
+// ── Основні шкодочинні обʼєкти полів (DEC-127 п. 2–5; хендоф 04.11 п. 5) ──
+// Вікно розвʼязувача захисту: обʼєкти з довідника Власника (бурʼяни, хвороби, шкідники) → поля списком або на карті →
+// «ОК». Усе до поля; запис — у програмі з автором і датою. Карта й вибір не перемальовують екран до «ОК».
+S.об={тип:'бурʼян',обʼєкти:new Set(),поля:new Set(),дані:{},вантаж:{},вид:null};
+const _ОБ_ТИПИ=[['бурʼян','Бурʼяни'],['хвороба','Хвороби'],['шкідник','Шкідники']];
+const _об_кл=о=>о.тип+'|'+(о.лат||о.укр);
+function _об_свої(д,ключ,c){return ((д&&д.відмітки||{})[ключ]||[]).filter(з=>з.тип==='бурʼян'||!c||з.культура===c||з.культура==='усі')}
+function _об_дані(c){const д=S.об.дані[c];if(д||S.об.вантаж[c])return д;S.об.вантаж[c]=1;
+  (ОПЦ.обʼєкти?ОПЦ.обʼєкти(c):Promise.resolve({гаразд:false})).then(в=>{S.об.дані[c]=в&&в.гаразд?в:{довідник:[],відмітки:{},помилка:(в&&в.помилка)||'довідник недоступний'};delete S.об.вантаж[c];if(S.route==='choice'&&S.вп.крок===5)render()});return null}
+function _об_картка(fi,c){const д=_об_дані(c),f=F[fi];
+  if(!д)return `<div class="card card-p об-картка"><h3>Шкодочинні обʼєкти полів</h3><div class="tiny muted">читаю довідник…</div></div>`;
+  if(!S.об.поля.size)S.об.поля.add(f.ключ);
+  const дов=д.довідник||[],тип=S.об.тип,кат={};дов.filter(о=>о.тип===тип).forEach(о=>{(кат[о.категорія||'—']=кат[о.категорія||'—']||[]).push(о)});
+  const к_т=т=>дов.filter(о=>о.тип===т).length,вибр=[...S.об.обʼєкти].length;
+  const чипи=Object.entries(кат).map(([к,оо])=>`<div class="об-кат">${к!=='—'?`<div class="eyebrow">${esc(к)}</div>`:''}<div class="tags">${оо.map(о=>`<button class="об-чип ${S.об.обʼєкти.has(_об_кл(о))?'on':''}" data-action="об-обʼєкт" data-arg="${esc(_об_кл(о))}" data-об-назва="${esc((о.укр+' '+о.лат).toLowerCase())}" title="${esc(о.лат)}${о.код?' · '+esc(о.код):''}">${esc(о.укр)}</button>`).join('')}</div></div>`).join('');
+  const поля=F.map((ф,і)=>{const н=_об_свої(д,ф.ключ,c).length;return `<label class="об-поле ${S.об.поля.has(ф.ключ)?'on':''}"><input type="checkbox" data-об-поле="${esc(ф.ключ)}" ${S.об.поля.has(ф.ключ)?'checked':''}><span><b>${esc(ф.поле)}</b><span class="tiny muted">${fmt(ф.площа_га,1)} га · ${esc(short(_вп_к(і)||''))}</span></span>${н?`<span class="tag ok">${н}</span>`:'<span class="tag">0</span>'}</label>`}).join('');
+  const мої=_об_свої(д,f.ключ,c),за_т=т=>мої.filter(з=>з.тип===т);
+  const поле_ф=`<div class="об-відмічено"><div class="line-row"><h3>Відмічено · ${esc(f.поле)}</h3><span class="tag ${мої.length?'ok':'warn'}">${мої.length} ${_пл(мої.length,'обʼєкт','обʼєкти','обʼєктів')}</span></div><div class="об-типи">${_ОБ_ТИПИ.map(([т,н])=>`<div><div class="eyebrow">${н} · ${за_т(т).length}</div><div class="tags">${за_т(т).map(з=>`<button class="tag ok" data-action="об-факт" data-arg="${esc(f.ключ+'|'+_об_кл(з))}">${esc(з.укр)}</button>`).join('')||'<span class="tag">—</span>'}</div></div>`).join('')}</div></div>`;
+  return `<div class="card card-p об-картка"><div class="line-row"><h3>Шкодочинні обʼєкти полів · ${esc(short(c))}</h3><div class="block-buttons">${_ОБ_ТИПИ.map(([т,н])=>`<button class="${т===тип?'dark-btn':'outline-btn'}" data-action="об-тип" data-arg="${т}">${н} · ${к_т(т)}</button>`).join('')}</div></div>
+  <div class="об-сітка"><div class="об-вибір"><div class="search"><input id="об-пошук" aria-label="Пошук обʼєкта" placeholder="Знайти обʼєкт"></div><div class="об-чипи">${чипи||'<div class="tiny muted">у довіднику немає обʼєктів цього типу для культури</div>'}</div></div>
+  <div class="об-мапа"><div id="об-карта" class="об-карта"></div><div class="об-легенда tiny"><span><i class="об-л вибр"></i>вибрано</span><span><i class="об-л є"></i>є відмітки</span><span><i class="об-л без"></i>без відміток</span></div></div></div>
+  <div class="об-поля">${поля}</div>
+  <div class="line-row об-дії"><div class="tags"><span class="tag info" id="об-лічильник">${вибр} ${_пл(вибр,'обʼєкт','обʼєкти','обʼєктів')} × ${S.об.поля.size} ${_пл(S.об.поля.size,'поле','поля','полів')}</span></div><div class="block-buttons"><button class="outline-btn" data-action="об-зняти">Зняти з вибраних полів</button><button class="dark-btn" data-action="об-ок">ОК · відмітити</button></div></div>
+  ${поле_ф}</div>`}
+function _об_лічильник(){const ел=КОНТ.querySelector('#об-лічильник');if(!ел)return;const в=S.об.обʼєкти.size,п=S.об.поля.size;ел.textContent=в+' '+_пл(в,'обʼєкт','обʼєкти','обʼєктів')+' × '+п+' '+_пл(п,'поле','поля','полів')}
+function _об_стиль(ст,c){if(!ст||!ст.за_ключем)return;const д=S.об.дані[c];Object.entries(ст.за_ключем).forEach(([к,шар])=>шар.setStyle(S.об.поля.has(к)?{color:'#ffd166',weight:3,fillColor:'#a8752d',fillOpacity:.6}:_об_свої(д,к,c).length?{color:'#ffffff',weight:1.5,fillColor:'#386746',fillOpacity:.6}:{color:'#ffffff',weight:1,fillColor:'#9fb8ad',fillOpacity:.3}))}
+function _об_поле_перемкнути(к){if(S.об.поля.has(к))S.об.поля.delete(к);else S.об.поля.add(к);const ч=[...КОНТ.querySelectorAll('[data-об-поле]')].find(х=>х.getAttribute('data-об-поле')===к);if(ч){ч.checked=S.об.поля.has(к);ч.closest('.об-поле').classList.toggle('on',ч.checked)}const м=КОНТ.querySelector('#об-карта');if(м&&м._ст)_об_стиль(м._ст,м._c);_об_лічильник()}
+function _об_карта(){const м=КОНТ.querySelector('#об-карта');if(!м||м._ст)return;if(typeof карта_господарства!=='function'||!ОПЦ.господарство){м.innerHTML='<div class="tiny muted" style="padding:10px">карта недоступна — поля списком</div>';return}
+  const c=_вп_к(_вп_поле()),ст=карта_господарства(м,{господарство:ОПЦ.господарство,лише_ключі:new Set(F.map(ф=>ф.ключ)),на_поле:_об_поле_перемкнути,не_вписувати:!!S.об.вид});м._ст=ст;м._c=c;
+  if(!ст)return;if(S.об.вид)ст.карта.setView(S.об.вид.ц,S.об.вид.з);ст.карта.on('moveend',()=>{S.об.вид={ц:ст.карта.getCenter(),з:ст.карта.getZoom()}});
+  контури_господарства(ОПЦ.господарство).then(()=>setTimeout(()=>_об_стиль(ст,c),0))}
+const _render_об=render;render=function(){_render_об();try{_об_карта()}catch(е){}};
+КОНТ.addEventListener('click',e=>{const b=e.target.closest('[data-action^="об-"]');if(!b)return;const а=b.getAttribute('data-action'),арг=b.getAttribute('data-arg');e.stopPropagation();
+  const fi=_вп_поле(),c=_вп_к(fi),д=S.об.дані[c]||{довідник:[],відмітки:{}};
+  if(а==='об-тип'){S.об.тип=арг;render();return}
+  if(а==='об-обʼєкт'){if(S.об.обʼєкти.has(арг))S.об.обʼєкти.delete(арг);else S.об.обʼєкти.add(арг);b.classList.toggle('on',S.об.обʼєкти.has(арг));_об_лічильник();return}
+  if(а==='об-ок'||а==='об-зняти'){const оо=(д.довідник||[]).filter(о=>S.об.обʼєкти.has(_об_кл(о))).map(о=>({тип:о.тип,лат:о.лат,укр:о.укр}));
+    if(!оо.length){toast('Виберіть обʼєкти з довідника');return}if(!S.об.поля.size){toast('Виберіть поля списком або на карті');return}
+    ОПЦ.відмітити([...S.об.поля],оо,а==='об-ок'?'відмічено':'знято').then(в=>{if(!в||!в.гаразд){toast((в&&в.помилка)||'Не записано');return}
+      Object.values(S.об.дані).forEach(х=>{if(х)х.відмітки=в.відмітки});S.об.обʼєкти.clear();S.вп_системи={};render();
+      toast((а==='об-ок'?'Відмічено: ':'Знято: ')+в.записано+' '+_пл(в.записано,'запис','записи','записів')+((в.відмови||[]).length?' · '+в.відмови.join('; '):''))});return}
+  if(а==='об-факт'){const [к,...р]=арг.split('|'),кл=р.join('|'),з=_об_свої(д,к,c).find(х=>_об_кл(х)===кл);if(!з)return;
+    openModal('Обʼєкт поля · '+esc(з.укр),`<table class="compact"><tbody>${[['Поле',(F.find(ф=>ф.ключ===к)||{}).поле||к],['Тип',з.тип],['Латинська назва',з.лат],['Код EPPO',з.код||'—'],['Категорія',з.категорія||'—'],['Джерело',з.джерело],['Автор',з.автор],['Відмічено',new Date(з.коли).toLocaleString('uk-UA')],['Сезон планування',з.рік||'—']].map(([н,в])=>`<tr><th>${н}</th><td>${esc(в)}</td></tr>`).join('')}</tbody></table><div class="line-row" style="margin-top:12px"><span></span><button class="outline-button" data-action="об-зняти-одне" data-arg="${esc(арг)}">Зняти з поля</button></div>`);return}},true);
+document.getElementById('dialog').addEventListener('click',e=>{const b=e.target.closest('[data-action="об-зняти-одне"]');if(!b)return;const [к,т,...р]=b.getAttribute('data-arg').split('|'),c=_вп_к(_вп_поле()),д=S.об.дані[c]||{},з=_об_свої(д,к,c).find(х=>х.тип===т&&(х.лат||х.укр)===р.join('|'));if(!з)return;
+  ОПЦ.відмітити([к],[{тип:з.тип,лат:з.лат,укр:з.укр}],'знято').then(в=>{if(!в||!в.гаразд){toast((в&&в.помилка)||'Не записано');return}Object.values(S.об.дані).forEach(х=>{if(х)х.відмітки=в.відмітки});S.вп_системи={};closeModal();render();toast('Знято: '+з.укр)})});
+КОНТ.addEventListener('change',e=>{const el=e.target;if(!el.hasAttribute||!el.hasAttribute('data-об-поле'))return;e.stopPropagation();_об_поле_перемкнути(el.getAttribute('data-об-поле'))},true);
+КОНТ.addEventListener('input',e=>{if(!e.target||e.target.id!=='об-пошук')return;e.stopPropagation();const ф=e.target.value.trim().toLowerCase();КОНТ.querySelectorAll('.об-чип').forEach(ч=>{ч.style.display=!ф||(ч.getAttribute('data-об-назва')||'').includes(ф)?'':'none'});КОНТ.querySelectorAll('.об-кат').forEach(к=>{к.style.display=[...к.querySelectorAll('.об-чип')].some(ч=>ч.style.display!=='none')?'':'none'})},true);
+const _вп_крок5_об=_вп_крок5;_вп_крок5=function(fi,c){const h=_вп_крок5_об(fi,c),я='<div class="card card-p"><h3>Потреби сезону';return h.includes(я)?h.replace(я,_об_картка(fi,c)+я):_об_картка(fi,c)+h};
 S.route=ОПЦ.крок||'home';if(!steps.some(x=>x[0]===S.route)&&S.route!=='home'&&S.route!=='choice')S.route='home';render();
 
 }};
