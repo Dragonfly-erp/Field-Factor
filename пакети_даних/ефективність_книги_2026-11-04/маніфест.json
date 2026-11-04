@@ -3,16 +3,16 @@
  "зібрано": "2026-11-04",
  "збирач": "зібрати.py",
  "рядків": {
-  "записи.csv": 140,
-  "клітинки.csv": 140,
-  "джерела.jsonl": 5
+  "записи.csv": 192,
+  "клітинки.csv": 192,
+  "джерела.jsonl": 10
  },
  "за_класом_обʼєкта": {
-  "інсектицид": 140
+  "інсектицид": 192
  },
  "вхід_sha256": {
-  "клітинки.csv": "609cda0f7f03b9136c5972763fe164ebd1da0eda0b35fde5962579447d909892",
-  "джерела.jsonl": "783d92831a6068f7009b9b27cfde8f15d85eb03d4d80b92419a9662157625c66"
+  "клітинки.csv": "9304db54e08f8ca7d7c250fa05dc125ae7588e26c99edee45e51338b08b22ae5",
+  "джерела.jsonl": "b859e2efec80c2640fe632c7ac8ff75bb11987481d68080119684b0cf6e00657"
  },
  "джерела": [
   {
@@ -53,6 +53,46 @@
    "url": "https://projectblue.blob.core.windows.net/media/Default/Research%20Papers/Cereals%20and%20Oilseed/2024/21510015%20Annual%20Project%20Report%20(2023-24).pdf",
    "sha256": "26bf94df212d24ec609be3941ddfb049b240d01edf35ac22e1c8e44c891ea9be",
    "байтів": 1358754,
+   "прочитано": "2026-11-04"
+  },
+  {
+   "ід": "ДЖК-RAICU-2019",
+   "назва": "Raicu A.D., Mitrea I. (2019) · The protection of the rapeseed crop against the attack of Athalia rosae in the S-E of Boianului Plain · польовий дослід",
+   "url": "https://anale.agro-craiova.ro/index.php/aamc/article/download/953/901/2617",
+   "sha256": "c3ef27608ac5027356ef4375a8555e67f4e36039c717b1c825f976ffa8e87380",
+   "байтів": 526570,
+   "прочитано": "2026-11-04"
+  },
+  {
+   "ід": "ДЖК-TARAU-2023",
+   "назва": "Ţărău (Stef) R. et al. (2023) · Use of acetamiprid in the management of Athalia rosae population from oilseed rape agroecosystem · польовий дослід",
+   "url": "https://www.agronomyjournal.usamv.ro/pdf/2023/issue_2/Art53.pdf",
+   "sha256": "a0c5034f1c9b622912c544e010d8c954c2f998ba353a665448241d981624285f",
+   "байтів": 1705948,
+   "прочитано": "2026-11-04"
+  },
+  {
+   "ід": "ДЖК-PAVELA-2007",
+   "назва": "Pavela R., Kazda J., Herda G. (2007) · Influence of application term on effectiveness of some insecticides against brassica pod midge · польовий дослід",
+   "url": "https://pps.agriculturejournals.cz/pdfs/pps/2007/02/03.pdf",
+   "sha256": "fa08f86489d29b4eb8415472402ebb526dc1b2d7063017856371ed019a52931f",
+   "байтів": 261090,
+   "прочитано": "2026-11-04"
+  },
+  {
+   "ід": "ДЖК-VAITELYTE-2011",
+   "назва": "Vaitelytė B. et al. (2011) · Control of Meligethes aeneus, Ceutorhynchus assimilis and Dasineura brassicae in winter oilseed rape · польовий дослід",
+   "url": "https://zemdirbyste-agriculture.test.deimantinis.lm.lt/98(2)tomas/98_2_tomas_str8.pdf",
+   "sha256": "c74e69bd19319857a4d9ea491dc44af9566ed6814176e4f42f15cee3fbaf2a92",
+   "байтів": 369597,
+   "прочитано": "2026-11-04"
+  },
+  {
+   "ід": "ДЖК-FV440-2017",
+   "назва": "Collier R. et al. (2017) · AHDB Horticulture FV 440 Final Report (University of Warwick, ADAS, STC) · напівпольовий дослід",
+   "url": "https://projectbluearchive.blob.core.windows.net/media/Default/Research%20Papers/Horticulture/FV%20440_Report_Final_2017.pdf",
+   "sha256": "e8c52fd2638e8b55384014bad243f82789b1b9caaf0bb1c22fc08c913f3ded4d",
+   "байтів": 4287840,
    "прочитано": "2026-11-04"
   }
  ]

@@ -120,7 +120,7 @@ def зібрати(записати=True):
                 "вхід_sha256": {ф: _sha(os.path.join(ТУТ, ф)) for ф in ("клітинки.csv", "джерела.jsonl")},
                 "джерела": [{"ід": д["ід"], "назва": д["назва"], "url": д["url"], "sha256": д.get("sha256"),
                              "байтів": д.get("байтів"), "прочитано": д.get("прочитано")} for д in джерела.values()]}
-    with io.open(os.path.join(ТУТ, "маніфест.json"), "w", encoding="utf-8") as ф:
+    with io.open(os.path.join(ТУТ, "маніфест.json"), "w", encoding="utf-8", newline="") as ф:
         json.dump(маніфест, ф, ensure_ascii=False, indent=1)
         ф.write("\n")
     print("записів: %d (%s); джерел: %d" % (len(записи), за_класом, len(джерела)))

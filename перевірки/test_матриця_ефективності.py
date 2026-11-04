@@ -161,7 +161,7 @@ class Матриця(unittest.TestCase):
                             and (о == кл or МЕ.збіг(кл, {о}))}
                 if len(речовини) < мінімум[р["тип"]] and (р["тип"], р["лат"].lower()) not in прогалини:
                     бракує.append("%s %s (%d)" % (р["тип"], р["лат"], len(речовини)))
-        self.assertEqual(бракує, [])
+        self.assertEqual(бракує, [], "; ".join(бракує))
 
     @unittest.skipUnless(_пакет_книги_підключено(), "пакет книги не підключено (латка сесії А, Б/ЛАТКА_ДЛЯ_А.md)")
     def test_шкідники_з_таблиць_джерел(self):
@@ -169,6 +169,10 @@ class Матриця(unittest.TestCase):
         self.assertEqual(_пара("plutella xylostella", "lambda-cyhalothrin")["клас"], "середня")  # SE US: F
         self.assertEqual(_пара("phyllotreta spp", "acetamiprid")["клас"], "добра")              # SE US: G
         self.assertEqual(_пара("brevicoryne brassicae", "pymetrozine")["клас"], "слабка")      # U Arizona: Marginal
+        self.assertEqual(_пара("athalia rosae", "deltamethrin")["клас"], "висока")            # Raicu 2019: E 97,3 %
+        е = _пара("dasineura brassicae", "lambda-cyhalothrin")                                 # Pavela 2007 перед Vaitelytė
+        self.assertEqual((е["клас"], "Pavela" in е["джерело"]), ("слабка", True))
+        self.assertEqual(_пара("autographa gamma", "emamectin benzoate")["клас"], "немає дії")  # Abbott ≈ 0 %
         е = _пара("myzus persicae", "flonicamid")
         self.assertIn("JKI", е["джерело"])                                    # європейське джерело перед США
         self.assertTrue(any("Arizona" in х["джерело"] for х in е["інші"]))
