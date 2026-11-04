@@ -234,3 +234,33 @@
 .вп .вп-сітка{display:grid;grid-template-columns:258px minmax(0,1fr);min-height:100vh}
 .вп .sidebar{height:auto;max-height:100vh}
 @media(max-width:860px){.вп .вп-сітка{grid-template-columns:1fr}.вп .sidebar{position:static;max-height:none}}
+/* Крок «Захист · системи сезону» (зріз 1 DEC-124): картки систем, потреби, осі — у стилі погодженого макета */
+.вп .вп-програми{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:10px}
+.вп .variant{background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.вп .variant.active{border-color:var(--ok);box-shadow:inset 0 3px 0 var(--forest2),var(--shadow)}
+.вп .variant-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.вп .tags{display:flex;flex-wrap:wrap;gap:5px}
+.вп .tag{display:inline-flex;border-radius:999px;padding:3px 8px;border:1px solid #d4dbcf;background:#f8f8f2;color:#50645a;font-size:10.5px}
+.вп .tag.ok{background:var(--ok-bg);color:var(--ok);border-color:#cfe0c9}
+.вп .tag.warn{background:var(--warn-bg);color:var(--warn);border-color:#efdcb5}
+.вп .tag.risk{background:var(--risk-bg);color:var(--risk);border-color:#ebcbc3}
+.вп .tag.info{background:var(--blue-bg);color:var(--blue);border-color:#cfe0e4}
+.вп .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid var(--line);padding-top:8px}
+.вп .kpis b{display:block;font-size:16px}
+.вп .kpis span{font-size:10.5px;color:var(--muted)}
+.вп .pros{margin:0;padding-left:16px;font-size:11.5px;color:var(--ok)}
+.вп .risks-mini{font-size:11px;display:flex;flex-direction:column;gap:3px;color:var(--ink2)}
+.вп .gross,.вп .risks-mini .gross{color:var(--risk)}
+.вп .warn{color:var(--warn)}
+.вп .dark-btn{border-radius:8px;padding:8px 11px;border:1px solid var(--forest);background:var(--forest);color:#fff}
+.вп .card{background:var(--paper);border:1px solid var(--line);border-radius:11px}
+.вп .card-p{padding:14px}
+.вп .v-gap{margin-top:12px}
+.вп table.compact{width:100%;border-collapse:collapse;font-size:11.5px}
+.вп table.compact th,.вп table.compact td{border-bottom:1px solid var(--line);padding:6px 7px;text-align:left;vertical-align:top}
+.вп table.compact thead th{background:var(--sage2);font-size:10.5px;color:var(--muted)}
+.вп .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.вп .form-label{display:flex;flex-direction:column;gap:3px;font-size:11.5px}
+.вп .form-label select{border:1px solid #cbd3c5;border-radius:7px;padding:5px;background:#f8faf4}
+.вп .line-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.вп .block-buttons{display:flex;gap:6px;flex-wrap:wrap}
