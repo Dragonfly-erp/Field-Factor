@@ -74,6 +74,7 @@ def лат_ключі(т):
                 "ceuthorrhynchus quadridens": "ceutorhynchus pallidactylus",
                 "ceutorhynchus quadridens": "ceutorhynchus pallidactylus", "phyllotreta crusiferae": "phyllotreta cruciferae",
                 "scotia segetum": "agrotis segetum", "plutella maculipennis": "plutella xylostella",
+                "peronospora brassicae": "hyaloperonospora parasitica", "peronospora parasitica": "hyaloperonospora parasitica",
                 "matricaria inodora": "tripleurospermum inodorum"}
 # Категорії переліку основних бурʼянів, що сходять у посівах озимого ріпаку восени (пізні ярі — ні).
 КАТЕГОРІЇ_ОСІНЬ = ("Однорічні ранні ярі", "Однорічні зимуючі та озимі", "Багаторічні кореневищні",
@@ -408,6 +409,9 @@ def обʼєкти_потреби(культура, ід_потреби, бур�
     обʼєкти поля — головні. → ([{"ключ", "назва", "головний", "походження"}], походження)."""
     відм = {}
     for о in відмічені or []:
+        if о.get("тип") == "бурʼян" and not str(о.get("лат") or "").startswith("група:") and (
+                о.get("категорія") not in КАТЕГОРІЇ_ОСІНЬ or str(о.get("укр") or "").strip().lower() == str(культура or "").strip().lower()):
+            continue
         for кл in лат_ключі(о.get("лат")):
             відм[кл] = о.get("укр") or кл
     к = str(культура or "").strip().lower()

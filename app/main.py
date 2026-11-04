@@ -1575,6 +1575,10 @@ class Обробник(BaseHTTPRequestHandler):
             г = дані.get("господарство") or ""
             if not г or г != os.path.basename(г) or г.startswith((".", "_")) or not os.path.isdir(os.path.join(КАРТОТЕКА.корінь, г)):
                 return self._збій("Не вказано господарство")
+            відомі = {к["ключ"] for к in КАРТОТЕКА.поля(г)}
+            чужі = [п for п in дані.get("поля") or [] if str(п) not in відомі]
+            if чужі:
+                return self._збій("Таких полів у господарстві немає: %s" % ", ".join(map(str, чужі[:5])))
             try:
                 р = ОП.змінити(КАРТОТЕКА.корінь, г, дані.get("поля") or [], дані.get("обʼєкти") or [],
                                дані.get("дія") or ОП.ВІДМІЧЕНО, дані.get("автор") or "консультант", дані.get("рік"))
