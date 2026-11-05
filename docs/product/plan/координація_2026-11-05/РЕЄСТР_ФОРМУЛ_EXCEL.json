@@ -1,0 +1,1152 @@
+{
+  "source_file": "Шаблон з Олсен.xlsx",
+  "sha256": "e1bc70620e25bf50ea357507a66ecdf2d3a2913c59c44da1a7648b2c29d468c1",
+  "worksheet": "first calculation worksheet (source name omitted: field identifier)",
+  "source_row": 2,
+  "status": "Extracted formulas only; not validated agronomic rules or recalculation evidence",
+  "user_scope": "Crop nutrient requirement; no automatic physical fertilizer selection or soil stock replenishment",
+  "formulas": [
+    {
+      "address": "Q2",
+      "label": "NO3NH4",
+      "formula": "=P2+O2",
+      "cached_value_not_recalculated": 3,
+      "precedents": [
+        {
+          "address": "O2",
+          "label": "NO3"
+        },
+        {
+          "address": "P2",
+          "label": "NH4"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "AR2",
+      "label": "Ca:Mg 6-20:1",
+      "formula": "=U2/V2",
+      "cached_value_not_recalculated": "#DIV/0!",
+      "precedents": [
+        {
+          "address": "U2",
+          "label": "Ca"
+        },
+        {
+          "address": "V2",
+          "label": "Mg"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "AS2",
+      "label": "Ca:K 10-15:1",
+      "formula": "=U2/T2",
+      "cached_value_not_recalculated": "#DIV/0!",
+      "precedents": [
+        {
+          "address": "T2",
+          "label": "K"
+        },
+        {
+          "address": "U2",
+          "label": "Ca"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "AT2",
+      "label": "Ca:P 40-100:1",
+      "formula": "=U2/R2",
+      "cached_value_not_recalculated": "#DIV/0!",
+      "precedents": [
+        {
+          "address": "R2",
+          "label": "P (Bray 1)"
+        },
+        {
+          "address": "U2",
+          "label": "Ca"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "AU2",
+      "label": "P:Zn 15:1",
+      "formula": "=R2/AC2",
+      "cached_value_not_recalculated": "#DIV/0!",
+      "precedents": [
+        {
+          "address": "AC2",
+          "label": "ZN"
+        },
+        {
+          "address": "R2",
+          "label": "P (Bray 1)"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "AV2",
+      "label": "P:Mn 4:1",
+      "formula": "=R2/AB2",
+      "cached_value_not_recalculated": "#DIV/0!",
+      "precedents": [
+        {
+          "address": "AB2",
+          "label": "Mn"
+        },
+        {
+          "address": "R2",
+          "label": "P (Bray 1)"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "AW2",
+      "label": "P:Cu 25:1",
+      "formula": "=R2/Z2",
+      "cached_value_not_recalculated": "#DIV/0!",
+      "precedents": [
+        {
+          "address": "R2",
+          "label": "P (Bray 1)"
+        },
+        {
+          "address": "Z2",
+          "label": "Cu"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "AX2",
+      "label": "Zn:Cu 3:1",
+      "formula": "=AC2/Z2",
+      "cached_value_not_recalculated": "#DIV/0!",
+      "precedents": [
+        {
+          "address": "AC2",
+          "label": "ZN"
+        },
+        {
+          "address": "Z2",
+          "label": "Cu"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "AY2",
+      "label": "Mn:Zn 3:1",
+      "formula": "=AB2/AC2",
+      "cached_value_not_recalculated": "#DIV/0!",
+      "precedents": [
+        {
+          "address": "AB2",
+          "label": "Mn"
+        },
+        {
+          "address": "AC2",
+          "label": "ZN"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "AZ2",
+      "label": "Mn:Cu 7:1",
+      "formula": "=AB2/Z2",
+      "cached_value_not_recalculated": "#DIV/0!",
+      "precedents": [
+        {
+          "address": "AB2",
+          "label": "Mn"
+        },
+        {
+          "address": "Z2",
+          "label": "Cu"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "BA2",
+      "label": "K:B 200:1",
+      "formula": "=T2/Y2",
+      "cached_value_not_recalculated": "#DIV/0!",
+      "precedents": [
+        {
+          "address": "T2",
+          "label": "K"
+        },
+        {
+          "address": "Y2",
+          "label": "B"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "BB2",
+      "label": "Mg:K 2:1",
+      "formula": "=V2/T2",
+      "cached_value_not_recalculated": "#DIV/0!",
+      "precedents": [
+        {
+          "address": "T2",
+          "label": "K"
+        },
+        {
+          "address": "V2",
+          "label": "Mg"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "BC2",
+      "label": "Ca:B 80-1000:1",
+      "formula": "=U2/Y2",
+      "cached_value_not_recalculated": "#DIV/0!",
+      "precedents": [
+        {
+          "address": "U2",
+          "label": "Ca"
+        },
+        {
+          "address": "Y2",
+          "label": "B"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "BD2",
+      "label": "Fe:Mn>1",
+      "formula": "=AA2/AB2",
+      "cached_value_not_recalculated": "#DIV/0!",
+      "precedents": [
+        {
+          "address": "AA2",
+          "label": "Fe"
+        },
+        {
+          "address": "AB2",
+          "label": "Mn"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "BE2",
+      "label": "P:Fe>2",
+      "formula": "=R2/AA2",
+      "cached_value_not_recalculated": "#DIV/0!",
+      "precedents": [
+        {
+          "address": "AA2",
+          "label": "Fe"
+        },
+        {
+          "address": "R2",
+          "label": "P (Bray 1)"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "BF2",
+      "label": "RECOM NH2 46%",
+      "formula": "=IF(ROUND(IF(BR2>=AE2*10,AE2*10*1.5,IF(BR2*100/46>15,BR2*100/46-0.21*BL2*100/46,0)),0)>0,ROUND(IF(BR2>=AE2*10,AE2*10*1.5,IF(BR2*100/46>15,BR2*100/46-0.21*BL2*100/46,0)),0),0)",
+      "cached_value_not_recalculated": 0,
+      "precedents": [
+        {
+          "address": "AE2",
+          "label": "CEC"
+        },
+        {
+          "address": "BL2",
+          "label": "RECOM AMMSULF S24%"
+        },
+        {
+          "address": "BR2",
+          "label": "Rec N"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "BG2",
+      "label": "RECOM CAS 32%",
+      "formula": "=BF2*0.46/0.32",
+      "cached_value_not_recalculated": 0,
+      "precedents": [
+        {
+          "address": "BF2",
+          "label": "RECOM NH2 46%"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "BH2",
+      "label": "RECOM AMMSULF N21%",
+      "formula": "=BF2*0.46/0.21",
+      "cached_value_not_recalculated": 0,
+      "precedents": [
+        {
+          "address": "BF2",
+          "label": "RECOM NH2 46%"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "BI2",
+      "label": "RECOM PLANT P2O5 46%",
+      "formula": "=ROUND(IF(BS2*100/46>15,BS2*100/46,0),0)",
+      "cached_value_not_recalculated": 257,
+      "precedents": [
+        {
+          "address": "BS2",
+          "label": "Rec P2O5"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "BJ2",
+      "label": "RECOM PLANT KCl",
+      "formula": "=ROUND(IF(BT2*100/60<20,0,BT2*100/60),0)",
+      "cached_value_not_recalculated": "#DIV/0!",
+      "precedents": [
+        {
+          "address": "BT2",
+          "label": "Rec K2O"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "BK2",
+      "label": "RECOM PLANT MgO22% SO3 ",
+      "formula": "=ROUND(BU2/22*100/2,0)",
+      "cached_value_not_recalculated": 280,
+      "precedents": [
+        {
+          "address": "BU2",
+          "label": "Rec MgO"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "BL2",
+      "label": "RECOM AMMSULF S24%",
+      "formula": "=ROUND(IF(BW2*100/24>5,BW2*100/24,0),0)",
+      "cached_value_not_recalculated": 167,
+      "precedents": [
+        {
+          "address": "BW2",
+          "label": "Rec SO4"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "BM2",
+      "label": "RECOM PLANT Boric acid 17%",
+      "formula": "=BX2/0.17",
+      "cached_value_not_recalculated": 11.529411764705882,
+      "precedents": [
+        {
+          "address": "BX2",
+          "label": "Rec B"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "BN2",
+      "label": "RECOM PLANT ZnSO4",
+      "formula": "=BY2/0.21",
+      "cached_value_not_recalculated": 53.33333333333334,
+      "precedents": [
+        {
+          "address": "BY2",
+          "label": "Rec Zn"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "BO2",
+      "label": "RECOM PLANT MnSO4",
+      "formula": "=BZ2/0.31",
+      "cached_value_not_recalculated": 0.3870967741935484,
+      "precedents": [
+        {
+          "address": "BZ2",
+          "label": "Rec Mn"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "BP2",
+      "label": "RECOM PLANT FeSO4",
+      "formula": "=CA2/0.25",
+      "cached_value_not_recalculated": 36,
+      "precedents": [
+        {
+          "address": "CA2",
+          "label": "Rec Fe"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "BQ2",
+      "label": "RECOM PLANT CuSO4",
+      "formula": "=CB2/0.25",
+      "cached_value_not_recalculated": 0,
+      "precedents": [
+        {
+          "address": "CB2",
+          "label": "Rec Cu"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "BR2",
+      "label": "Rec N",
+      "formula": "=_xlfn.IFS(B2=\"corn\",IF(13*D2-Q2*3*G2-7*AD2>15,13*D2-Q2*3*G2-7*AD2,0),B2=\"barley\",IF(20*D2-Q2*3*G2-10*AD2>15,20*D2-Q2*3*G2-10*AD2,0),B2=\"wheat\",IF(20*D2-Q2*3*G2-10*AD2>15,20*D2-Q2*3*G2-10*AD2,0),B2=\"beats\",IF(3.6*D2-Q2*3*G2-12*AD2>10,3.6*D2-Q2*3*G2-12*AD2,0),B2=\"sunflower\",IF(38*D2-Q2*3*G2-7*AD2>15,38*D2-Q2*3*G2-7*AD2,0),B2=\"canola\",IF(40*D2-Q2*3*G2-10*AD2>15,40*D2-Q2*3*G2-10*AD2,0),B2=\"soy\",IF((60*D2-Q2*3*G2-8*AD2)/2>10,(60*D2-Q2*3*G2-8*AD2)/2,0),B2=\"Beans\",IF((60*D2-Q2*3*G2-8*AD2)/2>10,(60*D2-Q2*3*G2-8*AD2)/2,0),B2=\"mustard\",IF(29*D2-Q2*3*G2-12*AD2>10,29*D2-Q2*3*G2-12*AD2,0),B2=\"Potato\",IF(3.2*D2-Q2*3*G2-8*AD2>10,3.2*D2-Q2*3*G2-8*AD2,0),B2=\"onion\",IF(2.4*D2-Q2*3*G2-8*AD2>10,2.4*D2-Q2*3*G2-8*AD2,0),B2=\"carrot\",IF(2.5*D2-Q2*3*G2-8*AD2>10,2.5*D2-Q2*3*G2-8*AD2,0))",
+      "cached_value_not_recalculated": 104,
+      "precedents": [
+        {
+          "address": "AD2",
+          "label": "OM"
+        },
+        {
+          "address": "B2",
+          "label": "Crop"
+        },
+        {
+          "address": "D2",
+          "label": "Yield plan"
+        },
+        {
+          "address": "G2",
+          "label": "BD"
+        },
+        {
+          "address": "Q2",
+          "label": "NO3NH4"
+        }
+      ],
+      "scope": "crop_nutrient"
+    },
+    {
+      "address": "BS2",
+      "label": "Rec P2O5",
+      "formula": "=_xlfn.IFS(B2=\"corn\",IF((EXP(4.6-(0.03*R2)))*1.12+(D2-C2)*7-AD2*6>10,(EXP(4.6-(0.03*R2)))*1.12+(D2-C2)*7-AD2*6,0),B2=\"barley\",IF((EXP(4.44-(0.047*R2)))*1.12+(D2-C2)*3.57-AD2*6>10,(EXP(4.44-(0.047*R2)))*1.12+(D2-C2)*3.57-AD2*6,0),B2=\"wheat\",IF((EXP(4.44-(0.055*R2)))*1.12+(D2-C2)*5.72-AD2*6>10,(EXP(4.44-(0.055*R2)))*1.12+(D2-C2)*5.72-AD2*6,0),B2=\"canola\",IF((EXP(4.44-(0.04*R2)))*1.12+(D2-C2)*26.8-AD2*6>10,(EXP(4.44-(0.04*R2)))*1.12+(D2-C2)*26.8-AD2*6,0),B2=\"beats\",IF((EXP(4.82-(0.032*R2)))*1.12+(D2-C2)*0.9-AD2*6>10,(EXP(4.82-(0.032*R2)))*1.12+(D2-C2)*0.9-AD2*6,0),B2=\"sunflower\",IF((EXP(3.8-(0.036*R2)))*1.12+(D2-C2)*15-AD2*6>10,(EXP(3.8-(0.036*R2)))*1.12+(D2-C2)*15-AD2*6,0),B2=\"soy\",IF((EXP(4.25-(0.064*R2)))*1.12+(D2-C2)*13-AD2*6>10,(EXP(4.25-(0.064*R2)))*1.12+(D2-C2)*13-AD2*6,0),B2=\"beans\",IF((EXP(4.25-(0.064*R2)))*1.12+(D2-C2)*13-AD2*6>10,(EXP(4.25-(0.064*R2)))*1.12+(D2-C2)*13-AD2*6,0),B2=\"mustard\",IF((EXP(4.44-(0.04*R2)))*1.12+(D2-C2)*26.8-AD2*6>10,(EXP(4.44-(0.04*R2)))*1.12+(D2-C2)*26.8-AD2*6,0),B2=\"Potato\",IF(D2*5-R2*3*G2*2.3>20,D2*5-R2*3*G2*2.3,0),B2=\"onion\",IF(D2*3.8-R2*3*G2*2.3>20,D2*3.8-R2*3*G2*2.3,0),B2=\"carrot\",IF(D2*3.8-R2*3*G2*2.3>20,D2*3.8-R2*3*G2*2.3,0))",
+      "cached_value_not_recalculated": 118.42243351896585,
+      "precedents": [
+        {
+          "address": "AD2",
+          "label": "OM"
+        },
+        {
+          "address": "B2",
+          "label": "Crop"
+        },
+        {
+          "address": "C2",
+          "label": "Yield reg"
+        },
+        {
+          "address": "D2",
+          "label": "Yield plan"
+        },
+        {
+          "address": "G2",
+          "label": "BD"
+        },
+        {
+          "address": "R2",
+          "label": "P (Bray 1)"
+        }
+      ],
+      "scope": "crop_nutrient"
+    },
+    {
+      "address": "BT2",
+      "label": "Rec K2O",
+      "formula": "=_xlfn.IFS(B2=\"corn\",IF(IF(AND(T2>130,AS2<20),0,(EXP(5-(0.014*T2))*1.12+(D2-C2)*3.6))>15,IF(AND(T2>130,AS2<20),0,(EXP(5-(0.014*T2))*1.12+(D2-C2)*3.6)),0),B2=\"barley\",IF(IF(AND(T2>130,AS2<20),0,(EXP(4.59-(0.013*T2))*1.12+(D2-C2)*3.6))>15,IF(AND(T2>130,AS2<20),0,(EXP(4.59-(0.013*T2))*1.12+(D2-C2)*3.6)),0),B2=\"wheat\",IF(IF(AND(T2>130,AS2<20),0,(EXP(4.59-(0.013*T2))*1.12+(D2-C2)*3.6))>15,IF(AND(T2>130,AS2<20),0,(EXP(4.59-(0.013*T2))*1.12+(D2-C2)*3.6)),0),B2=\"beats\",IF(IF(AND(T2>130,AS2<20),0,(EXP(5.34-(0.0125*T2))*1.12+(D2-C2)*3.6))>15,IF(AND(T2>130,AS2<20),0,(EXP(5.34-(0.0125*T2))*1.12+(D2-C2)*3.6)),0),B2=\"sunflower\",IF(IF(AND(T2>130,AS2<20),0,(EXP(4.59-(0.0168*T2))*1.12+(D2-C2)*3.6))>15,IF(AND(T2>130,AS2<20),0,(EXP(4.59-(0.0168*T2))*1.12+(D2-C2)*3.6)),0),B2=\"canola\",IF(IF(AND(T2>130,AS2<20),0,(EXP(4.59-(0.016*T2))*1.12+(D2-C2)*3.6))>15,IF(AND(T2>130,AS2<20),0,(EXP(4.59-(0.016*T2))*1.12+(D2-C2)*3.6)),0),B2=\"soy\",IF(IF(AND(T2>130,AS2<20),0,(EXP(4.97-(0.014*T2))*1.12+(D2-C2)*3.6))>15,IF(AND(T2>130,AS2<20),0,(EXP(4.97-(0.014*T2))*1.12+(D2-C2)*3.6)),0),B2=\"beans\",IF(IF(AND(T2>130,AS2<20),0,(EXP(4.97-(0.014*T2))*1.12+(D2-C2)*3.6))>15,IF(AND(T2>130,AS2<20),0,(EXP(4.97-(0.014*T2))*1.12+(D2-C2)*3.6)),0),B2=\"mustard\",IF(IF(AND(T2>130,AS2<20),0,(EXP(4.59-(0.016*T2))*1.12+(D2-C2)*3.6))>15,IF(AND(T2>130,AS2<20),0,(EXP(4.59-(0.016*T2))*1.12+(D2-C2)*3.6)),0),B2=\"Potato\",IF(IF(AND(T2>140,AS2<20),0,(EXP(5-(0.0019*T2))*1.12+(D2-C2)*3.6))>15,IF(AND(T2>140,AS2<20),0,(EXP(5-(0.0019*T2))*1.12+(D2-C2)*3.6)),0),B2=\"onion\",IF(IF(AND(T2>140,AS2<20),0,(EXP(5-(0.005*T2))*1.12+(D2-C2)*3.6))>15,IF(AND(T2>140,AS2<20),0,(EXP(5-(0.005*T2))*1.12+(D2-C2)*3.6)),0),B2=\"carrot\",IF(IF(AND(T2>140,AS2<20),0,(EXP(5-(0.003*T2))*1.12+(D2-C2)*3.6))>15,IF(AND(T2>140,AS2<20),0,(EXP(5-(0.003*T2))*1.12+(D2-C2)*3.6)),0))",
+      "cached_value_not_recalculated": "#DIV/0!",
+      "precedents": [
+        {
+          "address": "AS2",
+          "label": "Ca:K 10-15:1"
+        },
+        {
+          "address": "B2",
+          "label": "Crop"
+        },
+        {
+          "address": "C2",
+          "label": "Yield reg"
+        },
+        {
+          "address": "D2",
+          "label": "Yield plan"
+        },
+        {
+          "address": "T2",
+          "label": "K"
+        }
+      ],
+      "scope": "crop_nutrient"
+    },
+    {
+      "address": "BU2",
+      "label": "Rec MgO",
+      "formula": "=IF((110-(0.9*V2))*1.12>10,(110-(0.9*V2))*1.12,0)",
+      "cached_value_not_recalculated": 123.20000000000002,
+      "precedents": [
+        {
+          "address": "V2",
+          "label": "Mg"
+        }
+      ],
+      "scope": "crop_nutrient"
+    },
+    {
+      "address": "BV2",
+      "label": "Rec CaO",
+      "formula": "=IF(AND((7-N2)*1200>10,AL2>10),(7-N2)*1200,0)",
+      "cached_value_not_recalculated": 0,
+      "precedents": [
+        {
+          "address": "AL2",
+          "label": "H%"
+        },
+        {
+          "address": "N2",
+          "label": "pH Buff"
+        }
+      ],
+      "scope": "crop_nutrient"
+    },
+    {
+      "address": "BW2",
+      "label": "Rec SO4",
+      "formula": "=_xlfn.IFS(B2=\"mustard\",IF(D2*6-X2*3*G2>0,D2*8-X2*3*G2,0),B2=\"beans\",IF(D2*6-X2*3*G2>0,D2*8-X2*3*G2,0),B2=\"barley\",IF(D2*3-X2*3*G2>0,D2*3-X2*3*G2,0),B2=\"wheat\",IF(D2*3-X2*3*G2>0,D2*8-X2*3*G2,0),B2=\"corn\",IF(D2*5-X2*3*G2>0,D2*5-X2*3*G2,0),B2=\"beats\",IF(D2*0.65-X2*3*G2>0,D2*0.65-X2*3*G2,0),B2=\"sunflower\",IF(D2*8-X2*3*G2>0,D2*12-X2*3*G2,0),B2=\"canola\",IF(D2*8-X2*3*G2>0,D2*12-X2*3*G2,0),B2=\"soy\",IF(D2*6-X2*3*G2>0,D2*8-X2*3*G2,0),B2=\"potato\",IF(D2*1.2-X2*3*G2>0,D2*1.2-X2*3*G2,0),B2=\"onion\",IF(D2*1-X2*3*G2>0,D2*1-X2*3*G2,0),B2=\"carrot\",IF(D2*0.7-X2*3*G2>0,D2*0.7-X2*3*G2,0))",
+      "cached_value_not_recalculated": 40,
+      "precedents": [
+        {
+          "address": "B2",
+          "label": "Crop"
+        },
+        {
+          "address": "D2",
+          "label": "Yield plan"
+        },
+        {
+          "address": "G2",
+          "label": "BD"
+        },
+        {
+          "address": "X2",
+          "label": "S"
+        }
+      ],
+      "scope": "crop_nutrient"
+    },
+    {
+      "address": "BX2",
+      "label": "Rec B",
+      "formula": "=IF(_xlfn.IFS(B2=\"corn\",IF(Y2>0.9,0,(1.75-3*Y2)*1.12),B2=\"beats\",IF(Y2>=1,0,(1.75-2.5*Y2)*1.12),B2=\"soy\",IF(Y2>0.9,0,(1.75-3*Y2)*1.12),B2=\"beans\",IF(Y2>0.9,0,(1.75-3*Y2)*1.12),B2=\"canola\",IF(Y2>0.9,0,(1.75-3*Y2)*1.12),B2=\"mustard\",IF(Y2>0.9,0,(1.75-3*Y2)*1.12),B2=\"sunflower\",IF(Y2>0.9,0,(1.75-3*Y2)*1.12),B2=\"barley\",IF(Y2>0.9,0,(1.75-3*Y2)*1.12),B2=\"wheat\",IF(Y2>0.9,0,(1.75-3*Y2)*1.12),B2=\"Potato\",IF(Y2>0.9,0,(1.75-3*Y2)*1.12),B2=\"onion\",IF(Y2>0.9,0,(1.75-3*Y2)*1.12),B2=\"carrot\",IF(Y2>0.9,0,(1.75-3*Y2)*1.12))>0,_xlfn.IFS(B2=\"corn\",IF(Y2>0.9,0,(1.75-3*Y2)*1.12),B2=\"beats\",IF(Y2>=1,0,(1.75-2.5*Y2)*1.12),B2=\"soy\",IF(Y2>0.9,0,(1.75-3*Y2)*1.12),B2=\"beans\",IF(Y2>0.9,0,(1.75-3*Y2)*1.12),B2=\"canola\",IF(Y2>0.9,0,(1.75-3*Y2)*1.12),B2=\"mustard\",IF(Y2>0.9,0,(1.75-3*Y2)*1.12),B2=\"sunflower\",IF(Y2>0.9,0,(1.75-3*Y2)*1.12),B2=\"barley\",IF(Y2>0.9,0,(1.75-3*Y2)*1.12),B2=\"wheat\",IF(Y2>0.9,0,(1.75-3*Y2)*1.12),B2=\"Potato\",IF(Y2>0.9,0,(1.75-3*Y2)*1.12),B2=\"onion\",IF(Y2>0.9,0,(1.75-3*Y2)*1.12),B2=\"carrot\",IF(Y2>0.9,0,(1.75-3*Y2)*1.12)),0)",
+      "cached_value_not_recalculated": 1.9600000000000002,
+      "precedents": [
+        {
+          "address": "B2",
+          "label": "Crop"
+        },
+        {
+          "address": "Y2",
+          "label": "B"
+        }
+      ],
+      "scope": "crop_nutrient"
+    },
+    {
+      "address": "BY2",
+      "label": "Rec Zn",
+      "formula": "=_xlfn.IFS(B2=\"corn\",IF(IF(M2<7.3,((10-0)-(9*AC2))*1*1.12,((10-0)-(9*AC2))*1.4*1.12)>0,IF(M2<7.3,((10-0)-(9*AC2))*1*1.12,((10-0)-(9*AC2))*1.4*1.12),0),B2=\"soy\",IF(IF(M2<7.3,((10-0)-(9*AC2))*1*1.12,((10-0)-(9*AC2))*1.4*1.12)>0,IF(M2<7.3,((10-0)-(9*AC2))*1*1.12,((10-0)-(9*AC2))*1.4*1.12),0),B2=\"barley\",IF(IF(M2<7.3,((10-7)-(9*AC2))*1*1.12,((10-7)-(9*AC2))*1.4*1.12)>0,IF(M2<7.3,((10-7)-(9*AC2))*1*1.12,((10-7)-(9*AC2))*1.4*1.12),0),B2=\"beats\",IF(IF(M2<7.3,((10-7)-(9*AC2))*1*1.12,((10-7)-(9*AC2))*1.4*1.12)>0,IF(M2<7.3,((10-7)-(9*AC2))*1*1.12,((10-7)-(9*AC2))*1.4*1.12),0),B2=\"wheat\",IF(IF(M2<7.3,((10-5)-(9*AC2))*1*1.12,((10-5)-(9*AC2))*1.4*1.12)>0,IF(M2<7.3,((10-5)-(9*AC2))*1*1.12,((10-5)-(9*AC2))*1.4*1.12),0),B2=\"sunflower\",IF(IF(M2<7.3,((10-4)-(9*AC2))*1*1.12,((10-4)-(9*AC2))*1.4*1.12)>0,IF(M2<7.3,((10-4)-(9*AC2))*1*1.12,((10-4)-(9*AC2))*1.4*1.12),0),B2=\"canola\",IF(IF(M2<7.3,((10-5)-(9*AC2))*1*1.12,((10-5)-(9*AC2))*1.4*1.12)>0,IF(M2<7.3,((10-5)-(9*AC2))*1*1.12,((10-5)-(9*AC2))*1.4*1.12),0),B2=\"beans\",IF(IF(M2<7.3,((10-0)-(9*AC2))*1*1.12,((10-0)-(9*AC2))*1.4*1.12)>0,IF(M2<7.3,((10-0)-(9*AC2))*1*1.12,((10-0)-(9*AC2))*1.4*1.12),0),B2=\"mustard\",IF(IF(M2<7.3,((10-5)-(9*AC2))*1*1.12,((10-5)-(9*AC2))*1.4*1.12)>0,IF(M2<7.3,((10-5)-(9*AC2))*1*1.12,((10-5)-(9*AC2))*1.4*1.12),0),B2=\"Potato\",IF(IF(M2<7.3,((10-5)-(9*AC2))*1*1.12,((10-5)-(9*AC2))*1.4*1.12)>0,IF(M2<7.3,((10-5)-(9*AC2))*1*1.12,((10-5)-(9*AC2))*1.4*1.12),0),B2=\"onion\",IF(IF(M2<7.3,((10-5)-(9*AC2))*1*1.12,((10-5)-(9*AC2))*1.4*1.12)>0,IF(M2<7.3,((10-5)-(9*AC2))*1*1.12,((10-5)-(9*AC2))*1.4*1.12),0),B2=\"carrot\",IF(IF(M2<7.3,((10-5)-(9*AC2))*1*1.12,((10-5)-(9*AC2))*1.4*1.12)>0,IF(M2<7.3,((10-5)-(9*AC2))*1*1.12,((10-5)-(9*AC2))*1.4*1.12),0))",
+      "cached_value_not_recalculated": 11.200000000000001,
+      "precedents": [
+        {
+          "address": "AC2",
+          "label": "ZN"
+        },
+        {
+          "address": "B2",
+          "label": "Crop"
+        },
+        {
+          "address": "M2",
+          "label": "pH KCl"
+        }
+      ],
+      "scope": "crop_nutrient"
+    },
+    {
+      "address": "BZ2",
+      "label": "Rec Mn",
+      "formula": "=_xlfn.IFS(B2=\"corn\",IF(AB2<10,(D2-C2)*0.06*2,0),B2=\"barley\",IF(AB2<10,(D2-C2)*0.03*2,0),B2=\"sunflower\",IF(AB2<10,(D2-C2)*0.03*2,0),B2=\"wheat\",IF(AB2<10,(D2-C2)*0.02*2,0),B2=\"beats\",IF(AB2<10,(D2-C2)*0.05*2,0),B2=\"canola\",IF(AB2<10,(D2-C2)*0.02*2,0),B2=\"soy\",IF(AB2<10,(D2-C2)*0.04*2,0),B2=\"beans\",IF(AB2<10,(D2-C2)*0.04*2,0),B2=\"mustard\",IF(AB2<10,(D2-C2)*0.02*2,0),B2=\"potato\",IF(AB2<10,(D2-C2)*0.02*2,0),B2=\"onion\",IF(AB2<10,(D2-C2)*0.02*2,0),B2=\"carrot\",IF(AB2<10,(D2-C2)*0.02*2,0))",
+      "cached_value_not_recalculated": 0.12,
+      "precedents": [
+        {
+          "address": "AB2",
+          "label": "Mn"
+        },
+        {
+          "address": "B2",
+          "label": "Crop"
+        },
+        {
+          "address": "C2",
+          "label": "Yield reg"
+        },
+        {
+          "address": "D2",
+          "label": "Yield plan"
+        }
+      ],
+      "scope": "crop_nutrient"
+    },
+    {
+      "address": "CA2",
+      "label": "Rec Fe",
+      "formula": "=IF(AA2<10,9,0)",
+      "cached_value_not_recalculated": 9,
+      "precedents": [
+        {
+          "address": "AA2",
+          "label": "Fe"
+        }
+      ],
+      "scope": "crop_nutrient"
+    },
+    {
+      "address": "CB2",
+      "label": "Rec Cu",
+      "formula": "=IF((6-27*Z2)*1.12>10,(6-27*Z2)*1.12,0)",
+      "cached_value_not_recalculated": 0,
+      "precedents": [
+        {
+          "address": "Z2",
+          "label": "Cu"
+        }
+      ],
+      "scope": "crop_nutrient"
+    },
+    {
+      "address": "CC2",
+      "label": "RECOM SOIL NH2 46%",
+      "formula": "=IF(Q2*3*G2>AD2*15,0,IF((AD2*15-(Q2*3*G2))/46*100>10,(AD2*15-(Q2*3*G2))/46*100,0))",
+      "cached_value_not_recalculated": 0,
+      "precedents": [
+        {
+          "address": "AD2",
+          "label": "OM"
+        },
+        {
+          "address": "G2",
+          "label": "BD"
+        },
+        {
+          "address": "Q2",
+          "label": "NO3NH4"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "CD2",
+      "label": "RECOM SOIL P2O5 46%",
+      "formula": "=IF(IF(R2<40,(40-R2)*3*G2*2.3*100/46,(50-R2)*3*G2*2.3*100/46)>10,IF(R2<40,(40-R2)*3*G2*2.3*100/46,(50-R2)*3*G2*2.3*100/46),0)",
+      "cached_value_not_recalculated": 0,
+      "precedents": [
+        {
+          "address": "G2",
+          "label": "BD"
+        },
+        {
+          "address": "R2",
+          "label": "P (Bray 1)"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "CE2",
+      "label": "RECOM SOIL K2O 60%",
+      "formula": "=ROUND(IF(IF(AND(AS2<20,AH2<1.9,(U2/20-T2)*3*G2*1.3>10),(150-T2)*3*G2*1.3,BJ2)>10,IF(AND(AS2<20,AH2<1.9,(U2/20-T2)*3*G2*1.3>10),(150-T2)*3*G2*1.3,BJ2),0),0)",
+      "cached_value_not_recalculated": "#DIV/0!",
+      "precedents": [
+        {
+          "address": "AH2",
+          "label": "K%"
+        },
+        {
+          "address": "AS2",
+          "label": "Ca:K 10-15:1"
+        },
+        {
+          "address": "BJ2",
+          "label": "RECOM PLANT KCl"
+        },
+        {
+          "address": "G2",
+          "label": "BD"
+        },
+        {
+          "address": "T2",
+          "label": "K"
+        },
+        {
+          "address": "U2",
+          "label": "Ca"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "CF2",
+      "label": "RECOM MgO22% SO3 ",
+      "formula": "=CP2/0.22",
+      "cached_value_not_recalculated": "#DIV/0!",
+      "precedents": [
+        {
+          "address": "CP2",
+          "label": "REC soil MgO"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "CG2",
+      "label": "RECOM SOIL AMMSULF  24%",
+      "formula": "=ROUND(IF(BW2*100/24>5,BW2*100/24,IF(X2<12,(12-X2)*3*G2/24*100,0)),0)",
+      "cached_value_not_recalculated": 167,
+      "precedents": [
+        {
+          "address": "BW2",
+          "label": "Rec SO4"
+        },
+        {
+          "address": "G2",
+          "label": "BD"
+        },
+        {
+          "address": "X2",
+          "label": "S"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "CH2",
+      "label": "RECOM CaCO3 60%",
+      "formula": "=ROUND(IF(BV2>50,BV2,0),0)",
+      "cached_value_not_recalculated": 0,
+      "precedents": [
+        {
+          "address": "BV2",
+          "label": "Rec CaO"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "CI2",
+      "label": "RECOM Boric acid 17%",
+      "formula": "=ROUND(IF(CS2>10.68,4,CS2*100/17),0)",
+      "cached_value_not_recalculated": 0,
+      "precedents": [
+        {
+          "address": "CS2",
+          "label": "REC soil Boron"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "CJ2",
+      "label": "RECOM soil FeSO4",
+      "formula": "=ROUND(IF(CA2>10,(10-AA2)/0.25,0),0)",
+      "cached_value_not_recalculated": 0,
+      "precedents": [
+        {
+          "address": "AA2",
+          "label": "Fe"
+        },
+        {
+          "address": "CA2",
+          "label": "Rec Fe"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "CK2",
+      "label": "RECOM soil CuSO4",
+      "formula": "=CU2/0.25",
+      "cached_value_not_recalculated": 0,
+      "precedents": [
+        {
+          "address": "CU2",
+          "label": "REC soil Cu"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "CL2",
+      "label": "RECOM soil MnSO4",
+      "formula": "=CV2/0.31",
+      "cached_value_not_recalculated": "#DIV/0!",
+      "precedents": [
+        {
+          "address": "CV2",
+          "label": "REC soil Mn"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "CM2",
+      "label": "RECOM soil ZnSO4",
+      "formula": "=CW2/0.21",
+      "cached_value_not_recalculated": "#DIV/0!",
+      "precedents": [
+        {
+          "address": "CW2",
+          "label": "REC soil Zn"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "CN2",
+      "label": "REC SOIL P2O5",
+      "formula": "=CD2*0.46",
+      "cached_value_not_recalculated": 0,
+      "precedents": [
+        {
+          "address": "CD2",
+          "label": "RECOM SOIL P2O5 46%"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "CO2",
+      "label": "REC SOIL K2O",
+      "formula": "=CE2*0.6",
+      "cached_value_not_recalculated": "#DIV/0!",
+      "precedents": [
+        {
+          "address": "CE2",
+          "label": "RECOM SOIL K2O 60%"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "CP2",
+      "label": "REC soil MgO",
+      "formula": "=IF(IF(AND(BB2<1.8,AJ2<12),(150-V2)*3*G2*1.67,0)>10,IF(AND(BB2<1.8,AJ2<12),(150-V2)*3*G2*1.67,0),0)",
+      "cached_value_not_recalculated": "#DIV/0!",
+      "precedents": [
+        {
+          "address": "AJ2",
+          "label": "Mg%"
+        },
+        {
+          "address": "BB2",
+          "label": "Mg:K 2:1"
+        },
+        {
+          "address": "G2",
+          "label": "BD"
+        },
+        {
+          "address": "V2",
+          "label": "Mg"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "CQ2",
+      "label": "REC SOIL SO4",
+      "formula": "=IF(AND(X2<12),(12-X2)*3*G2,0)",
+      "cached_value_not_recalculated": 0,
+      "precedents": [
+        {
+          "address": "G2",
+          "label": "BD"
+        },
+        {
+          "address": "X2",
+          "label": "S"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "CR2",
+      "label": "REC soil CaO",
+      "formula": "=CH2",
+      "cached_value_not_recalculated": 0,
+      "precedents": [
+        {
+          "address": "CH2",
+          "label": "RECOM CaCO3 60%"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "CS2",
+      "label": "REC soil Boron",
+      "formula": "=DD2",
+      "cached_value_not_recalculated": 0,
+      "precedents": [
+        {
+          "address": "DD2",
+          "label": "Melior B"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "CT2",
+      "label": "REC soil Fe",
+      "formula": "=CJ2*0.25",
+      "cached_value_not_recalculated": 0,
+      "precedents": [
+        {
+          "address": "CJ2",
+          "label": "RECOM soil FeSO4"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "CU2",
+      "label": "REC soil Cu",
+      "formula": "=IF(Z2<2,(50/25-Z2)*3*G2,IF((R2/25-Z2)*3*G2>10,(R2/25-Z2)*3*G2,0))",
+      "cached_value_not_recalculated": 0,
+      "precedents": [
+        {
+          "address": "G2",
+          "label": "BD"
+        },
+        {
+          "address": "R2",
+          "label": "P (Bray 1)"
+        },
+        {
+          "address": "Z2",
+          "label": "Cu"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "CV2",
+      "label": "REC soil Mn",
+      "formula": "=DB2",
+      "cached_value_not_recalculated": "#DIV/0!",
+      "precedents": [
+        {
+          "address": "DB2",
+          "label": "Melior Mn"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "CW2",
+      "label": "REC soil Zn",
+      "formula": "=IF(AND(AC2<2,AU2>15),(R2/15-AC2)*3*G2,0)",
+      "cached_value_not_recalculated": "#DIV/0!",
+      "precedents": [
+        {
+          "address": "AC2",
+          "label": "ZN"
+        },
+        {
+          "address": "AU2",
+          "label": "P:Zn 15:1"
+        },
+        {
+          "address": "G2",
+          "label": "BD"
+        },
+        {
+          "address": "R2",
+          "label": "P (Bray 1)"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "CX2",
+      "label": "Melior Mg",
+      "formula": "=IF(V2/T2>2,0,\"Розрахунково\")",
+      "cached_value_not_recalculated": "#DIV/0!",
+      "precedents": [
+        {
+          "address": "T2",
+          "label": "K"
+        },
+        {
+          "address": "V2",
+          "label": "Mg"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "CY2",
+      "label": "Melior K2O",
+      "formula": "=IF(T2>140,0,\"розрахунково\")",
+      "cached_value_not_recalculated": "розрахунково",
+      "precedents": [
+        {
+          "address": "T2",
+          "label": "K"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "CZ2",
+      "label": "Melior P2O5",
+      "formula": "=IF(R2>30,0,\"розрахунково\")",
+      "cached_value_not_recalculated": "розрахунково",
+      "precedents": [
+        {
+          "address": "R2",
+          "label": "P (Bray 1)"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "DA2",
+      "label": "Melior Zn",
+      "formula": "=IF((R2/15-AC2)*3*G2>10,(R2/15-AC2)*3*G2,0)",
+      "cached_value_not_recalculated": 0,
+      "precedents": [
+        {
+          "address": "AC2",
+          "label": "ZN"
+        },
+        {
+          "address": "G2",
+          "label": "BD"
+        },
+        {
+          "address": "R2",
+          "label": "P (Bray 1)"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "DB2",
+      "label": "Melior Mn",
+      "formula": "=IF(IF(AB2/AC2>4,0,(R2/4-AB2)*3*G2)>0,IF(AB2/AC2>4,0,(R2/4-AB2)*3*G2),0)",
+      "cached_value_not_recalculated": "#DIV/0!",
+      "precedents": [
+        {
+          "address": "AB2",
+          "label": "Mn"
+        },
+        {
+          "address": "AC2",
+          "label": "ZN"
+        },
+        {
+          "address": "G2",
+          "label": "BD"
+        },
+        {
+          "address": "R2",
+          "label": "P (Bray 1)"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "DC2",
+      "label": "Melior CU",
+      "formula": "=IF(AW2>30,(R2/30-Z2)*3*G2,0)",
+      "cached_value_not_recalculated": "#DIV/0!",
+      "precedents": [
+        {
+          "address": "AW2",
+          "label": "P:Cu 25:1"
+        },
+        {
+          "address": "G2",
+          "label": "BD"
+        },
+        {
+          "address": "R2",
+          "label": "P (Bray 1)"
+        },
+        {
+          "address": "Z2",
+          "label": "Cu"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    },
+    {
+      "address": "DD2",
+      "label": "Melior B",
+      "formula": "=IF(IF(Y2<0.8,ABS(0.8-Y2)*3*G2,(T2/200-0.8)*3*G2)>10,IF(Y2<0.8,ABS(0.8-Y2)*3*G2,(T2/200-0.8)*3*G2),0)",
+      "cached_value_not_recalculated": 0,
+      "precedents": [
+        {
+          "address": "G2",
+          "label": "BD"
+        },
+        {
+          "address": "T2",
+          "label": "K"
+        },
+        {
+          "address": "Y2",
+          "label": "B"
+        }
+      ],
+      "scope": "support_or_out_of_scope"
+    }
+  ]
+}
