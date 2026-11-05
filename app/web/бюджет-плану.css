@@ -1,0 +1,45 @@
+/* Бюджет плану «Що купуємо і що закриваємо» (ПЛ-108; макет червоної лінії, знімки 07, 18, 19). Палітра — змінні атласу. */
+.пл-атлас .бп{display:flex;flex-direction:column;gap:16px}
+.пл-атлас .бп-шапка{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.пл-атлас .бп-шапка .eyebrow{letter-spacing:2px;text-transform:uppercase;font-size:11px;font-weight:700;color:var(--teal)}
+.пл-атлас .бп-шапка h1{font-family:Georgia,'Times New Roman',serif;font-weight:500;font-size:34px;line-height:1.15;margin:6px 0 10px;color:var(--ink)}
+.пл-атлас .бп-панель{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.пл-атлас .бп-набори{display:flex;gap:8px}
+.пл-атлас .бп-набір{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:8px 14px;font-weight:600;color:var(--ink)}
+.пл-атлас .бп-набір.on{background:var(--mint);border-color:var(--teal);color:var(--deep)}
+.пл-атлас .бп-статті{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.пл-атлас .бп-стаття{padding:14px 14px 12px;border-top:3px solid var(--teal);min-height:104px;display:flex;flex-direction:column;gap:6px}
+.пл-атлас .бп-стаття.бп-можлива{border-top-color:#c9a061;background:#fffaf0}
+.пл-атлас .бп-мітка{font-size:11px;color:var(--sub)}
+.пл-атлас .бп-сума{font-size:21px;font-weight:650;color:var(--ink)}
+.пл-атлас .бп-сума small,.пл-атлас .бп-стат small,.пл-атлас .бп-велике small{font-size:11px;font-weight:400;color:var(--sub)}
+.пл-атлас .бп-нр{font-size:14px;color:var(--amber);font-weight:600}
+.пл-атлас .бп-під{font-size:11px;color:var(--sub)}
+.пл-атлас .бп-ряд{display:grid;grid-template-columns:minmax(280px,1fr) minmax(0,2fr);gap:16px}
+.пл-атлас .бп-ряд h2{font-size:20px;margin:0 0 4px}
+.пл-атлас .бп-радар{width:100%;max-width:340px;margin:8px auto 0}
+.пл-атлас .бп-кільце{fill:none;stroke:var(--line);stroke-width:1}
+.пл-атлас .бп-промінь{stroke:var(--line);stroke-width:1}
+.пл-атлас .бп-вісь{font-size:10px;fill:var(--sub)}
+.пл-атлас .бп-серія line{stroke:var(--c);stroke-width:2}
+.пл-атлас .бп-серія circle{fill:var(--c)}
+.пл-атлас .бп-легенда{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:11px;color:var(--sub);margin-top:6px}
+.пл-атлас .бп-легенда i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.пл-атлас .бп-закриття{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.пл-атлас .бп-закр{background:var(--cream);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.пл-атлас .бп-закр small{font-size:10px;color:var(--sub)}
+.пл-атлас .бп-нат{font-size:12px;color:var(--ink)}
+.пл-атлас .бп-риска{height:1px;background:var(--line);margin:16px 0}
+.пл-атлас .бп-підсумок small{font-size:12px;color:var(--sub)}
+.пл-атлас .бп-велике{font-size:34px;font-weight:500;color:var(--ink)}
+.пл-атлас .бп-справа{text-align:right}
+.пл-атлас .бп-середнє{font-size:20px;font-weight:600;color:var(--ink);margin-top:4px}
+.пл-атлас .бп-комплекти{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.пл-атлас .бп-комплект{padding:16px;border-top:3px solid var(--c);display:flex;flex-direction:column;gap:8px}
+.пл-атлас .бп-комплект h3{margin:0}
+.пл-атлас .бп-стат{font-size:28px;font-weight:500}
+.пл-атлас .бп-без h3{margin:0}
+.пл-атлас .бп-без table{margin-top:10px}
+.пл-атлас .бп-вибір-поля{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.пл-атлас .бп-підстава{font-size:12px;color:var(--sub);max-width:520px}
+@media (max-width:1100px){.пл-атлас .бп-ряд,.пл-атлас .бп-комплекти{grid-template-columns:1fr}}

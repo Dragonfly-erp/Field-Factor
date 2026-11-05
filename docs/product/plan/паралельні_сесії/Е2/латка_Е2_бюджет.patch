@@ -1,0 +1,61 @@
+--- a/app/main.py
++++ b/app/main.py
+@@ -1249,6 +1249,22 @@
+                                                        запит["гілка"], сита, запит.get("модель") or None,
+                                                        json.loads(запит["умови"]) if запит.get("умови") else None),
+                                      гаразд=True))
++        if дія == "планування/загальні-витрати":
++            # Загальні витрати господарства в бюджеті плану (ПЛ-108, специфікація ред. 4 §15.6): історичні витрати
++            # бази господарства за правилом перенесення `загальні_витрати`; оцінка, не підтверджена планова ціна.
++            from app.core import загальні_витрати as ЗВ
++
++            г = запит.get("господарство")
++            if not г or г != os.path.basename(г) or г.startswith((".", "_")) or not os.path.isdir(os.path.join(КАРТОТЕКА.корінь, г)):
++                return self._збій("Не вказано господарство")
++            шлях = os.path.join(КАРТОТЕКА.корінь, г, "_АІК_база", "проміжне", "costs.json")
++            try:
++                with open(шлях, encoding="utf-8") as ф:
++                    рядки = json.load(ф)
++            except (OSError, ValueError):
++                рядки = []
++            рік = int(запит["рік"]) if str(запит.get("рік") or "").isdigit() else None
++            return self._віддати(dict(ЗВ.оцінити(рядки if isinstance(рядки, list) else [], рік), гаразд=True))
+         if дія == "планування/обʼєкти":
+             # Основні шкодочинні обʼєкти полів (DEC-127 п. 2): довідник основних обʼєктів Власника і чинні відмітки.
+             from app.core import обʼєкти_поля as ОП
+--- a/app/web/планування-атлас.js
++++ b/app/web/планування-атлас.js
+@@ -262,7 +262,7 @@
+ function _погода(w){if(w===1)return 1;const в=w===0?S.погода.поганий:S.погода.добрий;return в==null||в===''?null:Number(в)/100}
+ function scenarioResult(i,weather=1){let rev=0,cost=0,повний=!S.stale,виручка_відома=true;const кс=_культури(i);for(const f of F){const рв=revenue(f,кс[F.indexOf(f)]);if(рв==null||!Number.isFinite(рв))виручка_відома=false;rev+=(рв||0)*f.площа_га;const к=fixtureCosts(f,i);if(к.total==null)повний=false;else cost+=к.total*f.площа_га}const k=_погода(weather);if(!виручка_відома){rev=null;повний=false}const revenue_=k==null||rev==null?null:rev*k*S.priceFactor;return {revenue:revenue_,cost:повний?cost*S.costFactor:null,margin:повний&&revenue_!=null?revenue_-cost*S.costFactor:null,referenceRevenue:rev}}
+ function financialAllowed(){return !S.stale&&scenarioResult(S.scenario).cost!=null}
+-function _бракує(i){const по={};F.forEach(f=>_статті(f,i).filter(x=>x.грн==null).forEach(x=>{(по[x.стаття]=по[x.стаття]||[]).push(f.поле)}));return по}
++function _бракує(i){const по={};F.filter(_у_бюджеті).forEach(f=>_статті(f,i).filter(x=>x.грн==null).forEach(x=>{(по[x.стаття]=по[x.стаття]||[]).push(f.поле)}));return по}
+ function budget(){const r=scenarioResult(S.scenario),бр=Object.assign(S.stale?{'Залежні блоки застаріли — прийміть знову':F.map(f=>f.поле)}:{},_бракує(S.scenario)),статті=['Насіння','Добрива','Захист','Роботи','Ручні доповнення поля','Після збирання'];
+   const суми=статті.map(к=>{let s=0,n=0;F.forEach(f=>{const x=_статті(f,S.scenario).find(y=>y.стаття===к);if(x&&x.грн!=null){s+=x.грн*f.площа_га;n++}});return {label:к,value:s/1e6,n}}).filter(x=>x.n);
+   return `<div class="page-row">${scenarioPicker()}</div>${Object.keys(бр).length?note('Бюджет неповний: '+Object.entries(бр).map(([к,п])=>к.toLowerCase()+' — '+полів(п.length)).join('; ')+'. Відомі статті показано; загальна сума не підміняється неповним підсумком, план із неповним бюджетом не затверджується.','warn'):(()=>{const мод=F.filter((f,fi)=>(_програма(_культури(S.scenario)[fi],S.scenarioBlocks[S.scenario].protection,fi).модель||[]).length).length;return note((мод?'Бюджет модельний: рахується на всіх полях; частина цін захисту — модель (медіана вартості внесення класу в господарстві), полів із моделлю — '+мод+'. ':'Бюджет повний. ')+'Захист — програма поля (власний сезон культури, інакше практика господарства) з замінами консультанта × норми × ціни; перевезення, сушіння, зберігання — поза межею.',мод?'warn':'plain')})()}${metrics([[r.revenue==null?'—':fmt(r.revenue/1e6,2),'млн грн · виручка','Нормальний рік · база × ефект технології × ціна'],[r.cost==null?'—':fmt(r.cost/1e6,2),'млн грн · витрати',r.cost==null?'Бюджет неповний':'Усі '+полів(N)],[r.margin==null?'—':fmt(r.margin/1e6,2),'млн грн · результат','Виручка мінус витрати'],[r.cost==null?'—':fmt(r.cost/area),'грн/га · витрати','Зважено площею']])}<div class="g2">${card('Відомі статті витрат, млн грн',суми.length?scaleBars(суми.map(x=>({...x,label:x.label+' · '+x.n+' пол.',arg:'budget'})),Math.max(...суми.map(x=>x.value)),'млн грн'):'<p class="muted">Жодної статті ще не пораховано.</p>')}${card('Звідки ціни',`<div class="checkpoint"><i>✓</i><span>Ціни врожаю — господарства, грн/т.</span></div><div class="checkpoint"><i>✓</i><span>Матеріали — лише ціни господарства (${(D.prices.матеріали||[]).filter(x=>x.своє).length} позицій з прайсів і мережі), без ПДВ; орієнтовні довідкові ціни не беруться. Роботи — ставки господарства, яких бракує — спільного довідника з позначкою.</span></div><div class="checkpoint ${D.prices.пальне_грн_л?'':'warn'}"><i>${D.prices.пальне_грн_л?'✓':'!'}</i><span>Пальне: ${D.prices.пальне_грн_л?fmt(D.prices.пальне_грн_л,2)+' грн/л — у ставках робіт господарства':'ціни немає'}.</span></div>${sourceButton('budget')}`)}</div>${_ручні_картка()}${_картка_після_збирання()}${card('Розрахунок по полях',table(['Поле','га','Культура','Виручка, грн/га','Витрати, грн/га','Результат, грн/га','Чого бракує'],F.map((f,i)=>{const г=_гроші_поля(f,S.scenario,1),к=г.к,c=_культури(S.scenario)[i];return [btn(f.поле,'field',i,'text-button'),fmt(f.площа_га,1),short(c),г.rev==null?'—':fmt(г.rev),г.cost==null?'—':fmt(г.cost),г.cost==null||г.rev==null?'—':fmt(г.rev-г.cost),esc(к.рядки.filter(x=>x.грн==null).map(x=>x.стаття.toLowerCase()).join(', ')||'—')]})))}`}
+@@ -471,7 +471,12 @@
+ function _погода_задана(i){if(i==null)return false;const кс=_культури(i);let агроном=false;for(const [fi,f] of F.entries()){const з=_звідки_погода(f,кс[fi]);if(!з)return false;if(з==='агроном')агроном=true}return !агроном||!!String(S.погода.хто||'').trim()}
+ function _гроші_поля(f,i,w=1){const c=_культури(i)[F.indexOf(f)],рв=revenue(f,c),k=_погода(w,f,c),е=_ефект_сценарію(f,c,i).множник,к=fixtureCosts(f,i),пз=(к.рядки.find(x=>x.стаття==='Після збирання')||{}).грн||0;
+   return {рв,k,е,rev:рв==null||k==null?null:рв*k*е*S.priceFactor,cost:к.total==null?null:(к.total-пз+пз*(k==null?1:k)*е)*S.costFactor,без_стресу:к.total==null?null:к.total-пз+пз*е,к}}
+-scenarioResult=function(i,weather=1){let rev=0,ref=0,cost=0,повний=!S.stale,відома=true,погода_є=true;const кс=_культури(i);F.forEach((f,fi)=>{const c=кс[fi],рв=revenue(f,c);if(рв==null||!Number.isFinite(рв))відома=false;ref+=(рв||0)*f.площа_га;const k=_погода(weather,f,c),е=_ефект_сценарію(f,c,i).множник;if(k==null)погода_є=false;else rev+=(рв||0)*k*е*f.площа_га;const к=fixtureCosts(f,i);if(к.total==null)повний=false;else{const пз=(к.рядки.find(x=>x.стаття==='Після збирання')||{}).грн||0;cost+=(к.total-пз+пз*(k==null?1:k)*е)*f.площа_га}});if(!відома){ref=null;повний=false}const revenue_=!погода_є||ref==null?null:rev*S.priceFactor;return {revenue:revenue_,cost:повний?cost*S.costFactor:null,margin:повний&&revenue_!=null?revenue_-cost*S.costFactor:null,referenceRevenue:ref}};
++scenarioResult=function(i,weather=1){let rev=0,ref=0,cost=0,повний=!S.stale,відома=true,погода_є=true;const кс=_культури(i);F.forEach((f,fi)=>{if(!_у_бюджеті(f))return;const c=кс[fi],рв=revenue(f,c);if(рв==null||!Number.isFinite(рв))відома=false;ref+=(рв||0)*f.площа_га;const k=_погода(weather,f,c),е=_ефект_сценарію(f,c,i).множник;if(k==null)погода_є=false;else rev+=(рв||0)*k*е*f.площа_га;const к=fixtureCosts(f,i);if(к.total==null)повний=false;else{const пз=(к.рядки.find(x=>x.стаття==='Після збирання')||{}).грн||0;cost+=(к.total-пз+пз*(k==null?1:k)*е)*f.площа_га}});if(!відома){ref=null;повний=false}const revenue_=!погода_є||ref==null?null:rev*S.priceFactor;return {revenue:revenue_,cost:повний?cost*S.costFactor:null,margin:повний&&revenue_!=null?revenue_-cost*S.costFactor:null,referenceRevenue:ref}};
++// Е2 · бюджет «Що купуємо і що закриваємо» (ПЛ-108; DEC-129 п. 3, п. 10; специфікація ред. 4 §15.6). Поле без контуру —
++// поза сумою сценарію й бюджету (окремим списком на екрані бюджету), гроші комплекту лишаються відомими. Екран —
++// `бюджет-плану.js`; суми — ці самі `_статті` і `scenarioResult`, другого розрахунку немає.
++function _у_бюджеті(f){return !(f&&f.площа_з&&f.площа_з!=='контур')}
++const _бюджет_атласу=budget;budget=function(){return window.ПЛ_БЮДЖЕТ?window.ПЛ_БЮДЖЕТ.екран({КОНТ,F,S,names,РІК,ОПЦ,fmt,esc,short,статті:_статті,культури:_культури,комплект:_комплект,у_бюджеті:_у_бюджеті,результат:(...а)=>scenarioResult(...а),відкрити:openModal,перемалювати:()=>render()}):_бюджет_атласу()};
+ // Очікуване — лише коли кожне поле сценарію має частки з історії: у припущення агронома ймовірностей немає.
+ function _очікуване(i){if(i==null||!_з_історії())return null;const b=scenarioResult(i,1);const кс=_культури(i);let rev=0,cost=0;for(const [fi,f] of F.entries()){const c=кс[fi],г=_рівні(f,c),рв=revenue(f,c);if(!г||рв==null||!Number.isFinite(рв))return null;const ek=[0,1,2].reduce((s,w)=>s+г.частки[w]*г.рівні_т_га[w]/г.рівні_т_га[1],0)*_ефект_сценарію(f,c,i).множник;rev+=рв*f.площа_га*ek;const к=fixtureCosts(f,i);if(к.total!=null){const пз=(к.рядки.find(x=>x.стаття==='Після збирання')||{}).грн||0;cost+=(к.total-пз+пз*ek)*f.площа_га}}const виручка=rev*S.priceFactor;return {revenue:виручка,cost:b.cost==null?null:cost*S.costFactor,margin:b.cost==null?null:виручка-cost*S.costFactor}}
+ _збиткова_частка=function(i){if(!_гроші_відомі(i)||!_погода_задана(i))return null;let га=0;F.forEach(f=>{const г=_гроші_поля(f,i,0);if(г.rev!=null&&г.cost!=null&&г.rev-г.cost<0)га+=f.площа_га});return га/area};
+--- a/app/web/простір.html
++++ b/app/web/простір.html
+@@ -31,6 +31,8 @@
+ <script src="/web/планування-сезону.js"></script>
+ <link rel="stylesheet" href="/web/планування-атлас.css">
+ <link rel="stylesheet" href="/web/вибір-плану.css">
++<script src="/web/бюджет-плану.js"></script>
++<link rel="stylesheet" href="/web/бюджет-плану.css">
+ <script src="/web/черга.js"></script>
+ <style>
+ /* Каркас за рішенням Власника 24.09.2026 (docs/РІШЕННЯ_ЕКРАНИ_2026-09-24.md)
