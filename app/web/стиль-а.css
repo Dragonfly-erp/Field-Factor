@@ -650,3 +650,9 @@ body.режим-перевірки .лише-перевірка{display:inline-b
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 
+/* Смуга запису плану (Т2): збій чи конфлікт збереження — над екраном, доки не усунуто. */
+.пл-запис{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;margin:0 0 10px;padding:10px 14px;border:1px solid #C75547;border-radius:10px;background:#FBEFEA;color:#172D35;font:14px/1.4 'Segoe UI',system-ui,sans-serif}
+.пл-запис[hidden]{display:none}
+.пл-запис b{color:#C75547;white-space:nowrap}
+.пл-запис span{flex:1}
+.пл-запис button{border:1px solid #C75547;background:#fff;color:#C75547;border-radius:8px;padding:5px 12px;font:inherit;cursor:pointer}

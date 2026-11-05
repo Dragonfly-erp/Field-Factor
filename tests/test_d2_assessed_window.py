@@ -53,3 +53,7 @@ class AssessedWindowTests(unittest.TestCase):
         self.assertNotIn('recommended_date',out['J'])
         out['cells']['F_external']['extra_date']='2025-09-20'
         self.assertFalse(P.перевірити_приватність(out)['passed'])
+
+
+if __name__ == "__main__":
+    unittest.main()

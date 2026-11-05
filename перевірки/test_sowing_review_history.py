@@ -71,3 +71,7 @@ class ReviewHistoryTests(unittest.TestCase):
         self.assertEqual(self.project()['state'],'REVIEW_HISTORY_INVALID')
         self.assertEqual(self.payload['seasons'][0]['d1'],123)
         self.assertEqual(self.payload['seasons'][0]['d2'],-456)
+
+
+if __name__ == "__main__":
+    unittest.main()

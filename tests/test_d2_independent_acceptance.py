@@ -129,3 +129,7 @@ class IndependentD2(unittest.TestCase):
                 self.assertIn('CONTRAST_EVALUATOR_NOT_CONNECTED',cell['blockers'])
             self.assertNotIn('NO_FACTUAL_SOWING_DATE',p['cells']['F_local']['blockers'])
             self.assertNotIn('EXTERNAL_HISTORICAL_PLUS_IS_NOT_ALLOWED_IN_V1',p['cells']['S_external']['blockers'])
+
+
+if __name__ == "__main__":
+    unittest.main()

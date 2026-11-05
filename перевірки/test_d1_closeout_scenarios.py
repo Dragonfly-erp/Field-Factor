@@ -50,3 +50,7 @@ class Closeout(unittest.TestCase):
         self.assertTrue(r['penalty_not_accrued_in_all_variants'])
         self.assertIsNone(r['loss_percent_range'])
         self.assertIsNone(r['signed_t_ha_range'])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -2239,7 +2239,9 @@ class ВоротаПрийнятогоЗнімка(unittest.TestCase):
             self.assertIsNone(відп)
             self.assertFalse(пров["carrier_present"])
             self.assertTrue(пров["canonical_money_stays_shut"])
-            носій = корінь / "_АІК_звіт" / "validation" / "y4"
+            # Носій — у теці звіту саме цього господарства (аудит 30.10, A9-2): спільна тека належить лише пілоту.
+            from app.core import база_господарства as БГ
+            носій = pathlib.Path(БГ.корінь_звіту(корінь, "SYNTHETIC-FARM")) / "_АІК_звіт" / "validation" / "y4"
             носій.mkdir(parents=True)
             (носій / "прийнятий_еталон.json").write_text(
                 json.dumps({"accepted_snapshot_id": "еталон-TEST_APPROVED",
@@ -2254,6 +2256,11 @@ class ВоротаПрийнятогоЗнімка(unittest.TestCase):
             # This only recognizes the approved ID. It NEVER authorises
             # canonical money before the ORIGINAL Y4/comparator digest gate.
             self.assertTrue(пров["canonical_money_stays_shut"])
+            # Носій іншого господарства, що оголошує чуже прийняття, — не його авторитет.
+            чужий = pathlib.Path(БГ.корінь_звіту(корінь, "OTHER-FARM")) / "_АІК_звіт" / "validation" / "y4"
+            чужий.mkdir(parents=True)
+            (чужий / "прийнятий_еталон.json").write_text(
+                (носій / "прийнятий_еталон.json").read_text(encoding="utf-8"), encoding="utf-8")
             відп_чужого, пров_чужого = (
                 прогін.прийнятий_знімок_із_картотеки(корінь, "OTHER-FARM"))
             self.assertIsNone(відп_чужого)
