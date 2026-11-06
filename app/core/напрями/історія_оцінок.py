@@ -70,19 +70,72 @@ def _sha(value):
     return hashlib.sha256(value).hexdigest()
 
 
-def _root(catalog, farm):
-    # Only hashes become path components. The override is for isolated replay;
-    # its namespace still includes the absolute catalog and exact farm.
-    catalog = Path(catalog).resolve()
-    base = Path(os.environ.get('FF_SCREEN03_HISTORY_ROOT') or catalog / '_screen03_history').resolve()
-    scope = _sha(_bytes([str(catalog), farm]))
-    root = base / scope
+# ── КЛЮЧ АРХІВУ · ГОСПОДАРСТВО, НЕ ШЛЯХ ТЕКИ (А-7) ─────────────────────────
+#
+# Раніше тека архіву була відбитком АБСОЛЮТНОГО шляху картотеки й
+# господарства. Копія тієї самої картотеки в іншій теці (перевірки на копіях,
+# переїзд диска) свого архіву не бачила, і «Фактор поля» в ній був порожній.
+# Тепер ключ — ідентифікатор господарства (тека господарства в картотеці);
+# відбиток даних живе в кожній ревізії (`snapshot`) і її тотожності, тож
+# дві різні бази даних того самого господарства — різні ревізії, а не
+# підміна. Різні картотеки розділяє база архіву (`<картотека>/_screen03_history`).
+#
+# Зворотна сумісність: старі теки (відбиток шляху) читаються далі —
+# своя за поточним шляхом завжди, а в типовій базі картотеки — і будь-яка
+# інша, чий маніфест належить тому самому господарству (копія, перенесена
+# разом із `_screen03_history`). Пишемо лише в нову теку; старі не
+# перейменовуються й не змінюються.
+_КЛЮЧ_АРХІВУ = 'fieldfactor.assessment-archive-scope/2'
+
+
+def _довгий(root):
     # Windows hard-link publication still needs the extended path spelling
     # in a deeply nested workspace, even when ordinary Python open succeeds.
     if os.name == 'nt' and not str(root).startswith('\\\\?\\'):
         raw = str(root)
         root = Path('\\\\?\\UNC\\' + raw[2:] if raw.startswith('\\\\') else '\\\\?\\' + raw)
     return root
+
+
+def _база(catalog):
+    catalog = Path(catalog).resolve()
+    override = os.environ.get('FF_SCREEN03_HISTORY_ROOT')
+    return Path(override or catalog / '_screen03_history').resolve(), not override
+
+
+def _root(catalog, farm):
+    """Тека, куди пишеться архів господарства: ключ — господарство, не шлях."""
+    base, _ = _база(catalog)
+    return _довгий(base / _sha(_bytes([_КЛЮЧ_АРХІВУ, farm])))
+
+
+def _root_за_шляхом(catalog, farm):
+    """Стара тека (до А-7): відбиток абсолютного шляху картотеки й господарства."""
+    base, _ = _база(catalog)
+    return _довгий(base / _sha(_bytes([str(Path(catalog).resolve()), farm])))
+
+
+def _roots(catalog, farm):
+    """Усі теки, звідки читається архів господарства: нова, стара за поточним шляхом і (лише в типовій базі
+    картотеки) інші старі теки з маніфестами цього господарства. Перша — тека запису."""
+    нова, стара = _root(catalog, farm), _root_за_шляхом(catalog, farm)
+    вихід = [нова, стара]
+    base, своя = _база(catalog)
+    if своя:
+        try:
+            теки = sorted(п for п in _довгий(base).iterdir() if п.is_dir())
+        except OSError:
+            теки = []
+        for т in теки:
+            if т.name in (нова.name, стара.name) or not _ID.fullmatch(т.name):
+                continue
+            маніфест = next(iter(sorted((т / 'revisions').glob('*.json'))), None)
+            try:
+                if маніфест and json.loads(маніфест.read_text(encoding='utf-8')).get('farm') == farm:
+                    вихід.append(т)
+            except (OSError, ValueError):
+                continue
+    return вихід
 
 
 def _id(value):
@@ -182,17 +235,30 @@ def save(catalog, farm, snapshot, fields, provenance=None):
 
 
 def revisions(catalog, farm, field):
-    root = _root(catalog, farm)
-    records = []
-    for path in (root / 'revisions').glob('*.json'):
-        value = _manifest(root, path.stem, farm)
-        if field in value['field_objects']:
-            records.append(_descriptor(path.stem, value))
+    records, бачено = [], set()
+    for root in _roots(catalog, farm):
+        for path in (root / 'revisions').glob('*.json'):
+            if path.stem in бачено:
+                continue
+            value = _manifest(root, path.stem, farm)
+            if field in value['field_objects']:
+                бачено.add(path.stem)
+                records.append(_descriptor(path.stem, value))
     return sorted(records, key=lambda x: (x['recorded_at'], x['revision_id']), reverse=True)
 
 
+def _тека_ревізії(catalog, farm, revision):
+    """Тека, де лежить маніфест ревізії (нова чи стара); немає ніде — FileNotFoundError, як і раніше."""
+    _id(revision)
+    roots = _roots(catalog, farm)
+    for root in roots:
+        if (root / 'revisions' / (revision + '.json')).is_file():
+            return root
+    return roots[0]
+
+
 def read(catalog, farm, field, revision):
-    root = _root(catalog, farm)
+    root = _тека_ревізії(catalog, farm, revision)
     manifest = _manifest(root, revision, farm)
     digest = manifest['field_objects'].get(field)
     if digest is None:

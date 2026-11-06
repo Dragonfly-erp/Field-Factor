@@ -46,12 +46,39 @@ class AssessmentHistoryTests(unittest.TestCase):
 
     def test_catalog_and_farm_are_separate_even_with_same_field_number(self):
         first = self.save()
-        self.assertEqual(archive.revisions(self.root/'elsewhere', 'SYNTH', 'SYNTH_F1'), [])
+        # А-7: ключ архіву — господарство, а не шлях; різні картотеки розділяє база архіву (своя тека картотеки).
+        with patch.dict('os.environ', {}, clear=False):
+            os.environ.pop('FF_SCREEN03_HISTORY_ROOT', None)
+            self.assertEqual(archive.revisions(self.root/'elsewhere', 'SYNTH', 'SYNTH_F1'), [])
         self.assertEqual(archive.revisions(self.root, 'OTHER', 'SYNTH_F1'), [])
         with self.assertRaises(FileNotFoundError):
             archive.read(self.root, 'OTHER', 'SYNTH_F1', first['revision_id'])
         with self.assertRaisesRegex(ValueError, 'FARM_MISMATCH'):
             self.save(farm='OTHER')
+
+    def test_copied_catalog_sees_its_archive_new_and_legacy(self):
+        """А-7: копія картотеки в іншій теці бачить збережену оцінку — і нову (ключ — господарство), і стару (тека за
+        відбитком шляху оригіналу, перенесена разом із `_screen03_history`)."""
+        with patch.dict('os.environ', {}, clear=False):
+            os.environ.pop('FF_SCREEN03_HISTORY_ROOT', None)
+            original, copy_ = self.root / 'original', self.root / 'copy'
+            new = archive.save(original, 'SYNTH', 's1', {'SYNTH_F1': self.payload})
+            legacy_payload = dict(self.payload, seasons=[{'season': 2024, 'money': -5}])
+            # Стара тека — так, як писав код до А-7 (відбиток абсолютного шляху оригіналу).
+            with patch.object(archive, '_root', archive._root_за_шляхом):
+                legacy = archive.save(original, 'SYNTH', 's0', {'SYNTH_F1': legacy_payload})
+            self.assertNotEqual(archive._root(original, 'SYNTH'), archive._root_за_шляхом(original, 'SYNTH'))
+            shutil.copytree(original / '_screen03_history', copy_ / '_screen03_history')
+            for catalog in (original, copy_):
+                ids = {r['revision_id'] for r in archive.revisions(catalog, 'SYNTH', 'SYNTH_F1')}
+                self.assertEqual(ids, {new['revision_id'], legacy['revision_id']}, catalog)
+                self.assertEqual(archive.read(catalog, 'SYNTH', 'SYNTH_F1', legacy['revision_id'])[0], legacy_payload)
+                self.assertEqual(archive.read(catalog, 'SYNTH', 'SYNTH_F1', new['revision_id'])[0], self.payload)
+            # Інше господарство в тій самій базі старих тек не бачить; нове пишеться лише в нову теку.
+            self.assertEqual(archive.revisions(copy_, 'OTHER', 'SYNTH_F1'), [])
+            archive.save(copy_, 'SYNTH', 's2', {'SYNTH_F1': self.payload})
+            self.assertEqual(len(list((archive._root_за_шляхом(original, 'SYNTH') / 'revisions').glob('*.json'))), 1)
+            self.assertEqual(len(archive.revisions(copy_, 'SYNTH', 'SYNTH_F1')), 3)
 
     def test_one_field_read_does_not_need_other_field_objects(self):
         other = dict(self.payload, canonical_field_id='SYNTH_F2')
