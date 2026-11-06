@@ -1,0 +1,66 @@
+/* Карта проблем і карта рішень (ПЛ-106, ПЛ-107; макет червоної лінії 04, 05, доповнення 03–04; вигляд «Матриця»,
+   DEC-142). Основа — класи оболонки «Матриця» (`планування-оболонка.css`: мт-*, пз-*), змінні — свої в межах .кп, бо
+   екран живе в «Аналітиці», не в рамці Планування. */
+.кп{--ink:#14343d;--muted:#758992;--teal:#008f95;--deep:#073c43;--line:#dfe9ec;--bg:#f3f7fa;color:var(--ink);
+  font:13px 'Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums;padding:4px 0 40px}
+.кп button{font:inherit;border:0;border-radius:8px;cursor:pointer}
+.кп a.пз-головна,.кп a.пз-кнопка{display:inline-block;text-decoration:none;border-radius:8px}
+.кп .пз-заголовок h1{font-size:30px}
+.кп-панель{flex-wrap:wrap}
+.кп-напрями{display:inline-flex;flex-wrap:wrap;gap:6px}
+.кп-напрями button{background:#fff;border:1px solid var(--line)!important;padding:9px 13px;font-size:12px;font-weight:600;color:var(--ink)}
+.кп-напрями button.є{background:#e3f3f1;border-color:#9fd3cc!important;color:#0b6c68}
+.кп-напрями button:hover{background:#eef5f7}
+.кп .мт-роки button{font-weight:600;font-size:11.5px}
+.кп-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.кп-kpi-плитка{padding:14px 16px}
+.кп-kpi-плитка small{display:block;font-size:10px;color:var(--muted)}.кп-kpi-плитка.мт-темна small{color:#b9dcdc}
+.кп-kpi-плитка strong{display:block;font-size:20px;font-weight:500;margin:8px 0 4px;letter-spacing:-.3px}
+.кп-kpi-плитка.кп-невідомо{background:repeating-linear-gradient(125deg,#fff,#fff 6px,#f1f4f6 6px,#f1f4f6 9px)}
+.кп-сітка{grid-template-columns:minmax(0,1fr) 340px}
+.кп-карта{padding:14px}
+.кп-карта-верх{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:10px;font-weight:600}
+.кп-карта-верх small{font-weight:400;font-size:10px;color:var(--muted)}
+.кп-схема{width:100%;height:auto;display:block;background:#4d6a55;background:linear-gradient(160deg,#5b7a5e,#3f5a4a);border-radius:10px}
+.кп-плитка{cursor:pointer}
+.кп-плитка rect{stroke:#ffffffcc;stroke-width:1.4;transition:opacity .15s}
+.кп-плитка:hover rect{stroke:#fff;stroke-width:2.6}
+.кп-плитка.обране rect{stroke:#9ff0dd;stroke-width:4}
+.кп-плитка text{font-size:12px;font-weight:700;fill:#173238;text-anchor:middle;pointer-events:none}
+.кп-супутник{height:560px;border-radius:10px;overflow:hidden;background:#dfe7e9}
+.кп-карта-порожньо{padding:40px 18px;text-align:center;color:var(--muted);background:#eef3f4;border-radius:10px}
+.кп-легенда{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:10.5px;color:#55707a}
+.кп-легенда span{display:inline-flex;align-items:center;gap:6px}
+.кп-легенда i{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #0000001a}
+.кп-легенда i.штрих{background:repeating-linear-gradient(45deg,#e6ecee,#e6ecee 2px,#b9c6ca 2px,#b9c6ca 4px)}
+.кп-картка{padding:18px}
+.кп-картка-верх{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.кп-картка-верх h2{font-size:19px;margin:6px 0 4px}
+.кп-джерела{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 12px}
+.кп-джерела span{font-size:10px;padding:4px 7px;border-radius:5px;background:repeating-linear-gradient(125deg,#edf1f4,#edf1f4 3px,#e3e9ef 3px,#e3e9ef 5px);color:#7d8d9a}
+.кп-джерела span.є{background:#e0f3eb;color:#227c66}
+.кп-напрям{border-top:1px solid var(--line);padding-top:12px}
+.кп-напрям-верх{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.кп-напрям-верх small{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#81969e}
+.кп-напрям>strong{display:block;font-size:16px;font-weight:600;line-height:1.35;margin:10px 0 8px}
+.кп-напрям .мт-плашка{margin:8px 0}
+.кп-вага{font-size:22px;font-weight:500;letter-spacing:-.4px;margin-bottom:8px}.кп-вага small{display:block;font-size:10px;color:var(--muted);letter-spacing:0;margin-top:3px}
+.кп-фішки{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;align-items:center}
+.кп-фішки b{font-size:10px;color:var(--muted);font-weight:600;margin-right:2px}
+.кп-фішка{font-size:10.5px;padding:5px 8px;border-radius:6px;border:1px solid #cfe4df;background:#f3faf8;color:#2b6d61}
+.кп-фішка.невідомо{border-color:#dfe5e9;background:repeating-linear-gradient(125deg,#f3f6f8,#f3f6f8 3px,#e9eef2 3px,#e9eef2 5px);color:#6f808c}
+.кп-рядок-напряму{display:flex!important;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:transparent!important;
+  border-top:1px solid var(--line)!important;border-radius:0!important;padding:10px 0!important}
+.кп-рядок-напряму:hover{background:#f7fbfb!important}
+.кп-рядок-напряму b{display:block;font-size:12px;color:var(--ink)}.кп-рядок-напряму small{display:block;font-size:10px;color:var(--muted);margin-top:3px;max-width:200px}
+.кп-дії{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.кп-зони{margin-bottom:16px}
+.кп-зони-верх{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.кп-зони-стан{display:flex;align-items:center;gap:10px;margin-bottom:12px}.кп-зони-стан b{font-weight:600}
+.кп-зони-тіло{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.кп-зони-полотно{background:#eef3ee;border-radius:10px;padding:10px}
+.кп-зони-карта{width:100%;height:auto;display:block}
+.кп-зони-карта text{font-size:14px;font-weight:700;fill:#173238;text-anchor:middle;pointer-events:none}
+.кп-таблиця tr.кп-обране td{background:#e9f6f4}
+.кп-таблиця td:last-child{white-space:nowrap}
+@media (max-width:1200px){.кп-kpi{grid-template-columns:repeat(2,1fr)}.кп-сітка,.кп-зони-тіло{grid-template-columns:1fr}}
