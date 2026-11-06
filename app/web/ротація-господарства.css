@@ -74,7 +74,7 @@
 .пл-атлас .рг-карта{background:#E8F1EC;border-radius:9px;overflow:hidden;position:relative;min-height:180px;padding-bottom:22px}
 .пл-атлас .рг-карта svg{width:100%;height:auto;display:block}
 .пл-атлас .рг-карта.міні{min-height:120px;margin:10px 0}
-.пл-атлас .рг-карта.велика{min-height:380px}
+.пл-атлас .рг-карта.велика{min-height:0}
 .пл-атлас .рг-ділянка{stroke:#fff;stroke-width:1.5;cursor:pointer;transition:opacity .15s}
 .пл-атлас .рг-ділянка:hover{stroke:#114D50;stroke-width:2.5}
 .пл-атлас .рг-ділянка.обране{stroke:#073D43;stroke-width:3}
@@ -160,7 +160,7 @@
 .пл-атлас .рг-смуга-років{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:10px 0}
 .пл-атлас .рг-смуга-років>div{border-top:3px solid var(--crop);background:#F6F9F9;border-radius:6px;padding:8px 4px;text-align:center}
 .пл-атлас .рг-смуга-років b{display:block;font-size:11.5px;margin:4px 0}
-.пл-атлас .рг-смуга-років .план,.пл-атлас .рг-смуга-років .закріплено{background:#EEF7F2}
+.пл-атлас .рг-смуга-років .рг-с-план,.пл-атлас .рг-смуга-років .рг-с-закріплено{background:#EEF7F2}
 .пл-атлас .рг-опори{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--рг-лінія);border-radius:8px;margin:10px 0;font-size:11px}
 .пл-атлас .рг-опори>div{padding:10px 12px;border-right:1px solid var(--рг-лінія)}
 .пл-атлас .рг-опори>div:last-child{border-right:0}
@@ -191,3 +191,6 @@
 .пл-атлас .рг-нотатка span,.пл-атлас .рг-опори>div,.пл-атлас .рг-факт,.пл-атлас .рг-альт small{overflow-wrap:anywhere}
 .пл-атлас .рг-альт .рг-чому,.пл-атлас .рг-нотатка span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .пл-атлас .рг{max-width:100%}
+.пл-атлас .рг-панорама>.card{overflow-x:auto}
+.пл-атлас .рг-панорама .рг-роки strong{font-size:19px}
+.пл-атлас .рг-смуга-років b{font-size:10.5px;line-height:1.2;overflow-wrap:anywhere;white-space:normal}.пл-атлас .рг-смуга-років>div{overflow:hidden}
