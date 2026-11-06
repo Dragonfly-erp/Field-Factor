@@ -1903,7 +1903,7 @@ class Обробник(BaseHTTPRequestHandler):
             for ключ in ("культури", "технології"):
                 if дані.get(ключ) is not None and not isinstance(дані.get(ключ), dict):
                     return self._збій("%s — обʼєкт {поле: значення}" % ключ.capitalize())
-            if any(в not in ("Clearfield", "Express", "класична") for в in (дані.get("технології") or {}).values()):
+            if any(в not in ("Clearfield", "Express", "ExpressSun", "класична") for в in (дані.get("технології") or {}).values()):
                 return self._збій("Технологія поля — «Clearfield», «Express» або «класична»")
             відомі = {к["ключ"] for к in КАРТОТЕКА.поля(г)}
             чужі = [п for п in list(дані.get("поля") or []) + list((дані.get("культури") or {}).keys()) if str(п) not in відомі]
