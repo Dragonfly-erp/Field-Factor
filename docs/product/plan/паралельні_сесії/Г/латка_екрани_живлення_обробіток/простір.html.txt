@@ -1,0 +1,4 @@
+<script src="/web/живлення-плану.js"></script>
+<link rel="stylesheet" href="/web/живлення-плану.css">
+<script src="/web/обробіток-плану.js"></script>
+<link rel="stylesheet" href="/web/обробіток-плану.css">

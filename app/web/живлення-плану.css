@@ -1,0 +1,28 @@
+/* Живлення для групи полів (макет «Планування · Матриця», знімки 07–09). Основа — класи оболонки «Матриця»
+   (`планування-оболонка.css`: мт-*, пз-*); тут лише своє. */
+.гж{padding-bottom:96px}
+.гж-блок{margin-bottom:16px}
+.гж-блок .мт-таблиця{margin:10px 0}
+.гж-примітка{font-size:11px;color:var(--muted);line-height:1.55;margin:10px 0 0}
+.гж-підзаголовок{font-size:14px;font-weight:600;margin:18px 0 6px}
+.гж-kpi{padding:16px}.гж-kpi small{font-size:10px;color:var(--muted)}.мт-темна.гж-kpi small{color:#b9dcdc}
+.гж-kpi strong{display:block;font-size:22px;font-weight:500;margin-top:10px;letter-spacing:-.4px}
+.гж-програми{margin-top:4px}
+.гж-програма{border-top:3px solid var(--колір)}.гж-програма.є{box-shadow:0 0 0 1px var(--колір)}
+.гж-програма h2{font-size:15px}.гж-програма p{font-size:11px;color:var(--muted);line-height:1.5;min-height:34px;margin:6px 0 12px}
+.гж-програма strong{display:block;font-size:18px;font-weight:500;margin-bottom:12px}
+.гж-програма small{display:block;font-size:10px;color:var(--muted);margin:-6px 0 10px}
+.гж-стовпець{border-top:4px solid var(--колір)}.гж-стовпець>strong{display:block;font-size:26px;font-weight:500;margin:10px 0 4px}
+.гж-стовпець>small{display:block;font-size:10px;color:var(--muted);margin-bottom:12px;line-height:1.5}
+.гж-стовпець .мт-таблиця{margin-bottom:14px}.гж-стовпець .пз-головна{width:100%}
+.гж-факти{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.гж-факти>span{background:#f3f7f8;border-radius:10px;padding:11px 12px;font-size:10px;color:var(--muted)}
+.гж-факти b{display:block;color:var(--ink);font-size:13px;font-weight:600;margin:5px 0 3px}
+.гж-факти small{display:block;font-size:10px;line-height:1.45}
+.гж-слід td{background:#f8fbfb}
+.гж-слід-тіло>div{display:grid;grid-template-columns:150px minmax(0,1fr) 90px minmax(0,1fr);gap:10px;padding:5px 0;font-size:11px;align-items:baseline}
+.гж-слід-тіло code{font:11px Consolas,monospace;color:#33525c;white-space:normal}
+.гж-слід-тіло small{color:var(--muted);font-size:10px}.гж-слід-тіло p{font-size:10px;color:var(--muted);margin:6px 0 0}
+.гж-причина{border:1px solid #dbe6ea;border-radius:7px;padding:9px 10px;font-size:12px;width:260px;margin-right:10px}
+.гж-повідомлення{font-size:11px;color:#227c66;margin-right:10px}
+@media (max-width:1200px){.гж-факти{grid-template-columns:1fr 1fr}.гж-слід-тіло>div{grid-template-columns:1fr}}
