@@ -154,6 +154,18 @@ on:
       - "app/web/звіт-03.js"
       - "app/web/звіт-03.css"
       - ".github/workflows/fieldfactor-d1-check.yml"
+      - "app/web/планування-атлас.js"
+      - "app/web/бюджет-плану.js"
+      - "app/web/сівба-плану.js"
+      - "app/web/живлення-плану.js"
+      - "app/web/обробіток-плану.js"
+      - "app/web/ротація-господарства.js"
+      - "app/web/карта-проблем.js"
+      - "tests/check_sowing_plan_screen.js"
+      - "tests/check_nutrition_tillage_screens.js"
+      - "tests/check_problem_map_screen.js"
+      - "tests/check_rotation_farm_screen.js"
+      - "tests/check_plan_budget.js"
   workflow_dispatch:
 
 permissions:
@@ -458,6 +470,15 @@ jobs:
           node tests/check_selected_assessment_export.js
           node tests/check_sowing_review_history.js
           node tests/check_screen03_new_money_workspace.js
+      # Планування «Матриця» (06.11): екрани кроків — сівба, живлення й обробіток, ротація господарства, карти проблем
+      # і рішень, бюджет комплекту. Без npm-залежностей; дані — синтетичні фікстури тестів.
+      - name: Planning Matrix step screens · sowing, nutrition and tillage, farm rotation, problem map, plan budget
+        run: |
+          node tests/check_sowing_plan_screen.js
+          node tests/check_nutrition_tillage_screens.js
+          node tests/check_problem_map_screen.js
+          node tests/check_rotation_farm_screen.js
+          node tests/check_plan_budget.js
       # ШІСТЬ ПОЛИЦЬ · фундамент атомів (DEC-055). Контракт атома, карта
       # 28 дій на шість полиць, збирач, журнал перерахунку, довідник
       # «Джерела» і рендер карток без суми грошей між полицями.
