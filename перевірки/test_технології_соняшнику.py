@@ -35,6 +35,31 @@ class Технології(unittest.TestCase):
                      (None, "невідомо"), ("", "невідомо")):
             self.assertEqual(СЗ.норм_технологія(т), о, т)
 
+    def test_hts_як_expresssun(self):
+        """HTS (Syngenta) — стійкість до трибенурон-метилу: правило ExpressSun."""
+        тр = СЗ.технології_речовин(С)
+        self.assertEqual(СЗ.норм_технологія("HTS"), "ExpressSun")
+        self.assertTrue(СЗ.тех_допустимо({"tribenuron-methyl"}, СЗ.норм_технологія("HTS"), тр))
+        self.assertFalse(СЗ.тех_допустимо({"imazamox"}, СЗ.норм_технологія("HTS"), тр))
+
+    def test_air_обидві_технології(self):
+        """A.I.R.™ (Syngenta) — стійкість і до імазамоксу / імазапіру, і до трибенурон-метилу."""
+        тр = СЗ.технології_речовин(С)
+        for запис in ("A.I.R.", "A.I.R.™", "AIR"):
+            self.assertEqual(СЗ.норм_технологія(запис), СЗ.AIR, запис)
+        for англ in ({"tribenuron-methyl"}, {"imazamox"}, {"imazamox", "imazapyr"}, {"halauxifen-methyl"}):
+            self.assertTrue(СЗ.тех_допустимо(англ, СЗ.AIR, тр), англ)
+        self.assertTrue(СЗ.тех_сумісна("ExpressSun", СЗ.AIR) and СЗ.тех_сумісна("Clearfield", СЗ.AIR))
+        self.assertFalse(СЗ.тех_сумісна("Clearfield", "ExpressSun"))
+
+    def test_clearfield_plus_як_clearfield(self):
+        """Clearfield Plus — стійкість до імазамоксу: правило Clearfield; трибенурон — ні."""
+        тр = СЗ.технології_речовин(С)
+        for запис in ("Clearfield Plus", "Clearfield®Plus", "Клірфілд Плюс"):
+            self.assertEqual(СЗ.норм_технологія(запис), "Clearfield", запис)
+        self.assertTrue(СЗ.тех_допустимо({"imazamox"}, "Clearfield", тр))
+        self.assertFalse(СЗ.тех_допустимо({"tribenuron-methyl"}, "Clearfield", тр))
+
     def test_речовини_технологій(self):
         self.assertEqual(СЗ.технологія_речовин({"tribenuron-methyl"}, С), "ExpressSun")
         self.assertEqual(СЗ.технологія_речовин({"imazamox", "imazapyr"}, С), "Clearfield")
@@ -75,7 +100,8 @@ class Технології(unittest.TestCase):
 
     def test_системи_групи_соняшнику(self):
         коди = ЗГ._коди_систем(С)
-        self.assertEqual([к for к, _, _ in коди], ["класична:надійний", "express:надійний", "clearfield:надійний"])
+        self.assertEqual([к for к, _, _ in коди], ["класична:надійний", "express:надійний", "clearfield:надійний",
+                                                   "air:надійний"])
         self.assertEqual([к for к, _, _ in ЗГ._коди_систем("Кукурудза на зерно")], ["надійний", "пороги", "стійкість"])
 
 
@@ -136,6 +162,18 @@ class НаРеєстрі(unittest.TestCase):
             д = next(д for д in с["дії"] if д["потреба"] == "N02")
             self.assertTrue(д["технологія_підтверджена"])
             self.assertFalse(с.get("потрібна_технологія_гібрида"))
+
+    def test_air_підтверджена_одна_система_технології(self):
+        р = СЗ.системи_сезону(ДАНІ, "п", С, 2027, "Пшениця озима", [("Пшениця озима", 11)], [], {}, None, None, [], [],
+                              lambda х: 100.0 if х.get("норма") else None, lambda п: None, None, {"технологія": "A.I.R."},
+                              {"обʼєкти": [], "практика": {}, "рівень_даних": "немає", "за_джерелами": {}})
+        self.assertEqual({с["технологія_системи"] for с in р["системи"]}, {СЗ.AIR})
+        for с in р["системи"]:
+            д = next(д for д in с["дії"] if "N02" in [д["потреба"]] + list(д.get("також_закриває") or []))
+            with self.subTest(система=с["ід"]):
+                self.assertIn(д["технологія"], ("ExpressSun", "Clearfield"))
+                self.assertTrue(д["технологія_підтверджена"])
+                self.assertFalse(с.get("потрібна_технологія_гібрида"))
 
     def test_геліантекс_на_класичному(self):
         for с in [с for с in self.прайс["системи"] if с["технологія_системи"] == "класична"]:
