@@ -3,18 +3,18 @@
  "зібрано": "2026-11-04",
  "збирач": "зібрати.py",
  "рядків": {
-  "записи.csv": 230,
-  "клітинки.csv": 230,
-  "джерела.jsonl": 12
+  "записи.csv": 274,
+  "клітинки.csv": 274,
+  "джерела.jsonl": 19
  },
  "за_класом_обʼєкта": {
-  "інсектицид": 192,
-  "гербіцид": 14,
+  "інсектицид": 195,
+  "гербіцид": 55,
   "фунгіцид": 24
  },
  "вхід_sha256": {
-  "клітинки.csv": "03e685bddf817c9beee3e93b991c14118a723410f238984b73c2a0d18b959a51",
-  "джерела.jsonl": "67d07b6bf05a54a8ee2eef4d5a1f3a195687761e66afa8c033f6242137fac3ff"
+  "клітинки.csv": "738e0a83d56c6fec37b6cde96cd8327d49715ba202bb06fec4753c50c280494f",
+  "джерела.jsonl": "87a743c8f7d06e8838a2b7efe400f637cc3a549927569316bac2af43517982e1"
  },
  "джерела": [
   {
@@ -112,6 +112,62 @@
    "sha256": "54f6268bb26ee5c870aae251824a49b4ebe349011a3c19a368f4040e435770c6",
    "байтів": 312641,
    "прочитано": "2026-11-04"
+  },
+  {
+   "ід": "ДЖК-MOORE-2002",
+   "назва": "Moore 2002 · Moore J. The tolerance of canola to herbicides. 13th Australian Weeds Conference",
+   "url": "https://caws.org.nz/old-site/awc/2002/awc200213481.pdf",
+   "sha256": "9ad483ddc7c6348cd10ee0354c4984e554bdcb243db44e0e8651940ca2f35a3f",
+   "байтів": null,
+   "прочитано": "2026-11-05"
+  },
+  {
+   "ід": "ДЖК-GREY-2003",
+   "назва": "Grey et al. 2003 · Grey T.L., Raymer P.L., Bridges D.C. Herbicide-tolerant canola systems for the southeastern USA. 11th International Rapeseed Congress",
+   "url": "https://www.gcirc.org/fileadmin/documents/Proceedings/IRC2003Copen/AGRONOMICS%20MANUSCRIPTS%20FINAL%2018.06.03/AO1.pdf",
+   "sha256": "058e1333bbb256b057aa386e2c4a033a8d4cee96f297d47006937d365ccafaed",
+   "байтів": null,
+   "прочитано": "2026-11-05"
+  },
+  {
+   "ід": "ДЖК-DELCHEV-2014",
+   "назва": "Delchev 2014 · Delchev Gr. Efficacy and selectivity of herbicides and herbicide combinations at winter oilseed canola grown by conventional and Clearfield technologies. Agricultural Science and Technology 6(3): 315–320",
+   "url": "http://agriscitech.eu/wp-content/uploads/2014/09/017.pdf",
+   "sha256": "da50c08cd57241de09eac0f0bf3da99ea127555dfb42f330f1234dee8f1434d3",
+   "байтів": null,
+   "прочитано": "2026-11-05"
+  },
+  {
+   "ід": "ДЖК-KLINGENHAGEN-2014",
+   "назва": "LWK NRW, Klingenhagen 2014 · Klingenhagen G. Cruciferous weeds in oil seed rape – appearance and control. Julius-Kühn-Archiv 443: 606–610",
+   "url": "https://ojs.openagrar.de/index.php/JKA/article/view/2924/3123",
+   "sha256": "2cbc37575d4597283c5a67a5bc54e1bb9082d83b708a9146fd442104e8057be8",
+   "байтів": null,
+   "прочитано": "2026-11-05"
+  },
+  {
+   "ід": "ДЖК-IORPIB-2021",
+   "назва": "IOR-PIB 2021, табл. 27 · IOR-PIB. Zwiększenie efektywności integrowanej ochrony rzepaku ozimego zgodnie z założeniami Europejskiego Zielonego Ładu, табл. 27",
+   "url": "https://www.ior.poznan.pl/plik,4038,ekspertyza-ior-pspo-pdf.pdf",
+   "sha256": "31d6a1593b89aa7aea41ebc0af5f5c6489f9dfeff195ce332b8842f142e023a5",
+   "байтів": null,
+   "прочитано": "2026-11-05"
+  },
+  {
+   "ід": "ДЖК-HALLETT-2015",
+   "назва": "Hallett & Soroka 2013–2015 · Hallett R., Soroka J. Development of pest management decision-making protocols for the swede midge in canola",
+   "url": "https://www.canolacouncil.org/?p=15669",
+   "sha256": "d9702f59a5dddf0651bea6e3ff1b1e4e9590d014fd26517ed96a44e2b5252d09",
+   "байтів": 101104,
+   "прочитано": "2026-11-06"
+  },
+  {
+   "ід": "ДЖК-CORNELL-SWEDE",
+   "назва": "Cornell, swede midge · Cornell University. Swede midge — chemical management",
+   "url": "https://blogs.cornell.edu/swedemidge/management/chemical",
+   "sha256": "a864078088b0bc83fb367e1633d8268b503d0ae0ebd3823d554408f60e74d75f",
+   "байтів": 50376,
+   "прочитано": "2026-11-06"
   }
  ]
 }
