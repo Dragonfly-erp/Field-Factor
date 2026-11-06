@@ -55,7 +55,10 @@ window.ПЛ_БЮДЖЕТ = (function () {
     const базові = СТАТТІ.filter(ст => !ст.можлива);
     const база = базові.reduce((s, ст) => s + сума[ст.к].відомо, 0);
     const прогалин = базові.reduce((s, ст) => s + сума[ст.к].без, 0) + сума['Захист · можлива закупівля'].без;
-    return {сума, база, можлива: сума['Захист · можлива закупівля'].відомо, прогалин,
+    // Невідоме — не нуль: жодної відомої ціни в базі — база «не розраховано»; можлива без ціни на всіх полях, де вона є, — так само.
+    const відомих = базові.reduce((s, ст) => s + Math.max(0, сума[ст.к].є - сума[ст.к].без), 0), м = сума['Захист · можлива закупівля'];
+    return {сума, база: відомих === 0 && базові.some(ст => сума[ст.к].без) ? null : база,
+      можлива: м.є && м.без >= м.є ? null : м.відомо, можлива_без: м.без, прогалин,
       повний: базові.every(ст => сума[ст.к].без === 0)};
   }
 
@@ -139,12 +142,13 @@ window.ПЛ_БЮДЖЕТ = (function () {
       : НАПРЯМИ.map(н => `<div class="бп-закр"><small>${esc(н)}</small><strong>—</strong><div class="tags"><span class="tag unknown">не розраховано</span></div></div>`).join('');
     const кнопки = А.names.map((n, j) => `<button class="${j === i ? 'бп-набір on' : 'бп-набір'}" data-action="scenario" data-arg="${j}">Комплект ${БУКВИ[j]}</button>`).join('');
     const порівняння = к.map((х, j) => `<div class="card бп-комплект" style="--c:${КОЛЬОРИ[j]}"><div class="line-row"><h3>Комплект ${БУКВИ[j]}</h3><span class="tag ${j === i ? 'ok' : ''}">${j === i ? 'відкритий' : esc(А.names[j])}</span></div>
-      <div class="бп-стат">${млн(А, х.база)} <small>млн грн · ${х.повний ? 'база' : 'відома частина'}</small></div><div class="бп-під">база ${млн(А, х.база)} + можлива ${млн(А, х.можлива)}</div>
+      <div class="бп-стат">${млн(А, х.база)} <small>млн грн · ${х.повний ? 'база' : 'відома частина'}</small></div><div class="бп-під">база ${млн(А, х.база)} + можлива ${млн(А, х.можлива)}${х.можлива != null && х.можлива_без ? ' (відома частина)' : ''}</div>
       <div class="line-row"><span class="tag ${х.прогалин ? 'unknown' : 'ok'}">${х.прогалин ? х.прогалин + ' без ціни' : 'ціни відомі'}</span>${j === i ? '' : `<button class="outline-button" data-action="scenario" data-arg="${j}">Переглянути</button>`}</div></div>`).join('');
     const окремо = без.length ? `<div class="card card-p бп-без"><div class="line-row"><h3>Окремо · поля без контуру · ${без.length}</h3><span class="tag warn">поза загальною сумою</span></div>
       <table class="compact"><thead><tr><th>Поле</th><th>Культура</th><th class="num">грн/га · база</th><th class="num">можлива, грн/га</th><th>Без ціни</th></tr></thead><tbody>${без.map(f => { const fi = F.indexOf(f), c = А.культури(i)[fi], рр = СТАТТІ.filter(ст => !ст.можлива).map(ст => _грн_га(А, f, i, ст)), мж = _грн_га(А, f, i, СТАТТІ[3]);
         const відомо = рр.filter(х => х.грн != null).reduce((s, х) => s + х.грн, 0), n = рр.filter(х => х.є && х.грн == null).length;
-        return `<tr><td>${esc(f.поле)}</td><td>${esc(А.short(c))}</td><td class="num">${fmt(відомо)}</td><td class="num">${мж.грн == null ? 'не розраховано' : fmt(мж.грн)}</td><td>${n ? `<span class="tag unknown">${n} ${n === 1 ? 'стаття' : 'статті'}</span>` : '—'}</td></tr>`; }).join('')}</tbody></table></div>` : '';
+        const відомих = рр.filter(х => х.є && х.грн != null).length;
+        return `<tr><td>${esc(f.поле)}</td><td>${esc(А.short(c))}</td><td class="num">${!відомих && n ? 'не розраховано' : fmt(відомо) + (n ? ' · відома частина' : '')}</td><td class="num">${мж.грн == null ? 'не розраховано' : fmt(мж.грн)}</td><td>${n ? `<span class="tag unknown">${n} ${n === 1 ? 'стаття' : 'статті'}</span>` : '—'}</td></tr>`; }).join('')}</tbody></table></div>` : '';
     return `<div class="бп">
       <div class="бп-шапка"><div><div class="eyebrow">Планування / бюджет / ${fmt(площа)} га</div><h1>Що купуємо і що закриваємо</h1>
         <div class="tags"><span class="tag ok">${у.length} ${у.length % 10 === 1 && у.length % 100 !== 11 ? 'поле' : 'полів'} з контуром</span>${без.length ? `<span class="tag warn">${без.length} без контуру · окремо</span>` : ''}</div></div>
@@ -154,7 +158,7 @@ window.ПЛ_БЮДЖЕТ = (function () {
       <div class="бп-ряд"><div class="card card-p"><h2>Структура витрат</h2><div class="бп-під">вісь — частка від найбільшої статті серед комплектів</div>${_радар(А, к)}</div>
         <div class="card card-p"><h2>Які проблеми закриває бюджет</h2><div class="бп-закриття">${закриття}</div>
           <div class="бп-риска"></div><div class="line-row бп-підсумок"><div><small>${кі.повний ? 'Базова закупівля й витрати' : 'Відома частина · без можливої закупівлі'}</small><div class="бп-велике">${млн(А, кі.база)} <small>млн грн</small></div></div>
-          <div class="бп-справа"><small>Можлива закупівля</small><div class="бп-середнє">+ ${млн(А, кі.можлива)} млн грн</div></div></div></div></div>
+          <div class="бп-справа"><small>Можлива закупівля</small><div class="бп-середнє">${кі.можлива == null ? 'не розраховано' : '+ ' + млн(А, кі.можлива) + ' млн грн' + (кі.можлива_без ? ' · відома частина' : '')}</div></div></div></div></div>
       <div class="бп-комплекти">${порівняння}</div>${окремо}</div>`;
   }
 
