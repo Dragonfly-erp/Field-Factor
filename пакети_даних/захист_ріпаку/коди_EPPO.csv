@@ -83,7 +83,7 @@
 "Соя","шкідник","Смугастий бульбочковий довгоносик","Sitona lineatus","","SITNLI","Sitona lineatus","новий","Назва збігається з чинною.","https://gd.eppo.int/taxon/SITNLI"
 "Соя","шкідник","Совка-гама","Autographa gamma","","PYTOGA","Autographa gamma","новий","Назва збігається з чинною.","https://gd.eppo.int/taxon/PYTOGA"
 "Соя","шкідник","Чортополохівка або Сонцевик будяковий","Vanessa cardui","","VANSCA","Cynthia cardui","новий","Vanessa cardui — синонім; чинна назва в EPPO Cynthia cardui.","https://gd.eppo.int/taxon/VANSCA"
-"Соняшник","шкідник","Вогнівка соняшникова","Homoeоsoma nebulellum","","HMOENE","Homoeosoma nebulellum","новий","У довіднику в слові «Homoeоsoma» стоїть кирилична «о» — за таким написанням пошук порожній. Код дано для латинського написання.","https://gd.eppo.int/taxon/HMOENE"
+"Соняшник","шкідник","Вогнівка соняшникова","Homoeosoma nebulellum","","HMOENE","Homoeosoma nebulellum","новий","У довіднику в слові «Homoeosoma» стояла кирилична «о» (у копії пакета виправлено, З-9; оригінал Власника не змінено) — за таким написанням пошук порожній. Код дано для латинського написання.","https://gd.eppo.int/taxon/HMOENE"
 "Соняшник","шкідник","Ковалик посівний","Agriotes sputator","","AGRISU","Agriotes sputator","новий","Назва збігається з чинною.","https://gd.eppo.int/taxon/AGRISU"
 "Соняшник","шкідник","Лучний метелик","Margaritia sticticalis","","LOXOST","Loxostege sticticalis","новий","Margaritia sticticalis — синонім; чинна назва Loxostege sticticalis.","https://gd.eppo.int/taxon/LOXOST"
 "Соняшник","шкідник","Соняшникова шипоноска","Mordellistena parvula","","MOREPA","Mordellistena parvula","новий","Назва збігається з чинною.","https://gd.eppo.int/taxon/MOREPA"
