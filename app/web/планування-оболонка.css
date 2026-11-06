@@ -137,3 +137,18 @@ main.поле-екрана:has(.пз) .а-верх .рядок:has(#заголо
 .мт-гроші strong{display:block;font-size:24px;margin:10px 0 6px;font-weight:500}
 @media (max-width:1200px){.мт-сітка{grid-template-columns:1fr}.мт-фільтри{grid-template-columns:repeat(3,1fr)}.мт-картки,.мт-два,.мт-три,.мт-гроші{grid-template-columns:1fr}}
 .пз-рядок b small{display:block;font-weight:400;color:var(--muted);font-size:10px;margin-top:3px}
+/* Затвердження нової моделі (А-4): форма редакції, винятки напрямів, документ для клієнта, рядок статті в «Що купуємо». */
+.пз .мт-форма{display:block;margin-top:12px;font-size:11px;color:var(--muted)}
+.пз .мт-форма input,.пз .мт-форма textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:8px 10px;
+  border:1px solid var(--line);border-radius:8px;font:13px 'Segoe UI',Arial,sans-serif;color:var(--ink);background:#fff}
+.пз .мт-виняток{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.пз .мт-виняток small{display:block;color:var(--muted);margin-top:4px}
+.пз .мт-виняток-форма{display:flex;gap:6px;align-items:center}
+.пз .мт-виняток-форма select,.пз .мт-виняток-форма input{padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:12px 'Segoe UI',Arial,sans-serif}
+.пз .мт-виняток-форма input{width:220px}
+.пз .мт-стаття-ряд td{background:#f3f7fa}
+.мт-документ .мт-док-таблиця{border-collapse:collapse;width:100%;margin:8px 0 14px;font-size:12px}
+.мт-документ .мт-док-таблиця td,.мт-документ .мт-док-таблиця th{padding:6px 8px;border:1px solid #dfe9ec;text-align:left;vertical-align:top}
+.мт-документ .мт-док-таблиця th{background:#f3f7fa}
+.мт-документ .мт-док-поле{break-inside:avoid;margin-top:14px}
+.мт-документ small{color:#758992}

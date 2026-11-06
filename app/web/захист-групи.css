@@ -65,7 +65,7 @@
 .зг .зг-посилання{background:none;padding:0;font-weight:600;color:var(--зг-чорнило);text-align:left}
 .зг .зг-посилання:hover{background:none;color:var(--зг-бірюза)}
 .зг-бічна h2{font-size:17px}
-.зг-карта-місце,.зг-карта-тіло{height:230px;border-radius:10px;overflow:hidden}
+.зг-карта-місце,.зг-карта-тіло{height:230px;border-radius:10px;overflow:hidden;position:relative;z-index:0;isolation:isolate}
 .зг-темна-плитка{background:#0a5a60;color:#fff;border-radius:10px;padding:16px;margin-top:14px}
 .зг-темна-плитка small{color:#b8dcd8}
 .зг-темна-плитка b{display:block;font-size:22px;margin:10px 0 6px}
@@ -128,3 +128,8 @@
 .зг-прийняти .зг-підпис-вибору b{font-size:14px}
 @media (max-width:1100px){.зг-основа,.зг-два,.зг-три,.зг-системи{grid-template-columns:1fr}.зг-фільтри{grid-template-columns:repeat(3,1fr)}}
 .зг-вікно{white-space:nowrap}
+/* Логіка, що збіглася з іншою на всіх полях групи, — неактивна картка; потреба без препарату — рядок фази. */
+.зг .зг-система.зг-збіг{background:#f6f8f8;border-style:dashed;color:#6b7c80;cursor:default}
+.зг .зг-система.зг-збіг .зг-гроші em{font-size:15px}
+.зг-сітка-табл tr.зг-прогалина td{background:#fbf3ee}
+.зг-сітка-табл tr.зг-прогалина b{color:#a4502f}
