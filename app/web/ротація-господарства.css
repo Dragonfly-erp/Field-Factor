@@ -206,3 +206,27 @@
 .пл-атлас .рг-галочка.on i{opacity:1}
 .пл-атлас .рг-галочка small{margin-left:5px;color:#7A938D}
 .пл-атлас .рг-без-книги{font-style:normal;font-size:10px;color:#8A6A23;background:#FFF5E3;border:1px solid #EDDDBD;border-radius:9px;padding:1px 7px}
+/* DEC-148: «Згенерувати варіант» — світиться, коли є змістовна альтернатива; тьмяна й неактивна, коли нових немає */
+.пл-атлас .рг-генерувати{border:1px solid #D9CFF0;border-radius:8px;background:#F5F2FB;color:#9A8FB5;padding:9px 14px;font-weight:600;cursor:not-allowed}
+.пл-атлас .рг-генерувати.світиться{cursor:pointer;border-color:#8D77CE;background:#8D77CE;color:#fff;box-shadow:0 0 0 3px #8D77CE33,0 4px 14px #8D77CE55}
+.пл-атлас .рг-генерувати.світиться:hover{background:#7A63C2}
+.пл-атлас .рг-генерувати-обгортка{display:inline-flex;flex-direction:column;align-items:center;gap:2px}
+.пл-атлас .рг-генерувати-обгортка small{font-size:9.5px}
+/* збережені понад три */
+.пл-атлас .рг-архів{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-4px 0 12px;font-size:11px}
+.пл-атлас .рг-архів-чіп{border:1px dashed #B9CACD;border-radius:9px;background:#fff;padding:6px 11px;text-align:left;font-size:11.5px;font-weight:600;color:var(--ink)}
+.пл-атлас .рг-архів-чіп:hover{border-color:var(--рг-бірюза)}
+/* оцінка варіантів за осями */
+.пл-атлас .рг-оцінка td{vertical-align:top;font-size:11px;line-height:1.45}
+.пл-атлас .рг-оцінка td.краще{background:#E8F4EE}
+.пл-атлас .рг-оцінка td.гірше{background:#FBEAE3}
+.пл-атлас .рг-оцінка td em{font-style:normal;font-weight:700}
+.пл-атлас .рг-оцінка th .рг-крапка-к{margin-right:6px}
+.пл-атлас .рг-плюси{border-top:4px solid var(--sc)}
+.пл-атлас .рг-плюси .рг-факт,.пл-атлас .рг-пор-плюси .рг-факт{font-size:11px;line-height:1.45;padding:8px 10px;border-radius:8px;margin-bottom:6px}
+.пл-атлас .рг-пор-радар{margin-top:12px}
+.пл-атлас .рг-пор-радар .рг-радар{max-height:250px}
+.пл-атлас .рг-пор-плюси{margin-top:8px}
+.пл-атлас .рг-поза{margin-top:8px;padding:8px 11px;border-radius:8px;background:#FFF4DE;font-size:11.5px}
+.пл-атлас .рг-оцінка-сітка{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+.пл-атлас .рг-оцінка td:first-child{width:118px;cursor:help}
