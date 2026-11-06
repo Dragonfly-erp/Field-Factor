@@ -207,6 +207,21 @@ a.ff-перемкнути{display:block;text-decoration:none}
 .ff-госп .ff-до{display:inline-block;margin-top:18px;font-size:14px;font-weight:600;color:#087f7b;text-decoration:none}
 .ff-госп .ff-до:hover{text-decoration:underline}
 .ff-госп.згорнута .ff-низ{display:none}
+/* Планування (DEC-138…140): кроки — у цій самій панелі, розділи господарства стискаються, панель гортається. */
+.ff-госп.ff-план{overflow-y:auto}
+.ff-госп.ff-план .ff-шапка-госп{height:96px}
+.ff-госп.ff-план .ff-пункт{height:36px;margin:0 8px 3px;font-size:14px}
+.ff-госп.ff-план .ff-низ{display:none}
+.ff-кроки{margin:4px 8px 16px 8px;padding:6px 0 0;border-top:1px solid #dce4e7}
+.ff-кроки-назва{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#879aa3;margin:14px 10px 6px}
+.ff-крок{display:flex;align-items:center;gap:10px;padding:9px 10px;margin:1px 0;font-size:13px;color:#172d35;
+ text-decoration:none;border-radius:8px}
+.ff-крок:hover{background:#e3ece9}
+.ff-крок.є{background:#fff;box-shadow:0 3px 12px #244a5610;color:#007e87;font-weight:650}
+.ff-крок i{width:19px;height:19px;border-radius:5px;display:grid;place-items:center;background:#dce8ec;color:#758c96;
+ font-size:10px;font-style:normal;flex:none}
+.ff-крок.є i{background:#bceae2;color:#087c7b}
+.ff-госп.згорнута .ff-кроки{display:none}
 .ff-список{position:fixed;z-index:70;background:#fff;border:1px solid #dce4e7;border-radius:6px;
  box-shadow:0 12px 28px rgba(23,45,53,.14);padding:8px;min-width:280px;max-height:80vh;overflow:auto;
  font:14px 'Segoe UI',Arial,sans-serif;color:#172d35}
@@ -232,6 +247,23 @@ a.ff-перемкнути{display:block;text-decoration:none}
 function _свій(свої, тут, екран) {
   return свої.some(с => с.startsWith("/") ? (с === тут || (с === "/звіт" && тут === "/аналітика/звіт"))
                                           : с === екран);
+}
+// Кроки Планування в панелі господарства (стиль «Планування з нуля», DEC-138…140). Перелік і поточний крок дає
+// екран Планування (window.ПЛ_КРОК); до його запуску — типовий перелік і крок з адреси.
+const КРОКИ_ПЛАНУВАННЯ = [["—", "План сезону"], ["rotation", "Ротація", "1"], ["seed", "Сорт, норма й сівба", "2"],
+  ["nutrition", "Живлення", "3"], ["protection", "Захист", "4"], ["tillage", "Обробіток", "5"], ["basket", "Комплекти", "6"],
+  ["budget", "Бюджет комплекту", "7"], ["approval", "Затвердження", "8"], ["—", "Поруч"], ["home", "Огляд плану"],
+  ["groups", "Групи полів"], ["tech", "Техкарта"]];
+function _кроки_планування() {
+  const к = window.ПЛ_КРОК;
+  const з_адреси = location.hash.replace(/^#/, "").split("?")[0].split("/")[2];
+  const поточний = (к && document.querySelector(".пз") && к.маршрут) || (з_адреси ? decodeURIComponent(з_адреси) : "home");
+  const база = адреса_простору("планування").split("?")[0];
+  return `<div class="ff-кроки" aria-label="Кроки планування">` + ((к && к.кроки) || КРОКИ_ПЛАНУВАННЯ).map(([м, назва, мітка]) =>
+    м === "—" ? `<div class="ff-кроки-назва">${_ек(назва)}</div>`
+      : `<a class="ff-крок${м === поточний ? " є" : ""}" href="${_ек(база + (м === "home" ? "" : "/" + м))}" data-пл-крок="${_ек(м)}"`
+        + `${м === поточний ? ' aria-current="step"' : ""}>${/^\d$/.test(мітка || "") ? `<i>${мітка}</i>` : ""}<span>${_ек(назва)}</span></a>`).join("")
+    + `</div>`;
 }
 function _куди(розділ) {
   return розділ.startsWith("/") ? _з_господарством(розділ) : адреса_простору(розділ);
@@ -302,9 +334,11 @@ function намалювати_меню() {
     const пункти = РОЗДІЛИ_ГОСПОДАРСТВА.map(([підпис, значок, розділ, свої]) => {
       const є = _свій(свої, тут, екран);
       return `<a class="ff-пункт${є ? " є" : ""}" href="${_ек(_куди(розділ))}"${є ? ' aria-current="page"' : ""}`
-        + ` title="${_ек(підпис)}">${_значок(значок)}<span>${_ек(підпис)}</span></a>`;
+        + ` title="${_ек(підпис)}">${_значок(значок)}<span>${_ек(підпис)}</span></a>`
+        + (є && розділ === "планування" && !згорнута_госп ? _кроки_планування() : "");
     }).join("");
-    h += `<nav class="ff-панель ff-госп${згорнута_госп ? " згорнута" : ""}" aria-label="Господарство ${_ек(г.назва || г.ключ)}">`
+    const планування = екран === "планування" && !згорнута_госп;
+    h += `<nav class="ff-панель ff-госп${згорнута_госп ? " згорнута" : ""}${планування ? " ff-план" : ""}" aria-label="Господарство ${_ек(г.назва || г.ключ)}">`
       + `<button class="ff-згорт" type="button" data-згорт="господарства" aria-expanded="${!згорнута_госп}"`
       + ` title="${згорнута_госп ? "Розгорнути" : "Згорнути"} панель господарства"`
       + ` aria-label="${згорнута_госп ? "Розгорнути" : "Згорнути"} панель господарства">`
@@ -367,6 +401,14 @@ function намалювати_меню() {
     document.addEventListener("click", подія => { if (!подія.target.closest(".ff-список")) закрити(); });
     document.addEventListener("keydown", подія => { if (подія.key === "Escape") закрити(); });
     window.addEventListener("hashchange", () => намалювати_меню());
+    // Крок Планування змінюється без зміни екрана: панель кроків перемальовується за подією екрана.
+    document.addEventListener("пл:крок", () => намалювати_меню());
+    document.addEventListener("click", подія => {
+      const к = подія.target.closest("[data-пл-крок]");
+      if (!к || !window.ПЛ_КРОК || !document.querySelector(".пз")) return;
+      подія.preventDefault();
+      window.ПЛ_КРОК.перейти(к.getAttribute("data-пл-крок"));
+    });
   }
   намалювати_функції_меню();
   намалювати_повернення();

@@ -1,0 +1,193 @@
+/* Ротація господарства (ПЛ-112; DEC-139, DEC-140) — вигляд за макетом ChatGPT Work «Ротація господарства» 06.11,
+   подання «Матриця». Лише всередині .пл-атлас .рг; кольори — токени атласу Планування. */
+.пл-атлас .рг{--рг-лінія:#DCE8E8;--рг-тло:#F6F9FA;--рг-бірюза:#009D98;--рг-глибока:#0B5960;--рг-тихий:#7C9498;font-variant-numeric:tabular-nums}
+.пл-атлас .рг h1{font-size:30px;letter-spacing:-.8px;font-weight:600;margin:6px 0}
+.пл-атлас .рг h2{font-size:19px;letter-spacing:-.4px;font-weight:600;margin:0 0 6px}
+.пл-атлас .рг h3{font-size:14px;font-weight:600;margin:0 0 10px}
+.пл-атлас .рг h4{font-size:13px;margin:0 0 8px}
+.пл-атлас .рг small{display:block;font-size:10px;color:var(--рг-тихий);line-height:1.45}
+.пл-атлас .рг .tag small{display:inline}
+.пл-атлас .рг-шапка{display:flex;justify-content:space-between;align-items:center;gap:20px;margin:6px 0 16px}
+.пл-атлас .рг-шапка p{margin:0;font-size:12px}
+.пл-атлас .рг-право{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.пл-атлас .рг-ліво{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:11px}
+.пл-атлас .рг-перемикач{display:inline-flex;gap:3px;background:#EAF1F2;border-radius:9px;padding:3px}
+.пл-атлас .рг-перемикач button{border:0;background:none;font-size:11px;padding:7px 12px;border-radius:7px;color:var(--ink)}
+.пл-атлас .рг-перемикач button.on{background:#fff;color:#008E89;box-shadow:0 1px 5px #12333912;font-weight:600}
+.пл-атлас .рг-бірюза{border:0;border-radius:8px;background:var(--рг-бірюза);color:#fff;padding:9px 14px;font-weight:600}
+/* варіанти 01–03 */
+.пл-атлас .рг-сценарії{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}
+.пл-атлас .рг-сценарій{color:var(--ink);position:relative;overflow:hidden;text-align:left;background:#fff;border:1px solid var(--рг-лінія);border-radius:11px;padding:14px 16px 13px 19px;display:flex;flex-direction:column;gap:6px}
+.пл-атлас .рг-сценарій:before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--sc)}
+.пл-атлас .рг-сценарій.on{border-color:var(--sc);background:color-mix(in srgb,var(--sc) 5%,#fff)}
+.пл-атлас .рг-сц-назва{display:flex;gap:7px;align-items:center;flex-wrap:wrap;font-weight:650;font-size:13px}
+.пл-атлас .рг-сц-гроші{font-size:21px;letter-spacing:-.5px;font-weight:550}
+.пл-атлас .рг-сц-гроші small{display:inline;font-size:10px;letter-spacing:0}
+/* панель дій, якорі, фільтри */
+.пл-атлас .рг-панель{background:#fff;border:1px solid var(--рг-лінія);border-radius:11px;padding:11px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.пл-атлас .рг-якорі{display:flex;gap:24px;align-items:center;border-bottom:1px solid var(--рг-лінія);margin:6px 0 12px}
+.пл-атлас .рг-якорі button{border:0;background:none;border-bottom:2px solid transparent;padding:11px 0;color:#7E949A;font-size:12px}
+.пл-атлас .рг-якорі button.on{color:#008D87;border-bottom-color:var(--рг-бірюза)}
+.пл-атлас .рг-якорі span{margin-left:auto;font-size:10px}
+.пл-атлас .рг-фільтри{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:10px 0}
+.пл-атлас .рг-фільтр{display:flex;flex-direction:column;gap:5px;flex:1;min-width:120px;font-size:10px;color:#789298}
+.пл-атлас .рг-фільтр select,.пл-атлас .рг-фільтр input,.пл-атлас .рг-фільтр textarea{border:1px solid #D7E4E7;padding:8px 9px;border-radius:7px;background:#fff;font-size:11px;width:100%;font-family:inherit}
+.пл-атлас .рг-пошук{flex:1.3}
+.пл-атлас .рг-палітра{display:flex;align-items:center;gap:7px;padding:10px 13px;border:1px dashed #BDD5D0;border-radius:9px;background:#EDF7F2;margin:10px 0 12px;flex-wrap:wrap;font-size:11px}
+.пл-атлас .рг-чіп{border:1px solid color-mix(in srgb,var(--crop) 55%,transparent);background:color-mix(in srgb,var(--crop) 18%,#fff);color:#3E5B53;border-radius:6px;padding:6px 9px;font-size:11px;display:inline-flex;align-items:center;gap:6px;cursor:grab}
+.пл-атлас .рг-чіп i{width:7px;height:13px;border-radius:6px 0;background:var(--crop);transform:rotate(24deg)}
+.пл-атлас .рг-чіп.обрано{outline:2px solid #007C76}
+.пл-атлас .рг-підказка{margin-left:auto;font-size:10px;color:#699389}
+/* матриця і бокова карта */
+.пл-атлас .рг-матриця-карта{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px;align-items:start}
+.пл-атлас .рг-таблиця-картка{padding:0;overflow:hidden}
+.пл-атлас .рг-таблиця-обгортка{overflow-x:auto}
+.пл-атлас .рг-таблиця{border-collapse:separate;border-spacing:0;width:100%;font-size:11px;table-layout:fixed}
+.пл-атлас .рг-таблиця th{font-weight:500;color:var(--рг-тихий);padding:10px 3px;background:var(--рг-тло);border-bottom:1px solid var(--рг-лінія);text-align:center;font-size:11px}
+.пл-атлас .рг-таблиця th small{font-size:9px}
+.пл-атлас .рг-таблиця th.рг-план{background:#E6F4ED;color:#397C69}
+.пл-атлас .рг-таблиця th.обраний{box-shadow:inset 0 -3px var(--рг-бірюза)}
+.пл-атлас .рг-таблиця .рг-поле-кол{width:150px;text-align:left;padding-left:12px}
+.пл-атлас .рг-таблиця .рг-гроші-кол{width:92px;text-align:right;padding-right:11px;font-size:11px;color:#3C6266}
+.пл-атлас .рг-таблиця td{padding:6px 3px;border-bottom:1px solid #EDF2F3;text-align:center}
+.пл-атлас .рг-таблиця tr:hover td{background:#F8FBFA}
+.пл-атлас .рг-назва{border:0;background:none;padding:0;font-size:11.5px;font-weight:600;text-align:left;color:var(--ink);display:inline-flex;align-items:center;gap:5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.пл-атлас .рг-назва:hover{color:#008D87}
+.пл-атлас .рг-крапка{width:6px;height:6px;border-radius:50%;display:inline-block;background:#3BA496;flex:none}
+.пл-атлас .рг-крапка.часткова{background:#A28CC6}.пл-атлас .рг-крапка.немає{background:#BAA77C}
+.пл-атлас .рг-плитка{display:flex;align-items:center;justify-content:center;border-radius:5px;min-height:31px;width:100%;font-size:10px;font-weight:650;border:1px solid color-mix(in srgb,var(--crop) 40%,transparent);background:color-mix(in srgb,var(--crop) 22%,#fff);color:#48625B;position:relative}
+.пл-атлас .рг-плитка.іст{opacity:.78;border-color:transparent}
+.пл-атлас .рг-плитка.невідомо{background:repeating-linear-gradient(130deg,#F1F4F5,#F1F4F5 4px,#E8EDF0 4px,#E8EDF0 5px);color:#9AA9AD;border:0}
+.пл-атлас .рг-плитка.закріплено:after{content:'▣';font-size:8px;opacity:.65;position:absolute;right:2px;top:1px}
+.пл-атлас .рг-плитка.задано:before{content:'●';font-size:7px;color:#0B5960;position:absolute;left:3px;top:1px}
+.пл-атлас .рг-плитка.обраний{box-shadow:inset 0 -2px var(--crop)}
+.пл-атлас .рг-плитка.ризик{outline:2px solid #D9735A;outline-offset:-2px}
+.пл-атлас .рг-плитка.помірно{outline:1px dashed #C9A24A;outline-offset:-2px}
+.пл-атлас .рг-плитка.понад{background-image:linear-gradient(135deg,transparent 80%,#E9B44C 80%)}
+.пл-атлас .рг-план-клітинка{cursor:pointer}
+.пл-атлас .рг-легенда{padding:11px 14px;display:flex;gap:15px;font-size:10px;color:var(--рг-тихий);border-top:1px solid var(--рг-лінія);flex-wrap:wrap;align-items:center}
+.пл-атлас .рг-лег-ризик{border:2px solid #D9735A;border-radius:4px;padding:1px 6px}
+.пл-атлас .рг-підвал{padding:13px 15px;display:flex;justify-content:space-between;align-items:center;background:#F7FAF9;font-size:11px;gap:10px;flex-wrap:wrap}
+.пл-атлас .рг-бік{position:sticky;top:14px}
+.пл-атлас .рг-бік-шапка{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.пл-атлас .рг-бік-шапка h3{margin:0}
+.пл-атлас .рг-карта{background:#E8F1EC;border-radius:9px;overflow:hidden;position:relative;min-height:180px;padding-bottom:22px}
+.пл-атлас .рг-карта svg{width:100%;height:auto;display:block}
+.пл-атлас .рг-карта.міні{min-height:120px;margin:10px 0}
+.пл-атлас .рг-карта.велика{min-height:380px}
+.пл-атлас .рг-ділянка{stroke:#fff;stroke-width:1.5;cursor:pointer;transition:opacity .15s}
+.пл-атлас .рг-ділянка:hover{stroke:#114D50;stroke-width:2.5}
+.пл-атлас .рг-ділянка.обране{stroke:#073D43;stroke-width:3}
+.пл-атлас .рг-ділянка.без-контуру{stroke:#7C9498;stroke-dasharray:4 3}
+.пл-атлас .рг-ділянка-г{cursor:pointer}
+.пл-атлас .рг-номер{font-size:12px;fill:#2F4B47;text-anchor:middle;pointer-events:none;font-weight:600}
+.пл-атлас .рг-карта-підпис{position:absolute;bottom:7px;left:7px;background:#ffffffe0;font-size:9px;padding:3px 6px;color:#75998D;border-radius:3px}
+.пл-атлас .рг-культури{margin-top:10px}
+.пл-атлас .рг-культура{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #E6EEEE;font-size:11px}
+.пл-атлас .рг-культура i{display:inline-block;width:8px;height:8px;border-radius:3px;background:var(--crop);margin-right:6px}
+.пл-атлас .рг-культура small{margin-left:14px}
+.пл-атлас .рг-господарі{margin-top:12px;font-size:11px}
+.пл-атлас .рг-смужка{height:7px;border-radius:8px;background:#E0E8E5;position:relative;margin:7px 0}
+.пл-атлас .рг-смужка span{display:block;height:100%;border-radius:8px;background:#DBAD6C}
+.пл-атлас .рг-смужка i{position:absolute;top:-3px;width:2px;height:13px;background:#7A5A2A}
+.пл-атлас .рг-гроші{background:var(--рг-глибока);border-radius:8px;color:#fff;padding:13px;margin-top:13px}
+.пл-атлас .рг-гроші label{font-size:9px;color:#B2D5D4}
+.пл-атлас .рг-гроші strong{display:block;font-size:22px;margin:6px 0;letter-spacing:-.5px}
+.пл-атлас .рг-гроші small{color:#B2D5D4}
+.пл-атлас .рг-межі{padding:11px 15px;border-radius:9px;display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:11px;margin:12px 0;flex-wrap:wrap}
+.пл-атлас .рг-межі.добре{background:#EAF6EE;border:1px solid #D1E8D9;color:#3D806A}
+.пл-атлас .рг-межі.увага{background:#FFF5E3;border:1px solid #EDDDBD;color:#8A6A23}
+/* плитки підсумку, розділи */
+.пл-атлас .рг-плитки{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.пл-атлас .рг-плитки.три{grid-template-columns:repeat(3,1fr);margin:12px 0}
+.пл-атлас .рг-метрика{padding:15px 16px;border:1px solid var(--рг-лінія);border-radius:10px;background:#fff}
+.пл-атлас .рг-метрика label{display:block;font-size:10px;color:var(--рг-тихий)}
+.пл-атлас .рг-метрика strong{display:block;font-size:24px;letter-spacing:-.6px;font-weight:550;margin:8px 0 5px}
+.пл-атлас .рг-метрика strong small{display:inline;font-size:11px;letter-spacing:0;font-weight:400}
+.пл-атлас .рг-метрика.темна{background:var(--рг-глибока);color:#fff;border-color:var(--рг-глибока)}
+.пл-атлас .рг-метрика.темна label,.пл-атлас .рг-метрика.темна small{color:#B7DEDA}
+.пл-атлас .рг-розділ{margin-top:24px}
+.пл-атлас .рг-розділ-шапка{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:12px}
+.пл-атлас .рг-розділ-шапка p{margin:0;font-size:11px}
+.пл-атлас .рг-два-широко{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.пл-атлас .рг-радар{width:100%;height:auto;max-height:360px}
+.пл-атлас .рг-сітка{fill:none;stroke:#DCE8E6}
+.пл-атлас .рг-вісь{font-size:11px;fill:#567A7E}
+.пл-атлас .рг-пропуск{font-size:9px;fill:#A3B1B4}
+.пл-атлас .рг-радар-легенда{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:10px}
+.пл-атлас .рг-радар-легенда span:before{content:'';display:inline-block;width:14px;height:3px;background:var(--c);margin-right:5px;vertical-align:middle}
+.пл-атлас .рг-радар-легенда span.пунктир:before{background:repeating-linear-gradient(90deg,var(--c) 0 4px,transparent 4px 7px)}
+.пл-атлас .рг-примітка{font-size:10px;margin:6px 0 4px}
+.пл-атлас .рг-три{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.пл-атлас .рг-факти h3{margin-bottom:12px}
+.пл-атлас .рг-факт{border-radius:8px;padding:10px 12px;font-size:11.5px;margin-bottom:8px;background:#F3F7F7;line-height:1.45}
+.пл-атлас .рг-факт small{text-transform:uppercase;letter-spacing:1px;font-size:9px;margin-bottom:3px}
+.пл-атлас .рг-факти.добре .рг-факт,.пл-атлас .рг-факт.добре{background:#E8F4EE}
+.пл-атлас .рг-факти.ризик .рг-факт,.пл-атлас .рг-факт.ризик{background:#FBEAE3}
+.пл-атлас .рг-факти.нюанс .рг-факт,.пл-атлас .рг-факт.нюанс{background:#FFF4DE}
+.пл-атлас .рг-натуральні{display:flex;flex-direction:column}
+.пл-атлас .рг-нат-рядок{display:grid;grid-template-columns:1.2fr 1fr 1.2fr;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #EAF0F0;font-size:12px}
+.пл-атлас .рг-нат-зміна{font-size:18px;letter-spacing:-.3px}
+.пл-атлас .рг-нат-зміна small{display:inline}
+.пл-атлас .рг-нат-нотатка{font-size:10px}
+.пл-атлас .рг-роки{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.пл-атлас .рг-рік-картка{color:var(--ink);text-align:left;background:#fff;border:1px solid var(--рг-лінія);border-top:4px solid #9FC9C3;border-radius:10px;padding:14px 16px}
+.пл-атлас .рг-рік-картка.обраний{border-top-color:var(--рг-бірюза);background:#F2FAF8}
+.пл-атлас .рг-рік-картка label{font-size:10px;color:var(--рг-тихий)}
+.пл-атлас .рг-рік-картка strong{display:block;font-size:24px;letter-spacing:-.5px;font-weight:550;margin:6px 0 4px}
+.пл-атлас .рг-смуга-культур{display:flex;height:10px;border-radius:6px;overflow:hidden;margin:6px 0 12px}
+.пл-атлас .рг-смуга-культур span{background:var(--crop)}
+.пл-атлас .рг-проста{width:100%;border-collapse:collapse;font-size:11.5px}
+.пл-атлас .рг-проста th{font-weight:500;color:var(--рг-тихий);text-align:left;padding:9px 8px;background:var(--рг-тло);border-bottom:1px solid var(--рг-лінія);font-size:10.5px}
+.пл-атлас .рг-проста td{padding:9px 8px;border-bottom:1px solid #EDF2F3;vertical-align:middle}
+.пл-атлас .рг-рядок-суми td{background:#F7FAF9}
+.пл-атлас .рг-крапка-к{display:inline-block;width:8px;height:8px;border-radius:3px;background:var(--crop);margin-right:7px}
+.пл-атлас .рг-низ{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 20px;margin-top:22px;border:1px solid #C4DCD7;border-radius:12px;background:#E1F0E9;flex-wrap:wrap}
+.пл-атлас .рг-низ strong{display:block;font-size:15px}
+.пл-атлас .рг-порожньо-широко{padding:60px 20px;text-align:center;color:var(--рг-тихий);font-size:12px}
+.пл-атлас .рг-чекає{padding:40px}
+/* дошка */
+.пл-атлас .рг-дошка{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0 16px;align-items:start}
+.пл-атлас .рг-колонка{background:color-mix(in srgb,var(--crop) 10%,#fff);border:1px solid color-mix(in srgb,var(--crop) 40%,transparent);border-radius:10px;padding:8px;min-height:120px}
+.пл-атлас .рг-колонка-шапка{border-bottom:3px solid var(--crop);padding:4px 4px 8px;margin-bottom:8px}
+.пл-атлас .рг-картка-поля{background:#fff;border:1px solid var(--рг-лінія);border-radius:7px;padding:8px;margin-bottom:6px;font-size:11px;cursor:grab}
+.пл-атлас .рг-картка-поля.закріплено{cursor:default;opacity:.8;border-style:dashed}
+.пл-атлас .рг-порожньо{font-size:10px;padding:8px}
+/* панорама */
+.пл-атлас .рг-панорама{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;margin-bottom:14px}
+/* карточка поля */
+.пл-атлас .рг-картка-верх{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}
+.пл-атлас .рг-смуга-років{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:10px 0}
+.пл-атлас .рг-смуга-років>div{border-top:3px solid var(--crop);background:#F6F9F9;border-radius:6px;padding:8px 4px;text-align:center}
+.пл-атлас .рг-смуга-років b{display:block;font-size:11.5px;margin:4px 0}
+.пл-атлас .рг-смуга-років .план,.пл-атлас .рг-смуга-років .закріплено{background:#EEF7F2}
+.пл-атлас .рг-опори{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--рг-лінія);border-radius:8px;margin:10px 0;font-size:11px}
+.пл-атлас .рг-опори>div{padding:10px 12px;border-right:1px solid var(--рг-лінія)}
+.пл-атлас .рг-опори>div:last-child{border-right:0}
+.пл-атлас .рг-два{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.пл-атлас .рг-нотатка{background:#EEF4F4;border-radius:8px;padding:12px 14px;font-size:11px;display:flex;flex-direction:column;gap:4px}
+.пл-атлас .рг-нотатка small{text-transform:uppercase;letter-spacing:1px;font-size:9px}
+.пл-атлас .рг-нотатка.жовта{background:#FFF4DE}
+.пл-атлас .рг-альтернативи{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.пл-атлас .рг-альт{padding:13px 14px;border-top:3px solid var(--crop);display:flex;flex-direction:column;gap:5px}
+.пл-атлас .рг-альт.обрано{outline:2px solid var(--рг-бірюза)}
+.пл-атлас .рг-альт strong{font-size:20px;letter-spacing:-.4px;font-weight:550;margin-top:4px}
+.пл-атлас .рг-альт .tag{align-self:flex-start}
+.пл-атлас .рг-альт .рг-чому{min-height:28px}
+.пл-атлас .рг-альт button{margin-top:auto}
+/* порівняння */
+.пл-атлас .рг-пор{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.пл-атлас .рг-пор-кол{border-top:4px solid var(--sc)}
+.пл-атлас .рг-пор-кол p{font-size:11px;margin:0 0 8px}
+.пл-атлас .рг-пор-гроші{display:block;font-size:24px;letter-spacing:-.5px;font-weight:550}
+.пл-атлас .рг-пор-рядки>div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #EDF2F3;font-size:11px}
+.пл-атлас .рг-пор-кол .dark-button{width:100%;margin-top:12px}
+.пл-атлас .рг-різниця td{white-space:nowrap}
+.пл-атлас .рг-різниця .рг-плитка{display:inline-flex;width:30px;min-height:24px;margin-right:6px;vertical-align:middle}
+.пл-атлас .рг-пор-клітинка{display:inline-block;vertical-align:middle;margin-right:8px;font-size:11px}
+@media (max-width:1100px){.пл-атлас .рг-матриця-карта,.пл-атлас .рг-картка-верх,.пл-атлас .рг-два-широко,.пл-атлас .рг-панорама{grid-template-columns:1fr}.пл-атлас .рг-плитки,.пл-атлас .рг-три,.пл-атлас .рг-пор,.пл-атлас .рг-сценарії{grid-template-columns:1fr 1fr}}
+/* Довгі тексти (післядія гербіцидів, підстави) не розпирають сітки: елементи сіток стискаються, текст переноситься. */
+.пл-атлас .рг-картка-верх>*,.пл-атлас .рг-два-широко>*,.пл-атлас .рг-два>*,.пл-атлас .рг-три>*,.пл-атлас .рг-пор>*,.пл-атлас .рг-матриця-карта>*,.пл-атлас .рг-панорама>*,.пл-атлас .рг-плитки>*,.пл-атлас .рг-сценарії>*,.пл-атлас .рг-роки>*,.пл-атлас .рг-альтернативи>*,.пл-атлас .рг-опори>*,.пл-атлас .рг-смуга-років>*,.пл-атлас .рг-дошка>*{min-width:0}
+.пл-атлас .рг-нотатка span,.пл-атлас .рг-опори>div,.пл-атлас .рг-факт,.пл-атлас .рг-альт small{overflow-wrap:anywhere}
+.пл-атлас .рг-альт .рг-чому,.пл-атлас .рг-нотатка span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.пл-атлас .рг{max-width:100%}
