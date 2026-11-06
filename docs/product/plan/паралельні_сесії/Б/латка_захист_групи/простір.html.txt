@@ -1,0 +1,2 @@
+<script src="/web/захист-групи.js"></script>
+<link rel="stylesheet" href="/web/захист-групи.css">
