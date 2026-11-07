@@ -126,7 +126,9 @@ class ТестРотаціяГосподарства(unittest.TestCase):
 
     def test_три_різні_варіанти(self):
         self.assertEqual(len(self.вв), 3)
-        self.assertEqual([в["ід"] for в in self.вв], ["агро", "виручка", "ріпак_через_рік"])
+        # DEC-155: «інтенсивна сівозміна» (коротший інтервал ріпаку) — не за замовчуванням, лише за «Згенерувати».
+        self.assertEqual([в["ід"] for в in self.вв][:2], ["агро", "виручка"])
+        self.assertNotIn("ріпак_через_рік", [в["ід"] for в in self.вв])
         for і, а in enumerate(self.вв):
             for б in self.вв[і + 1:]:
                 self.assertGreaterEqual(РГ.відмінність(self.кт, а, б), РГ.ПОРІГ_ВІДМІННОСТІ, (а["ід"], б["ід"]))
@@ -139,7 +141,7 @@ class ТестРотаціяГосподарства(unittest.TestCase):
                 self.assertNotEqual(в["культури"]["п1"][2028], Р, в["ід"])
 
     def test_ріпак_через_рік(self):
-        в = next(х for х in self.вв if х["задум"] == "ріпак_через_рік")
+        в = РГ.розрахувати(self.кт, next(с for с in РГ.СТРАТЕГІЇ if с["ід"] == "ріпак_через_рік"))
         self.assertEqual((в["культури"]["п1"][2027], в["культури"]["п1"][2028]), (П, Р))
         self.assertEqual(в["клітинки"]["п1"]["2028"]["ризик"], "немає")
         self.assertTrue(any("Ріпак через рік" in х for х in в["переваги"]))
