@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import pathlib
 import tempfile
 import unittest
@@ -15,6 +16,22 @@ _spec = importlib.util.spec_from_file_location("y0_factual_data_truth", _module_
 assert _spec and _spec.loader
 y0 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(y0)
+_СТАРИЙ_СЕЗОН = None
+
+
+def setUpModule():
+    # Синтетичні рядки нижче записано для поточного сезону 2026: з СЕЗ-2 поточний сезон не зашитий у Y0,
+    # тож для відтворюваності він задається явно, як і для прогону на знімку даних.
+    global _СТАРИЙ_СЕЗОН
+    _СТАРИЙ_СЕЗОН = os.environ.get(y0.CURRENT_SEASON_ENV)
+    os.environ[y0.CURRENT_SEASON_ENV] = "2026"
+
+
+def tearDownModule():
+    if _СТАРИЙ_СЕЗОН is None:
+        os.environ.pop(y0.CURRENT_SEASON_ENV, None)
+    else:
+        os.environ[y0.CURRENT_SEASON_ENV] = _СТАРИЙ_СЕЗОН
 
 
 def row(**changes):

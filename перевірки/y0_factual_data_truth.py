@@ -131,9 +131,27 @@ def number(value: Any) -> float | None:
         return None
 
 
-def factual_status(row: dict[str, Any]) -> tuple[str, list[str]]:
+# Перший сезон заявленої завершеної історії джерела (не поточний сезон).
+HISTORY_START = 2021
+CURRENT_SEASON_ENV = "FIELDFACTOR_CURRENT_SEASON"
+
+
+def current_season(today: datetime | None = None) -> int:
+    """Поточний сезон — рік урожаю, що триває: календарний рік (сезон названо роком збирання, crop year RMA).
+
+    Не зашивається в код (СЕЗ-2): у 2027 поточним стає 2027 сам. Для відтворюваного прогону на знімку
+    даних рік задається явно змінною середовища `FIELDFACTOR_CURRENT_SEASON`.
+    """
+    явно = os.environ.get(CURRENT_SEASON_ENV)
+    if явно:
+        return int(явно)
+    return (today or datetime.now()).year
+
+
+def factual_status(row: dict[str, Any], current: int | None = None) -> tuple[str, list[str]]:
     """Classify one source yield record without inferring a crop failure."""
     warnings: list[str] = []
+    current = current_season() if current is None else int(current)
     field, crop = row.get(FIELD), row.get(CROP)
     year = row.get(YEAR)
     value = number(row.get(YIELD))
@@ -142,21 +160,21 @@ def factual_status(row: dict[str, Any]) -> tuple[str, list[str]]:
         return "UNKNOWN", ["missing_or_malformed_factual_identity_or_yield"]
     if row.get("documented_failure") or row.get("documented_zero_or_failure"):
         return "DOCUMENTED_ZERO_OR_FAILURE", ["explicit_documented_failure_evidence"]
-    # The authoritative 2026 source represents its open rows as null yield plus
-    # no harvest date. That is unfinished-source semantics, not a documented
-    # zero/failure and not an unknown factual result.
-    if year == 2026 and value is None and not harvested:
+    # The authoritative current-season source represents its open rows as null
+    # yield plus no harvest date. That is unfinished-source semantics, not a
+    # documented zero/failure and not an unknown factual result.
+    if year == current and value is None and not harvested:
         return "UNFINISHED", ["current_season_null_without_final_harvest_evidence"]
     if value is None or value < 0:
         return "UNKNOWN", ["missing_or_malformed_factual_identity_or_yield"]
-    if 2021 <= year <= 2025:
+    if HISTORY_START <= year < current:
         if value > 0:
             if not harvested:
                 warnings.append("historical_completed_value_has_no_harvest_date")
             return "COMPLETED", warnings
         # There is no documented failure flag in this source; numerical zero alone is not proof.
         return "UNKNOWN", ["historical_zero_has_no_documented_failure_evidence"]
-    if year == 2026:
+    if year == current:
         if value > 0 and harvested:
             return "COMPLETED", warnings
         if value == 0 and not harvested:
