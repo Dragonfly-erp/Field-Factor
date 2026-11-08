@@ -235,12 +235,21 @@ def прочитати_аркуш(шлях, аркуш=None):
         from app.core import прийом_даних
         рядки, _ = прийом_даних.прочитати_csv(шлях)
         return [[к if к != "" else None for к in ряд] for ряд in рядки]
-    from openpyxl import load_workbook
-
-    книга = load_workbook(шлях, data_only=True, read_only=True)
-    лист = книга[аркуш] if аркуш else книга[книга.sheetnames[0]]
-    рядки = [[к for к in рядок] for рядок in лист.iter_rows(values_only=True)]
-    книга.close()
+    from app.core import прийом_даних
+    # ПД-7: обрізаний чи не той файл — людська відмова (ValueError), а не збій сервера.
+    книга = прийом_даних.відкрити_книгу(шлях, data_only=True, read_only=True)
+    try:
+        if аркуш and аркуш not in книга.sheetnames:
+            raise ValueError("У книзі немає аркуша «%s»" % аркуш)
+        лист = книга[аркуш] if аркуш else книга[книга.sheetnames[0]]
+        try:
+            рядки = [[к for к in рядок] for рядок in лист.iter_rows(values_only=True)]
+        except (KeyError, EOFError, OSError, ValueError) as п:
+            if isinstance(п, прийом_даних.ФайлНеЧитається):
+                raise
+            raise прийом_даних.ФайлНеЧитається(прийом_даних.ПОШКОДЖЕНО_XLSX) from п
+    finally:
+        книга.close()
     return рядки
 
 

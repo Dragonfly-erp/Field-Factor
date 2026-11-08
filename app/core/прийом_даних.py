@@ -22,6 +22,7 @@ UTF-16 (Excel «Текст Юнікод») на сміття, бо cp1251 роз
 import codecs
 import csv
 import io
+import os
 import re
 
 КАНДИДАТИ_РОЗДІЛЬНИКА = (";", "\t", ",")
@@ -167,6 +168,31 @@ def прочитати_текст(шлях):
     with open(шлях, "rb") as ф:
         байти = ф.read()
     return розкодувати(байти)
+
+
+# ── ПД-7 · пошкоджені файли ─────────────────────────────────────────────────
+ПОШКОДЖЕНО_XLSX = ("Файл пошкоджено або це не книга Excel (.xlsx): відкрийте його в Excel, збережіть "
+                   "наново й завантажте ще раз")
+
+
+def відкрити_книгу(шлях, **параметри):
+    """openpyxl.load_workbook з людською відмовою: обрізаний .xlsx, порожній файл, CSV чи PDF з
+    розширенням .xlsx — `ФайлНеЧитається`, а не збій сервера."""
+    import zipfile
+    from openpyxl import load_workbook
+    try:
+        if os.path.getsize(шлях) == 0:
+            raise ФайлНеЧитається("Файл порожній")
+    except OSError as п:
+        raise ФайлНеЧитається("Файл не знайдено") from п
+    try:
+        from openpyxl.utils.exceptions import InvalidFileException
+    except ImportError:              # pragma: no cover
+        InvalidFileException = ValueError
+    try:
+        return load_workbook(шлях, **параметри)
+    except (zipfile.BadZipFile, InvalidFileException, KeyError, EOFError, OSError, ValueError, TypeError) as п:
+        raise ФайлНеЧитається(ПОШКОДЖЕНО_XLSX) from п
 
 
 # ═══════════════════════════════════════════════════════════════════════

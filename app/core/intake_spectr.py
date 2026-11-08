@@ -193,7 +193,11 @@ def _рік_із_шапки(комірка):
 
 def прочитати(шлях):
     """Файл → нормалізовані рядки з провенансом."""
-    wb = openpyxl.load_workbook(шлях, data_only=True)
+    from app.core import прийом_даних
+    try:
+        wb = прийом_даних.відкрити_книгу(шлях, data_only=True)   # ПД-7: людська відмова, не збій
+    except прийом_даних.ФайлНеЧитається as п:
+        return {"гаразд": False, "чому": str(п), "помилка": str(п)}
     брак = [а for а in АРКУШІ if а not in wb.sheetnames]
     if брак:
         wb.close()

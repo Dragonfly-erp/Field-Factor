@@ -304,5 +304,87 @@ class ПД4ПовторБезЗапису(Основа):
         self.assertEqual(len(ПС.станції(self.т, "Г")[0]["журнал"]), журнал, "повтор без змін — без запису")
 
 
+class ПД7ПошкодженіФайли(Основа):
+    def набір(self):
+        import openpyxl
+        книга = openpyxl.Workbook()
+        книга.active.append(["Поле", "Рік", "Культура"])
+        книга.active.append(["А", 2024, "Соя"])
+        ціла = os.path.join(self.т, "ціла.xlsx")
+        книга.save(ціла)
+        with open(ціла, "rb") as ф:
+            байти_xlsx = ф.read()
+        return {"обрізаний.xlsx": байти_xlsx[:len(байти_xlsx) // 2], "порожній.xlsx": b"",
+                "pdf.xlsx": b"%PDF-1.7\n" + b"\x00\x13\x88" * 300, "csv.xlsx": "Поле;Рік\nА;2024\n".encode("utf-8"),
+                "xlsx.csv": байти_xlsx, "порожній.csv": b""}
+
+    def test_Т31_на_кожному_шляху_людська_відмова(self):
+        from app.core import intake_spectr, lab, master_table, погода_csv, прийом_ґрунту
+        for назва, вміст in self.набір().items():
+            шлях = self.файл(назва, вміст)
+            with self.subTest(файл=назва, шлях="майстер-таблиця"):
+                with self.assertRaises(ValueError) as в:
+                    master_table.розібрати(шлях)
+                self.assertRegex(str(в.exception), "пошкоджено|порожній|не схожий на текстовий")
+            with self.subTest(файл=назва, шлях="протокол ґрунту"):
+                р = прийом_ґрунту.прочитати_протокол(шлях)
+                self.assertFalse(р["гаразд"])
+                self.assertTrue(р["чому"])
+            if назва.endswith(".xlsx"):
+                with self.subTest(файл=назва, шлях="форма історії"):
+                    р = intake_spectr.прочитати(шлях)
+                    self.assertFalse(р["гаразд"])
+                    self.assertIn("пошкоджено", р["чому"]) if вміст else self.assertIn("порожній", р["чому"])
+            else:
+                with self.subTest(файл=назва, шлях="лабораторія"):
+                    with self.assertRaises(ValueError):
+                        lab.прочитати_протокол(шлях)
+                with self.subTest(файл=назва, шлях="погода станції"):
+                    with self.assertRaises(погода_csv.ПомилкаФайлу):
+                        погода_csv.розпізнати(вміст, назва)
+
+    def test_Т31_сервер_відповідає_відмовою_а_не_500(self):
+        import json
+        import threading
+        import urllib.error
+        import urllib.request
+        import app.main as М
+        from app.core.catalog import Картотека
+        from app.core.installation import read_settings
+        from app.core.state import Сеанс
+        к = Картотека(os.path.join(self.т, "картотека"))
+        г = к.завести_господарство("Тестове")
+        старі = (М.БАЗА, М.НАЛАШТУВАННЯ, М.СЕАНС, М.КАРТОТЕКА)
+        М.БАЗА, М.НАЛАШТУВАННЯ = КОРІНЬ, read_settings(КОРІНЬ)
+        М.СЕАНС, М.КАРТОТЕКА = Сеанс(КОРІНЬ, М.НАЛАШТУВАННЯ), к
+        сервер = М.Сервер(("127.0.0.1", 0), М.Обробник)
+        сервер.daemon_threads = True
+        threading.Thread(target=сервер.serve_forever, daemon=True).start()
+        try:
+            for назва, вміст in self.набір().items():
+                with self.subTest(файл=назва):
+                    межа = "----ff"
+                    тіло = ("--%s\r\nContent-Disposition: form-data; name=\"господарство\"\r\n\r\n%s\r\n"
+                            "--%s\r\nContent-Disposition: form-data; name=\"файл\"; filename=\"%s\"\r\n"
+                            "Content-Type: application/octet-stream\r\n\r\n" % (межа, г, межа, назва)).encode("utf-8") \
+                        + вміст + ("\r\n--%s--\r\n" % межа).encode("utf-8")
+                    запит = urllib.request.Request(
+                        "http://127.0.0.1:%d/api/%s" % (сервер.server_address[1],
+                                                         urllib.parse.quote("майстер-таблиця")),
+                        data=тіло, method="POST",
+                        headers={"Content-Type": "multipart/form-data; boundary=" + межа})
+                    try:
+                        with urllib.request.urlopen(запит) as в:
+                            код, відповідь = в.status, json.loads(в.read())
+                    except urllib.error.HTTPError as п:
+                        код, відповідь = п.code, json.loads(п.read())
+                    self.assertEqual(код, 400, відповідь)
+                    self.assertRegex(відповідь["помилка"], "пошкоджено|порожній|не схожий на текстовий")
+        finally:
+            сервер.shutdown()
+            сервер.server_close()
+            М.БАЗА, М.НАЛАШТУВАННЯ, М.СЕАНС, М.КАРТОТЕКА = старі
+
+
 if __name__ == "__main__":
     unittest.main()
