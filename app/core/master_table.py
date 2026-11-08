@@ -223,24 +223,11 @@ def прочитати_аркуш(шлях, аркуш=None):
     if низ.endswith(".xls"):
         raise ValueError("Файл старого формату .xls: відкрийте його в Excel і збережіть як .xlsx або .csv")
     if низ.endswith((".csv", ".txt")):
-        import csv
-        import io
-
-        with open(шлях, "rb") as ф:
-            сире = ф.read()
-        текст = None
-        for кодування in ("utf-8-sig", "cp1251"):
-            try:
-                текст = сире.decode(кодування)
-                break
-            except UnicodeDecodeError:
-                continue
-        try:
-            діалект = csv.Sniffer().sniff(текст[:4096], delimiters=";,\t")
-        except csv.Error:
-            діалект = csv.excel
-            діалект.delimiter = ";"
-        return [[к if к != "" else None for к in ряд] for ряд in csv.reader(io.StringIO(текст), діалект)]
+        # ПД-1: одне читання CSV для всіх шляхів (кодування, роздільник, десяткова кома);
+        # спільний `csv.excel` більше не змінюється.
+        from app.core import прийом_даних
+        рядки, _ = прийом_даних.прочитати_csv(шлях)
+        return [[к if к != "" else None for к in ряд] for ряд in рядки]
     from openpyxl import load_workbook
 
     книга = load_workbook(шлях, data_only=True, read_only=True)

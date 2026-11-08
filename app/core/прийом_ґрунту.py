@@ -206,22 +206,10 @@ def _дата(x):
 def _сітки_файла(шлях):
     """Файл протоколу → (сітка даних, сітки для шапки, вид джерела)."""
     if шлях.lower().endswith((".csv", ".txt")):
-        with open(шлях, "rb") as ф:
-            сире = ф.read()
-        for кодування in ("utf-8-sig", "cp1251"):
-            try:
-                текст = сире.decode(кодування)
-                break
-            except UnicodeDecodeError:
-                continue
-        import csv
-        import io
-        try:
-            діалект = csv.Sniffer().sniff(текст[:4096], delimiters=";,\t")
-        except csv.Error:
-            діалект = csv.excel
-            діалект.delimiter = ";"
-        сітка = [[к if к != "" else None for к in ряд] for ряд in csv.reader(io.StringIO(текст), діалект)]
+        # ПД-1: одне читання CSV; спільний `csv.excel` більше не змінюється.
+        from app.core import прийом_даних
+        рядки, _ = прийом_даних.прочитати_csv(шлях)
+        сітка = [[к if к != "" else None for к in ряд] for ряд in рядки]
         return сітка, [сітка], "csv лабораторії"
     книга = openpyxl.load_workbook(шлях, data_only=True)
     try:
