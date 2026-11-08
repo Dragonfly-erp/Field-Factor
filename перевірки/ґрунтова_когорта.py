@@ -47,7 +47,9 @@ def головна():
         return 0
 
     площа = {р["field_id"]: (р.get("площа_га") or 0) for р in fa}
-    маска = {р["field_id"]: i + 1 for i, р in enumerate(fa)}
+    from app.core import маска_поля   # одна функція маски (Д.6)
+
+    маска = маска_поля.номери(fa)
     обернена = {v: k for k, v in маска.items()}
 
     рядків = len(ґрунт)

@@ -29,11 +29,9 @@ def сценарії(напрям):
 
 def ключі_полів(корінь):
     """Маскований номер бази → ключ поля (позиція у fields_all.json, від 1) — лише з приватних даних."""
-    for шлях in (os.path.join(корінь, "_АІК_база", "проміжне", "fields_all.json"),):
-        if os.path.isfile(шлях):
-            with open(шлях, encoding="utf-8") as ф:
-                return {і + 1: р.get("field_id") for і, р in enumerate(json.load(ф))}
-    return {}
+    from app.core import маска_поля
+
+    return маска_поля.поля_за_номером(маска_поля.прочитати_реєстр(корінь))
 
 
 def сценарій_поля(корінь, напрям, ключ_поля):
