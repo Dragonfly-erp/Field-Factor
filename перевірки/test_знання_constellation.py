@@ -110,8 +110,18 @@ class Знімок(unittest.TestCase):
         self.assertEqual(свіжий["записи"], self.знімок["записи"], "знімок застарів — оновіть знання_constellation")
 
 
+def _випуск(довідник):
+    """Записи довідника з випуску кухні (DEC-198 крок 3) або None: чиста база тоді несе саме випуск, а не засів коду."""
+    from app.core.довідники import засів as З
+    if довідник not in ((З._маніфест_кухні(З.ТЕКА) or {}).get("довідники") or {}):
+        return None
+    with open(os.path.join(З.ТЕКА, "кухня", довідник + ".json"), encoding="utf-8") as ф:
+        return [р["дані"] for р in json.load(ф)["записи"]]
+
+
 class НаБазі(unittest.TestCase):
-    """Засів у порожню загальну базу: лічби, повторне перенесення без дублів, картка механізму."""
+    """Засів у порожню загальну базу: лічби, повторне перенесення без дублів, картка механізму.
+    Довідник кухні з випуску приходить із випуску — лічби тоді з випуску, а записи Constellation серед них."""
 
     @classmethod
     def setUpClass(cls):
@@ -126,11 +136,16 @@ class НаБазі(unittest.TestCase):
         shutil.rmtree(cls.корінь, ignore_errors=True)
 
     def test_лічби(self):
+        засів_коду = {з["довідник"]: з for з in ЗК.засів()}
         for довідник, n in РОЗДІЛИ.items():
-            self.assertEqual(self.с.кількість(довідник), n, довідник)
+            випуск = _випуск(довідник)
+            self.assertEqual(self.с.кількість(довідник), n if випуск is None else len(випуск), довідник)
+            коди = {р["дані"]["код"] for р in self.с.записи(довідник)}
+            self.assertTrue({р["дані"]["код"] for р in засів_коду[довідник]["записи"]} <= коди, довідник)
         self.assertEqual(self.с.кількість("агро_механізми"), 100)
         суперечать = [р for р in self.с.записи("твердження") if р["дані"].get("суперечить")]
-        self.assertEqual(len(суперечать), 13)
+        випуск = _випуск("твердження")
+        self.assertEqual(len(суперечать), 13 if випуск is None else sum(1 for д in випуск if д.get("суперечить")))
 
     def test_повторне_перенесення_не_дублює(self):
         from app.core.довідники import засів
@@ -148,9 +163,11 @@ class НаБазі(unittest.TestCase):
         self.addCleanup(адмін.stop)
         перелік = self.ЗН.знання_механізми(self.корінь, {"адмін": "1"})
         self.assertEqual(перелік["походження"], {"Constellation": 10, "реєстр FieldFactor": 90})
-        self.assertEqual(перелік["тверджень"], 240)
+        випуск = _випуск("твердження")
+        self.assertEqual(перелік["тверджень"], 240 if випуск is None else len(випуск))
         з_твердженнями = [м for м in перелік["механізми"] if м["тверджень"]]
-        self.assertEqual(sum(м["тверджень"] for м in з_твердженнями), 31)
+        self.assertEqual(sum(м["тверджень"] for м in з_твердженнями),
+                         31 if випуск is None else sum(1 for д in випуск if д.get("механізм")))
         к = self.ЗН.знання_механізм(self.корінь, {"ід": з_твердженнями[0]["ід"], "адмін": "1"})
         self.assertTrue(к["є"] and к["твердження"])
         for т in к["твердження"]:

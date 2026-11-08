@@ -32,9 +32,12 @@ class Засів(unittest.TestCase):
         shutil.rmtree(cls.тека, ignore_errors=True)
 
     def test_кожен_запис_знімка_завантажено(self):
+        # довідник кухні з випуску (DEC-198 крок 3) береться лише з випуску `засів/кухня/`
+        випуск = set((З._маніфест_кухні(З.ТЕКА) or {}).get("довідники") or {})
         for довідник in З.ПОРЯДОК:
             ідентифікатори = set()
-            for тека in (З.ТЕКА, os.path.join(З.ТЕКА, З.ДОШУК)):
+            теки = (os.path.join(З.ТЕКА, "кухня"),) if довідник in випуск else (З.ТЕКА, os.path.join(З.ТЕКА, З.ДОШУК))
+            for тека in теки:
                 шлях = os.path.join(тека, довідник + ".json")
                 if os.path.isfile(шлях):
                     with open(шлях, encoding="utf-8") as ф:
