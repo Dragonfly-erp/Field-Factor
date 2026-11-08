@@ -188,32 +188,32 @@ def _остаточні_картки(корінь, farm, ід):
         return None
 
 
-def індекс_атомів(корінь, farm, вантаж, картки_компаса=None):
-    """`робота/<господарство>/_атоми/<поле>.json` + `_індекс.json` зі знаменником по родинах."""
-    from . import збирач as З
-    тека = os.path.join(корінь, farm, ТЕКА_АТОМІВ)
-    os.makedirs(тека, exist_ok=True)
-    індекс = {"schema": "fieldfactor.atoms-index/v1", "version": К.ВЕРСІЯ, "farm": farm,
-              "input_snapshot_id": вантаж.get("snapshot"), "fields": {}, "denominator_by_family": {},
-              "fields_with_any_atom": 0, "written_at": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds")}
-    ґрунт = рядки_ґрунту(корінь, farm)
-    погода = рядки_погоди(корінь, farm)
-    усі_атоми = {}
-    from . import висновки_фактора as ВФ, полиці as ПЛ
-    for ід, payload in sorted((вантаж.get("fields") or {}).items()):
-        зібране = З.зібрати(payload, (картки_компаса or {}).get(ід), ґрунт.get(ід), погода.get(ід))
-        усі_атоми[ід] = list(зібране["atoms"])
-        # Висновки «Фактора поля» спільними атомами (Е3.4) — з остаточних карток, які бачить користувач (аудит 01.11,
-        # A02-01): пелюстки оновлюються після проєкції полиць, і висновок Планування мусить збігатися з карткою.
-        усі_атоми[ід] += ВФ.висновки(payload, ПЛ.проєкція(payload, json.loads(json.dumps(зібране))),
-                                    ВФ.тип_поля((картки_компаса or {}).get(ід)), картки=_остаточні_картки(корінь, farm, ід))
-        with open(os.path.join(тека, ід + ".json"), "w", encoding="utf-8") as ф:
-            json.dump(зібране, ф, ensure_ascii=False, indent=1)
-        індекс["fields"][ід] = {"atoms": len(зібране["atoms"]), "interpretations": len(зібране["interpretations"]),
-                                "denominator": зібране["denominator"]}
-        if зібране["atoms"]:
+def атоми_поля(корінь, farm, ід, payload, картка_компаса, ґрунт, погода):
+    """Атоми одного поля й висновки «Фактора поля» — та сама дорога для повного прогону й для одного поля (ПР-3).
+    → (зібране, висновки)."""
+    from . import збирач as З, висновки_фактора as ВФ, полиці as ПЛ
+    зібране = З.зібрати(payload, картка_компаса, ґрунт, погода)
+    # Висновки «Фактора поля» спільними атомами (Е3.4) — з остаточних карток, які бачить користувач (аудит 01.11,
+    # A02-01): пелюстки оновлюються після проєкції полиць, і висновок Планування мусить збігатися з карткою.
+    висновки = ВФ.висновки(payload, ПЛ.проєкція(payload, json.loads(json.dumps(зібране))),
+                           ВФ.тип_поля(картка_компаса), картки=_остаточні_картки(корінь, farm, ід))
+    return зібране, висновки
+
+
+def рядок_індексу(зібране):
+    return {"atoms": len(зібране["atoms"]), "interpretations": len(зібране["interpretations"]),
+            "denominator": зібране["denominator"]}
+
+
+def підсумувати_індекс(індекс):
+    """Знаменник по родинах і «полів з атомом» — з рядків полів індексу (порядок полів за абеткою)."""
+    індекс["fields_with_any_atom"] = 0
+    індекс["denominator_by_family"] = {}
+    for ід in sorted(індекс["fields"]):
+        рядок = індекс["fields"][ід]
+        if рядок["atoms"]:
             індекс["fields_with_any_atom"] += 1
-        for родина, з in зібране["denominator"].items():
+        for родина, з in (рядок.get("denominator") or {}).items():
             р = індекс["denominator_by_family"].setdefault(родина, {"fields_with_known": 0, "fields_with_unknown_only": 0,
                                                                     "atoms_known": 0, "atoms_unknown": 0})
             р["atoms_known"] += з["known"]
@@ -222,6 +222,27 @@ def індекс_атомів(корінь, farm, вантаж, картки_к�
                 р["fields_with_known"] += 1
             elif з["unknown"]:
                 р["fields_with_unknown_only"] += 1
+    return індекс
+
+
+def індекс_атомів(корінь, farm, вантаж, картки_компаса=None):
+    """`робота/<господарство>/_атоми/<поле>.json` + `_індекс.json` зі знаменником по родинах."""
+    тека =os.path.join(корінь, farm, ТЕКА_АТОМІВ)
+    os.makedirs(тека, exist_ok=True)
+    індекс = {"schema": "fieldfactor.atoms-index/v1", "version": К.ВЕРСІЯ, "farm": farm,
+              "input_snapshot_id": вантаж.get("snapshot"), "fields": {}, "denominator_by_family": {},
+              "fields_with_any_atom": 0, "written_at": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds")}
+    ґрунт = рядки_ґрунту(корінь, farm)
+    погода = рядки_погоди(корінь, farm)
+    усі_атоми = {}
+    for ід, payload in sorted((вантаж.get("fields") or {}).items()):
+        зібране, висновки = атоми_поля(корінь, farm, ід, payload, (картки_компаса or {}).get(ід), ґрунт.get(ід),
+                                       погода.get(ід))
+        усі_атоми[ід] = list(зібране["atoms"]) + висновки
+        with open(os.path.join(тека, ід + ".json"), "w", encoding="utf-8") as ф:
+            json.dump(зібране, ф, ensure_ascii=False, indent=1)
+        індекс["fields"][ід] = рядок_індексу(зібране)
+    підсумувати_індекс(індекс)
     # Похідні атоми (тренд, мінливість, чутливість до погоди…) і сховище значень
     # кухні (план 21.10.2026, Е5): з них читають довідник «Атоми», граф і знеособлення.
     from app.core import база_господарства as БГ
