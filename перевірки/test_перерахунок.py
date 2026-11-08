@@ -63,7 +63,9 @@ class Журнал(unittest.TestCase):
     def test_відпечаток_коду_бачить_лише_код_розрахунку(self):
         пакет = tempfile.mkdtemp(prefix="ff-код-")
         self.addCleanup(shutil.rmtree, пакет, True)
-        for відносний, текст in (("app/core/рушій/a.py", "X = 1\n"), ("перевірки/y0_factual_data_truth.py", "Y = 1\n"),
+        # Рушій входить у відбиток, бо його імпортує точка входу «Фактора поля» (ПР-1, `залежності_коду.py`).
+        for відносний, текст in (("app/core/атоми/перерахунок.py", "from app.core.рушій import a\n"),
+                                 ("app/core/рушій/a.py", "X = 1\n"), ("перевірки/y0_factual_data_truth.py", "Y = 1\n"),
                                  ("docs/STATE.md", "стан\n"), ("tests/check.js", "//\n")):
             шлях = os.path.join(пакет, *відносний.split("/"))
             os.makedirs(os.path.dirname(шлях), exist_ok=True)
