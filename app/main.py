@@ -532,11 +532,16 @@ class Обробник(BaseHTTPRequestHandler):
         try:
             if шлях.startswith("/колії/api/"):
                 return self._колії_api(шлях[len("/колії/api/"):], тіло, тип)
+            # ЦЗ-3: ревізія прев'ю (очікувана_ревізія / If-Match) і ключ повтору
+            # (ключ_повтору / Idempotency-Key) — умова першого прийому пакета в цьому запиті.
+            from app.core.зміни_даних import умова_з_запиту
             if тип.startswith("multipart/form-data"):
                 поля, файли = розібрати_multipart(тіло, тип)
-                return self._api_post(шлях[5:], поля, файли)
+                with умова_з_запиту(self.headers, поля):
+                    return self._api_post(шлях[5:], поля, файли)
             дані = json.loads(тіло.decode("utf-8")) if тіло else {}
-            return self._api_post(шлях[5:], дані, [])
+            with умова_з_запиту(self.headers, дані):
+                return self._api_post(шлях[5:], дані, [])
         except ОБРИВ:
             return None
         except НебезпечнийКлюч as помилка:
