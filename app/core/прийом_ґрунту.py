@@ -188,42 +188,34 @@ def _шапка_протоколу(сітки):
 
 
 def _дата(x):
-    if isinstance(x, dt.datetime):
-        return x.date().isoformat()
-    if isinstance(x, dt.date):
-        return x.isoformat()
-    if not x:
+    """ПД-2: лише однозначна дата (ISO, ДД.ММ.РРРР, клітинка-дата Excel) → РРРР-ММ-ДД; інше — None,
+    а не текст у історії поля (пояснення дає `_пояснення_дати`)."""
+    from app.core import прийом_даних as ПД
+    try:
+        return ПД.дата_з_клітинки(x, факт=True)
+    except ПД.ПомилкаДати:
         return None
-    т = str(x).strip()
-    for формат in ("%Y-%m-%d", "%d.%m.%Y", "%d.%m.%y", "%Y-%m-%d %H:%M:%S"):
-        try:
-            return dt.datetime.strptime(т, формат).date().isoformat()
-        except ValueError:
-            pass
-    return т
+
+
+def _пояснення_дати(x):
+    from app.core import прийом_даних as ПД
+    try:
+        ПД.дата_з_клітинки(x, факт=True)
+    except ПД.ПомилкаДати as п:
+        return str(п)
+    return None
 
 
 def _сітки_файла(шлях):
     """Файл протоколу → (сітка даних, сітки для шапки, вид джерела)."""
     if шлях.lower().endswith((".csv", ".txt")):
-        with open(шлях, "rb") as ф:
-            сире = ф.read()
-        for кодування in ("utf-8-sig", "cp1251"):
-            try:
-                текст = сире.decode(кодування)
-                break
-            except UnicodeDecodeError:
-                continue
-        import csv
-        import io
-        try:
-            діалект = csv.Sniffer().sniff(текст[:4096], delimiters=";,\t")
-        except csv.Error:
-            діалект = csv.excel
-            діалект.delimiter = ";"
-        сітка = [[к if к != "" else None for к in ряд] for ряд in csv.reader(io.StringIO(текст), діалект)]
+        # ПД-1: одне читання CSV; спільний `csv.excel` більше не змінюється.
+        from app.core import прийом_даних
+        рядки, _ = прийом_даних.прочитати_csv(шлях)
+        сітка = [[к if к != "" else None for к in ряд] for ряд in рядки]
         return сітка, [сітка], "csv лабораторії"
-    книга = openpyxl.load_workbook(шлях, data_only=True)
+    from app.core import прийом_даних
+    книга = прийом_даних.відкрити_книгу(шлях, data_only=True)   # ПД-7: пошкоджений .xlsx — людська відмова
     try:
         аркуш = книга[АРКУШ] if АРКУШ in книга.sheetnames else None
         if аркуш is None:
@@ -249,7 +241,11 @@ def прочитати_протокол(шлях, номер=None, дата=None
     `номер` і `дата` — якщо в самому файлі їх немає (CSV), їх вводить
     консультант у формі; без дати відбору запис не закладається.
     """
-    сітка, для_шапки, джерело = _сітки_файла(шлях)
+    from app.core import прийом_даних
+    try:
+        сітка, для_шапки, джерело = _сітки_файла(шлях)
+    except прийом_даних.ФайлНеЧитається as п:
+        return {"гаразд": False, "чому": str(п)}
     if сітка is None:
         return {"гаразд": False, "чому": "у файлі немає таблиці з колонкою «Лаб. ID зразка»"}
     шапка_рядок = _знайти_шапку(сітка)
@@ -259,6 +255,8 @@ def прочитати_протокол(шлях, номер=None, дата=None
     if номер:
         шапка["номер"] = str(номер).strip()
     if дата:
+        if _пояснення_дати(дата):
+            return {"гаразд": False, "чому": "Дата відбору: %s" % _пояснення_дати(дата)}
         шапка["дата"] = _дата(дата)
     карта, невпізнані, с_лаб, с_опис, опис_колонок = _колонки(сітка, шапка_рядок)
     if с_лаб is None or с_опис is None:

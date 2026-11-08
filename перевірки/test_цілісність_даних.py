@@ -79,7 +79,7 @@ class Цілісність(unittest.TestCase):
         self.assertEqual(ЗД.журнал(self.тека_г)["ревізії"], [])
         self.assertFalse(os.path.exists(ЗД._шлях_наміру(self.тека_г)))
 
-    def test_аварія_посеред_зміни_відкочується_при_читанні(self):
+    def test_аварія_посеред_зміни_відкочується_записувачем(self):
         # Імітуємо аварію процесу: факти змінено, намір лишився, журнал не записано.
         def аварія(*_):
             raise SystemExit("аварія процесу")
@@ -90,7 +90,10 @@ class Цілісність(unittest.TestCase):
                 ЗД.прийняти(self.тека_г, self.пакет(42.0))
         self.assertEqual(self.урожай(), 42.0)
         self.assertTrue(os.path.exists(ЗД._шлях_наміру(self.тека_г)))
-        self.assertEqual(ЗД.журнал(self.тека_г)["ревізії"], [])        # читання журналу довершує намір
+        # ЦЗ-1: читання журналу записки не торкається — відкочує лише записувач чи запуск.
+        self.assertEqual(ЗД.журнал(self.тека_г)["ревізії"], [])
+        self.assertTrue(os.path.exists(ЗД._шлях_наміру(self.тека_г)))
+        self.assertEqual(ЗД.відновити_після_збою(self.т), {self.г: "відкочено"})   # запуск програми
         self.assertEqual(self.урожай(), 3.0, "незавершену зміну відкочено")
         self.assertFalse(os.path.exists(ЗД._шлях_наміру(self.тека_г)))
 
