@@ -10,6 +10,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 КОРІНЬ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if КОРІНЬ not in sys.path:
@@ -194,8 +195,12 @@ class Граф(unittest.TestCase):
             self.assertEqual(ф.read().strip(), A.відбиток_засіву())
 
     def test_api_розділу_довідників(self):
-        from app.core.довідники import api as A
-        атоми = A.атоми_довідник(self.корінь, {})["види"]
+        from app.core.довідники import api as A, шари as Ш
+        # «Атоми» — кухня: лише в адмінській частині (DEC-199); з інтерфейсу користувача — відмова.
+        with self.assertRaises(Ш.ПозаІнтерфейсом):
+            A.атоми_довідник(self.корінь, {})
+        with mock.patch.dict(os.environ, {"FF_ADMIN": "1"}):
+            атоми = A.атоми_довідник(self.корінь, {"адмін": "1"})["види"]
         self.assertEqual(len(атоми), В.засів()["записів"])
         урожай = next(а for а in атоми if а["код"] == "урожай_фактичний")
         self.assertGreater(урожай["звязки"]["впливає"], 0)

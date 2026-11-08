@@ -1,4 +1,5 @@
-// Браузерна перевірка знань Constellation у «Довідниках» (контракт 25.10, Е3.2; вигляд Г2). Лише читає:
+// Браузерна перевірка знань Constellation у «Картках знань» адмінської частини (контракт 25.10, Е3.2; вигляд Г2;
+// /адмін/довідники, DEC-199; програма з ознакою --адмін). Лише читає:
 //   - у групі «Знання»: Твердження 240, Ознаки культур 43, Шкали 18, Агрономічні механізми 100;
 //   - «Агрономічні механізми»: один перелік із 100, підпис «10 з Constellation + 90 з реєстру FieldFactor»,
 //     відбір «для рішень», картка: «Що каже … Для рішень», твердження з «Джерелами», без службових кодів;
@@ -28,7 +29,7 @@ const СЛУЖБОВЕ = /\b(SRC|CLM|MECH|SV|TRT|SCL|HRM|CAL)-\w+|EXAMPLE_ONLY|\
   let погано = 0;
   const перевірити = (умова, що) => { console.log((умова ? "ок    " : "ПОГАНО ") + що); if (!умова) погано++; };
 
-  await с.goto(АДРЕСА + "/" + е("довідники") + "#" + е("агро_механізми"), { waitUntil: "networkidle", timeout: 180000 });
+  await с.goto(АДРЕСА + "/" + е("адмін") + "/" + е("довідники") + "#" + е("агро_механізми"), { waitUntil: "networkidle", timeout: 180000 });
   await с.waitForFunction(() => document.querySelectorAll(".мех-т tbody tr").length > 0 && /Що каже/.test(document.querySelector(".мех-картка")?.innerText || ""), null, { timeout: 60000 }).catch(() => {});
   const знання = await с.evaluate(() => { const г = [...document.querySelectorAll(".dir-group-head")].find(х => /Знання/i.test(х.innerText));
     const п = г && г.parentElement; return п ? [...п.querySelectorAll(".dir-leaf")].map(х => х.innerText.replace(/\s+/g, " ").trim()) : []; });

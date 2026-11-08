@@ -139,16 +139,23 @@ class НаБазі(unittest.TestCase):
         self.assertEqual({д: self.с.кількість(д) for д in до}, до)
 
     def test_картка_механізму(self):
-        перелік = self.ЗН.знання_механізми(self.корінь, {})
+        from unittest import mock
+        from app.core.довідники import шари as Ш
+        with self.assertRaises(Ш.ПозаІнтерфейсом):         # картки знань — лише адмінська частина (DEC-199)
+            self.ЗН.знання_механізми(self.корінь, {})
+        адмін = mock.patch.dict(os.environ, {"FF_ADMIN": "1"})
+        адмін.start()
+        self.addCleanup(адмін.stop)
+        перелік = self.ЗН.знання_механізми(self.корінь, {"адмін": "1"})
         self.assertEqual(перелік["походження"], {"Constellation": 10, "реєстр FieldFactor": 90})
         self.assertEqual(перелік["тверджень"], 240)
         з_твердженнями = [м for м in перелік["механізми"] if м["тверджень"]]
         self.assertEqual(sum(м["тверджень"] for м in з_твердженнями), 31)
-        к = self.ЗН.знання_механізм(self.корінь, {"ід": з_твердженнями[0]["ід"]})
+        к = self.ЗН.знання_механізм(self.корінь, {"ід": з_твердженнями[0]["ід"], "адмін": "1"})
         self.assertTrue(к["є"] and к["твердження"])
         for т in к["твердження"]:
             self.assertTrue(т["джерела"], "твердження без джерела")
-        self.assertFalse(self.ЗН.знання_механізм(self.корінь, {"ід": "немає"})["є"])
+        self.assertFalse(self.ЗН.знання_механізм(self.корінь, {"ід": "немає", "адмін": "1"})["є"])
 
 
 if __name__ == "__main__":

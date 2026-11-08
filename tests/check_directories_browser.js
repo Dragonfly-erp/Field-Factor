@@ -1,7 +1,9 @@
 // Браузерна перевірка розділу «Довідники» (план 21.10.2026, Е10) за погодженим контрактом:
 // дерево з лічильниками, таблиця, картка запису з джерелами й історією, форма за схемою,
-// імпорт до кроку «перегляд змін» (без запису), «Атоми» з мережею зв'язків, вкладки подань (З2).
-// Нічого не записує. Потрібні: програма на 8756 (FF_URL), Playwright (NODE_PATH), Chrome (FF_CHROME).
+// імпорт до кроку «перегляд змін» (без запису), вкладки подань (З2). Кухні в дереві немає (DEC-198 крок 3): ні групи
+// «Знання», ні «Попередників», «Виносу», «Вікон сівби», «Шкал забезпеченості», «Кліматичних норм», «Зв'язків
+// атомів», «Текстів пояснень»; «Атоми» з мережею — в адмінській частині (/адмін/довідники, DEC-199), лише перегляд.
+// Нічого не записує. Потрібні: програма на 8756 (FF_URL) з ознакою --адмін, Playwright (NODE_PATH), Chrome (FF_CHROME).
 //   NODE_PATH=<playwright/node_modules> node tests/check_directories_browser.js [тека_знімків]
 let chromium;
 try { ({ chromium } = require("playwright")); } catch (_) {
@@ -29,7 +31,14 @@ const тека = process.argv[2];
   await с.goto(АДРЕСА + "/" + encodeURIComponent("довідники") + "#" + encodeURIComponent("препарати"));
   await с.waitForSelector(".dir-table tbody tr", { timeout: 60000 });
   const дерево = await с.evaluate(() => [...document.querySelectorAll(".dir-leaf")].map(х => х.innerText));
-  if (дерево.length < 20) проблеми.push("у дереві лише " + дерево.length + " довідників");
+  // Сировина загальної бази — 19 довідників (кухня з дерева прибрана, DEC-198 крок 3).
+  if (дерево.length < 19) проблеми.push("у дереві лише " + дерево.length + " довідників");
+  const групи = await с.evaluate(() => [...document.querySelectorAll(".dir-group-head")].map(х => х.innerText.replace(/[▾▸]/g, "").trim()));
+  if (групи.includes("Знання")) проблеми.push("у дереві користувача група «Знання»");
+  const кухня = ["Попередники", "Винос і потреба", "Вікна сівби", "Шкали забезпеченості", "Кліматичні норми", "Зв'язки атомів",
+    "Знеособлені атоми господарств", "Атоми довідників", "Тексти пояснень", "Атоми", "Параметри методик"];
+  const назви = дерево.map(х => х.replace(/\s*[\d\s—]+$/, "").trim());
+  for (const к of кухня) if (назви.includes(к)) проблеми.push("у дереві користувача кухня: «" + к + "»");
   if (!(await с.evaluate(() => document.querySelectorAll(".dir-table tbody tr").length))) проблеми.push("таблиця порожня");
   if (await с.evaluate(() => document.documentElement.scrollWidth) > 1440) проблеми.push("горизонтальна прокрутка сторінки");
   await текст_чистий("таблиця"); await знімок("таблиця");
@@ -66,18 +75,29 @@ const тека = process.argv[2];
   await знімок("імпорт_перегляд");
   await с.evaluate(() => { Д.імпорт = null; render(); });
 
-  await с.evaluate(() => обрати_довідник("види_атомів"));
-  await с.waitForSelector(".atoms-network .node.root", { timeout: 30000 });
-  const вузлів = await с.evaluate(() => document.querySelectorAll(".atoms-network .node").length);
-  if (вузлів < 3) проблеми.push("мережа атома: лише " + вузлів + " вузлів");
-  await текст_чистий("атоми"); await знімок("атоми");
-
   await с.evaluate(() => змінити_кошик("разом"));
   await с.waitForTimeout(800);
   if (!(await с.evaluate(() => document.querySelector(".дов-вкладки button.є")?.innerText === "Разом"))) проблеми.push("вкладка «Разом» не перемкнулась");
 
+  // Стара закладка на кухню в інтерфейсі користувача не відкриває кухні — показується сировина.
+  await с.goto(АДРЕСА + "/" + encodeURIComponent("довідники") + "#" + encodeURIComponent("види_атомів"));
+  await с.waitForSelector(".dir-table tbody tr", { timeout: 60000 });
+  if (await с.$(".atoms-network")) проблеми.push("«Атоми» відкрились в інтерфейсі користувача");
+
+  // Адмінська частина: «Атоми» з мережею зв'язків, лише перегляд.
+  await с.goto(АДРЕСА + "/" + encodeURIComponent("адмін") + "/" + encodeURIComponent("довідники") + "#" + encodeURIComponent("види_атомів"));
+  await с.waitForSelector(".atoms-network .node.root", { timeout: 60000 });
+  const вузлів = await с.evaluate(() => document.querySelectorAll(".atoms-network .node").length);
+  if (вузлів < 3) проблеми.push("мережа атома: лише " + вузлів + " вузлів");
+  await текст_чистий("атоми"); await знімок("атоми");
+  const дії = await с.evaluate(() => document.querySelector(".dir-header-actions")?.innerText || "");
+  if (/Додати|Імпорт/.test(дії)) проблеми.push("адмінська частина не лише перегляд: " + дії);
+  if (await с.$(".дов-вкладки")) проблеми.push("в адмінській частині вкладки подань користувача");
+  if (!(await с.$(".ff-адмін"))) проблеми.push("в адмінській частині немає її меню");
+  if (await с.$(".ff-госп")) проблеми.push("в адмінській частині панель господарства користувача");
+
   await б.close();
   проблеми.push(...помилки.map(е => "помилка сторінки: " + е));
-  console.log(проблеми.length ? "ПОГАНО\n" + проблеми.join("\n") : "ок: дерево, таблиця, картка, форма, імпорт до перегляду, атоми з мережею, кошики");
+  console.log(проблеми.length ? "ПОГАНО\n" + проблеми.join("\n") : "ок: дерево без кухні, таблиця, картка, форма, імпорт до перегляду, кошики; атоми з мережею — в адмінській частині");
   process.exit(проблеми.length ? 1 : 0);
 })();

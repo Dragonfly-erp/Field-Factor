@@ -11,6 +11,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 КОРІНЬ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if КОРІНЬ not in sys.path:
@@ -111,12 +112,14 @@ class ГрафНаБазі(unittest.TestCase):
         self.assertEqual(self.с.кількість("агро_механізми"), 100)
         self.assertEqual(self.с.кількість("розвʼязувачі"), 9)
         self.assertEqual(self.с.кількість("види_атомів"), 188 + len(К.ВИСНОВКИ_РОЗВЯЗУВАЧІВ))
-        м = self.ЗН.атоми_мережа(self.корінь, {"вид": "ґрунт_ph_kcl"})
+        with mock.patch.dict(os.environ, {"FF_ADMIN": "1"}):                # граф атомів — адмінська частина (DEC-199)
+            м = self.ЗН.атоми_мережа(self.корінь, {"вид": "ґрунт_ph_kcl", "адмін": "1"})
         механізми = [в for в in м["вузли"] if в.get("механізм")]
         self.assertTrue(механізми, "pH активує механізми кислотності")
         self.assertTrue(all(р["тип"] == "активує" for р in м["ребра"] if р["до"].startswith("механізм:")))
         self.assertIn("Ризик «ґрунт» у ротації", [в["назва"] for в in м["вузли"]], "висновок ротації — у мережі pH")
-        довідник = self.ЗН.атоми_довідник(self.корінь, {})
+        with mock.patch.dict(os.environ, {"FF_ADMIN": "1"}):
+            довідник = self.ЗН.атоми_довідник(self.корінь, {"адмін": "1"})
         self.assertEqual(довідник["звязків"], В.засів_зв_язків()["записів"])
 
     def test_повторний_засів_не_дублює(self):

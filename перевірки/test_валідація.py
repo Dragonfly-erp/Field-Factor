@@ -11,6 +11,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 КОРІНЬ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if КОРІНЬ not in sys.path:
@@ -83,7 +84,11 @@ class Рішення(unittest.TestCase):
         р = self.с.запис(ВЛ.ДОВІДНИК, self.ід)
         for д in р["джерела"]:
             self.assertIsNotNone(self.с.запис(С.ДЖЕРЕЛА, д["джерело"]))
-        пакети = self.ЗН.знання_пакети(self.корінь, {})
+        from app.core.довідники import шари as Ш
+        with self.assertRaises(Ш.ПозаІнтерфейсом):         # «На валідацію» — лише адмінська частина (DEC-199)
+            self.ЗН.знання_пакети(self.корінь, {})
+        with mock.patch.dict(os.environ, {"FF_ADMIN": "1"}):
+            пакети = self.ЗН.знання_пакети(self.корінь, {"адмін": "1"})
         self.assertEqual(пакети["чекають"], len(пакети["пакети"]))
         self.assertTrue(all(п["джерела"] for п in пакети["пакети"]))
 
