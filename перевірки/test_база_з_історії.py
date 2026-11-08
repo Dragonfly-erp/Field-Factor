@@ -92,6 +92,19 @@ class БазаЗІсторії(unittest.TestCase):
         self.assertTrue(в["усе_однаково"], в["різні"])
         self.assertEqual(в["рядків"]["yields_all.json"], 3)
 
+    def test_тека_продуктів_постачальника_не_поле(self):
+        # Приватний довідник продуктів постачальника лежить у теці господарства без підкреслення:
+        # реєстр полів його не бере, і база з історії не отримує зайвого поля.
+        from app.core.catalog import Картотека
+        тека = os.path.join(self.к, self.г, "продукти_постачальника")
+        os.makedirs(тека)
+        with open(os.path.join(тека, "спектр_агро_2027.json"), "w", encoding="utf-8") as ф:
+            ф.write("{}")
+        self.assertEqual(sorted(п["ключ"] for п in Картотека(self.к).поля(self.г)), ["F_1", "F_2"])
+        self.імпорт()
+        в = Б.нульова_різниця(self.к, self.г, tempfile.mkdtemp(dir=self.к))
+        self.assertTrue(в["усе_однаково"], в["різні"])
+
     def test_правка_в_історії_доходить_до_бази(self):
         self.імпорт()
         т2 = os.path.join(self.к, self.г, "F_2")
