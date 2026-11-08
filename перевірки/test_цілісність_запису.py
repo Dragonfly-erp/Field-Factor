@@ -296,6 +296,30 @@ class ЦЗ2ОдинЗаписувач(Основа):
         self.assertEqual(self.урожай(), 7.9)
         інший.communicate(timeout=60)
 
+    def test_паспорт_поля_й_маніфест_станцій_під_тим_самим_замком(self):
+        import time
+        from app.core import погода_csv as ПС
+        from app.core.catalog import Картотека
+        к = Картотека(self.т)
+        г = к.завести_господарство("Друге")
+        п = к.завести_поле(г, "Поле")
+        тека_г = os.path.join(self.т, г)
+        тримаю = os.path.join(self.т, "тримаю2")
+        інший = self.процес(ТРИМАТИ, тека_г, тримаю, "4")
+        до = time.monotonic() + 30
+        while not os.path.exists(тримаю) and time.monotonic() < до:
+            time.sleep(0.01)
+        файл = "Дата;Т сер (°C);Опади (мм)\n01.01.2025;-2,4;0,0\n02.01.2025;-1,7;2,4\n".encode("utf-8")
+        with mock.patch.object(ЗД, "ЧЕКАТИ_ЗАМОК_С", 0.3):
+            with self.assertRaises(ЗД.ЗаписЗайнятий):
+                к.оновити_поле(г, п, {"рейтинг": 5})
+            with self.assertRaises(ЗД.ЗаписЗайнятий):
+                ПС.прийняти(self.т, г, файл, "п.csv", ПС.розпізнати(файл, "п.csv")["зіставлення"], "С", [п])
+        self.assertNotEqual(к.паспорт_поля(г, п).get("рейтинг"), 5)
+        інший.communicate(timeout=60)
+        к.оновити_поле(г, п, {"рейтинг": 5})
+        self.assertEqual(к.паспорт_поля(г, п)["рейтинг"], 5)
+
     def test_повторний_вхід_того_самого_потоку(self):
         with ЗД.замок_господарства(self.тека_г):
             with ЗД.замок_господарства(self.тека_г):
