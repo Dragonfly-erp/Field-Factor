@@ -114,6 +114,28 @@ class ОднеПоле(unittest.TestCase):
         self.assertEqual(рядок["поля"], ["№7"])
         self.assertEqual(рядок["атомів"], 4)
 
+    def test_спільний_замок_з_повним_перерахунком(self):
+        """Повний (і залежний) перерахунок та перерахунок одного поля беруть один замок господарства."""
+        import threading
+        тримає, відпустити = threading.Event(), threading.Event()
+
+        def повний():
+            with П.замок_господарства(self.корінь, self.г):
+                тримає.set()
+                відпустити.wait(10)
+        потік = threading.Thread(target=повний)
+        потік.start()
+        тримає.wait(10)
+        try:
+            р = ПП.перерахувати_поле(self.корінь, self.г, "П1", "підпис")
+        finally:
+            відпустити.set()
+            потік.join(10)
+        self.assertFalse(р["ok"])
+        self.assertIn("Триває інший перерахунок", р["чому"])
+        self.assertFalse(os.path.exists(os.path.join(self.корінь, self.г, П.ТЕКА_АТОМІВ, "П1.json")))
+        self.assertTrue(ПП.перерахувати_поле(self.корінь, self.г, "П1", "підпис")["ok"])
+
     def test_без_оцінки_поля_відмова_і_нічого_не_пишеться(self):
         ПП.payload_поля = lambda к, г, п: (п, None, None, "NEVER_EVALUATED", None)
         р = ПП.перерахувати_поле(self.корінь, self.г, "П9", "підпис")

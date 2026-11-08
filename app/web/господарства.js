@@ -499,7 +499,8 @@ async function стадії_04(г, с, пер, канд) {
 
 // Що змінилось після перерахунку — словами екрана, а не назвами відбитків.
 const _ВХОДИ = {prices: 'ціни', weather_daily: 'погода', weather_30_years: 'кліматична норма', weather_source: 'джерело погоди',
-  data_revision: 'дані господарства', calculation_code: 'програма розрахунку'};
+  data_revision: 'дані господарства', calculation_code: 'програма розрахунку', current_season: 'поточний сезон',
+  pipeline_params: 'параметри звіту'};
 function увага_04(г, с, пер, канд) {
   const ч_ = (с && с.числа) || {};
   const п = ч_.полів || 0;

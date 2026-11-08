@@ -90,6 +90,25 @@ class Журнал(unittest.TestCase):
             ф.write("Y = 2\n")
         self.assertNotEqual(ПР._відпечаток_коду(пакет), після_ядра)
 
+    def test_новий_сезон_і_параметри_звіту_роблять_застарілим(self):
+        """СЕЗ-2: поточний сезон міняє класи Y0 — він у відбитках; параметри конвеєра звіту — теж (за вмістом)."""
+        змінна = "FIELDFACTOR_CURRENT_SEASON"
+        старе = os.environ.get(змінна)
+        self.addCleanup(lambda: os.environ.__setitem__(змінна, старе) if старе is not None else os.environ.pop(змінна, None))
+        os.environ[змінна] = "2026"
+        параметри = os.path.join(self.корінь, "_АІК_звіт", "pipeline", "params", "культури_погода.json")
+        os.makedirs(os.path.dirname(параметри), exist_ok=True)
+        with open(параметри, "w", encoding="utf-8") as ф:
+            json.dump({"Пшениця": {"база": 0}}, ф)
+        ПР.записати(self.корінь, self.farm, "перший", "x", "еталон-тест")
+        self.assertEqual(ПР.стан(self.корінь, self.farm, "еталон-тест")["state"], "FRESH")
+        os.environ[змінна] = "2027"
+        self.assertEqual(ПР.стан(self.корінь, self.farm, "еталон-тест")["changed_since_last"], ["current_season"])
+        os.environ[змінна] = "2026"
+        with open(параметри, "w", encoding="utf-8") as ф:
+            json.dump({"Пшениця": {"база": 5}}, ф)
+        self.assertEqual(ПР.стан(self.корінь, self.farm, "еталон-тест")["changed_since_last"], ["pipeline_params"])
+
     def test_інший_знімок_теж_застаріває(self):
         ПР.записати(self.корінь, self.farm, "перший", "x", "еталон-а")
         с = ПР.стан(self.корінь, self.farm, "еталон-б")
