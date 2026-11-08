@@ -149,6 +149,26 @@ class ЦЗ1ВідновленняЛишеВЗаписувача(Основа):
         self.assertNotIn("2026", history.блок(self.поле, "загальне")["роки"])
         self.assertEqual(self.урожай(), 7.9)
 
+    def test_нечитаний_журнал_не_дає_відкату_прийнятого(self):
+        """Записка лишилась, а журнал є, але не читається: це не «нуль ревізій» — відкату немає."""
+        with mock.patch.object(ЗД, "_прибрати", side_effect=lambda шлях: None):
+            ЗД.прийняти(self.тека_г, self.пакет(8.8))           # прийнято, записка лишилась
+        with open(ЗД._шлях_журналу(self.тека_г), "a", encoding="utf-8") as ф:
+            ф.write("зіпсовано")
+        with self.assertRaises(ЗД.ПошкодженийЖурнал):
+            ЗД.прийняти(self.тека_г, self.пакет(9.0))
+        self.assertEqual(self.урожай(), 8.8, "прийняту зміну не відкочено")
+        self.assertTrue(os.path.exists(ЗД._шлях_наміру(self.тека_г)), "записку не чіпано")
+        підсумок = ЗД.відновити_після_збою(self.т)
+        self.assertTrue(підсумок["господарство"].startswith("не довершено"))
+        self.assertEqual(self.урожай(), 8.8)
+        справжній = ЗД.журнал
+        with mock.patch.object(ЗД, "журнал", side_effect=PermissionError("файл зайнятий")):
+            with self.assertRaises(PermissionError):
+                ЗД.довершити_намір(self.тека_г)
+        self.assertEqual(self.урожай(), 8.8)
+        self.assertIs(ЗД.журнал, справжній)
+
     def test_журнал_пишеться_з_fsync(self):
         виклики = []
         справжній = os.fsync
@@ -257,6 +277,24 @@ class ЦЗ2ОдинЗаписувач(Основа):
         інший.communicate(timeout=60)
         ЗД.прийняти(self.тека_г, self.пакет(1.0))        # замок відпущено — запис іде
         self.assertEqual(self.урожай(), 1.0)
+
+    def test_HTTP_запит_чекає_15_с_і_отримує_503(self):
+        import time
+        тримаю = os.path.join(self.т, "тримаю")
+        інший = self.процес(ТРИМАТИ, self.тека_г, тримаю, "5")
+        до = time.monotonic() + 30
+        while not os.path.exists(тримаю) and time.monotonic() < до:
+            time.sleep(0.01)
+        self.assertEqual(ЗД.ЧЕКАТИ_ЗАМОК_HTTP_С, 15.0)
+        with mock.patch.object(ЗД, "ЧЕКАТИ_ЗАМОК_HTTP_С", 0.3):
+            старт = time.monotonic()
+            with ЗД.умова_з_запиту({}, {}):
+                with self.assertRaises(ЗД.ЗаписЗайнятий) as відмова:
+                    ЗД.прийняти(self.тека_г, self.пакет(1.0))
+            self.assertLess(time.monotonic() - старт, 3.0, "запит не чекає 300 с під глобальним замком")
+        self.assertEqual(відмова.exception.код, 503)
+        self.assertEqual(self.урожай(), 7.9)
+        інший.communicate(timeout=60)
 
     def test_повторний_вхід_того_самого_потоку(self):
         with ЗД.замок_господарства(self.тека_г):
@@ -393,6 +431,22 @@ class ЦЗ3РевізіяІПовтор(Основа):
         self.assertEqual(self.урожай(), 7.9, "записувач спершу відкотив незавершене")
         р = ЗД.прийняти(self.тека_г, старий)
         self.assertEqual((р["зміни"][0]["було"], self.урожай()), (7.9, 3.0))
+
+    def test_відкат_чужого_поля_не_робить_прев_ю_застарілим(self):
+        поле_2 = os.path.join(self.тека_г, "поле_2")
+        history.записати(поле_2, "загальне", 2025, {"урожай_т_га": 5.0})
+
+        def смерть(*_):
+            raise SystemExit("аварія")
+        with mock.patch.object(ЗД, "_писати_журнал", side_effect=смерть), \
+                mock.patch.object(ЗД, "_відновити", side_effect=lambda намір: None), \
+                mock.patch.object(ЗД, "_прибрати", side_effect=lambda шлях: None):
+            with self.assertRaises(SystemExit):
+                ЗД.прийняти(self.тека_г, self.пакет(4.4, поле=поле_2))
+        р = ЗД.прийняти(self.тека_г, self.пакет(8.4))       # пакет іншого поля — без 409
+        self.assertEqual(р["номер"], 1)
+        self.assertEqual(self.урожай(), 8.4)
+        self.assertEqual(history.блок(поле_2, "загальне")["роки"]["2025"]["урожай_т_га"], 5.0, "чуже відкочено")
 
     def test_умова_запиту_береться_першим_прийомом(self):
         self.правка(9.1)
