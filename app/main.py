@@ -27,6 +27,7 @@ from urllib.parse import parse_qs, quote, unquote, urlparse
 from app.core.catalog import РЕКВІЗИТИ, Картотека, НебезпечнийКлюч, Вибірка
 from app.core.довідники.шари import ПозаІнтерфейсом
 from app.core.state import Журнал, Сеанс, безпечна_назва
+from app.core.зміни_даних import ВідмоваЗапису
 
 # Збірка кандидата звіту у фоні (B5): господарства, що збираються, і підсумок.
 _ЗБІРКА_ЗВІТУ = set()
@@ -542,6 +543,10 @@ class Обробник(BaseHTTPRequestHandler):
             return self._збій(str(помилка), 400)
         except ПозаІнтерфейсом as помилка:
             return self._збій(str(помилка), 403)
+        except ВідмоваЗапису as помилка:
+            # ЦЗ-2/ЦЗ-3: замок зайнятий, дані змінились після прев'ю, той самий ключ з іншим
+            # вмістом — людська відмова в наявному полі «помилка», нічого не записано.
+            return self._віддати(помилка.відповідь(), помилка.код)
         except Exception as помилка:
             traceback.print_exc()
             return self._збій(str(помилка), 500)

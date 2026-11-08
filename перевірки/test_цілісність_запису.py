@@ -158,5 +158,112 @@ class ЦЗ1ВідновленняЛишеВЗаписувача(Основа):
         self.assertEqual(len(виклики), 1, "журнал скинуто на диск до заміни")
 
 
+ДИТИНА = r"""
+import os, sys, time
+sys.path.insert(0, sys.argv[1])
+from app.core import зміни_даних as ЗД
+тека_г, поле, скільки, старт = sys.argv[2], sys.argv[3], int(sys.argv[4]), sys.argv[5]
+while not os.path.exists(старт):
+    time.sleep(0.005)
+for і in range(скільки):
+    п = ЗД.скласти("господарство", [ЗД.пропозиція(os.path.basename(поле), поле, "загальне", 1901 + і,
+                                                   {"урожай_т_га": float(і) + 0.5})],
+                   режим="уточнити", джерело={"вид": "вручну", "назва": "процес " + os.path.basename(поле)})
+    ЗД.прийняти(тека_г, п, хто=os.path.basename(поле))
+print("гаразд")
+"""
+
+ТРИМАТИ = r"""
+import os, sys, time
+sys.path.insert(0, sys.argv[1])
+from app.core import зміни_даних as ЗД
+with ЗД.замок_господарства(sys.argv[2]):
+    open(sys.argv[3], "w").close()
+    time.sleep(float(sys.argv[4]))
+"""
+
+
+class ЦЗ2ОдинЗаписувач(Основа):
+    def процес(self, код, *арг):
+        import subprocess
+        return subprocess.Popen([sys.executable, "-X", "utf8", "-B", "-c", код, КОРІНЬ, *арг],
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8")
+
+    def перевірити_журнал(self, очікувано):
+        ревізії = ЗД.журнал(self.тека_г)["ревізії"]
+        self.assertEqual([р["номер"] for р in ревізії], list(range(1, очікувано + 1)),
+                         "номери 1…N без пропусків і повторів")
+        return ревізії
+
+    def test_Т4_два_процеси_по_50_пакетів(self):
+        поле_2 = os.path.join(self.тека_г, "поле_2")
+        старт = os.path.join(self.т, "старт")
+        діти = [self.процес(ДИТИНА, self.тека_г, п, "50", старт) for п in (self.поле, поле_2)]
+        open(старт, "w").close()
+        for д in діти:
+            вивід, помилки = д.communicate(timeout=300)
+            self.assertEqual(д.returncode, 0, помилки)
+            self.assertIn("гаразд", вивід)
+        ревізії = self.перевірити_журнал(100)
+        self.assertEqual(sorted(р["хто"] for р in ревізії).count("поле_2"), 50)
+        for п in (self.поле, поле_2):
+            роки = history.блок(п, "загальне")["роки"]
+            for і in range(50):
+                self.assertEqual(роки[str(1901 + і)]["урожай_т_га"], float(і) + 0.5,
+                                 "усі значення на місці: %s %d" % (os.path.basename(п), 1901 + і))
+        self.assertFalse(os.path.exists(ЗД._шлях_наміру(self.тека_г)))
+
+    def test_Т5_програма_й_інструмент_на_одній_теці(self):
+        import threading
+        поле_2 = os.path.join(self.тека_г, "поле_2")
+        старт = os.path.join(self.т, "старт")
+        інструмент = self.процес(ДИТИНА, self.тека_г, поле_2, "15", старт)
+        збої = []
+
+        def запит(і):          # потоки сервера програми
+            try:
+                ЗД.прийняти(self.тека_г, self.пакет(10.0 + і, рік=1801 + і), хто="програма")
+            except Exception as п:  # noqa: BLE001
+                збої.append(п)
+        потоки = [threading.Thread(target=запит, args=(і,)) for і in range(15)]
+        open(старт, "w").close()
+        for п in потоки:
+            п.start()
+        for п in потоки:
+            п.join(300)
+        вивід, помилки = інструмент.communicate(timeout=300)
+        self.assertEqual(інструмент.returncode, 0, помилки)
+        self.assertEqual(збої, [], "жоден запис програми не впав")
+        ревізії = self.перевірити_журнал(30)
+        self.assertEqual(sum(1 for р in ревізії if р["хто"] == "програма"), 15)
+        self.assertEqual(sum(1 for р in ревізії if р["хто"] == "поле_2"), 15)
+        for і in range(15):
+            self.assertEqual(self.урожай(1801 + і), 10.0 + і)
+
+    def test_зайнятий_замок_нічого_не_пише(self):
+        import time
+        тримаю = os.path.join(self.т, "тримаю")
+        інший = self.процес(ТРИМАТИ, self.тека_г, тримаю, "3")
+        до = time.monotonic() + 30
+        while not os.path.exists(тримаю) and time.monotonic() < до:
+            time.sleep(0.01)
+        self.assertTrue(os.path.exists(тримаю))
+        with mock.patch.object(ЗД, "ЧЕКАТИ_ЗАМОК_С", 0.3):
+            with self.assertRaises(ЗД.ЗаписЗайнятий) as збій:
+                ЗД.прийняти(self.тека_г, self.пакет(1.0))
+        self.assertEqual(збій.exception.відповідь()["гаразд"], False)
+        self.assertIn("нічого не записано", збій.exception.відповідь()["помилка"])
+        self.assertEqual(self.урожай(), 7.9)
+        інший.communicate(timeout=60)
+        ЗД.прийняти(self.тека_г, self.пакет(1.0))        # замок відпущено — запис іде
+        self.assertEqual(self.урожай(), 1.0)
+
+    def test_повторний_вхід_того_самого_потоку(self):
+        with ЗД.замок_господарства(self.тека_г):
+            with ЗД.замок_господарства(self.тека_г):
+                ЗД.прийняти(self.тека_г, self.пакет(2.0))
+        self.assertEqual(self.урожай(), 2.0)
+
+
 if __name__ == "__main__":
     unittest.main()
