@@ -293,6 +293,12 @@
      "Код у AgroPlace",
      "текст",
      false
+    ],
+    [
+     "код_EPPO",
+     "Код EPPO",
+     "текст",
+     false
     ]
    ]
   },
@@ -1204,6 +1210,12 @@
     [
      "код_agroplace",
      "Код у AgroPlace",
+     "текст",
+     false
+    ],
+    [
+     "код_EPPO",
+     "Код EPPO",
      "текст",
      false
     ]
