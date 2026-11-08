@@ -13,7 +13,7 @@ import unittest
 if КОРІНЬ not in sys.path:
     sys.path.insert(0, КОРІНЬ)
 
-from app.core.довідники import випуск_кухні as В, засів as З, сховище as С  # noqa: E402
+from app.core.довідники import випуск_кухні as В, засів as З, кухня_як_є as ЯЄ, сховище as С  # noqa: E402
 
 ДЖ = {"назва": "Тестове джерело кухні"}
 
@@ -215,8 +215,8 @@ class ЧиннийВипуск(unittest.TestCase):
             for р in файл["записи"]:
                 with self.subTest(довідник=д, ід=р["ід"]):
                     if С.під_воротами(д):
-                        self.assertIn(р["ворота"], С.СТАНИ_ВОРІТ)
-                        self.assertEqual(р["ворота"], С.стан_воріт(р["дані"]))
+                        self.assertIn(р["ворота"], С.СТАНИ_ВОРІТ + tuple(ЯЄ.додаткові_стани(д)))
+                        self.assertEqual(р["ворота"], ЯЄ.стан(д, р["дані"]))
                     else:
                         self.assertEqual(р["ворота"], В.ПОЗА_ВОРІТЬМИ)
                     self.assertTrue(р["джерела"])
