@@ -188,19 +188,22 @@ def _шапка_протоколу(сітки):
 
 
 def _дата(x):
-    if isinstance(x, dt.datetime):
-        return x.date().isoformat()
-    if isinstance(x, dt.date):
-        return x.isoformat()
-    if not x:
+    """ПД-2: лише однозначна дата (ISO, ДД.ММ.РРРР, клітинка-дата Excel) → РРРР-ММ-ДД; інше — None,
+    а не текст у історії поля (пояснення дає `_пояснення_дати`)."""
+    from app.core import прийом_даних as ПД
+    try:
+        return ПД.дата_з_клітинки(x, факт=True)
+    except ПД.ПомилкаДати:
         return None
-    т = str(x).strip()
-    for формат in ("%Y-%m-%d", "%d.%m.%Y", "%d.%m.%y", "%Y-%m-%d %H:%M:%S"):
-        try:
-            return dt.datetime.strptime(т, формат).date().isoformat()
-        except ValueError:
-            pass
-    return т
+
+
+def _пояснення_дати(x):
+    from app.core import прийом_даних as ПД
+    try:
+        ПД.дата_з_клітинки(x, факт=True)
+    except ПД.ПомилкаДати as п:
+        return str(п)
+    return None
 
 
 def _сітки_файла(шлях):
@@ -247,6 +250,8 @@ def прочитати_протокол(шлях, номер=None, дата=None
     if номер:
         шапка["номер"] = str(номер).strip()
     if дата:
+        if _пояснення_дати(дата):
+            return {"гаразд": False, "чому": "Дата відбору: %s" % _пояснення_дати(дата)}
         шапка["дата"] = _дата(дата)
     карта, невпізнані, с_лаб, с_опис, опис_колонок = _колонки(сітка, шапка_рядок)
     if с_лаб is None or с_опис is None:

@@ -175,12 +175,12 @@ def _дата(x):
     т = str(x or "").strip()
     if not т:
         return None
-    for формат in ("%d.%m.%Y", "%d.%m.%y", "%Y-%m-%d", "%d/%m/%Y"):
-        try:
-            return dt.datetime.strptime(т, формат).date().isoformat()
-        except ValueError:
-            pass
-    return т  # нечитана дата лишається як є — перевірка її покаже
+    # ПД-2: лише однозначне (ISO, ДД.ММ.РРРР); коса риска, рік двома цифрами, майбутнє — не дата.
+    from app.core import прийом_даних as ПД
+    try:
+        return ПД.дата_з_клітинки(т, факт=True)
+    except ПД.ПомилкаДати:
+        return т  # нечитана дата лишається як є — перевірка її покаже помилкою рядка
 
 
 def _глибина(x):
