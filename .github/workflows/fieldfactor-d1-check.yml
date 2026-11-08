@@ -32,6 +32,10 @@ on:
       - "app/core/зміни_даних.py"
       - "app/core/звіт_збірка.py"
       - "перевірки/дані_в_git.py"
+      - "перевірки/база_прийом.py"
+      - "перевірки/база_числа.py"
+      - "перевірки/test_база_прийом.py"
+      - "перевірки/test_база_числа.py"
       - "перевірки/test_цілісність_даних.py"
       - "перевірки/test_дані_в_git_історія.py"
       - "перевірки/test_звіт_збірка.py"
@@ -77,6 +81,10 @@ on:
       - "tests/browser_runtime.js"
       - "tests/current_rate_component_browser.js"
       - "перевірки/дані_в_git.py"
+      - "перевірки/база_прийом.py"
+      - "перевірки/база_числа.py"
+      - "перевірки/test_база_прийом.py"
+      - "перевірки/test_база_числа.py"
       - "перевірки/test_кількісно_екран_03.py"
       - "setup/build_release.py"
       - "docs/product/implementation/d1-method/TECHNICAL_READINESS_2026-10-15.md"
@@ -202,6 +210,11 @@ jobs:
         run: python -X utf8 -B setup/run_tests.py
       - name: Data integrity, Git-history privacy guard and whole report publication (audit 22.10)
         run: python -X utf8 -B setup/run_tests.py перевірки/test_цілісність_даних.py перевірки/test_дані_в_git_історія.py перевірки/test_звіт_збірка.py tests/test_d2_boundary_penalty.py перевірки/test_аудити_23_10.py
+      - name: Knowledge base intake receipts and code-number report guards (DEC-195)
+        run: |
+          python -X utf8 -B setup/run_tests.py перевірки/test_база_прийом.py перевірки/test_база_числа.py
+          python -X utf8 перевірки/база_прийом.py
+          python -X utf8 перевірки/база_числа.py > /dev/null
       - name: Required browser acceptance cannot silently skip
         run: |
           if FF_BROWSER_REQUIRED=1 node tests/check_screen03_rate_release_browser.js; then
