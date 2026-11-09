@@ -131,13 +131,24 @@ class ОднаРевізіяНаЗбирання(unittest.TestCase):
         self.addCleanup(setattr, ззр, "ревізія_читача", справжня)
         корінь = tempfile.mkdtemp(prefix="ff-ззр-")
         self.addCleanup(shutil.rmtree, корінь, True)
+        os.makedirs(os.path.join(корінь, "_база_знань"))
+        б = sqlite3.connect(os.path.join(корінь, "_база_знань", "знання.sqlite"))
+        б.execute("CREATE TABLE записи (ід TEXT, довідник TEXT, дані TEXT, архів INTEGER)")
+        б.commit()
+        б.close()
+        from app.core.довідники import кухня_як_є as КЯ
+        self.addCleanup(КЯ.забути, ззр._назва_знімка(ззр._шлях_загальної(корінь)))
         ззр._КЕШ.clear()
         with ззр.одна_ревізія_бази(корінь):
             for _ in range(50):
                 ззр._загальна(корінь)
-        self.assertEqual(len(лічба), 1)
+        self.assertEqual(len(лічба), 1, "знімок бази (пакет «решта читачів»): ревізія — при читанні знімка")
+        with ззр.одна_ревізія_бази(корінь):
+            for _ in range(50):
+                ззр._загальна(корінь)
+        self.assertEqual(len(лічба), 2, "наступне збирання — одна перевірка на початку")
         ззр._загальна(корінь)
-        self.assertEqual(len(лічба), 2, "поза збиранням — перевірка на кожен виклик")
+        self.assertEqual(len(лічба), 2, "поза збиранням файли бази не опитуються")
 
 
 if __name__ == "__main__":

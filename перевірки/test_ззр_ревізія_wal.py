@@ -30,6 +30,8 @@ class РевізіяЧитача(unittest.TestCase):
 
     def tearDown(self):
         ЗЗ._КЕШ.clear()
+        from app.core.довідники import кухня_як_є as КЯ
+        КЯ.забути(ЗЗ._назва_знімка(self.шлях))
         shutil.rmtree(self.тека, ignore_errors=True)
 
     def test_порожній_wal_як_відсутній(self):
