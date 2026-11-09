@@ -50,6 +50,7 @@ on:
       - "перевірки/test_ґрунт_як_є.py"
       - "перевірки/ґрунт_як_є.py"
       - "app/core/живлення_плану.py"
+      - "перевірки/test_живлення_реєстр.py"
       - "app/core/живлення_зон.py"
       - "app/core/cation_balance.py"
       - "app/core/liming.py"
@@ -438,6 +439,8 @@ jobs:
         run: python -X utf8 -B setup/run_tests.py перевірки/test_ротація_вибір_культури.py перевірки/test_ротація_господарства.py
       - name: Sowing context register · wheat rate, maize density and sowing date from kitchen matrices (К.5 б)
         run: python -X utf8 -B setup/run_tests.py перевірки/test_реєстр_контекстів_сівби.py
+      - name: Nutrition and liming context register · nitrogen, mineralisation, K and Mg shares, lime per pass from kitchen matrices; unknown is not zero; season ledger (К.3 б)
+        run: python -X utf8 -B setup/run_tests.py перевірки/test_живлення_реєстр.py перевірки/test_живлення_плану.py
       - name: Workbook is the single rate authority · no second rate truth
         run: python -X utf8 "перевірки/test_норма_книга.py"
       - name: Owner acceptance controls B and C · conditions differentiate, two time bases
