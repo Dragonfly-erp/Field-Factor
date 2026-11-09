@@ -24,6 +24,8 @@ on:
       - "перевірки/test_мости_назв_ззр.py"
       - "app/core/кухня_захисту.py"
       - "перевірки/test_кухня_захисту.py"
+      - "перевірки/test_захист_тип_року_норма_б.py"
+      - "app/core/системи_захисту.py"
       - "перевірки/test_довідники_сховище.py"
       - "перевірки/test_довідники_засів.py"
       - "перевірки/test_випуск_кухні.py"
@@ -273,7 +275,7 @@ jobs:
           python -X utf8 перевірки/база_прийом.py
           python -X utf8 перевірки/база_числа.py > /dev/null
       - name: Protection lane — ZZR name bridge to the base (Д.4) and kitchen numbers from the base (К.4 (а))
-        run: python -X utf8 -B setup/run_tests.py перевірки/test_мости_назв_ззр.py перевірки/test_кухня_захисту.py
+        run: python -X utf8 -B setup/run_tests.py перевірки/test_мости_назв_ззр.py перевірки/test_кухня_захисту.py перевірки/test_захист_тип_року_норма_б.py
       - name: Required browser acceptance cannot silently skip
         run: |
           if FF_BROWSER_REQUIRED=1 node tests/check_screen03_rate_release_browser.js; then
