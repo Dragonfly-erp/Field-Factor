@@ -1,0 +1,396 @@
+# -*- coding: utf-8 -*-
+"""Стійкість старту й запису (план ред. 5, 09.11.2026) — без приватних даних, на тимчасових базах.
+
+Причина (відтворено на ізольованій копії 09.11): після кожного оновлення коду знімок засіву інший, і кожен потік, що
+відкривав базу знань до кінця засіву (прогрів, карта проблем, кожен запит «Фактора поля»), сам починав засів наново —
+`оновити_покажчик` тримав замок запису над усіма записами довідника (до 117 с на довідник, 197 с разом за 3 хв), а
+інші записувачі (записувач партій, перерахунок) чекали понад 60 с і падали. Перевіряється:
+
+* `оновити_покажчик` без змін не відкриває транзакції запису, зі змінами — лише для змінених записів, з тим самим
+  результатом, що й раніше;
+* засів — один на процес: кілька потоків, що відкривають базу з новим знімком засіву, засівають один раз;
+* під час засіву сторонній записувач бере замок за ≤ 5 с (засів пише частинами);
+* «частинами» — не «або все, або нічого», але `масово` усередині лишається цілою транзакцією;
+* перерахунок (публікація знеособлених атомів) при базі, зайнятій 20 с, завершується успішно — повтор цілої транзакції;
+* записувач партій (`імпорт_довідника`) при зайнятій базі чекає й повторює;
+* міграція схеми — лише коли версія нижча, з резервною копією;
+* карта проблем: тимчасова зайнятість бази — повтор поля, а не «не оцінено»; стійка — карта не закріплюється.
+"""
+import os
+import shutil
+import sqlite3
+import sys
+import tempfile
+import threading
+import time
+import unittest
+from unittest import mock
+
+КОРІНЬ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if КОРІНЬ not in sys.path:
+    sys.path.insert(0, КОРІНЬ)
+
+from app.core.довідники import api as A, сховище as С  # noqa: E402
+
+
+def _тримати_замок(шлях, с, готово):
+    """Сторонній записувач: BEGIN IMMEDIATE і тримати `с` секунд."""
+    з = sqlite3.connect(шлях, timeout=30, isolation_level=None)
+    з.execute("BEGIN IMMEDIATE")
+    готово.set()
+    time.sleep(с)
+    з.execute("ROLLBACK")
+    з.close()
+
+
+class _Тека(unittest.TestCase):
+    def setUp(self):
+        self.тека = tempfile.mkdtemp(prefix="ff-старт-")
+        self.шлях = С.шлях_загальної(self.тека)
+
+    def tearDown(self):
+        shutil.rmtree(self.тека, ignore_errors=True)
+
+
+class Покажчик(_Тека):
+    def setUp(self):
+        super().setUp()
+        self.с = С.Сховище(self.шлях, С.ЗАГАЛЬНА)
+        self.дж = self.с.зберегти("джерела", {"назва": "Державний реєстр сортів 2025", "рік": "2025"})
+        for н in ("Кукурудза на зерно", "Соя", "Пшениця озима", "Ріпак озимий"):
+            self.с.зберегти("культури", {"назва": н}, [self.дж])
+
+    def tearDown(self):
+        self.с.закрити()
+        super().tearDown()
+
+    def _записи_покажчика(self):
+        return (sorted(map(tuple, self.с.з.execute("SELECT * FROM ключі").fetchall())),
+                sorted(map(tuple, self.с.з.execute("SELECT довідник, старий, ід FROM псевдоніми").fetchall())))
+
+    def test_без_змін_транзакції_запису_немає(self):
+        інструкції = []
+        self.с.з.set_trace_callback(інструкції.append)
+        self.assertEqual(self.с.оновити_покажчик("культури"), 0)
+        self.с.з.set_trace_callback(None)
+        self.assertFalse([і for і in інструкції if і.split()[0].upper() in ("BEGIN", "INSERT", "DELETE", "UPDATE")])
+
+    def test_зі_зміною_той_самий_результат(self):
+        """Ід запису змінено вручну (новий ключ засіву): ключ веде на запис, якого вже немає → покажчик і псевдонім
+        оновлюються лише для нього, результат — як у повного проходу."""
+        кук = self.с.знайти("культури", {"назва": "Кукурудза на зерно"})
+        for т in ("записи", "запис_джерело", "історія", "редакції"):
+            self.с.з.execute("UPDATE %s SET ід='культури-старийключ' WHERE ід=?" % т, (кук,))
+        self.с.з.commit()
+        self.assertEqual(self.с.оновити_покажчик("культури"), 1)
+        після = self._записи_покажчика()
+        # повний прохід старим способом на копії — той самий покажчик
+        копія = os.path.join(self.тека, "копія.sqlite")
+        ц = sqlite3.connect(копія)
+        self.с.з.backup(ц)
+        ц.close()
+        з = С.Сховище(копія, С.ЗАГАЛЬНА)
+        try:
+            for р in з.з.execute("SELECT ід, дані FROM записи WHERE довідник='культури'").fetchall():
+                import json
+                з._покажчик("культури", р["ід"], json.loads(р["дані"]), С._зараз())
+            з.з.commit()
+            self.assertEqual(після[0], sorted(map(tuple, з.з.execute("SELECT * FROM ключі").fetchall())))
+            self.assertEqual(після[1], sorted(map(tuple, з.з.execute("SELECT довідник, старий, ід FROM псевдоніми"))))
+        finally:
+            з.закрити()
+        self.assertEqual(self.с.знайти("культури", {"назва": "Кукурудза на зерно"}), "культури-старийключ")
+        self.assertEqual(self.с.оновити_покажчик("культури"), 0)
+
+
+class Засів(_Тека):
+    """Засів справжнім знімком засіву програми у тимчасову базу."""
+
+    def test_засів_один_на_процес(self):
+        з = A.загальна(self.тека)          # перший засів
+        з.закрити()
+        with open(os.path.join(self.тека, "_база_знань", "засів.sha256"), "w", encoding="utf-8") as ф:
+            ф.write("інший знімок\n")       # новий код — новий знімок засіву
+        лічба = []
+        справжній = A._засіяти
+
+        def _лічити(*а, **к):
+            лічба.append(threading.current_thread().name)
+            time.sleep(0.3)
+            return справжній(*а, **к)
+
+        помилки = []
+
+        def відкрити():
+            try:
+                A.загальна(self.тека).закрити()
+            except Exception as п:  # noqa: BLE001
+                помилки.append(п)
+
+        with mock.patch.object(A, "_засіяти", _лічити):
+            потоки = [threading.Thread(target=відкрити, name="потік-%d" % і) for і in range(6)]
+            for п in потоки:
+                п.start()
+            for п in потоки:
+                п.join(120)
+        self.assertEqual(помилки, [])
+        self.assertEqual(len(лічба), 1, лічба)
+        with open(os.path.join(self.тека, "_база_знань", "засів.sha256"), encoding="utf-8") as ф:
+            self.assertEqual(ф.read().strip(), A.відбиток_засіву())
+
+    def test_записувач_під_час_засіву_за_5_с(self):
+        """Порожня база: засів пише тисячі записів. Сторонній записувач щосекунди бере замок (чекає ≤ 5 с)."""
+        os.makedirs(os.path.dirname(self.шлях), exist_ok=True)
+        С.Сховище(self.шлях, С.ЗАГАЛЬНА).закрити()
+        готово = threading.Event()
+        результати = []
+
+        def записувач():
+            while not готово.is_set():
+                т = time.time()
+                з = sqlite3.connect(self.шлях, timeout=5.0, isolation_level=None)
+                try:
+                    з.execute("BEGIN IMMEDIATE")
+                    з.execute("ROLLBACK")
+                    результати.append(("ок", time.time() - т))
+                except sqlite3.OperationalError as п:
+                    результати.append((str(п), time.time() - т))
+                finally:
+                    з.close()
+                time.sleep(0.2)
+
+        потік = threading.Thread(target=записувач)
+        потік.start()
+        try:
+            т0 = time.time()
+            A.загальна(self.тека).закрити()
+            тривало = time.time() - т0
+        finally:
+            готово.set()
+            потік.join(30)
+        self.assertTrue(результати)
+        невдалі = [р for р in результати if р[0] != "ок"]
+        self.assertEqual(невдалі, [], "засів %.1f с" % тривало)
+        self.assertLessEqual(max(р[1] for р in результати), 5.0)
+
+
+class Частинами(_Тека):
+    def setUp(self):
+        super().setUp()
+        self.с = С.Сховище(self.шлях, С.ЗАГАЛЬНА)
+        self.дж = self.с.зберегти("джерела", {"назва": "Джерело", "рік": "2025"})
+
+    def tearDown(self):
+        self.с.закрити()
+        super().tearDown()
+
+    def test_частини_закриваються_за_межею(self):
+        коміти = []
+        with self.с.частинами(межа_с=0.0):
+            for н in ("А", "Б", "В"):
+                self.с.зберегти("культури", {"назва": н}, [self.дж])
+                коміти.append(self.с.з.in_transaction)
+        self.assertEqual(коміти, [False, False, False])   # межа 0 — кожен запис окремою частиною
+        self.assertEqual(self.с.кількість("культури"), 3)
+
+    def test_збій_відкочує_лише_поточну_частину(self):
+        with self.assertRaises(С.ПомилкаЗапису):
+            with self.с.частинами(межа_с=0.0):
+                self.с.зберегти("культури", {"назва": "А"}, [self.дж])
+                self.с.зберегти("культури", {"назва": "Б"})          # без джерела — помилка
+        self.assertEqual(self.с.кількість("культури"), 1)
+
+    def test_масово_всередині_ціле(self):
+        with self.assertRaises(С.ПомилкаЗапису):
+            with self.с.частинами(межа_с=10.0):
+                self.с.зберегти("культури", {"назва": "А"}, [self.дж])
+                with self.с.масово():
+                    self.с.зберегти("культури", {"назва": "Б"}, [self.дж])
+                    self.с.зберегти("культури", {"назва": "В"})      # без джерела — увесь пакет відкочено
+        # «А» — у частині, закритій перед пакетом; «Б» відкочено разом із пакетом
+        self.assertEqual(sorted(р["дані"]["назва"] for р in self.с.записи("культури")), ["А"])
+
+
+class ПовторЗайнятої(_Тека):
+    def test_перерахунок_при_зайнятій_20_с(self):
+        """Публікація знеособлених атомів (крок перерахунку, що пише в базу знань) при базі, яку інший записувач
+        тримає 20 с: спроба чекає замка (ЦЗ-4, до 30 с) і повторюється цілою — перерахунок не падає."""
+        from app.core.атоми import знеособлення as ЗО
+        A.загальна(self.тека).закрити()
+        готово = threading.Event()
+        тримач = threading.Thread(target=_тримати_замок, args=(self.шлях, 20.0, готово))
+        тримач.start()
+        готово.wait(10)
+        т0 = time.time()
+        try:
+            with mock.patch.object(С, "ЧЕКАТИ_С", 4.0), mock.patch.object(С, "СПРОБ_ЗАПИСУ", 1), \
+                    mock.patch.object(С, "ПАУЗА_ЗАЙНЯТОЇ_С", 1.0), mock.patch.object(С, "ПОВТОРІВ_ЗАЙНЯТОЇ", 10):
+                р = С.повторювати_при_зайнятій(lambda: ЗО.опублікувати(self.тека))
+        finally:
+            тримач.join(60)
+        self.assertEqual(р["проблеми"], [])
+        self.assertGreaterEqual(time.time() - т0, 15.0)   # справді чекала, а не проскочила
+        з = С.Сховище(self.шлях, С.ЗАГАЛЬНА)
+        try:
+            self.assertTrue(з.запис(С.ДЖЕРЕЛА, С.ідентифікатор(С.ДЖЕРЕЛА, ЗО.ДЖЕРЕЛО)))
+        finally:
+            з.закрити()
+
+    def test_перерахунок_кличе_повтор(self):
+        """`індекс_атомів` публікує знеособлені атоми через повтор при зайнятій базі."""
+        import inspect
+        from app.core.атоми import перерахунок as ПР
+        self.assertIn("повторювати_при_зайнятій(lambda: ЗО.опублікувати", inspect.getsource(ПР.індекс_атомів))
+
+    def test_повтор_не_ковтає_інших_помилок(self):
+        лічба = []
+
+        def дія():
+            лічба.append(1)
+            raise С.ПомилкаЗапису(["запис без жодного джерела зберегти не можна"])
+
+        with self.assertRaises(С.ПомилкаЗапису):
+            С.повторювати_при_зайнятій(дія, спати=lambda с: None)
+        self.assertEqual(len(лічба), 1)
+
+    def test_вичерпано_спроби_база_зайнята(self):
+        лічба = []
+
+        def дія():
+            лічба.append(1)
+            raise sqlite3.OperationalError("database is locked")
+
+        with self.assertRaises(С.БазаЗайнята):
+            С.повторювати_при_зайнятій(дія, спроб=3, спати=lambda с: None)
+        self.assertEqual(len(лічба), 3)
+
+    def test_записувач_партій_повторює(self):
+        """`імпорт_довідника` пише через повтор: база зайнята 6 с при очікуванні 2 с — запис усе одно лягає."""
+        import importlib.util
+        шлях_ = os.path.join(КОРІНЬ, "перевірки", "імпорт_довідника.py")
+        spec = importlib.util.spec_from_file_location("імпорт_довідника_тест", шлях_)
+        м = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(м)
+        A.загальна(self.тека).закрити()
+        csv = os.path.join(self.тека, "культури.csv")
+        with open(csv, "w", encoding="utf-8-sig") as ф:
+            ф.write("назва\nКультура перевірки стійкості\n")
+        готово = threading.Event()
+        тримач = threading.Thread(target=_тримати_замок, args=(self.шлях, 6.0, готово))
+        тримач.start()
+        готово.wait(10)
+        try:
+            with mock.patch.object(С, "ЧЕКАТИ_С", 1.0), mock.patch.object(С, "СПРОБ_ЗАПИСУ", 1), \
+                    mock.patch.object(С, "ПАУЗА_ЗАЙНЯТОЇ_С", 1.0), mock.patch.object(С, "ПОВТОРІВ_ЗАЙНЯТОЇ", 20), \
+                    mock.patch("sys.stdout"):
+                код = м.головне(["--довідник", "культури", "--файл", csv, "--джерело", "Перевірка стійкості старту", "--корінь", self.тека,
+                                 "--записати"])
+        finally:
+            тримач.join(60)
+        self.assertEqual(код, 0)
+        з = С.Сховище(self.шлях, С.ЗАГАЛЬНА)
+        try:
+            self.assertTrue(з.знайти("культури", {"назва": "Культура перевірки стійкості"}))
+        finally:
+            з.закрити()
+
+
+class Міграція(_Тека):
+    def test_лише_коли_версія_нижча_з_резервною_копією(self):
+        с = С.Сховище(self.шлях, С.ЗАГАЛЬНА)
+        дж = с.зберегти("джерела", {"назва": "Джерело", "рік": "2025"})
+        с.зберегти("культури", {"назва": "Соя"}, [дж])
+        с.закрити()
+        копія = "%s.до_міграції_v%d" % (self.шлях, С.ВЕРСІЯ_СХОВИЩА)
+        self.assertFalse(os.path.exists(копія))            # звичайне відкриття не мігрує й копій не робить
+        з = sqlite3.connect(self.шлях)
+        з.execute("PRAGMA user_version=1")
+        з.commit()
+        з.close()
+        с = С.Сховище(self.шлях, С.ЗАГАЛЬНА)
+        try:
+            self.assertEqual(с.з.execute("PRAGMA user_version").fetchone()[0], С.ВЕРСІЯ_СХОВИЩА)
+            self.assertFalse(с.з.in_transaction)
+        finally:
+            с.закрити()
+        self.assertTrue(os.path.exists(копія))
+        к = sqlite3.connect(копія)
+        try:
+            self.assertEqual(к.execute("PRAGMA user_version").fetchone()[0], 1)
+            self.assertEqual(к.execute("SELECT COUNT(*) FROM записи").fetchone()[0], 2)
+        finally:
+            к.close()
+
+
+class КартаПроблем(unittest.TestCase):
+    """Тимчасова зайнятість бази у «Факторі поля» — повтор поля, а не «не оцінено» (синтетичне господарство)."""
+
+    def setUp(self):
+        from app.core import проблеми_полів as ПП
+        sys.path.insert(0, os.path.join(КОРІНЬ, "перевірки"))
+        import test_проблеми_полів as ТП
+        self.ПП, self.ТП = ПП, ТП
+        self.виклики = {}
+
+    def _фактор(self, зайнятих):
+        def фактор(корінь, поле, господарство):
+            н = self.виклики[поле] = self.виклики.get(поле, 0) + 1
+            if поле == "поле_1" and н <= зайнятих:
+                return {"є": False, "поле": поле, "стан": "FIELD_SCREEN_FAILED",
+                        "чому": "OperationalError: database is locked"}
+            return self.ТП._фактор(корінь, поле, господарство)
+        return фактор
+
+    def _зібрати(self, зайнятих, зайняті=None):
+        with mock.patch("app.core.catalog.Картотека", self.ТП._Картотека), \
+                mock.patch("app.core.напрями.api.фактор_поля", self._фактор(зайнятих)), \
+                mock.patch.object(self.ПП, "ПАУЗИ_ЗАЙНЯТОЇ_С", (0.0, 0.0, 0.0)):
+            return self.ПП.проблеми_господарства("корінь_тест", self.ТП.ГОСП, зайняті=зайняті)
+
+    def test_повтор_поля_без_не_оцінено(self):
+        зайняті = []
+        р = self._зібрати(зайнятих=2, зайняті=зайняті)
+        поле = next(п for п in р["поля"] if п["поле"] == "поле_1")
+        self.assertEqual(self.виклики["поле_1"], 3)
+        self.assertEqual(зайняті, [])
+        self.assertFalse([п for п in поле["проблеми"] if "locked" in str(п.get("причина"))])
+        еталон = self._еталон()
+        self.assertEqual(поле, next(п for п in еталон["поля"] if п["поле"] == "поле_1"))
+
+    def _еталон(self):
+        with mock.patch("app.core.catalog.Картотека", self.ТП._Картотека), \
+                mock.patch("app.core.напрями.api.фактор_поля", self.ТП._фактор):
+            return self.ПП.проблеми_господарства("корінь_тест", self.ТП.ГОСП)
+
+    def test_стійка_зайнятість_не_закріплюється(self):
+        ПП = self.ПП
+        ключ = ("корінь_тест", self.ТП.ГОСП, None)
+        for к in list(ПП._КЕШ):
+            if к[:3] == ключ:
+                ПП._КЕШ.pop(к)
+        with mock.patch("app.core.catalog.Картотека", self.ТП._Картотека), \
+                mock.patch("app.core.напрями.api.фактор_поля", self._фактор(зайнятих=100)), \
+                mock.patch.object(ПП, "ПАУЗИ_ЗАЙНЯТОЇ_С", (0.0,)), \
+                mock.patch.object(ПП, "_відбиток", lambda *а: "відбиток"):
+            self.assertFalse(ПП.проблеми_у_фоні(*ключ).get("готово"))
+            ПП._ЗБИРАЄТЬСЯ[ключ].join(30)
+            self.assertEqual(ПП._КЕШ[ключ][0], "відбиток" + ПП.ТИМЧАСОВО)   # не закріплено
+            р = ПП.проблеми_у_фоні(*ключ)                                   # віддає, але збирає знову
+            self.assertTrue(р.get("готово"))
+            ПП._ЗБИРАЄТЬСЯ[ключ].join(30)
+        with mock.patch("app.core.catalog.Картотека", self.ТП._Картотека), \
+                mock.patch("app.core.напрями.api.фактор_поля", self.ТП._фактор), \
+                mock.patch.object(ПП, "_відбиток", lambda *а: "відбиток"):
+            ПП.проблеми_у_фоні(*ключ)                                       # база звільнилась — повна карта
+            ПП._ЗБИРАЄТЬСЯ[ключ].join(30)
+            self.assertEqual(ПП._КЕШ[ключ][0], "відбиток")
+            р = ПП.проблеми_у_фоні(*ключ)
+        поле = next(п for п in р["поля"] if п["поле"] == "поле_1")
+        self.assertFalse([п for п in поле["проблеми"] if "locked" in str(п.get("причина"))])
+        for к in list(ПП._КЕШ):
+            if к[:3] == ключ:
+                ПП._КЕШ.pop(к)
+
+
+if __name__ == "__main__":
+    unittest.main()
