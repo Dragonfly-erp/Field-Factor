@@ -109,7 +109,13 @@ class ГрафНаБазі(unittest.TestCase):
         shutil.rmtree(cls.корінь, ignore_errors=True)
 
     def test_лічби_й_мережа(self):
-        self.assertEqual(self.с.кількість("агро_механізми"), 100)
+        from app.core.довідники import засів as З                           # Д.3: + механізми пакетів знань у випуску кухні
+        шлях = os.path.join(З.ТЕКА, "кухня", "агро_механізми.json")
+        очікувано = 100
+        if "агро_механізми" in ((З._маніфест_кухні(З.ТЕКА) or {}).get("довідники") or {}):
+            with open(шлях, encoding="utf-8") as ф:
+                очікувано = len(json.load(ф)["записи"])
+        self.assertEqual(self.с.кількість("агро_механізми"), очікувано)
         self.assertEqual(self.с.кількість("розвʼязувачі"), 9)
         self.assertEqual(self.с.кількість("види_атомів"), 188 + len(К.ВИСНОВКИ_РОЗВЯЗУВАЧІВ))
         with mock.patch.dict(os.environ, {"FF_ADMIN": "1"}):                # граф атомів — адмінська частина (DEC-199)
