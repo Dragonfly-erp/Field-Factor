@@ -407,6 +407,104 @@ class Міграція(_Тека):
         finally:
             к.close()
 
+    def _стара_база(self):
+        с = С.Сховище(self.шлях, С.ЗАГАЛЬНА)
+        дж = с.зберегти("джерела", {"назва": "Джерело", "рік": "2025"})
+        с.зберегти("культури", {"назва": "Соя"}, [дж])
+        с.закрити()
+        з = sqlite3.connect(self.шлях)
+        з.execute("PRAGMA user_version=1")
+        з.commit()
+        з.close()
+
+    def test_новіша_версія_лише_читання(self):
+        """Рецензія п. 5: база новішої версії схеми відкривається лише на читання; запис — зрозуміла помилка, база не
+        змінюється; засів у таку базу не йде."""
+        с = С.Сховище(self.шлях, С.ЗАГАЛЬНА)
+        с.зберегти("культури", {"назва": "Соя"}, [с.зберегти("джерела", {"назва": "Джерело", "рік": "2025"})])
+        с.закрити()
+        з = sqlite3.connect(self.шлях)
+        з.execute("PRAGMA user_version=%d" % (С.ВЕРСІЯ_СХОВИЩА + 1))
+        з.commit()
+        з.close()
+        с = С.Сховище(self.шлях, С.ЗАГАЛЬНА)
+        try:
+            self.assertTrue(с.лише_читання)
+            self.assertEqual(с.кількість("культури"), 1)
+            with self.assertRaises(С.ПомилкаЗапису) as п:
+                с.зберегти("культури", {"назва": "Ріпак озимий"})
+            self.assertNotIsInstance(п.exception, С.БазаЗайнята)
+            with self.assertRaises(sqlite3.OperationalError):
+                с.з.execute("DELETE FROM записи")
+        finally:
+            с.закрити()
+        к = sqlite3.connect(self.шлях)
+        try:
+            self.assertEqual(к.execute("PRAGMA user_version").fetchone()[0], С.ВЕРСІЯ_СХОВИЩА + 1)
+            self.assertEqual(к.execute("SELECT COUNT(*) FROM записи WHERE довідник='культури'").fetchone()[0], 1)
+        finally:
+            к.close()
+        засіви = []
+        with mock.patch.object(A, "_засіяти", lambda *а: засіви.append(1)):
+            з = A.загальна(self.тека)
+        try:
+            self.assertTrue(з.лише_читання)
+            self.assertEqual(засіви, [])
+        finally:
+            з.закрити()
+
+    def test_резервна_копія_під_замком(self):
+        """Рецензія п. 5: резервна копія (`.частина` → копія) робиться вже під замком запису міграції — інший
+        записувач у цей час замка не дістає, і копія — точно той стан, з якого мігрують."""
+        self._стара_база()
+        вільно = []
+        справжній = shutil.move
+
+        def переміщення(звідки, куди):
+            з = sqlite3.connect(self.шлях, timeout=0.1, isolation_level=None)
+            try:
+                з.execute("BEGIN IMMEDIATE")
+                з.execute("ROLLBACK")
+                вільно.append(True)
+            except sqlite3.OperationalError:
+                вільно.append(False)
+            finally:
+                з.close()
+            return справжній(звідки, куди)
+        with mock.patch.object(С.shutil, "move", переміщення):
+            с = С.Сховище(self.шлях, С.ЗАГАЛЬНА)
+        с.закрити()
+        self.assertEqual(вільно, [False])
+        self.assertTrue(os.path.exists("%s.до_міграції_v%d" % (self.шлях, С.ВЕРСІЯ_СХОВИЩА)))
+        self.assertFalse([ф for ф in os.listdir(self.тека) if ф.endswith(".частина")])
+
+    def test_зʼєднання_закрите_коли_міграція_впала(self):
+        """Рецензія п. 5: міграція впала — жодне зʼєднання сховища не лишається відкритим; база на старій версії."""
+        self._стара_база()
+        зʼєднання = []
+        справжнє = sqlite3.connect
+
+        def відкрити(*а, **к):
+            з = справжнє(*а, **к)
+            зʼєднання.append(з)
+            return з
+
+        def збій(*а, **к):
+            raise RuntimeError("збій міграції")
+        with mock.patch.object(С.sqlite3, "connect", відкрити), \
+                mock.patch.object(С.Сховище, "_мігрувати_під_замком", збій):
+            with self.assertRaises(RuntimeError):
+                С.Сховище(self.шлях, С.ЗАГАЛЬНА)
+        self.assertTrue(зʼєднання)
+        for з in зʼєднання:
+            with self.assertRaises(sqlite3.ProgrammingError):
+                з.execute("SELECT 1")
+        к = sqlite3.connect(self.шлях)
+        try:
+            self.assertEqual(к.execute("PRAGMA user_version").fetchone()[0], 1)
+        finally:
+            к.close()
+
 
 class КартаПроблем(unittest.TestCase):
     """Тимчасова зайнятість бази у «Факторі поля» — повтор поля, а не «не оцінено» (синтетичне господарство)."""

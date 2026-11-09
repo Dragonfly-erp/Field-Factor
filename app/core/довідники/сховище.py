@@ -233,6 +233,11 @@ class БазаЗайнята(ПомилкаЗапису):
     ту саму транзакцію можна повторити цілою (`повторювати_при_зайнятій`)."""
 
 
+class НовішаСхема(ПомилкаЗапису):
+    """Запис у базу новішої версії схеми, ніж знає програма: база відкрита лише на читання (рецензія 09.11, п. 5).
+    Не тимчасова — повтор не допоможе."""
+
+
 # ЦЗ-4 (08.11.2026): записувач чекає на інший запис до 30 с (типові 5 с давали «database is
 # locked» під час великого імпорту), а транзакція запису починається одразу як IMMEDIATE:
 # DEFERRED-транзакція, що «підіймається» до запису, коли інший уже пише, дістає SQLITE_BUSY
@@ -314,9 +319,24 @@ class Сховище:
         self.шлях, self.кошик = шлях, кошик
         os.makedirs(os.path.dirname(os.path.abspath(шлях)), exist_ok=True)
         self.з = sqlite3.connect(шлях, timeout=ЧЕКАТИ_С)
+        try:
+            self._відкрити()
+        except BaseException:
+            # Відкриття чи міграція впали — зʼєднання не лишається висіти (рецензія 09.11, п. 5).
+            self.з.close()
+            raise
+
+    def _відкрити(self):
         self.з.row_factory = sqlite3.Row
         # Вбудований lower() SQLite знає лише латиницю: «Дестрой» не знаходився за «дестрой».
         self.з.create_function("малі", 1, lambda т: т.lower() if isinstance(т, str) else т, deterministic=True)
+        версія = self.з.execute("PRAGMA user_version").fetchone()[0]
+        # База новішої версії схеми, ніж знає ця програма (рецензія 09.11, п. 5): лише читання — запис дає зрозумілу
+        # помилку (`НовішаСхема`), а SQLite сам відмовляє будь-якому запису на цьому зʼєднанні (query_only).
+        self.лише_читання = версія > ВЕРСІЯ_СХОВИЩА
+        if self.лише_читання:
+            self.з.execute("PRAGMA query_only=ON")
+            return
         self.з.executescript("""
             PRAGMA journal_mode=WAL;
             CREATE TABLE IF NOT EXISTS записи(
@@ -357,46 +377,61 @@ class Сховище:
 
         Стійкість старту (09.11.2026): перед міграцією непорожньої бази — резервна копія засобами SQLite
         (`<база>.до_міграції_v<версія>`); сама міграція — одна транзакція IMMEDIATE, версія перечитується вже під
-        замком: інший процес чи потік, що встиг змігрувати, не повторює її."""
+        замком: інший процес чи потік, що встиг змігрувати, не повторює її.
+
+        Рецензія 09.11, п. 5: замок запису бере окреме зʼєднання міграції ще до резервної копії — перевірка версії,
+        файл `.частина`, копія й сама міграція йдуть під одним замком (інший процес не пише ні в базу, ні в ту саму
+        `.частина`, і копія — точно той стан, з якого мігрують). Резервну копію читає основне зʼєднання (у WAL читача
+        чужий замок запису не блокує)."""
         with _ЗАМОК_МІГРАЦІЇ:
             if self.з.execute("PRAGMA user_version").fetchone()[0] >= ВЕРСІЯ_СХОВИЩА:
                 return
-            if self.з.execute("SELECT COUNT(*) FROM записи").fetchone()[0]:
-                копія = "%s.до_міграції_v%d" % (self.шлях, ВЕРСІЯ_СХОВИЩА)
-                if not os.path.exists(копія):
-                    ціль = sqlite3.connect(копія + ".частина")
-                    try:
-                        self.з.backup(ціль)
-                    finally:
-                        ціль.close()
-                    shutil.move(копія + ".частина", копія)
-            self._почати_запис()
+            замок = sqlite3.connect(self.шлях, timeout=ЧЕКАТИ_С, isolation_level=None)
             try:
-                if self.з.execute("PRAGMA user_version").fetchone()[0] >= ВЕРСІЯ_СХОВИЩА:
-                    self.з.rollback()
-                    return
-                self._мігрувати_під_замком()
-                self.з.commit()
-            except BaseException:
-                self.з.rollback()
-                raise
+                замок.row_factory = sqlite3.Row
+                self._почати_запис(замок)
+                try:
+                    if замок.execute("PRAGMA user_version").fetchone()[0] >= ВЕРСІЯ_СХОВИЩА:
+                        замок.execute("ROLLBACK")
+                        return
+                    if замок.execute("SELECT COUNT(*) FROM записи").fetchone()[0]:
+                        копія = "%s.до_міграції_v%d" % (self.шлях, ВЕРСІЯ_СХОВИЩА)
+                        if not os.path.exists(копія):
+                            частина = копія + ".частина"
+                            if os.path.exists(частина):
+                                os.remove(частина)          # залишок перерваної спроби — під замком лише наш
+                            ціль = sqlite3.connect(частина)
+                            try:
+                                self.з.backup(ціль)
+                            finally:
+                                ціль.close()
+                            shutil.move(частина, копія)
+                    self._мігрувати_під_замком(замок)
+                    замок.execute("COMMIT")
+                except BaseException:
+                    if замок.in_transaction:
+                        замок.execute("ROLLBACK")
+                    raise
+            finally:
+                замок.close()
 
-    def _мігрувати_під_замком(self):
+    def _мігрувати_під_замком(self, з=None):
+        з = з or self.з
         зараз = _зараз()
-        for р in self.з.execute("SELECT довідник, ід, дані, версія, змінено FROM записи ORDER BY довідник, ід").fetchall():
+        for р in з.execute("SELECT довідник, ід, дані, версія, змінено FROM записи ORDER BY довідник, ід").fetchall():
             try:
                 дані = json.loads(р["дані"])
                 ключ, похідний = ключ_унікальності(р["довідник"], дані), ідентифікатор(р["довідник"], дані)
             except (KeyError, ValueError):
                 continue  # довідник поза реєстром схем — запис лишається як був
-            self.з.execute("INSERT OR IGNORE INTO ключі VALUES(?,?,?)", (р["довідник"], ключ, р["ід"]))
+            з.execute("INSERT OR IGNORE INTO ключі VALUES(?,?,?)", (р["довідник"], ключ, р["ід"]))
             if похідний != р["ід"]:
-                self.з.execute("INSERT OR IGNORE INTO псевдоніми VALUES(?,?,?,?,?)",
-                               (р["довідник"], похідний, р["ід"], зараз, "ід з поточних даних запису"))
-            self.з.execute("INSERT OR IGNORE INTO редакції VALUES(?,?,?,?,?,?,?)",
-                           (р["довідник"], р["ід"], р["версія"] or 1, р["дані"], р["змінено"], "сховище",
-                            "знімок версії під час переходу на сталий ід"))
-        self.з.execute("PRAGMA user_version=%d" % ВЕРСІЯ_СХОВИЩА)
+                з.execute("INSERT OR IGNORE INTO псевдоніми VALUES(?,?,?,?,?)",
+                          (р["довідник"], похідний, р["ід"], зараз, "ід з поточних даних запису"))
+            з.execute("INSERT OR IGNORE INTO редакції VALUES(?,?,?,?,?,?,?)",
+                      (р["довідник"], р["ід"], р["версія"] or 1, р["дані"], р["змінено"], "сховище",
+                       "знімок версії під час переходу на сталий ід"))
+        з.execute("PRAGMA user_version=%d" % ВЕРСІЯ_СХОВИЩА)
 
     def закрити(self):
         self.з.close()
@@ -445,14 +480,19 @@ class Сховище:
         finally:
             self._частини = None
 
-    def _почати_запис(self):
+    def _почати_запис(self, з=None):
         """BEGIN IMMEDIATE: замок запису береться на початку, з очікуванням `ЧЕКАТИ_С` і повтором.
-        Транзакція, уже відкрита іншим кодом на цьому зʼєднанні, лишається зовнішньою."""
-        if self.з.in_transaction:
+        Транзакція, уже відкрита іншим кодом на цьому зʼєднанні, лишається зовнішньою. `з` — інше зʼєднання тієї
+        самої бази (міграція)."""
+        if getattr(self, "лише_читання", False):
+            raise НовішаСхема(["база довідників новішої версії схеми, ніж знає програма (версія %d) — відкрита лише на "
+                               "читання; оновіть програму; нічого не записано" % ВЕРСІЯ_СХОВИЩА])
+        з = з or self.з
+        if з.in_transaction:
             return
         for спроба in range(СПРОБ_ЗАПИСУ):
             try:
-                self.з.execute("BEGIN IMMEDIATE")
+                з.execute("BEGIN IMMEDIATE")
                 return
             except sqlite3.OperationalError as п:
                 if "locked" not in str(п) and "busy" not in str(п):
