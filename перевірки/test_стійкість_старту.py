@@ -533,5 +533,67 @@ class КартаПроблем(unittest.TestCase):
             чисто()
 
 
+class ФакторПоляЗайнятість(unittest.TestCase):
+    """Рецензія п. 4: зайнята база в допоміжному шарі «Фактора поля» (ціни, довідники) не гаситься мовчки — відповідь
+    несе службову ознаку `зайнято`, і карта проблем її бачить (повтор поля, карта не закріплюється)."""
+
+    ДОПОМІЖНІ = ("_живлення_по_зонах", "_ротація_з_історії", "_захист_і_обробіток", "_гібрид_з_полів",
+                 "_модель_строку", "_джерела")
+
+    def _зібрати(self, падає, помилка):
+        from app.core.напрями import api as НА
+        from app.core import кабінет as КБ
+
+        def поле(*а, **к):
+            return {"є": True, "поле": "п1", "знімок": "з1",
+                    "екран_03": {"farm": "г1", "atoms_projection": {"field_screen": {"cards_by_season": {"2025|соя": []}}}}}
+
+        def збій(*а, **к):
+            raise помилка
+        латки = [mock.patch.object(НА, "поле", поле), mock.patch.object(НА, "_врожаї_поля", lambda *а: {}),
+                 mock.patch.object(НА, "_лог", lambda *а: None),
+                 mock.patch.object(КБ, "прочитати", lambda *а: {"правила": []})]
+        латки += [mock.patch.object(НА, і, збій if і == падає else (lambda *а, **к: None)) for і in self.ДОПОМІЖНІ]
+        for л in латки:
+            л.start()
+        try:
+            return НА.фактор_поля("корінь", "п1", "г1")
+        finally:
+            for л in латки:
+                л.stop()
+
+    def test_зайнятість_допоміжного_шару_видно(self):
+        from app.core import проблеми_полів as ПП
+        for помилка in (sqlite3.OperationalError("database is locked"), С.БазаЗайнята(["база довідників зайнята"])):
+            в = self._зібрати("_живлення_по_зонах", помилка)
+            self.assertTrue(в["є"])
+            self.assertTrue(в.get("зайнято"), в)
+            self.assertTrue(ПП._зайнята_база(в))
+
+    def test_інша_помилка_як_раніше(self):
+        from app.core import проблеми_полів as ПП
+        в = self._зібрати("_джерела", KeyError("x"))
+        self.assertTrue(в["є"])
+        self.assertNotIn("зайнято", в)
+        self.assertFalse(ПП._зайнята_база(в))
+
+    def test_зайнятість_екрана_поля(self):
+        """`ДА.загальна` зайнята під час збирання екрана поля — `field_screen` з ознакою, відповідь `зайнято`."""
+        from app.core.напрями import api as НА
+        from app.core.довідники import api as ДА
+        from app.core.атоми import полиці as ПЛ, перерахунок as ПР, висновки_фактора as ВФ
+
+        def зайнята(*а):
+            raise С.БазаЗайнята(["база довідників зайнята іншим записом довше, ніж 60 с"])
+        with mock.patch.object(ПР, "картки_компаса", lambda *а: {}), \
+                mock.patch.object(ВФ, "з_кошика", lambda *а: {"atoms": [], "interpretations": [], "denominator": {}}), \
+                mock.patch.object(ПЛ, "проєкція", lambda *а: {}), \
+                mock.patch.object(ПР, "стан", lambda *а: {}), \
+                mock.patch.object(ДА, "загальна", зайнята):
+            пр = НА._проєкція_атомів("корінь", {"farm": "г1"}, {"canonical_field_id": "п1"})
+        self.assertEqual(пр["field_screen"]["state"], "FIELD_SCREEN_FAILED")
+        self.assertTrue(пр["field_screen"].get("зайнято"))
+
+
 if __name__ == "__main__":
     unittest.main()
