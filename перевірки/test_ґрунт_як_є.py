@@ -14,7 +14,7 @@ if КОРІНЬ not in sys.path:
     sys.path.insert(0, КОРІНЬ)
 
 from app.core import ґрунт_як_є as Я  # noqa: E402
-from app.core import живлення_плану as ЖП  # noqa: E402
+from app.core import живлення_плану as ЖП, liming as L  # noqa: E402
 from app.core.довідники import сховище as С  # noqa: E402
 
 ФАЙЛ = "тест/модуль.py"
@@ -109,6 +109,15 @@ class МодуліЛанки(Основа):
         self.assertEqual((ЖП.EXCEL_N["wheat"][0], ЖП.EXCEL_N["rye"][0], ЖП.EXCEL_N["corn"][0]), (21, 21, 13))
         Я.встановити_базу(None)
         self.assertEqual(ЖП.EXCEL_N["rye"], ЖП.EXCEL_N["wheat"])
+
+    def test_вапнування_похідні_з_бази(self):
+        self.додати(запис("ЯЄ-МЕЛ-056", 20.0, файл="app/core/фактор_поля/params/вапнування_параметри.json",
+                          шлях="[стеля_практичної_норми][значення][ЄКО_межа_стелі]", рядок=99))
+        Я.встановити_базу(self.шлях)
+        self.assertEqual(L.ЄКО_МЕЖА_СТЕЛІ, 20.0)
+        self.assertIn("нижча за 20 мекв", L.ПОЯСНЕННЯ_ПРИЧИН[L.СТЕЛЯ_НИЗЬКОЇ], "підпис причини — з того самого числа")
+        self.assertEqual(L.стеля_за_ємністю(22)[1], L.СТЕЛЯ_ВИЩОЇ)
+        self.assertEqual(L.потреба(5.0, 6.5, None, 12.0)["глибина_см"], L.ГЛИБИНА_ЗАРОБКИ_СМ)
 
 
 if __name__ == "__main__":
