@@ -119,5 +119,23 @@ class СторожаЧисел(unittest.TestCase):
         self.assertTrue(os.path.isfile(os.path.join(self.тека, "звіт.json")))
 
 
+    def test_храповик(self):
+        """К.1: агрономічних літералів у модулі не побільшало проти базової лінії; новий модуль — від нуля."""
+        рядки = [{"модуль": "app/core/а.py", "кошики": {"агро": 3}}, {"модуль": "app/core/б.py", "кошики": {"агро": 1}}]
+        шлях = os.path.join(self.тека, "храповик.json")
+        Ч.записати_храповик(рядки, шлях)
+        self.assertEqual(Ч.храповик(рядки, шлях), ([], []))
+        рядки[0]["кошики"]["агро"] = 4
+        рядки[1]["кошики"]["агро"] = 0
+        рядки.append({"модуль": "app/core/в.py", "кошики": {"агро": 2}})
+        зросли, зменшились = Ч.храповик(рядки, шлях)
+        self.assertEqual(зросли, [("app/core/а.py", 3, 4), ("app/core/в.py", 0, 2)])
+        self.assertEqual(зменшились, [("app/core/б.py", 1, 0)])
+
+    def test_храповик_репозиторію_зелений(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(Ч.головне(["--храповик"]), 0)
+
+
 if __name__ == "__main__":
     unittest.main()
