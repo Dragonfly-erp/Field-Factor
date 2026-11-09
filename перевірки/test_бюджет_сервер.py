@@ -263,6 +263,47 @@ class ХраповикЧисел(unittest.TestCase):
             self.assertEqual(БС.Розрахунок._закупівля_практики(*в), СЗ.закупівля_практики(*в), в)
 
 
+class ЕкранЧекаєСвіжихСум(unittest.TestCase):
+    """Рецензія п. 3: невдала чи «ще не готова» відповідь — повтор із паузою; старі суми не показуються для нових
+    рішень — «не розраховано», поки не прийде свіжа відповідь."""
+
+    def test_повтор_і_без_старих_сум(self):
+        import subprocess
+        with open(os.path.join(КОРІНЬ, "app", "web", "планування-атлас.js"), encoding="utf-8") as ф:
+            рядки = ф.read().split("\n")
+        поч = next(і for і, р in enumerate(рядки) if р.startswith("const _БС="))
+        кін = next(і for і, р in enumerate(рядки) if р.startswith("function _бс_поле("))
+        код = "\n".join(рядки[поч:кін + 1])
+        тест = r"""
+const F=[{ключ:'п1'}],ОПЦ={господарство:'Г'},РІК=2027;const S={комплект:[],crop:['Горох'],scenarioBlocks:[]};
+let рендерів=0;function render(){рендерів++;_бс_комплект(0)}      // перемальовування знову читає суми
+const таймери=[];const setTimeout=(ф,мс)=>{таймери.push([ф,мс]);return таймери.length};
+let відповіді=[],запитів=0;const fetch=()=>{запитів++;const в=відповіді.shift();return в instanceof Error?Promise.reject(в):Promise.resolve({json:()=>Promise.resolve(в)})};
+const бюджет=(х)=>({гаразд:true,готово:true,комплекти:[{поля:{п1:{статті:[{стаття:'Насіння',грн:х}]}},ревізія:'р'+х}]});
+""" + код + r"""
+const тік=()=>new Promise(р=>setImmediate(р));
+(async()=>{const вих={};
+  відповіді=[{гаразд:true,готово:false},бюджет(5)];
+  вих.перший=_бс_комплект(0);await тік();await тік();
+  вих.пауза=таймери.length&&таймери[0][1];вих.запитів_до=запитів;
+  таймери.shift()[0]();await тік();await тік();вих.запитів_після=запитів;вих.свіжий=_бс_комплект(0);
+  S.crop=['Соя'];відповіді=[new Error('мережа')];await тік();вих.нові_рішення=_бс_комплект(0);
+  await тік();await тік();вих.повтор_після_збою=таймери.length;
+  console.log(JSON.stringify(вих))})();"""
+        try:
+            в = subprocess.run(["node", "-e", тест], capture_output=True, text=True, encoding="utf-8", timeout=60)
+        except FileNotFoundError:
+            self.skipTest("node не знайдено")
+        self.assertEqual(в.returncode, 0, в.stderr)
+        р = json.loads(в.stdout)
+        self.assertIsNone(р["перший"], "першої відповіді ще немає — «не розраховано»")
+        self.assertTrue(р["пауза"] and р["пауза"] >= 1000, "«ще не готово» — повтор із паузою")
+        self.assertEqual((р["запитів_до"], р["запитів_після"]), (1, 2))
+        self.assertEqual(р["свіжий"]["ревізія"], "р5")
+        self.assertIsNone(р["нові_рішення"], "старі суми для нових рішень не показуються")
+        self.assertGreaterEqual(р["повтор_після_збою"], 1, "збій мережі — теж повтор із паузою")
+
+
 class Формат(unittest.TestCase):
     def test_як_intl_uk_ua(self):
         # Значення — з `new Intl.NumberFormat('uk-UA', {maximumFractionDigits: n}).format(x)` (Node 24).
