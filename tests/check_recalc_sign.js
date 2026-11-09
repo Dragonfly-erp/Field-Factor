@@ -36,6 +36,35 @@ assert.ok(!/id="перерахувати-фп-04" \$\{пер\.running \? 'disabl
 assert.ok(!/кн_фп\.disabled = true/.test(кабінет));
 assert.match(кабінет, /стежити_перерахунок_04\(г, Object\.assign/);
 
+// Стеження за перерахунком: одна невдала відповідь не зупиняє опитування (повтор із паузою); закінчився перерахунок або
+// людина пішла з огляду — стеження спиняється.
+(async () => {
+  const таймери = [], відповіді = [null, {running: true, хід: {готово: 3, усього: 9}}, {state: 'FRESH', running: false}];
+  const рядок = {innerHTML: ''}, смуга = {hidden: true, innerHTML: ''};
+  const г = {ключ: 'Г'};
+  const к3 = {console, Е: {обране: г, екран: 'огляд'}, clearTimeout: () => 0, setTimeout: (ф, мс) => { таймери.push([ф, мс]); return таймери.length; },
+    document: {getElementById: ід => (ід === 'розрахунок-04' ? {} : ід === 'хід-04' ? смуга : null), querySelector: с => (с === '#розрахунок-04 b' ? рядок : null), querySelectorAll: () => []},
+    fetch: () => { const в = відповіді.shift(); return в === null ? Promise.reject(new Error('обрив')) : Promise.resolve({json: () => Promise.resolve(в)}); }};
+  к3.window = к3;
+  vm.createContext(к3);
+  vm.runInContext(веб('господарства.js') + '\nthis.с = стежити_перерахунок_04;', к3);
+  к3.с(г, {running: true});
+  const крок = async () => { const [ф] = таймери.shift(); await ф(); };
+  await крок();                       // обрив
+  assert.equal(таймери.length, 1, 'після невдалої відповіді — повтор');
+  assert.ok(таймери[0][1] > 3000, 'повтор із паузою');
+  await крок();                       // ще рахується
+  assert.match(рядок.innerHTML, /оновлюється · 3 з 9/);
+  assert.equal(таймери.length, 1);
+  await крок();                       // закінчилось
+  assert.equal(таймери.length, 0, 'перерахунок закінчився — стеження спинено');
+  assert.ok(смуга.hidden);
+  к3.с(г, {running: true});
+  к3.Е.екран = 'поля';
+  await крок();
+  assert.equal(таймери.length, 0, 'людина пішла з огляду — стеження спинено');
+})().catch(п => { console.error(п); process.exit(1); });
+
 // Картка поля: знак поруч із назвою з'являється й зникає; кнопка не вимикається.
 const заголовок = {вміст: 'Поле 1', дитина: null,
   querySelector: () => заголовок.дитина, insertAdjacentHTML: (_, h) => { заголовок.вміст += h; заголовок.дитина = {remove: () => { заголовок.дитина = null; заголовок.вміст = 'Поле 1'; }}; }};
