@@ -65,6 +65,7 @@ import sys
 ТЕХНІЧНІ_ВИКЛИКИ = {"round", "range", "enumerate", "sleep", "exit", "zfill", "rjust", "ljust", "center", "split",
                     "rsplit", "splitlines", "int", "islice", "head", "tail", "nlargest", "nsmallest", "most_common",
                     "pop", "insert", "seek", "read", "readline", "repeat", "format", "isclose", "hexdigest",
+                    "quantize",
                     # вигляд: PDF, PNG, графіки — координати, шрифти, кольори
                     "cell", "multi_cell", "set_font", "set_xy", "set_x", "set_y", "rect", "line", "text", "image",
                     "ln", "set_fill_color", "set_draw_color", "set_text_color", "set_line_width", "set_margins",
@@ -75,7 +76,12 @@ import sys
 ТЕХНІЧНІ_КЛЮЧІ = {"ndigits", "indent", "maxsplit", "limit", "ліміт", "зсув", "offset", "start", "timeout", "protocol",
                   "max_workers", "retries", "spaces", "знаків", "rel_tol", "abs_tol", "level", "depth", "width",
                   "height", "dpi", "fontsize", "linewidth", "zorder", "alpha", "decimals", "точність", "округлення",
-                  "figsize", "size", "lw", "pad", "quality", "markersize", "s", "x", "y", "w", "h", "fill", "outline"}
+                  "figsize", "size", "lw", "pad", "quality", "markersize", "s", "x", "y", "w", "h", "fill", "outline",
+                  "prec"}
+# Технічні сталі за іменем (рецензія К.1, п. 7): межа перебору валідатора тощо — не агрономія.
+ТЕХНІЧНІ_ІМЕНА = {"МАКС_АТОМІВ_ПЕРЕБОРУ", "ПІВ"}
+# Число рядком у десятковому конструкторі — теж літерал: `Decimal("0.35")`, `D("0.35")`.
+ДЕСЯТКОВІ = {"Decimal", "D", "десяткове"}
 ВЕРСІЯ_ІМ = re.compile(r"(?i)(верс|version|schema|схема|_v\d|ревізі|revision)")
 АГРО_СЛОВА = re.compile(
     r"(?i)(норм|поріг|порог|меж|стел|урожа|азот|фосфор|калі|сірк|магн|кальц|\bph\b|_ph|кислот|доз|ціна|цін|грн|"
@@ -211,6 +217,12 @@ def класифікувати(вузол, батьки):
     цілі = _цілі(інструкція)
     if any(ВЕРСІЯ_ІМ.search(ц) for ц in цілі):
         return "версія", []
+    if any(ц in ТЕХНІЧНІ_ІМЕНА for ц in цілі):
+        return "технічне", []
+    # середина проміжку (а + б) / 2 — технічне
+    if isinstance(б, ast.BinOp) and isinstance(б.op, ast.Div) and в is б.right and значення == 2 \
+            and isinstance(б.left, ast.BinOp) and isinstance(б.left.op, ast.Add):
+        return "технічне", []
     if isinstance(б, ast.keyword) and б.arg and ВЕРСІЯ_ІМ.search(б.arg):
         return "версія", []
     if isinstance(б, ast.Dict) and в in б.values:
@@ -280,11 +292,31 @@ def _неокругле(з):
 ВАГИ = {"стала_модуля": 3, "типове_аргументу": 2, "поріг": 2, "коефіцієнт": 1, "таблиця": 2}
 
 
+class _Десяткові(ast.NodeTransformer):
+    """`Decimal("0.35")`, `D("0.35")` → літерал 0,35 на місці виклику: класифікується як число в тому самому
+    місці коду (рецензія К.1, п. 7)."""
+
+    def visit_Call(self, вузол):
+        self.generic_visit(вузол)
+        if _імя_виклику(вузол) in ДЕСЯТКОВІ and len(вузол.args) == 1 and isinstance(вузол.args[0], ast.Constant) \
+                and isinstance(вузол.args[0].value, str):
+            т = вузол.args[0].value.strip()
+            try:
+                число = int(т) if re.fullmatch(r"[+-]?\d+", т) else float(т)
+            except ValueError:
+                return вузол
+            if число < 0:
+                return ast.copy_location(ast.UnaryOp(op=ast.USub(), operand=ast.copy_location(
+                    ast.Constant(value=-число), вузол)), вузол)
+            return ast.copy_location(ast.Constant(value=число), вузол)
+        return вузол
+
+
 def сканувати(шлях):
     """Літерали одного модуля: dict(літерали=[…], кошики={…}, параметри=[…], база=bool)."""
     with open(шлях, encoding="utf-8-sig") as ф:
         текст = ф.read()
-    дерево = ast.parse(текст)
+    дерево = _Десяткові().visit(ast.parse(текст))
     рядки = текст.splitlines()
     батьки = _батьки(дерево)
     кошики = dict(агро=0, запасне=0, нуль_один=0, індекс=0, технічне=0, одиниці=0, версія=0)
@@ -396,8 +428,25 @@ def друк(рядки, докладно=False, топ=15):
 
 
 def лічби(рядки):
-    """{модуль: агрономічних літералів} — величина храповика."""
-    return {р["модуль"]: р["кошики"]["агро"] for р in рядки}
+    """{модуль: агрономічних літералів + запасних `.get(ключ, N)`} — величина храповика (рецензія К.1, п. 7)."""
+    return {р["модуль"]: р["кошики"]["агро"] + р["кошики"].get("запасне", 0) for р in рядки}
+
+
+def оновити_вниз(рядки, шлях=ХРАПОВИК):
+    """Підтягнути базову лінію лише вниз: модуль, де літералів поменшало, отримує нову межу; зростання не
+    записується ніколи. → [(модуль, було, стало)]."""
+    with open(шлях, encoding="utf-8") as ф:
+        дані = json.load(ф)
+    база = дані["модулі"]
+    зараз = лічби(рядки)
+    змінено = [(м, б, зараз[м]) for м, б in sorted(база.items()) if м in зараз and зараз[м] < б]
+    if змінено:
+        for м, _, н in змінено:
+            база[м] = н
+        with open(шлях, "w", encoding="utf-8", newline="\n") as ф:
+            json.dump(dict(дані, модулі=dict(sorted(база.items()))), ф, ensure_ascii=False, indent=1)
+            ф.write("\n")
+    return змінено
 
 
 def храповик(рядки, шлях=ХРАПОВИК):
@@ -426,19 +475,26 @@ def головне(argv=None):
     п.add_argument("--топ", type=int, default=15)
     п.add_argument("--json", help="записати машинний звіт у файл")
     п.add_argument("--храповик", action="store_true", help="червоне, якщо в модулі агрономічних літералів побільшало")
-    п.add_argument("--записати-храповик", action="store_true", help="записати базову лінію храповика")
+    п.add_argument("--записати-храповик", action="store_true", help="записати базову лінію храповика (уся заново)")
+    п.add_argument("--оновити", action="store_true", help="підтягнути базову лінію лише вниз")
     а = п.parse_args(argv)
     рядки = звіт(а.модуль)
     if а.записати_храповик:
         записати_храповик(рядки)
         print("храповик записано: %d модулів, %d літералів" % (len(рядки), sum(лічби(рядки).values())))
         return 0
+    if а.оновити and not а.храповик:
+        for м, б, н in оновити_вниз(рядки):
+            print("менше   %s: %d → %d — базову лінію підтягнуто" % (м, б, н))
+        return 0
     if а.храповик:
-        зросли, зменшились = храповик(рядки)
+        зросли, _ = храповик(рядки)
         for м, б, н in зросли:
             print("ЗРОСЛО  %s: %d → %d — число в базу знань, не в код" % (м, б, н))
-        for м, б, н in зменшились:
-            print("менше   %s: %d → %d — оновіть храповик (--записати-храповик)" % (м, б, н))
+        if not зросли and not а.модуль:
+            # Зелено — зменшення підтягується автоматично (лише вниз).
+            for м, б, н in оновити_вниз(рядки):
+                print("менше   %s: %d → %d — базову лінію підтягнуто" % (м, б, н))
         print("храповик: %s" % ("ЧЕРВОНО" if зросли else "зелено"))
         return 1 if зросли else 0
     друк(рядки, а.докладно, а.топ)
