@@ -238,6 +238,31 @@ class КухняЯкЄ(unittest.TestCase):
         self.assertIn("ЯЄ-БЮД-006", БС.версії_кухні())
 
 
+class ХраповикЧисел(unittest.TestCase):
+    """Рецензія п. 4: модуль бюджету — під храповиком чисел області «Бюджет»; групи HRAC — з кухні захисту, не копією."""
+
+    def test_модуль_під_храповиком(self):
+        import importlib.util
+        шлях = os.path.join(КОРІНЬ, "перевірки", "база_числа.py")
+        сп = importlib.util.spec_from_file_location("_база_числа", шлях)
+        м = importlib.util.module_from_spec(сп)
+        сп.loader.exec_module(м)
+        self.assertIn("бюджет_сервер.py", м.ОБЛАСТІ["Бюджет"])
+        with open(м.ХРАПОВИК, encoding="utf-8") as ф:
+            храповик = json.load(ф)
+        self.assertIn("app/core/бюджет_сервер.py", храповик["модулі"])
+
+    def test_закупівля_практики_з_кухні_захисту(self):
+        from app.core import системи_захисту as СЗ
+        with open(os.path.join(КОРІНЬ, "app", "core", "бюджет_сервер.py"), encoding="utf-8") as ф:
+            текст = ф.read()
+        self.assertNotIn('"HRAC 3", "HRAC 5"', текст, "групи до сівби — з кухні (ЯЄ-ЗАХ-012), не копія")
+        self.assertNotIn("1e9", текст)
+        for в in (("Соняшник", "гербіцид", ["HRAC 2"], False), ("Кукурудза на зерно", "гербіцид", ["HRAC 27"], True),
+                  ("Пшениця озима", "фунгіцид", ["FRAC 3"], False), ("Ріпак озимий", "протруйник", [], False)):
+            self.assertEqual(БС.Розрахунок._закупівля_практики(*в), СЗ.закупівля_практики(*в), в)
+
+
 class Формат(unittest.TestCase):
     def test_як_intl_uk_ua(self):
         # Значення — з `new Intl.NumberFormat('uk-UA', {maximumFractionDigits: n}).format(x)` (Node 24).
