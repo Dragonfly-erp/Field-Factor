@@ -1,0 +1,1420 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fieldfactor.invalid/schema/матриця/1.0",
+  "title": "Матриці рішень · поле «фактори» · fieldfactor.матриця/1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "схема",
+    "ядро",
+    "ланка",
+    "культури",
+    "тригер",
+    "вихід",
+    "рамка_політики",
+    "ситуації",
+    "крос_звязки"
+  ],
+  "properties": {
+    "схема": {
+      "const": "fieldfactor.матриця/1.0"
+    },
+    "ядро": {
+      "enum": [
+        "полегшене",
+        "повне"
+      ]
+    },
+    "ланка": {
+      "enum": [
+        "ДАН",
+        "РОТ",
+        "СІВ",
+        "ЖИВ",
+        "ЗАХ",
+        "ОБР",
+        "БЮД"
+      ]
+    },
+    "культури": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "тригер": {
+      "$ref": "#/$defs/предикат"
+    },
+    "вихід": {
+      "$ref": "#/$defs/вихід"
+    },
+    "рамка_політики": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/межа"
+      }
+    },
+    "ситуації": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/ситуація"
+      }
+    },
+    "крос_звязки": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/звязок"
+      }
+    },
+    "взаємодії": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/взаємодія"
+      }
+    },
+    "перевірки": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^Е-[А-ЯҐЄІЇA-Z]+-[0-9]{2,}$"
+      }
+    },
+    "примітка": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "код_параметра": {
+      "type": "string",
+      "pattern": "^ПМ-[А-ЯҐЄІЇA-Z0-9.-]+$"
+    },
+    "код_матриці": {
+      "type": "string",
+      "pattern": "^МР-(ДАН|РОТ|СІВ|ЖИВ|ЗАХ|ОБР|БЮД)-[А-ЯҐЄІЇA-Z0-9-]+$"
+    },
+    "код_фактора": {
+      "type": "string",
+      "pattern": "^Ф-[А-ЯҐЄІЇA-Z0-9-]+$"
+    },
+    "частка": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "стан": {
+      "enum": [
+        "чернетка",
+        "на перевірці",
+        "спірне",
+        "чинне",
+        "замінено"
+      ]
+    },
+    "тип_походження": {
+      "enum": [
+        "вимір поля чи партії",
+        "дані господарства",
+        "пряме правило Власника",
+        "число першоджерела",
+        "перенесене число з методом",
+        "експертний параметр з діапазоном",
+        "фізичне чи облікове перетворення",
+        "технічний крок чи округлення"
+      ]
+    },
+    "число_з_бази": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "параметр",
+        "поле"
+      ],
+      "properties": {
+        "параметр": {
+          "$ref": "#/$defs/код_параметра"
+        },
+        "поле": {
+          "enum": [
+            "значення",
+            "мінімум",
+            "максимум"
+          ]
+        },
+        "знімок": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "вхід": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "атом"
+          ],
+          "properties": {
+            "атом": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "контекст"
+          ],
+          "properties": {
+            "контекст": {
+              "enum": [
+                "культура",
+                "сезон",
+                "гілка",
+                "тип_року",
+                "попередник",
+                "кандидат"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "матриця",
+            "поле"
+          ],
+          "properties": {
+            "матриця": {
+              "$ref": "#/$defs/код_матриці"
+            },
+            "поле": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      ]
+    },
+    "предикат": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "оп",
+            "значення"
+          ],
+          "properties": {
+            "оп": {
+              "const": "const"
+            },
+            "значення": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "оп",
+            "вхід"
+          ],
+          "properties": {
+            "оп": {
+              "const": "known"
+            },
+            "вхід": {
+              "$ref": "#/$defs/вхід"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "оп",
+            "вхід",
+            "значення"
+          ],
+          "properties": {
+            "оп": {
+              "enum": [
+                "eq",
+                "ne"
+              ]
+            },
+            "вхід": {
+              "$ref": "#/$defs/вхід"
+            },
+            "значення": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            },
+            "одиниця": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "оп",
+            "вхід",
+            "значення",
+            "одиниця"
+          ],
+          "properties": {
+            "оп": {
+              "enum": [
+                "lt",
+                "le",
+                "gt",
+                "ge"
+              ]
+            },
+            "вхід": {
+              "$ref": "#/$defs/вхід"
+            },
+            "значення": {
+              "oneOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "$ref": "#/$defs/число_з_бази"
+                }
+              ]
+            },
+            "одиниця": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "оп",
+            "вхід",
+            "значення"
+          ],
+          "properties": {
+            "оп": {
+              "const": "in"
+            },
+            "вхід": {
+              "$ref": "#/$defs/вхід"
+            },
+            "значення": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "оп",
+            "аргументи"
+          ],
+          "properties": {
+            "оп": {
+              "enum": [
+                "and",
+                "or"
+              ]
+            },
+            "аргументи": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "$ref": "#/$defs/предикат"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "оп",
+            "аргумент"
+          ],
+          "properties": {
+            "оп": {
+              "const": "not"
+            },
+            "аргумент": {
+              "$ref": "#/$defs/предикат"
+            }
+          }
+        }
+      ]
+    },
+    "вихід": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "вид",
+        "величина",
+        "одиниця",
+        "округлення",
+        "куди_в_15"
+      ],
+      "properties": {
+        "вид": {
+          "enum": [
+            "число",
+            "категорія"
+          ]
+        },
+        "величина": {
+          "type": "string",
+          "minLength": 1
+        },
+        "одиниця": {
+          "type": "string",
+          "minLength": 1
+        },
+        "крок": {
+          "$ref": "#/$defs/число_з_бази"
+        },
+        "округлення": {
+          "enum": [
+            "найближче_половина_вгору",
+            "немає"
+          ]
+        },
+        "куди_в_15": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "округлення": {
+                "const": "найближче_половина_вгору"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "крок"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "вид": {
+                "const": "категорія"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "округлення": {
+                "const": "немає"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "межа": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "бік",
+        "число",
+        "область"
+      ],
+      "properties": {
+        "бік": {
+          "enum": [
+            "нижня",
+            "верхня"
+          ]
+        },
+        "число": {
+          "$ref": "#/$defs/число_з_бази"
+        },
+        "область": {
+          "enum": [
+            "рішення",
+            "кошик_поля_сезон"
+          ]
+        },
+        "умова": {
+          "$ref": "#/$defs/предикат"
+        },
+        "примітка": {
+          "type": "string"
+        }
+      }
+    },
+    "рамка_ситуації": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "вид",
+            "нижня",
+            "верхня"
+          ],
+          "properties": {
+            "вид": {
+              "const": "фіксована"
+            },
+            "нижня": {
+              "$ref": "#/$defs/число_з_бази"
+            },
+            "верхня": {
+              "$ref": "#/$defs/число_з_бази"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "вид",
+            "фактор"
+          ],
+          "properties": {
+            "вид": {
+              "const": "опора"
+            },
+            "фактор": {
+              "$ref": "#/$defs/код_фактора"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "вид",
+            "кандидати"
+          ],
+          "properties": {
+            "вид": {
+              "const": "кандидати"
+            },
+            "кандидати": {
+              "$ref": "#/$defs/джерело"
+            },
+            "ворота": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/предикат"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ситуація": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "код",
+        "назва",
+        "рівень_даних",
+        "умова",
+        "рамка",
+        "оператор",
+        "фактори"
+      ],
+      "properties": {
+        "код": {
+          "type": "string",
+          "pattern": "^С[0-9]+[а-я]?$"
+        },
+        "назва": {
+          "type": "string",
+          "minLength": 1
+        },
+        "рівень_даних": {
+          "enum": [
+            "повні",
+            "часткові",
+            "відсутні"
+          ]
+        },
+        "умова": {
+          "$ref": "#/$defs/предикат"
+        },
+        "рамка": {
+          "$ref": "#/$defs/рамка_ситуації"
+        },
+        "оператор": {
+          "enum": [
+            "позиція_в_рамці/1",
+            "зважений_вибір/1"
+          ]
+        },
+        "ваги_пресетів": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "propertyNames": {
+              "pattern": "^Ф-[А-ЯҐЄІЇA-Z0-9-]+$"
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/вага_відсоток"
+            }
+          }
+        },
+        "фактори": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/фактор"
+          }
+        },
+        "примітка": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "ваги_пресетів"
+            ]
+          },
+          "then": {
+            "properties": {
+              "оператор": {
+                "const": "зважений_вибір/1"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "джерело": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "вид",
+            "код"
+          ],
+          "properties": {
+            "вид": {
+              "const": "атом"
+            },
+            "код": {
+              "type": "string",
+              "minLength": 1
+            },
+            "зведення": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "вид",
+            "код",
+            "поле"
+          ],
+          "properties": {
+            "вид": {
+              "const": "параметр"
+            },
+            "код": {
+              "$ref": "#/$defs/код_параметра"
+            },
+            "поле": {
+              "enum": [
+                "значення",
+                "мінімум",
+                "максимум"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "вид",
+            "код",
+            "поле"
+          ],
+          "properties": {
+            "вид": {
+              "const": "вихід_матриці"
+            },
+            "код": {
+              "$ref": "#/$defs/код_матриці"
+            },
+            "поле": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "вид",
+            "метод",
+            "атоми"
+          ],
+          "properties": {
+            "вид": {
+              "const": "похідне"
+            },
+            "метод": {
+              "type": "string",
+              "pattern": "^[A-ZА-ЯҐЄІЇ]+\\.[^/\\s]+/[0-9]+(\\.[0-9]+)*$"
+            },
+            "атоми": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "матриці": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/код_матриці"
+              }
+            },
+            "параметри": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/код_параметра"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "вид",
+            "атом",
+            "метод"
+          ],
+          "properties": {
+            "вид": {
+              "const": "аналоги"
+            },
+            "атом": {
+              "type": "string",
+              "minLength": 1
+            },
+            "метод": {
+              "type": "string",
+              "pattern": "^[A-ZА-ЯҐЄІЇ]+\\.[^/\\s]+/[0-9]+(\\.[0-9]+)*$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "вид",
+            "атом",
+            "зведення"
+          ],
+          "properties": {
+            "вид": {
+              "const": "господарство"
+            },
+            "атом": {
+              "type": "string",
+              "minLength": 1
+            },
+            "зведення": {
+              "enum": [
+                "медіана",
+                "розподіл"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "вид",
+            "параметр"
+          ],
+          "properties": {
+            "вид": {
+              "const": "книга"
+            },
+            "параметр": {
+              "$ref": "#/$defs/код_параметра"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "вид",
+            "ключ"
+          ],
+          "properties": {
+            "вид": {
+              "const": "контекст"
+            },
+            "ключ": {
+              "enum": [
+                "культура",
+                "сезон",
+                "гілка",
+                "тип_року",
+                "попередник",
+                "кандидат"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "бал": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "вид",
+            "одиниця",
+            "точки"
+          ],
+          "properties": {
+            "вид": {
+              "const": "кусково_лінійний"
+            },
+            "одиниця": {
+              "type": "string",
+              "minLength": 1
+            },
+            "точки": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "$ref": "#/$defs/частка"
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "вид",
+            "таблиця"
+          ],
+          "properties": {
+            "вид": {
+              "const": "категорії"
+            },
+            "таблиця": {
+              "type": "object",
+              "minProperties": 2,
+              "additionalProperties": {
+                "$ref": "#/$defs/частка"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "вид",
+            "так",
+            "ні"
+          ],
+          "properties": {
+            "вид": {
+              "const": "булевий"
+            },
+            "так": {
+              "$ref": "#/$defs/частка"
+            },
+            "ні": {
+              "$ref": "#/$defs/частка"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "вид"
+          ],
+          "properties": {
+            "вид": {
+              "const": "частка"
+            }
+          }
+        }
+      ]
+    },
+    "походження": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "тип_походження",
+        "підстава",
+        "стан"
+      ],
+      "properties": {
+        "тип_походження": {
+          "$ref": "#/$defs/тип_походження"
+        },
+        "підстава": {
+          "type": "string",
+          "minLength": 1
+        },
+        "діапазон_ваги": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/частка"
+            },
+            {
+              "$ref": "#/$defs/частка"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "стан": {
+          "$ref": "#/$defs/стан"
+        }
+      }
+    },
+    "рядок_опори": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "від",
+        "до",
+        "нижня",
+        "верхня"
+      ],
+      "properties": {
+        "від": {
+          "type": "number"
+        },
+        "до": {
+          "type": "number"
+        },
+        "нижня": {
+          "$ref": "#/$defs/число_з_бази"
+        },
+        "верхня": {
+          "$ref": "#/$defs/число_з_бази"
+        },
+        "примітка": {
+          "type": "string"
+        }
+      }
+    },
+    "зсув": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "одиниця",
+        "знак",
+        "якщо_невідомо"
+      ],
+      "properties": {
+        "одиниця": {
+          "type": "string",
+          "minLength": 1
+        },
+        "знак": {
+          "enum": [
+            -1,
+            1
+          ]
+        },
+        "верхня_величина": {
+          "$ref": "#/$defs/число_з_бази"
+        },
+        "якщо_невідомо": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "проміжок_до"
+          ],
+          "properties": {
+            "проміжок_до": {
+              "$ref": "#/$defs/число_з_бази"
+            }
+          }
+        }
+      }
+    },
+    "фактор": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "код",
+        "назва",
+        "роль",
+        "значення",
+        "заміщення",
+        "причина",
+        "надійність",
+        "походження"
+      ],
+      "properties": {
+        "код": {
+          "$ref": "#/$defs/код_фактора"
+        },
+        "назва": {
+          "type": "string",
+          "minLength": 1
+        },
+        "роль": {
+          "enum": [
+            "позиція",
+            "зсув",
+            "опора"
+          ]
+        },
+        "ранг": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "вага": {
+          "$ref": "#/$defs/вага_відсоток"
+        },
+        "значення": {
+          "$ref": "#/$defs/джерело"
+        },
+        "заміщення": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/джерело"
+          }
+        },
+        "для_кандидата": {
+          "type": "boolean"
+        },
+        "бал": {
+          "$ref": "#/$defs/бал"
+        },
+        "опори": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/рядок_опори"
+          }
+        },
+        "між_опорами": {
+          "enum": [
+            "лінійна",
+            "немає"
+          ]
+        },
+        "містить": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "зсув": {
+          "$ref": "#/$defs/зсув"
+        },
+        "причина": {
+          "type": "string",
+          "pattern": "^[^\\s.]+(\\.[^\\s.]+)+$"
+        },
+        "механізм": {
+          "type": "string"
+        },
+        "твердження": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "параметри": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/код_параметра"
+          }
+        },
+        "надійність": {
+          "enum": [
+            "висока",
+            "середня",
+            "низька"
+          ]
+        },
+        "походження": {
+          "$ref": "#/$defs/походження"
+        },
+        "примітка": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "роль": {
+                "const": "позиція"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "ранг",
+              "вага",
+              "бал"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "опори"
+                  ]
+                },
+                {
+                  "required": [
+                    "зсув"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "роль": {
+                "const": "опора"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "опори",
+              "між_опорами"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "вага"
+                  ]
+                },
+                {
+                  "required": [
+                    "бал"
+                  ]
+                },
+                {
+                  "required": [
+                    "зсув"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "роль": {
+                "const": "зсув"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "зсув"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "вага"
+                  ]
+                },
+                {
+                  "required": [
+                    "бал"
+                  ]
+                },
+                {
+                  "required": [
+                    "опори"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "звязок": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "вид",
+        "з"
+      ],
+      "properties": {
+        "вид": {
+          "enum": [
+            "читає",
+            "видає",
+            "спільна_межа",
+            "сповіщає"
+          ]
+        },
+        "з": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^МР-(ДАН|РОТ|СІВ|ЖИВ|ЗАХ|ОБР|БЮД)-[А-ЯҐЄІЇA-Z0-9*-]+$"
+          }
+        },
+        "поле": {
+          "type": "string"
+        },
+        "межа": {
+          "$ref": "#/$defs/число_з_бази"
+        },
+        "правило": {
+          "enum": [
+            "поступається_найменша_віддача",
+            "повернути_власнику"
+          ]
+        },
+        "примітка": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "вид": {
+                "const": "спільна_межа"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "межа",
+              "правило"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "вид": {
+                "const": "читає"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "поле"
+            ]
+          }
+        }
+      ]
+    },
+    "взаємодія": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "вид",
+        "фактори",
+        "правило"
+      ],
+      "properties": {
+        "вид": {
+          "enum": [
+            "одна_причина"
+          ]
+        },
+        "фактори": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/код_фактора"
+          }
+        },
+        "правило": {
+          "enum": [
+            "лише_вищий_за_рангом"
+          ]
+        },
+        "примітка": {
+          "type": "string"
+        }
+      }
+    },
+    "вага_відсоток": {
+      "$comment": "Вага — цілий відсоток 0,01…1,00. Переліком, а не multipleOf 0.01: двійкова похибка float відкидає 0,07 · 0,14 · 0,28 · 0,29 · 0,47 · 0,56–0,59 · 0,94 (зауваження пакета погоди й сівби 09.11). Обчислену вагу округлити до 0,01 перед записом.",
+      "type": "number",
+      "enum": [
+        0.01,
+        0.02,
+        0.03,
+        0.04,
+        0.05,
+        0.06,
+        0.07,
+        0.08,
+        0.09,
+        0.1,
+        0.11,
+        0.12,
+        0.13,
+        0.14,
+        0.15,
+        0.16,
+        0.17,
+        0.18,
+        0.19,
+        0.2,
+        0.21,
+        0.22,
+        0.23,
+        0.24,
+        0.25,
+        0.26,
+        0.27,
+        0.28,
+        0.29,
+        0.3,
+        0.31,
+        0.32,
+        0.33,
+        0.34,
+        0.35,
+        0.36,
+        0.37,
+        0.38,
+        0.39,
+        0.4,
+        0.41,
+        0.42,
+        0.43,
+        0.44,
+        0.45,
+        0.46,
+        0.47,
+        0.48,
+        0.49,
+        0.5,
+        0.51,
+        0.52,
+        0.53,
+        0.54,
+        0.55,
+        0.56,
+        0.57,
+        0.58,
+        0.59,
+        0.6,
+        0.61,
+        0.62,
+        0.63,
+        0.64,
+        0.65,
+        0.66,
+        0.67,
+        0.68,
+        0.69,
+        0.7,
+        0.71,
+        0.72,
+        0.73,
+        0.74,
+        0.75,
+        0.76,
+        0.77,
+        0.78,
+        0.79,
+        0.8,
+        0.81,
+        0.82,
+        0.83,
+        0.84,
+        0.85,
+        0.86,
+        0.87,
+        0.88,
+        0.89,
+        0.9,
+        0.91,
+        0.92,
+        0.93,
+        0.94,
+        0.95,
+        0.96,
+        0.97,
+        0.98,
+        0.99,
+        1.0
+      ]
+    }
+  }
+}
