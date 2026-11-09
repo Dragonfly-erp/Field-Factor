@@ -8,6 +8,15 @@ from functools import lru_cache
 import math
 from app.core import водний_баланс as V
 from app.core.напрями import погода_фази as P
+from app.core import кухня_сівби as КС
+
+# Numbers of this module come from the kitchen «як є в коді» (Р5-3, commit (а) of К.5): `кухня_сівби`,
+# ЯЄ-СІВ-032…036.
+TERCILES = КС.значення('ЯЄ-СІВ-032')            # phase rainfall terciles 1/3, 2/3 → weather class
+DRY_START_DAYS = КС.значення('ЯЄ-СІВ-033')      # dry start: 14 rainless days after sowing
+DRY_START_SHARE = КС.значення('ЯЄ-СІВ-034')     # typical dry start: more than half of the years
+SOIL_T_LIMITS = КС.значення('ЯЄ-СІВ-035')       # soil temperature for the local window (sensitivity)
+STABLE_DAYS, WINDOW_DAYS = КС.значення('ЯЄ-СІВ-036')  # 5 warm days in a row → 10-day window
 
 
 def number(x):
@@ -89,7 +98,7 @@ def rainfall(row, window, target_year, future=False):
         if len(years) < P.МІНІМУМ_РОКІВ:
             continue
         values = sorted(r['precipitation_mm'] for r in years)
-        p33, p67 = P._квантиль(values, 1/3), P._квантиль(values, 2/3)
+        p33, p67 = P._квантиль(values, TERCILES[0]), P._квантиль(values, TERCILES[1])
         median = P._квантиль(values, .5)
         value = median if future else actual['precipitation_mm']
         label = 'Сухий' if value < p33 else 'Вологий' if value > p67 else 'Типовий'
@@ -143,14 +152,14 @@ def dry_start_year(row, sowing_date):
     index, _, _ = P._індекс_для_ряду(row)
     lookup = {d: values[i] if i < len(values) else None
               for y in (sow.year, sow.year+1) for i,d in index.get(y, ())}
-    days = [lookup.get(sow+timedelta(days=i)) for i in range(1,15)]
+    days = [lookup.get(sow+timedelta(days=i)) for i in range(1,DRY_START_DAYS+1)]
     valid = [v for v in days if number(v) and v >= 0]
     rained = any(v > 0 for v in valid)
-    dry = False if rained else True if len(valid) == 14 else None
-    return {'dry': dry, 'days_required': 14, 'days_available': len(valid),
+    dry = False if rained else True if len(valid) == DRY_START_DAYS else None
+    return {'dry': dry, 'days_required': DRY_START_DAYS, 'days_available': len(valid),
             'from': (sow+timedelta(days=1)).isoformat(),
-            'to': (sow+timedelta(days=14)).isoformat(),
-            'rain_mm': sum(valid) if len(valid) == 14 else None,
+            'to': (sow+timedelta(days=DRY_START_DAYS)).isoformat(),
+            'rain_mm': sum(valid) if len(valid) == DRY_START_DAYS else None,
             'rain_column': column, 'uses_after_sowing_observations': True,
             'seedbed_moisture_was_not_measured': True,
             'why': None if dry is not None else 'Не можна підтвердити 14 сухих днів: у ряді є пропуски'}
@@ -173,7 +182,7 @@ def emergence(row, sowing_date, target_year, future=False):
         except ValueError:
             continue
         result = dry_start_year(row, d)
-        if result.get('days_available') == 14:
+        if result.get('days_available') == DRY_START_DAYS:
             history.append((year, result['dry']))
     periods = []
     for name,n in P.ПЕРІОДИ:
@@ -183,7 +192,8 @@ def emergence(row, sowing_date, target_year, future=False):
         dry_count = sum(r[1] for r in years)
         # A half/half split has no unique typical class; never break ties
         # by choosing the interval with the bigger/smaller penalty.
-        typical_dry = True if dry_count*2 > len(years) else False if dry_count*2 < len(years) else None
+        typical_dry = (True if dry_count > len(years)*DRY_START_SHARE else
+                       False if dry_count < len(years)*DRY_START_SHARE else None)
         periods.append({'period_id':name, 'n':len(years), 'dry_years':dry_count,
                         'first_year':years[0][0], 'last_year':years[-1][0], 'dry':typical_dry})
     classes = {r['dry'] for r in periods}
@@ -200,11 +210,11 @@ def thermal_sowing_window(row, crop, target_year, sowing_date):
     No period is silently selected; stage must agree across them. The upper
     threshold is sensitivity of the dates, not an additional rate multiplier.
     """
-    limits = {'Соя': (10,12), 'Горох': (4,5)}.get(crop)
+    limits = SOIL_T_LIMITS.get(crop)
     base = {'window': None, 'stage': None, 'candidate_periods': [],
             'source': 'OWNER_APPROVED_LOCAL_MEDIAN_SOIL_TEMPERATURE',
             'confidence': 'LOW', 'soil_layer_cm': [0,7],
-            'proxy_for_layer_cm': [0,10], 'stable_days': 5, 'window_days': 10}
+            'proxy_for_layer_cm': [0,10], 'stable_days': STABLE_DAYS, 'window_days': WINDOW_DAYS}
     if limits is None:
         return dict(base, state='NOT_APPLICABLE_TO_CROP',
                     why='Температурне правило вікна сівби застосовується лише до сої та гороху')
@@ -232,8 +242,8 @@ def thermal_sowing_window(row, crop, target_year, sowing_date):
             while d <= date(2001,6,30):
                 value = profile.get((d.month,d.day))
                 run = run+1 if value is not None and value >= threshold else 0
-                if run == 5:
-                    start, end = d+timedelta(days=1), d+timedelta(days=10)
+                if run == STABLE_DAYS:
+                    start, end = d+timedelta(days=1), d+timedelta(days=WINDOW_DAYS)
                     return [[start.month,start.day],[end.month,end.day]]
                 d += timedelta(days=1)
             return None

@@ -27,6 +27,11 @@ on:
       - "перевірки/test_довідники_сховище.py"
       - "перевірки/test_довідники_засів.py"
       - "перевірки/test_випуск_кухні.py"
+      - "app/core/кухня_сівби.py"
+      - "перевірки/test_кухня_сівби.py"
+      - "app/core/сівба_плану.py"
+      - "app/core/модель_строку.py"
+      - "app/core/посушливість.py"
       - "перевірки/test_тексти_пояснень.py"
       - "перевірки/test_атоми_бібліотека.py"
       - "перевірки/test_картки_поля.py"
@@ -380,6 +385,8 @@ jobs:
         run: python -X utf8 "перевірки/test_канонічна_матриця.py"
       - name: Pre-sowing phase climate · W09 scope, missing days, across-year quantiles
         run: python -X utf8 "перевірки/test_фазова_погода.py"
+      - name: Sowing link kitchen as is · numbers read from the base equal the code, fallback without a base (Р5-3)
+        run: python -X utf8 -B setup/run_tests.py перевірки/test_кухня_сівби.py
       - name: Workbook is the single rate authority · no second rate truth
         run: python -X utf8 "перевірки/test_норма_книга.py"
       - name: Owner acceptance controls B and C · conditions differentiate, two time bases
