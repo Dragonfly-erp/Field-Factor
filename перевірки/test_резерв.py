@@ -37,7 +37,7 @@ def _база(шлях, записів, архівних=0):
     return з  # лишається відкритим: жива база з WAL, як у програмі
 
 
-class Резерв(unittest.TestCase):
+class _Теки:
     def setUp(self):
         self.тимч = tempfile.mkdtemp(prefix="тест_резерву_")  # не FF_*: ті теки — ізольовані копії інших агентів
         self.корінь = os.path.join(self.тимч, "робота")
@@ -57,6 +57,7 @@ class Резерв(unittest.TestCase):
             з.close()
         shutil.rmtree(self.тимч, ignore_errors=True)
 
+class Резерв(_Теки, unittest.TestCase):
     def _копія(self, **к):
         return Р.копія(self.корінь, "Т", друк=self.друк.append, **к)
 
@@ -143,6 +144,152 @@ class Резерв(unittest.TestCase):
         self.assertTrue(ok)
         self.assertEqual(м["бази"][0]["спроб"], 2)
         self.assertEqual(м["бази"][0]["лічби"]["історія_max"], 44)
+
+
+def _дзеркало_python(корінь, ціль):
+    """Заміна robocopy там, де його немає (CI на Linux): ті самі виключення, /MIR."""
+    xf, xd = Р.виключення_дзеркала(корінь)
+    живі = [os.path.relpath(ш, корінь) for ш in xf if os.path.isabs(ш)]
+    xd_повні = {os.path.normcase(ш) for ш in xd if os.path.isabs(ш)}
+    мають_бути = set()
+    for тека, підтеки, файли in os.walk(корінь):
+        підтеки[:] = [п for п in підтеки if п not in xd and
+                      os.path.normcase(os.path.join(тека, п)) not in xd_повні]
+        for ф in файли:
+            відн = os.path.relpath(os.path.join(тека, ф), корінь)
+            if Р.поза_дзеркалом(відн, живі):
+                continue
+            мають_бути.add(відн)
+            os.makedirs(os.path.dirname(os.path.join(ціль, відн)), exist_ok=True)
+            shutil.copy2(os.path.join(тека, ф), os.path.join(ціль, відн))
+    for тека, _, файли in os.walk(ціль):
+        for ф in файли:
+            відн = os.path.relpath(os.path.join(тека, ф), ціль)
+            if відн not in мають_бути and not Р.поза_дзеркалом(відн, живі):
+                os.remove(os.path.join(тека, ф))
+    for тека, _, _ in sorted(os.walk(ціль), key=lambda р: -len(р[0])):  # /MIR прибирає й зайві теки
+        if тека != ціль and not os.listdir(тека) and not os.path.isdir(os.path.join(корінь, os.path.relpath(тека, ціль))):
+            os.rmdir(тека)
+    return 1
+
+
+class НаДиск(_Теки, unittest.TestCase):
+    """Щоденна копія на Google Диск (DEC-209 п. 4): на Диск — лише перевірені копії, живих баз і `-wal` там немає."""
+
+    def setUp(self):
+        super().setUp()
+        with open(os.path.join(self.корінь, "Пілот", "поля.json"), "w", encoding="utf-8") as ф:
+            ф.write('{"поля": 3}')
+        self.ціль = os.path.join(self.тимч, "диск", "FieldFactor_резерв", "робота")
+        os.makedirs(os.path.dirname(self.ціль))
+        self.карантин = os.path.join(self.тимч, "карантин")
+        self.дзеркальник = None if shutil.which("robocopy") else _дзеркало_python
+
+    def _на_диск(self, тека, **к):
+        return Р.на_диск(self.корінь, self.ціль, карантин=self.карантин, тека=тека, друк=self.друк.append,
+                         дзеркальник=self.дзеркальник, **к)
+
+    def test_на_диск_лише_перевірені_копії(self):
+        жива = os.path.join(self.корінь, Р.ЗАГАЛЬНА)
+        self.assertTrue(os.path.exists(жива + "-wal"), "жива база — у режимі WAL, як у програмі")
+        sha_до = Р.sha256(жива)
+        запис, ok = self._на_диск("2026-11-09_1300")
+        self.assertTrue(ok, (запис, self.друк))
+        self.assertEqual(Р.sha256(жива), sha_до, "жива база не змінюється")
+        # звичайні дані — на Диску; живих баз, журналів SQLite й копій `.до_` — немає
+        self.assertTrue(os.path.isfile(os.path.join(self.ціль, "Пілот", "поля.json")))
+        for відн in (Р.ЗАГАЛЬНА, Р.ЗАГАЛЬНА + "-wal", Р.ЗАГАЛЬНА + "-shm",
+                     os.path.join("Пілот", "_кухня", "кухня.sqlite"), os.path.join("Пілот", "_кухня", "атоми.sqlite"),
+                     os.path.join("Пілот", "_кухня", "кухня.sqlite.до_чогось_20261108"), Р.ЖУРНАЛ_РЕЗЕРВУ):
+            self.assertFalse(os.path.exists(os.path.join(self.ціль, відн)), відн)
+        # бази — перевіреною копією, та сама SHA-256
+        тека = os.path.join(self.ціль, "_резерв", Р.ЩОДЕННІ, "2026-11-09_1300")
+        м = Р._прочитати_маніфест(тека)
+        self.assertTrue(Р.перевірена(м))
+        self.assertEqual(len(м["бази"]), 3)
+        for б in м["бази"]:
+            self.assertEqual(Р.sha256(os.path.join(self.ціль, б["копія"])), б["sha256"])
+        self.assertTrue(Р.перевірити(self.ціль, os.path.join(Р.ЩОДЕННІ, "2026-11-09_1300"), друк=self.друк.append))
+        with open(os.path.join(self.корінь, "_резерв", Р.ДЗЕРКАЛО), encoding="utf-8") as ф:
+            рядок = json.loads(ф.readlines()[-1])
+        self.assertTrue(рядок["ok"] and рядок["копія_ok"] and рядок["на_диску_ok"])
+        with open(os.path.join(self.корінь, Р.ЖУРНАЛ_РЕЗЕРВУ), encoding="utf-8") as ф:
+            self.assertIn("гаразд", ф.readlines()[-1])
+
+    def test_ротація_сім_днів_у_карантин_не_видаляє(self):
+        for д in range(1, 10):
+            запис, ok = self._на_диск("2026-11-%02d_1300" % д)
+            self.assertTrue(ok, запис)
+        _, ok = self._на_диск("2026-11-09_1800")  # друга за день: лишається остання тека дня
+        self.assertTrue(ok)
+        локальні = [ім for ім, _, _ in Р.щоденні(self.корінь)]
+        self.assertEqual(локальні, ["2026-11-%02d_1300" % д for д in range(3, 9)] + ["2026-11-09_1800"])
+        на_диску = sorted(os.listdir(os.path.join(self.ціль, "_резерв", Р.ЩОДЕННІ)))
+        self.assertEqual(на_диску, локальні, "на Диску — ті самі 7 днів")
+        у_карантині = sorted(os.listdir(os.path.join(self.карантин, Р.datetime.date.today().isoformat(), Р.ЩОДЕННІ)))
+        self.assertEqual(у_карантині, ["2026-11-01_1300", "2026-11-02_1300", "2026-11-09_1300"])
+        for ім in у_карантині:  # перенесене ціле, не видалене: кожен файл на місці й з тим самим відбитком
+            тека = os.path.join(self.карантин, Р.datetime.date.today().isoformat(), Р.ЩОДЕННІ, ім)
+            for б in Р._прочитати_маніфест(тека)["бази"]:
+                відн = os.path.relpath(б["копія"], os.path.join("_резерв", Р.ЩОДЕННІ, ім))
+                self.assertEqual(Р.sha256(os.path.join(тека, відн)), б["sha256"])
+        with open(os.path.join(self.карантин, Р.datetime.date.today().isoformat(), "ПЕРЕНЕСЕНО.jsonl"),
+                  encoding="utf-8") as ф:
+            self.assertEqual(len(ф.readlines()), 3)
+
+    def test_червона_копія_не_їде_на_диск_і_не_запускає_ротацію(self):
+        _, ok = self._на_диск("2026-11-08_1300")
+        self.assertTrue(ok)
+        справжня = Р.перевірити
+
+        def червона(корінь, тека, друк=print):
+            return False if корінь == self.корінь and "2026-11-09" in тека else справжня(корінь, тека, друк)
+        Р.перевірити = червона
+        try:
+            запис, ok = self._на_диск("2026-11-09_1300")
+        finally:
+            Р.перевірити = справжня
+        self.assertFalse(ok)
+        self.assertFalse(запис["копія_ok"])
+        self.assertEqual(запис["у_карантин"], [])
+        self.assertFalse(os.path.exists(os.path.join(self.ціль, "_резерв", Р.ЩОДЕННІ, "2026-11-09_1300")),
+                         "неперевірена копія на Диск не їде")
+        self.assertTrue(os.path.isdir(os.path.join(self.ціль, "_резерв", Р.ЩОДЕННІ, "2026-11-08_1300")))
+        self.assertTrue(os.path.isdir(os.path.join(self.корінь, "_резерв", Р.ЩОДЕННІ, "2026-11-09_1300")),
+                        "червона тека лишається на місці, не видаляється")
+        with open(os.path.join(self.корінь, Р.ЖУРНАЛ_РЕЗЕРВУ), encoding="utf-8") as ф:
+            self.assertIn("ПОМИЛКА", ф.readlines()[-1])
+
+    def test_диск_не_підключено_червоне_копія_лишається(self):
+        запис, ok = Р.на_диск(self.корінь, os.path.join(self.тимч, "немає", "FieldFactor_резерв", "робота"),
+                              карантин=self.карантин, тека="2026-11-09_1300", друк=self.друк.append,
+                              дзеркальник=self.дзеркальник)
+        self.assertFalse(ok)
+        self.assertTrue(запис["копія_ok"])
+        self.assertIn("не підключено", запис["біда"])
+
+    def test_карантин_усередині_теки_даних_заборонено(self):
+        with self.assertRaises(ValueError):
+            Р.ротація_щоденних(self.корінь, 7, os.path.join(self.корінь, "_карантин"))
+
+    def test_прибрати_з_цілі_переміщує_застиглі_живі(self):
+        # стан до 09.11: дзеркало несло живі бази й -wal
+        for відн in (Р.ЗАГАЛЬНА, Р.ЗАГАЛЬНА + "-wal", os.path.join("Пілот", "_кухня", "кухня.sqlite"),
+                     os.path.join("_АРХІВ", "стара.sqlite"), os.path.join("Пілот", "поля.json")):
+            os.makedirs(os.path.dirname(os.path.join(self.ціль, відн)), exist_ok=True)
+            with open(os.path.join(self.ціль, відн), "w") as ф:
+                ф.write("x")
+        показ = Р.прибрати_з_цілі(self.корінь, self.ціль, записати=False, друк=self.друк.append)
+        self.assertEqual(len(показ), 3)
+        self.assertTrue(os.path.isfile(os.path.join(self.ціль, Р.ЗАГАЛЬНА)), "без --записати нічого не рухає")
+        Р.прибрати_з_цілі(self.корінь, self.ціль, записати=True, друк=self.друк.append)
+        замінено = os.path.join(os.path.dirname(self.ціль), "_замінено_" + Р.datetime.date.today().isoformat(),
+                                "робота")
+        for відн in (Р.ЗАГАЛЬНА, Р.ЗАГАЛЬНА + "-wal", os.path.join("Пілот", "_кухня", "кухня.sqlite")):
+            self.assertFalse(os.path.exists(os.path.join(self.ціль, відн)))
+            self.assertTrue(os.path.isfile(os.path.join(замінено, відн)), "переміщено, не видалено")
+        self.assertTrue(os.path.isfile(os.path.join(self.ціль, "_АРХІВ", "стара.sqlite")), "архівні копії лишаються")
+        self.assertTrue(os.path.isfile(os.path.join(self.ціль, "Пілот", "поля.json")))
 
 
 if __name__ == "__main__":
