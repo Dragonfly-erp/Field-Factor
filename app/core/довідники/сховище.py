@@ -253,6 +253,36 @@ class НовішаСхема(ПомилкаЗапису):
 # Загальна межа часу повторів однієї дії: після неї нової спроби немає (кожна спроба сама чекає замка до 60 с).
 МЕЖА_ПОВТОРІВ_С = 180.0
 _ЗАМОК_МІГРАЦІЇ = threading.Lock()
+# Таблиці сховища (CREATE … IF NOT EXISTS): на відкритті — після міграції, у міграції — у її транзакції.
+_ТАБЛИЦІ = (
+    """CREATE TABLE IF NOT EXISTS записи(
+        довідник TEXT, ід TEXT, дані TEXT, створено TEXT, змінено TEXT,
+        версія INTEGER, архів INTEGER DEFAULT 0, PRIMARY KEY(довідник, ід))""",
+    """CREATE TABLE IF NOT EXISTS запис_джерело(
+        довідник TEXT, ід TEXT, джерело TEXT, примітка TEXT,
+        PRIMARY KEY(довідник, ід, джерело))""",
+    """CREATE TABLE IF NOT EXISTS історія(
+        н INTEGER PRIMARY KEY AUTOINCREMENT, довідник TEXT, ід TEXT, коли TEXT,
+        хто TEXT, дія TEXT, поле TEXT, було TEXT, стало TEXT, звідки TEXT)""",
+    """CREATE TABLE IF NOT EXISTS імпорти(
+        н INTEGER PRIMARY KEY AUTOINCREMENT, коли TEXT, хто TEXT, довідник TEXT,
+        файл TEXT, хеш TEXT, нових INTEGER, змінено INTEGER, без_змін INTEGER,
+        помилок INTEGER)""",
+    """CREATE TABLE IF NOT EXISTS ключі(
+        довідник TEXT, ключ TEXT, ід TEXT, PRIMARY KEY(довідник, ключ))""",
+    """CREATE TABLE IF NOT EXISTS псевдоніми(
+        довідник TEXT, старий TEXT, ід TEXT, коли TEXT, чому TEXT, PRIMARY KEY(довідник, старий))""",
+    """CREATE TABLE IF NOT EXISTS редакції(
+        довідник TEXT, ід TEXT, версія INTEGER, дані TEXT, коли TEXT, хто TEXT, звідки TEXT,
+        PRIMARY KEY(довідник, ід, версія))""",
+    """CREATE TABLE IF NOT EXISTS перевірки(
+        н INTEGER PRIMARY KEY AUTOINCREMENT, довідник TEXT, ід TEXT, версія INTEGER, вид TEXT,
+        стан TEXT, доказ TEXT, причина TEXT, обсяг TEXT, хто TEXT, коли TEXT)""",
+    """CREATE TABLE IF NOT EXISTS розбори(
+        н INTEGER PRIMARY KEY AUTOINCREMENT, довідник TEXT, ід TEXT, група TEXT, рішення TEXT,
+        зміни TEXT, підстава TEXT, пояснення TEXT, версія_до INTEGER, версія_після INTEGER,
+        хто TEXT, коли TEXT)""",
+)
 
 
 def зайнята(помилка):
@@ -337,52 +367,29 @@ class Сховище:
         if self.лише_читання:
             self.з.execute("PRAGMA query_only=ON")
             return
-        self.з.executescript("""
-            PRAGMA journal_mode=WAL;
-            CREATE TABLE IF NOT EXISTS записи(
-                довідник TEXT, ід TEXT, дані TEXT, створено TEXT, змінено TEXT,
-                версія INTEGER, архів INTEGER DEFAULT 0, PRIMARY KEY(довідник, ід));
-            CREATE TABLE IF NOT EXISTS запис_джерело(
-                довідник TEXT, ід TEXT, джерело TEXT, примітка TEXT,
-                PRIMARY KEY(довідник, ід, джерело));
-            CREATE TABLE IF NOT EXISTS історія(
-                н INTEGER PRIMARY KEY AUTOINCREMENT, довідник TEXT, ід TEXT, коли TEXT,
-                хто TEXT, дія TEXT, поле TEXT, було TEXT, стало TEXT, звідки TEXT);
-            CREATE TABLE IF NOT EXISTS імпорти(
-                н INTEGER PRIMARY KEY AUTOINCREMENT, коли TEXT, хто TEXT, довідник TEXT,
-                файл TEXT, хеш TEXT, нових INTEGER, змінено INTEGER, без_змін INTEGER,
-                помилок INTEGER);
-            CREATE TABLE IF NOT EXISTS ключі(
-                довідник TEXT, ключ TEXT, ід TEXT, PRIMARY KEY(довідник, ключ));
-            CREATE TABLE IF NOT EXISTS псевдоніми(
-                довідник TEXT, старий TEXT, ід TEXT, коли TEXT, чому TEXT, PRIMARY KEY(довідник, старий));
-            CREATE TABLE IF NOT EXISTS редакції(
-                довідник TEXT, ід TEXT, версія INTEGER, дані TEXT, коли TEXT, хто TEXT, звідки TEXT,
-                PRIMARY KEY(довідник, ід, версія));
-            CREATE TABLE IF NOT EXISTS перевірки(
-                н INTEGER PRIMARY KEY AUTOINCREMENT, довідник TEXT, ід TEXT, версія INTEGER, вид TEXT,
-                стан TEXT, доказ TEXT, причина TEXT, обсяг TEXT, хто TEXT, коли TEXT);
-            CREATE TABLE IF NOT EXISTS розбори(
-                н INTEGER PRIMARY KEY AUTOINCREMENT, довідник TEXT, ід TEXT, група TEXT, рішення TEXT,
-                зміни TEXT, підстава TEXT, пояснення TEXT, версія_до INTEGER, версія_після INTEGER,
-                хто TEXT, коли TEXT);
-        """)
-        # Міграція — лише коли версія схеми справді нижча (звичайне відкриття лише читає `user_version`).
-        if self.з.execute("PRAGMA user_version").fetchone()[0] < ВЕРСІЯ_СХОВИЩА:
+        # Рецензія 2, п. 3 (ІП-14): міграція — до будь-якої зміни схеми на відкритті. Резервна копія знімає стан ще до
+        # перемикання у WAL і нових таблиць; нові таблиці, дані покажчика й версія — одна транзакція міграції.
+        if версія < ВЕРСІЯ_СХОВИЩА:
             self._мігрувати()
+        self.з.executescript("PRAGMA journal_mode=WAL;\n" + ";\n".join(_ТАБЛИЦІ) + ";")
 
     def _мігрувати(self):
         """Перехід на сталий ід (Е2.1): наявні ід лишаються як були; покажчик ключів, псевдоніми
         ід з поточних даних і знімок поточної версії кожного запису.
 
-        Стійкість старту (09.11.2026): перед міграцією непорожньої бази — резервна копія засобами SQLite
-        (`<база>.до_міграції_v<версія>`); сама міграція — одна транзакція IMMEDIATE, версія перечитується вже під
-        замком: інший процес чи потік, що встиг змігрувати, не повторює її.
+        Стійкість старту (09.11.2026): перед міграцією непорожньої бази — резервна копія засобами SQLite; сама
+        міграція — одна транзакція IMMEDIATE, версія перечитується вже під замком: інший процес чи потік, що встиг
+        змігрувати, не повторює її.
 
         Рецензія 09.11, п. 5: замок запису бере окреме зʼєднання міграції ще до резервної копії — перевірка версії,
         файл `.частина`, копія й сама міграція йдуть під одним замком (інший процес не пише ні в базу, ні в ту саму
         `.частина`, і копія — точно той стан, з якого мігрують). Резервну копію читає основне зʼєднання (у WAL читача
-        чужий замок запису не блокує)."""
+        чужий замок запису не блокує; у журналі відкату замок RESERVED читачів пускає).
+
+        Рецензія 2, п. 3 (ІП-14): копія — до перемикання у WAL і створення нових таблиць (стан, яким базу лишила стара
+        програма); нові таблиці створюються в тій самій транзакції міграції, тож збій посередині не лишає ні таблиць,
+        ні версії. Копія щоразу нова — `<база>.до_міграції_v<версія>.<час>`: давня копія (від іншої бази чи давнішої
+        спроби) не підміняє стану, з якого мігрують, і не перезаписується."""
         with _ЗАМОК_МІГРАЦІЇ:
             if self.з.execute("PRAGMA user_version").fetchone()[0] >= ВЕРСІЯ_СХОВИЩА:
                 return
@@ -394,18 +401,12 @@ class Сховище:
                     if замок.execute("PRAGMA user_version").fetchone()[0] >= ВЕРСІЯ_СХОВИЩА:
                         замок.execute("ROLLBACK")
                         return
-                    if замок.execute("SELECT COUNT(*) FROM записи").fetchone()[0]:
-                        копія = "%s.до_міграції_v%d" % (self.шлях, ВЕРСІЯ_СХОВИЩА)
-                        if not os.path.exists(копія):
-                            частина = копія + ".частина"
-                            if os.path.exists(частина):
-                                os.remove(частина)          # залишок перерваної спроби — під замком лише наш
-                            ціль = sqlite3.connect(частина)
-                            try:
-                                self.з.backup(ціль)
-                            finally:
-                                ціль.close()
-                            shutil.move(частина, копія)
+                    є_записи = замок.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='записи'"
+                                             ).fetchone()
+                    if є_записи and замок.execute("SELECT COUNT(*) FROM записи").fetchone()[0]:
+                        self._резервна_копія()
+                    for інструкція in _ТАБЛИЦІ:
+                        замок.execute(інструкція)
                     self._мігрувати_під_замком(замок)
                     замок.execute("COMMIT")
                 except BaseException:
@@ -414,6 +415,24 @@ class Сховище:
                     raise
             finally:
                 замок.close()
+
+    def _резервна_копія(self):
+        """Копія бази засобами SQLite у нову `<база>.до_міграції_v<версія>.<час>[.н]` (через `.частина`). Під замком
+        міграції."""
+        мітка = _dt.datetime.now().strftime("%Y%m%dT%H%M%S")
+        копія = "%s.до_міграції_v%d.%s" % (self.шлях, ВЕРСІЯ_СХОВИЩА, мітка)
+        н = 1
+        while os.path.exists(копія) or os.path.exists(копія + ".частина"):
+            н += 1
+            копія = "%s.до_міграції_v%d.%s.%d" % (self.шлях, ВЕРСІЯ_СХОВИЩА, мітка, н)
+        частина = копія + ".частина"
+        ціль = sqlite3.connect(частина)
+        try:
+            self.з.backup(ціль)
+        finally:
+            ціль.close()
+        shutil.move(частина, копія)
+        return копія
 
     def _мігрувати_під_замком(self, з=None):
         з = з or self.з
@@ -464,7 +483,16 @@ class Сховище:
 
         На відміну від `масово` це не «або все, або нічого»: після збою вже записані частини лишаються, тож пакет
         мусить бути ідемпотентним і повторюватись з початку (засів: лише додає нове й заповнює порожнє; позначка
-        відбитка пишеться після нього). Вкладений `масово` — ціла транзакція всередині (довідник кухні з випуску)."""
+        відбитка пишеться після нього). Вкладений `масово` — ціла транзакція всередині (довідник кухні з випуску).
+
+        Межа часу частини перевіряється не лише після запису, а й перед кожним читанням (`_межа_частини`), а
+        `закрити_частину` закриває її одразу (межа довідника засіву): частина, що відкрилась на ранньому записі, не
+        тримає замка запису, поки далі йде лише читання (рецензія 2, п. 1).
+
+        Збій (рецензія 2, п. 4): кожен запис у частині — під своїм SAVEPOINT, тож збій запису відкочує лише цей запис;
+        уже зроблені записи частини (кожен цілий) фіксуються й тоді, коли виняток виходить із `частинами`. Результат
+        збою не залежить від того, де пройшла межа часу. Ціла транзакція — лише вкладений `масово` (відкочується
+        весь)."""
         if getattr(self, "_пакет", False) or getattr(self, "_частини", None) is not None or self.з.in_transaction:
             yield self                # уже в пакеті чи чужій транзакції — її частина, як і раніше
             return
@@ -475,10 +503,34 @@ class Сховище:
                 self.з.commit()
         except BaseException:
             if self.з.in_transaction:
-                self.з.rollback()
+                try:
+                    self.з.commit()   # записи частини до збою — кожен цілий (SAVEPOINT); невдалий уже відкочено
+                except sqlite3.Error:
+                    self.з.rollback()
             raise
         finally:
             self._частини = None
+
+    def _межа_частини(self):
+        """«Частинами»: поточна частина триває довше межі — закрити її (перед читанням), щоб замок запису не висів,
+        поки далі лише читання. Усередині запису, масового пакета чи чужої транзакції — нічого."""
+        частини = getattr(self, "_частини", None)
+        if (частини is None or getattr(self, "_пакет", False) or getattr(self, "_своя", False)
+                or not self.з.in_transaction or частини["від"] is None):
+            return
+        if time.monotonic() - частини["від"] >= частини["межа"]:
+            self.з.commit()
+            частини["від"] = None
+
+    def закрити_частину(self):
+        """«Частинами»: закрити поточну частину одразу (межа довідника засіву — далі довге читання файлів і записів).
+        Поза «частинами», усередині запису чи масового пакета — нічого."""
+        частини = getattr(self, "_частини", None)
+        if (частини is None or getattr(self, "_пакет", False) or getattr(self, "_своя", False)
+                or not self.з.in_transaction):
+            return
+        self.з.commit()
+        частини["від"] = None
 
     def _почати_запис(self, з=None):
         """BEGIN IMMEDIATE: замок запису береться на початку, з очікуванням `ЧЕКАТИ_С` і повтором.
@@ -512,15 +564,25 @@ class Сховище:
             elif частини["від"] is None:
                 частини["від"] = time.monotonic()
             self._своя = True
+            # Кожен запис частини — під своїм SAVEPOINT: збій відкочує лише його (рецензія 2, п. 4).
+            self.з.execute('SAVEPOINT "запис_частини"')
             try:
                 yield
+                self.з.execute('RELEASE SAVEPOINT "запис_частини"')
             except BaseException:
-                self.з.rollback()
+                if self.з.in_transaction:
+                    try:
+                        self.з.execute('ROLLBACK TO SAVEPOINT "запис_частини"')
+                        self.з.execute('RELEASE SAVEPOINT "запис_частини"')
+                    except sqlite3.Error:
+                        self.з.rollback()   # SQLite сам відкотив транзакцію (напр., диск повний) — частини немає
+                        частини["від"] = None
                 raise
             finally:
                 self._своя = False
             if time.monotonic() - частини["від"] >= частини["межа"]:
                 self.з.commit()
+                частини["від"] = None
             return
         if getattr(self, "_пакет", False) or getattr(self, "_своя", False):
             yield                     # усередині масового пакета чи своєї транзакції — її частина
@@ -598,6 +660,7 @@ class Сховище:
 
     def _розв(self, довідник, ід):
         """Сталий ід запису за ід або псевдонімом; None — такого запису немає."""
+        self._межа_частини()
         if self.з.execute("SELECT 1 FROM записи WHERE довідник=? AND ід=?", (довідник, ід)).fetchone():
             return ід
         р = self.з.execute("SELECT ід FROM псевдоніми WHERE довідник=? AND старий=?", (довідник, ід)).fetchone()
@@ -606,6 +669,7 @@ class Сховище:
         return None
 
     def _за_ключем(self, довідник, дані):
+        self._межа_частини()
         р = self.з.execute("SELECT ід FROM ключі WHERE довідник=? AND ключ=?",
                            (довідник, ключ_унікальності(довідник, дані))).fetchone()
         return р["ід"] if р else None
@@ -783,6 +847,7 @@ class Сховище:
         return [dict(р, зміни=json.loads(р["зміни"] or "[]")) for р in self.з.execute(sql + " ORDER BY н", арг)]
 
     def записи(self, довідник, пошук=None, з_архівом=False, ліміт=None, зсув=0):
+        self._межа_частини()
         sql = "SELECT ід, дані, архів FROM записи WHERE довідник=?"
         арг = [довідник]
         if not з_архівом:
@@ -798,10 +863,12 @@ class Сховище:
                 for р in self.з.execute(sql, арг)]
 
     def кількість_за_пошуком(self, довідник, пошук, з_архівом=False):
+        self._межа_частини()
         return self.з.execute("SELECT count(*) FROM записи WHERE довідник=?" + ("" if з_архівом else " AND архів=0")
                               + " AND малі(дані) LIKE ?", (довідник, "%" + str(пошук).lower() + "%")).fetchone()[0]
 
     def кількість(self, довідник, з_архівом=False):
+        self._межа_частини()
         return self.з.execute("SELECT count(*) FROM записи WHERE довідник=?" +
                               ("" if з_архівом else " AND архів=0"), (довідник,)).fetchone()[0]
 
@@ -810,6 +877,7 @@ class Сховище:
         return self._за_ключем(довідник, дані) or self._розв(довідник, ідентифікатор(довідник, дані))
 
     def джерела_запису(self, довідник, ід):
+        self._межа_частини()
         return [dict(джерело=р["джерело"], примітка=р["примітка"]) for р in self.з.execute(
             "SELECT джерело, примітка FROM запис_джерело WHERE довідник=? AND ід=? ORDER BY джерело",
             (довідник, ід))]
