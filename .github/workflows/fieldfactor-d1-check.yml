@@ -603,6 +603,16 @@ jobs:
           node tests/check_problem_map_screen.js
           node tests/check_rotation_farm_screen.js
           node tests/check_plan_budget.js
+      # П.2 + І.5 ч. 4 (план ред. 5; DEC-209 п. 3): чотири макети 09.11 у погоджених екранах — тихий знак
+      # «оновлюється» під час перерахунку, прийом файла (неоднозначний файл, озимі, «дані змінились»), закриття сезону
+      # поля (кабінет, Планування, таблиця одним пакетом), бал ризику рішення. Синтетичні дані, без npm-залежностей.
+      - name: New screen elements from approved mock-ups (P.2) · recalc sign, file intake, season close, risk score
+        run: |
+          node tests/check_recalc_sign.js
+          node tests/check_intake_choices.js
+          node tests/check_season_close.js
+          node tests/check_risk_score.js
+          python -X utf8 -B setup/run_tests.py перевірки/test_сезон_таблицею.py
       # К.8 (план ред. 5): бюджет плану рахує сервер тими самими правилами, що екран до К.8 (еталон «екран = сервер»);
       # затвердження — одна модель, очікувана ревізія, ключ повтору, основа цін старих редакцій.
       - name: Planning budget on the server and one approval model (K.8)
