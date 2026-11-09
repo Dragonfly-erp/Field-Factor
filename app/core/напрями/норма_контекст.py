@@ -17,14 +17,32 @@ from app.core.напрями import погода_фази as ПФ
 from app.core.напрями import наука as Н
 from app.core.напрями import генотип as ГТ
 from app.core.напрями import погода_матриці as ПМ
+from app.core import кухня_сівби as КС
 
-CEC_STARTS = (0, 1.25, 2.5, 3.75, 5, 6.25, 7.5, 8.75,
-              10, 11.25, 12.5, 13.75, 15, 17.5, 20, 25)
+# Numbers of this link come from the kitchen «як є в коді» (Р5-3, commit (а) of К.5): `кухня_сівби`, ЯЄ-СІВ-003…017.
+CEC_STARTS = КС.значення('ЯЄ-СІВ-003') + КС.значення('ЯЄ-СІВ-004')
 GROUPS = ('Дуже слабкий', 'Слабкий', 'Середній', 'Добрий')
-WINDOWS = {'Ріпак озимий': ((8, 15), (8, 25)),
-           'Пшениця озима': ((9, 5), (9, 15)),
-           'Жито озиме': ((9, 10), (9, 20)),
-           'Горох': ((3, 25), (4, 5))}
+WINDOWS = {'Ріпак озимий': КС.значення('ЯЄ-СІВ-008'),
+           'Пшениця озима': КС.значення('ЯЄ-СІВ-009'),
+           'Жито озиме': КС.значення('ЯЄ-СІВ-010'),
+           'Горох': КС.значення('ЯЄ-СІВ-011')}
+CEC_POINTS_PER_GROUP = КС.значення('ЯЄ-СІВ-005')     # group = (CEC score − 1) // 4
+CHEMISTRY_UNKNOWN = КС.межі_діапазон('ЯЄ-СІВ-006')   # unknown chemistry: every adjustment −3…0
+GROUP_SHIFT_MAX = КС.значення('ЯЄ-СІВ-007')          # group moves at most ±1 from the CEC base
+RAPE_VERY_LATE_AFTER = КС.значення('ЯЄ-СІВ-012')     # winter rape sown after 05.09 — «Дуже пізній»
+PEA_EDGE_D1 = КС.значення('ЯЄ-СІВ-013')              # pea D1 cell with edges 15 — seeds/m², not row spacing
+DEFICIT_STEPS = КС.значення('ЯЄ-СІВ-014')            # (points, deficit share): −1 ≥ 0.1; −2 ≥ 0.2; −3 ≥ 0.4
+CHEMISTRY_FLOOR = КС.значення('ЯЄ-СІВ-015')          # sum of chemistry adjustments not below −3
+SOY_WINDOW_PEAT = КС.значення('ЯЄ-СІВ-016')
+SOY_WINDOW_MINERAL = КС.значення('ЯЄ-СІВ-017')
+
+
+def deficit_points(deficit):
+    """−3 / −2 / −1 / 0 by deficit share (ЯЄ-СІВ-014): the deepest step whose threshold is reached."""
+    for points, threshold in sorted(DEFICIT_STEPS, key=lambda s: s[1], reverse=True):
+        if deficit >= threshold:
+            return points
+    return 0
 
 
 def matrix_crop(name):
@@ -42,19 +60,20 @@ def field_group(cec, chemical_adjustment, history_code, crop):
         # Власник 46037e1: назвати ВІДСУТНЮ ЄКО у поясненні потрібно —
         # це не вимір, і сторожа тепер стереже саме ключ `"ЄКО":`.
         return {'group': None, 'why': 'Немає придатної ЄКО поля або середнього господарства'}
-    score = min(16, bisect_right(CEC_STARTS, cec))
-    base = (score-1)//4
+    scores = len(CEC_STARTS)
+    score = min(scores, bisect_right(CEC_STARTS, cec))
+    base = (score-1)//CEC_POINTS_PER_GROUP
     history = {'СВ': 1, 'ВН': 0, 'НН': -1, 'СН': -1}.get(history_code)
     chem_used = crop not in ('Кукурудза', 'Соняшник')
     chemicals = ([0] if not chem_used else
                  chemical_adjustment if isinstance(chemical_adjustment, (tuple, list)) else
-                 [chemical_adjustment] if chemical_adjustment is not None else range(-3, 1))
+                 [chemical_adjustment] if chemical_adjustment is not None else CHEMISTRY_UNKNOWN)
     histories = [history] if history is not None else (-1, 0, 1)
     possible = set()
     for ch in chemicals:
         for hi in histories:
-            group = (min(16, max(1, score+ch+hi))-1)//4
-            possible.add(min(3, base+1, max(0, base-1, group)))
+            group = (min(scores, max(1, score+ch+hi))-1)//CEC_POINTS_PER_GROUP
+            possible.add(min(3, base+GROUP_SHIFT_MAX, max(0, base-GROUP_SHIFT_MAX, group)))
     return {'group': GROUPS[next(iter(possible))] if len(possible) == 1 else None,
             'possible_groups': [GROUPS[g] for g in sorted(possible)],
             'cec_score': score, 'base_group': GROUPS[base],
@@ -89,7 +108,7 @@ def sowing_stage(crop, sowing_date, window=None):
     if not window:
         return None
     md = (d.month, d.day)
-    if crop == 'Ріпак озимий' and md > (9, 5):
+    if crop == 'Ріпак озимий' and md > RAPE_VERY_LATE_AFTER:
         return 'Дуже пізній'
     if md < tuple(window[0]):
         return 'Своєчасний' if crop == 'Горох' else 'Ранній'
@@ -131,7 +150,7 @@ def select_cell(crop, axes):
             lower, upper = r['row_spacing_min_cm'], r['row_spacing_max_cm']
             # Direct Owner amendment, 2026-10-13. Original workbook remains
             # unchanged; no percentage or rate adjustment is introduced.
-            if crop == 'Горох' and lower == upper == 15:
+            if crop == 'Горох' and lower == upper == PEA_EDGE_D1:
                 lower, upper = approval.get('pea_row_spacing_applicability_cm', [lower, upper])
             if not number(spacing):
                 missing.add('row_spacing_cm')
@@ -191,13 +210,13 @@ def build(ц, data, context):
             valid = bool(n)
         deficit = max(0, (threshold-measured)/threshold) if (
             valid and number(measured) and number(threshold) and measured >= 0 and threshold > 0) else None
-        points = None if deficit is None else -(3 if deficit >= .4 else 2 if deficit >= .2 else 1 if deficit >= .1 else 0)
+        points = None if deficit is None else deficit_points(deficit)
         chemistry.append({'element': element, 'points': points, 'method_compatible': valid,
                           'value_source': source, 'n': n, 'value': measured,
                           'threshold': threshold, 'threshold_source': q.get('critical_level_origin')})
     known_sum = sum(q['points'] for q in chemistry if q['points'] is not None)
-    adjustment = (max(-3, known_sum) if all(q['points'] is not None for q in chemistry)
-                  else list(range(-3, max(-3, known_sum)+1)))
+    adjustment = (max(CHEMISTRY_FLOOR, known_sum) if all(q['points'] is not None for q in chemistry)
+                  else list(range(CHEMISTRY_FLOOR, max(CHEMISTRY_FLOOR, known_sum)+1)))
     grouping = field_group(cec, adjustment, history_code, crop)
     grouping.update(cec=cec, cec_source=cec_source, cec_n=cec_n,
                     chemistry=chemistry, target_yield_excluded=True)
@@ -208,11 +227,11 @@ def build(ц, data, context):
     if crop == 'Соя' and window is None:
         texture = str(context.get('soil_texture_class') or '').lower()
         if any(s in texture for s in ('peat', 'торф', 'organic')):
-            window = ((5, 11), (5, 20))
+            window = SOY_WINDOW_PEAT
         elif texture in ('sand', 'loamy sand', 'sandy loam', 'loam', 'silt',
                           'silt loam', 'sandy clay loam', 'clay loam', 'silty clay loam',
                           'sandy clay', 'silty clay', 'clay'):
-            window = ((5, 1), (5, 10))
+            window = SOY_WINDOW_MINERAL
     stage = sowing_stage(crop, context.get('recorded_sowing_date'), window)
     row = (getattr(data.контекст, 'добовий', None) or {}).get(context.get('weather_point_id'))
     thermal = ПМ.thermal_sowing_window(row, crop, ц['season'], context.get('recorded_sowing_date'))

@@ -6,6 +6,11 @@ only an independent own-crop median and explicit future conditions, never YA.
 from copy import deepcopy
 from datetime import date
 from .генотип_майбутнє import number
+from app.core import кухня_сівби as КС
+
+# Numbers come from the kitchen «як є в коді» (Р5-3, commit (а) of К.5): `кухня_сівби`, ЯЄ-СІВ-061, ЯЄ-СІВ-062.
+MIN_RECORDS = КС.значення('ЯЄ-СІВ-061')       # own rate comparison: at least 4 records
+MIN_RECORDS_PER_ARM = КС.значення('ЯЄ-СІВ-062')  # … and at least 2 in each arm
 
 METHOD = 'OWN_RATE_CONDITIONAL_TRANSFER_V1'
 ESTIMATED = 'INTERNAL_RATE_FUTURE_CONDITIONAL_ESTIMATED'
@@ -66,9 +71,10 @@ def evaluate(target, context, evidence):
              and source_year <= year and number(ratio) and ratio >= 0
              and evidence.get('agroclimatic_soil_support', {}).get('supports_transfer') is True
              and evidence.get('target_field_excluded_from_all_source_years') is True
-             and len(records) >= 4
+             and len(records) >= MIN_RECORDS
              and len({(r.get('field'), r.get('season')) for r in records}) == len(records)
-             and all(sum(r.get('arm') == a for r in records) >= 2 for a in ('recorded', 'alternative'))
+             and all(sum(r.get('arm') == a for r in records) >= MIN_RECORDS_PER_ARM
+                     for a in ('recorded', 'alternative'))
              and all(r.get('field') and r['field'] != target.get('field')
                      and r.get('crop') == target.get('crop') and r.get('season') == source_year
                      and r.get('arm') in ('recorded', 'alternative')
