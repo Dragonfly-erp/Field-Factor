@@ -1,0 +1,42 @@
+/* Закриття сезону поля (макет «Сезон поля» 09.11, DEC-209 п. 3): лічба в кабінеті, блоки Планування, таблиця.
+   Кольори — з макета «Матриця»: закрито — бірюза, чекають — золото, не заведено — корал. */
+.сз-лічба{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}
+.сз-лічба span{background:var(--картка2,#f6f9fa);border-radius:8px;padding:7px 11px;font-size:13px}
+.сз-лічба span b{font-size:16px;margin-right:4px}
+.сз-лічба .сз-закрито{border-left:4px solid #009d98}
+.сз-лічба .сз-чекають{border-left:4px solid #d4a741}
+.сз-лічба .сз-не{border-left:4px solid #eb8066}
+.сз-смуга{display:flex;height:8px;border-radius:3px;overflow:hidden;background:#eef3f3}
+.сз-смуга b{display:block;height:100%}
+.сз-смуга .сз-закрито{background:#009d98}.сз-смуга .сз-чекають{background:#d4a741}.сз-смуга .сз-не{background:#eb8066}
+.сз-кнопки{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
+
+/* Планування: блоки під переліком полів */
+.пл-атлас .сз-під-планом{margin-top:18px;display:grid;gap:16px}
+.пл-атлас .сз-блок{border-left:4px solid #d4a741}
+.пл-атлас .сз-блок.сз-не{border-left-color:#eb8066}
+.пл-атлас .сз-шапка{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:8px}
+.пл-атлас .сз-шапка h3{margin:0}
+.пл-атлас .сз-ч{text-align:right;font-variant-numeric:tabular-nums}
+.пл-атлас .сз-дії{white-space:nowrap;text-align:right}
+.пл-атлас .сз-дрібна{padding:6px 10px;font-size:11.5px;margin-left:4px}
+.пл-атлас .сз-розгорнуто td{background:#f6f9fa}
+.пл-атлас .сз-форма{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.пл-атлас .сз-форма label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--sub)}
+.пл-атлас .сз-форма input,.пл-атлас .сз-форма select{border:1px solid var(--line);border-radius:7px;padding:7px 9px;font:inherit;font-size:13px;color:var(--ink);background:#fff;min-width:150px}
+.пл-атлас .сз-форма .сз-широке input{min-width:240px}
+.пл-атлас .сз-підпис{font-size:11.5px;color:var(--sub);margin-top:8px}
+.пл-атлас .сз-помилка{font-size:12px;color:var(--rust);margin-top:6px}
+.пл-атлас .сз-ще{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* Таблиця «Закрити сезон» */
+.сз-таблиця .сз-верх{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:12px}
+.сз-таблиця .сз-праворуч{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.сз-таблиця .сз-поле small{display:block;color:var(--тихий);font-size:12px}
+.сз-таблиця .сз-вв{border:1px solid var(--лінія);border-radius:5px;padding:6px 8px;font:inherit;font-size:13.5px;background:var(--картка);color:var(--текст);max-width:190px}
+.сз-таблиця input[type=number].сз-вв{width:90px}
+.сз-таблиця .сз-пояснення{display:block;margin-top:6px;width:100%;max-width:260px}
+.сз-таблиця .сз-вв:disabled{background:var(--картка2);color:var(--тихий)}
+.сз-прокрутка{max-height:620px;margin-top:0}
+.сз-низ{display:flex;justify-content:flex-end;margin-top:12px}
+.сз-прев .а-примітка{margin:10px 0}
