@@ -215,6 +215,12 @@ on:
       - "tests/check_problem_map_screen.js"
       - "tests/check_rotation_farm_screen.js"
       - "tests/check_plan_budget.js"
+      - "app/core/бюджет_сервер.py"
+      - "app/core/загальні_витрати.py"
+      - "app/core/комплект_плану.py"
+      - "перевірки/test_бюджет_сервер.py"
+      - "перевірки/test_затвердження_комплекту.py"
+      - "перевірки/fixtures/бюджет_сервер_еталон.json"
   workflow_dispatch:
 
 permissions:
@@ -535,6 +541,10 @@ jobs:
           node tests/check_problem_map_screen.js
           node tests/check_rotation_farm_screen.js
           node tests/check_plan_budget.js
+      # К.8 (план ред. 5): бюджет плану рахує сервер тими самими правилами, що екран до К.8 (еталон «екран = сервер»);
+      # затвердження — одна модель, очікувана ревізія, ключ повтору, основа цін старих редакцій.
+      - name: Planning budget on the server and one approval model (K.8)
+        run: python -X utf8 -B setup/run_tests.py перевірки/test_бюджет_сервер.py перевірки/test_затвердження_комплекту.py перевірки/test_загальні_витрати.py перевірки/test_гроші_плану_к2.py перевірки/test_запис_стану_планування.py
       # ШІСТЬ ПОЛИЦЬ · фундамент атомів (DEC-055). Контракт атома, карта
       # 28 дій на шість полиць, збирач, журнал перерахунку, довідник
       # «Джерела» і рендер карток без суми грошей між полицями.
