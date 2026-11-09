@@ -112,6 +112,15 @@ class ЗБазою(unittest.TestCase):
         self.assertEqual(_sha(self.шлях), self.хеш)
         self.assertEqual(sorted(os.listdir(os.path.dirname(self.шлях))), ["знання.sqlite"])
 
+    def test_прочитане_без_другого_запасного(self):
+        self.assertEqual(КЗ.значення("ЯЄ-Т-001", 3), 3)
+        self.assertEqual(КЗ.прочитане("ЯЄ-Т-001"), 3)
+        КЗ.скинути()
+        self.assertEqual(КЗ.прочитане("ЯЄ-Т-001"), 3, "після скидання — знову з бази з тим самим запасним")
+        self.assertEqual(КЗ.СЛІД["ЯЄ-Т-001"]["звідки"], "база")
+        with self.assertRaises(KeyError):
+            КЗ.прочитане("ЯЄ-Т-НІХТО-НЕ-ЧИТАВ")
+
     def test_памʼятає_прочитане(self):
         self.assertEqual(КЗ.значення("ЯЄ-Т-001", 3), 3)
         КЗ._БАЗА["сховище"].з.close()
