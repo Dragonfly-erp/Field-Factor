@@ -381,6 +381,48 @@ class ПовторЗайнятої(_Тека):
             з.закрити()
 
 
+class ЗамокЗасіву(_Тека):
+    def test_чекання_засіву_з_межею(self):
+        """Рецензія п. 6: потік, що чекає чужого засіву, чекає не вічно — після межі `БазаЗайнята` (тимчасова; карта
+        проблем і перерахунок її повторюють), відкрите сховище закрите."""
+        вихід = {}
+        відкриті = []
+        справжнє = С.Сховище
+
+        def сховище(*а, **к):
+            с = справжнє(*а, **к)
+            відкриті.append(с)
+            return с
+
+        def робота():
+            т0 = time.monotonic()
+            try:
+                A.загальна(self.тека)
+                вихід["помилка"] = None
+            except Exception as п:  # noqa: BLE001
+                вихід["помилка"] = п
+            вихід["с"] = time.monotonic() - т0
+        with mock.patch.object(A, "_треба_засів", lambda *а: True), \
+                mock.patch.object(A, "_засіяти", lambda *а: None), \
+                mock.patch.object(A.С, "Сховище", сховище), \
+                mock.patch.object(A, "МЕЖА_ЗАМКА_ЗАСІВУ_С", 0.2, create=True):
+            A._ЗАМОК_ЗАСІВУ.acquire()
+            потік = threading.Thread(target=робота, daemon=True)
+            try:
+                потік.start()
+                потік.join(5)
+                завис = потік.is_alive()
+            finally:
+                A._ЗАМОК_ЗАСІВУ.release()
+                потік.join(5)
+        self.assertFalse(завис, "чекання засіву без межі часу")
+        self.assertIsInstance(вихід["помилка"], С.БазаЗайнята)
+        self.assertLess(вихід["с"], 3.0)
+        for с in відкриті:
+            with self.assertRaises(sqlite3.ProgrammingError):
+                с.з.execute("SELECT 1")
+
+
 class Міграція(_Тека):
     def test_лише_коли_версія_нижча_з_резервною_копією(self):
         с = С.Сховище(self.шлях, С.ЗАГАЛЬНА)
