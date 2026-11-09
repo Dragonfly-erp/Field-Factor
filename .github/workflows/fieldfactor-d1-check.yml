@@ -104,6 +104,10 @@ on:
       - "перевірки/test_цілісність_запису.py"
       - "перевірки/test_зміни_даних.py"
       - "перевірки/test_прийом_даних.py"
+      - "перевірки/резерв.py"
+      - "перевірки/test_резерв.py"
+      - "перевірки/щоденна_перевірка.py"
+      - "перевірки/test_щоденна_перевірка.py"
       - "app/core/прийом_даних.py"
       - "app/core/master_table.py"
       - "app/core/прийом_ґрунту.py"
@@ -293,6 +297,8 @@ jobs:
         run: python -X utf8 -B setup/run_tests.py перевірки/test_цілісність_даних.py перевірки/test_дані_в_git_історія.py перевірки/test_звіт_збірка.py tests/test_d2_boundary_penalty.py перевірки/test_аудити_23_10.py
       - name: Write integrity and data intake scenarios (ЦЗ/ПД, 08.11)
         run: python -X utf8 -B setup/run_tests.py перевірки/test_цілісність_запису.py перевірки/test_зміни_даних.py перевірки/test_прийом_даних.py
+      - name: Backup to Drive from verified copies and daily state check (DEC-209 п. 4)
+        run: python -X utf8 -B setup/run_tests.py перевірки/test_резерв.py перевірки/test_щоденна_перевірка.py
       - name: Knowledge base intake receipts and code-number report guards (DEC-195)
         run: |
           python -X utf8 -B setup/run_tests.py перевірки/test_база_прийом.py перевірки/test_база_числа.py
