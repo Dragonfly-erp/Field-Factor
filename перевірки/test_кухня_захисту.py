@@ -166,7 +166,8 @@ class ВикликиЛанки(unittest.TestCase):
 
     def test_коди_й_запасні_узгоджені(self):
         вв = self.виклики()
-        self.assertGreaterEqual(len({к for _, к, _ in вв}), 25)
+        # К.4 (б): ЯЄ-ЗАХ-003 (щаблі осей) і ЯЄ-ЗАХ-011 (клас бази) замінено МР-ЗАХ-ПРЕПАРАТ і ПМ-ЗАХ-БАЗА-СКЛАД.
+        self.assertGreaterEqual(len({к for _, к, _ in вв}), 23)
         за_кодом = {}
         for ф, к, з in вв:
             self.assertRegex(к, r"^ЯЄ-ЗАХ-0\d\d$")
