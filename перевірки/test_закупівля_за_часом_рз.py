@@ -5,10 +5,7 @@
 2. Осінній ґрунтовий (досходовий) гербіцид — базова закупівля; фунгіцид у цвітіння — можлива.
 3. Практика поля з журналу — те саме правило за групою дії; правило на екрані (бюджет) — дзеркало сервера.
 """
-import json
 import os
-import re
-import subprocess
 import sys
 import unittest
 
@@ -68,18 +65,14 @@ class ПрактикаЗаЧасом(unittest.TestCase):
         for культура, клас, групи, перша, очікую in ВИПАДКИ:
             self.assertEqual(СЗ.закупівля_практики(культура, клас, групи, перша), очікую, (культура, клас, групи, перша))
 
-    def test_екран_дзеркало_сервера(self):
+    def test_бюджет_дзеркало_розвʼязувача(self):
+        # Бюджет практики рахує сервер (К.8, К-27): те саме правило, що й розвʼязувач захисту; на екрані правила немає.
+        from app.core import бюджет_сервер as БС
+        for культура, клас, групи, перша, очікую in ВИПАДКИ:
+            self.assertEqual(БС.Розрахунок._закупівля_практики(культура, клас, групи, перша), очікую,
+                             (культура, клас, групи, перша))
         js = open(os.path.join(КОРІНЬ, "app", "web", "планування-атлас.js"), encoding="utf-8").read()
-        м = re.search(r"const _ГРУПИ_ДО_СІВБИ=.*?\n", js)
-        ф = re.search(r"function _закупівля_практики\(.*?\n.*?\n.*?\n", js, re.S)
-        self.assertTrue(м and ф, "правило практики на екрані не знайдено")
-        код = м.group(0) + ф.group(0) + "console.log(JSON.stringify(%s.map(в=>_закупівля_практики(в[0],в[1],в[2],в[3]))))" % (
-            json.dumps([в[:4] for в in ВИПАДКИ], ensure_ascii=False))
-        try:
-            вихід = subprocess.run(["node", "-e", код], capture_output=True, text=True, encoding="utf-8", timeout=60)
-        except FileNotFoundError:
-            self.skipTest("node не знайдено")
-        self.assertEqual(json.loads(вихід.stdout), [в[4] for в in ВИПАДКИ], вихід.stderr)
+        self.assertNotIn("function _закупівля_практики(", js)
 
 
 if __name__ == "__main__":
