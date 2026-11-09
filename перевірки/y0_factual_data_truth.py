@@ -131,9 +131,32 @@ def number(value: Any) -> float | None:
         return None
 
 
-def factual_status(row: dict[str, Any]) -> tuple[str, list[str]]:
+# Перший сезон заявленої завершеної історії джерела (не поточний сезон).
+HISTORY_START = 2021
+CURRENT_SEASON_ENV = "FIELDFACTOR_CURRENT_SEASON"
+
+
+def current_season(today: datetime | None = None) -> int:
+    """Поточний сезон — рік урожаю, що триває: календарний рік (сезон названо роком збирання, crop year RMA).
+
+    Не зашивається в код (СЕЗ-2): у 2027 поточним стає 2027 сам. Для відтворюваного прогону на знімку
+    даних рік задається явно змінною середовища `FIELDFACTOR_CURRENT_SEASON`.
+    """
+    явно = os.environ.get(CURRENT_SEASON_ENV)
+    if явно:
+        return int(явно)
+    return (today or datetime.now()).year
+
+
+def _in_history(year: Any, current: int) -> bool:
+    """Сезон завершеної історії: від HISTORY_START до поточного (не включно)."""
+    return isinstance(year, int) and HISTORY_START <= year < current
+
+
+def factual_status(row: dict[str, Any], current: int | None = None) -> tuple[str, list[str]]:
     """Classify one source yield record without inferring a crop failure."""
     warnings: list[str] = []
+    current = current_season() if current is None else int(current)
     field, crop = row.get(FIELD), row.get(CROP)
     year = row.get(YEAR)
     value = number(row.get(YIELD))
@@ -142,21 +165,21 @@ def factual_status(row: dict[str, Any]) -> tuple[str, list[str]]:
         return "UNKNOWN", ["missing_or_malformed_factual_identity_or_yield"]
     if row.get("documented_failure") or row.get("documented_zero_or_failure"):
         return "DOCUMENTED_ZERO_OR_FAILURE", ["explicit_documented_failure_evidence"]
-    # The authoritative 2026 source represents its open rows as null yield plus
-    # no harvest date. That is unfinished-source semantics, not a documented
-    # zero/failure and not an unknown factual result.
-    if year == 2026 and value is None and not harvested:
+    # The authoritative current-season source represents its open rows as null
+    # yield plus no harvest date. That is unfinished-source semantics, not a
+    # documented zero/failure and not an unknown factual result.
+    if year == current and value is None and not harvested:
         return "UNFINISHED", ["current_season_null_without_final_harvest_evidence"]
     if value is None or value < 0:
         return "UNKNOWN", ["missing_or_malformed_factual_identity_or_yield"]
-    if 2021 <= year <= 2025:
+    if HISTORY_START <= year < current:
         if value > 0:
             if not harvested:
                 warnings.append("historical_completed_value_has_no_harvest_date")
             return "COMPLETED", warnings
         # There is no documented failure flag in this source; numerical zero alone is not proof.
         return "UNKNOWN", ["historical_zero_has_no_documented_failure_evidence"]
-    if year == 2026:
+    if year == current:
         if value > 0 and harvested:
             return "COMPLETED", warnings
         if value == 0 and not harvested:
@@ -369,6 +392,7 @@ def build_snapshot(private_root: pathlib.Path) -> tuple[dict[str, Any], dict[str
     fields = loaded["field_registry"]
     areas = {row.get(FIELD): row.get(REGISTRY_AREA) for row in fields}
 
+    current = current_season()
     normalized_rows: list[dict[str, Any]] = []
     status_counts: Counter[str] = Counter()
     warnings: Counter[str] = Counter()
@@ -395,19 +419,21 @@ def build_snapshot(private_root: pathlib.Path) -> tuple[dict[str, Any], dict[str
     joins, conflicts = optional_join_summaries(yields, weather, operations, soil, protection)
     historical_completed = sum(
         1 for row in normalized_rows
-        if row["result_status"] == "COMPLETED" and 2021 <= row["harvest_season"] <= 2025
+        if row["result_status"] == "COMPLETED" and _in_history(row["harvest_season"], current)
     )
-    completed_2026 = [row for row in normalized_rows if row["harvest_season"] == 2026 and row["result_status"] == "COMPLETED"]
-    unfinished_2026 = [row for row in normalized_rows if row["harvest_season"] == 2026 and row["result_status"] == "UNFINISHED"]
+    completed_current = [row for row in normalized_rows
+                         if row["harvest_season"] == current and row["result_status"] == "COMPLETED"]
+    unfinished_current = [row for row in normalized_rows
+                          if row["harvest_season"] == current and row["result_status"] == "UNFINISHED"]
     historical_fields = len({
         row["normalized_field_identity"] for row in normalized_rows
-        if row["result_status"] == "COMPLETED" and 2021 <= row["harvest_season"] <= 2025
+        if row["result_status"] == "COMPLETED" and _in_history(row["harvest_season"], current)
     })
     operation_fields = {row.get(FIELD) for row in operations or []}
     soil_source_identities = {row.get(FIELD) for row in soil or []}
     deep_profile_rederived = len({
         row["normalized_field_identity"] for row in normalized_rows
-        if row["result_status"] == "COMPLETED" and 2021 <= row["harvest_season"] <= 2025
+        if row["result_status"] == "COMPLETED" and _in_history(row["harvest_season"], current)
     } & operation_fields & soil_source_identities)
     populations = composition_populations()
     populations["total_product_fields_rederived"] = len(fields)
@@ -432,7 +458,7 @@ def build_snapshot(private_root: pathlib.Path) -> tuple[dict[str, Any], dict[str
         "git_sha": git_sha(),
         "validator_sha256": validator_sha256(),
         "method_version": METHOD_VERSION,
-        "period": {"completed_history": "2021-2025", "partial_season": 2026},
+        "period": {"completed_history": "%d-%d" % (HISTORY_START, current - 1), "partial_season": current},
         "sources": inventory,
         "composition_acceptance": {
             "source_state": inventory["composition_parameter"]["state"],
@@ -443,13 +469,14 @@ def build_snapshot(private_root: pathlib.Path) -> tuple[dict[str, Any], dict[str
         "yield_status": {
             "counts": dict(sorted(status_counts.items())),
             "total_accounted_rows": len(normalized_rows),
-            "completed_2021_2025": historical_completed,
-            "completed_2026": len(completed_2026),
-            "unfinished_2026": len(unfinished_2026),
-            "completed_2026_by_crop": dict(sorted(Counter(
-                row["normalized_crop_identity"] for row in completed_2026).items())),
-            "unfinished_2026_by_crop": dict(sorted(Counter(
-                row["normalized_crop_identity"] for row in unfinished_2026).items())),
+            "current_season": current,
+            "completed_history": historical_completed,
+            "completed_current_season": len(completed_current),
+            "unfinished_current_season": len(unfinished_current),
+            "completed_current_season_by_crop": dict(sorted(Counter(
+                row["normalized_crop_identity"] for row in completed_current).items())),
+            "unfinished_current_season_by_crop": dict(sorted(Counter(
+                row["normalized_crop_identity"] for row in unfinished_current).items())),
             "row_status_warnings": dict(sorted(warnings.items())),
         },
         "duplicates": duplicates,
@@ -471,7 +498,7 @@ def build_snapshot(private_root: pathlib.Path) -> tuple[dict[str, Any], dict[str
             "protection_rows": len(protection) if protection is not None else 0,
             "price_source_state": inventory["prices"]["state"],
             "price_is_physical_eligibility_gate": False,
-            "y1_completed_physical_rows_available": historical_completed + len(completed_2026),
+            "y1_completed_physical_rows_available": historical_completed + len(completed_current),
             "y1_weather_linked_completed_rows": (
                 sum(1 for row in normalized_rows if row["result_status"] == "COMPLETED"
                     and row_key({FIELD: row["normalized_field_identity"], CROP: row["normalized_crop_identity"], YEAR: row["harvest_season"]})
@@ -553,9 +580,10 @@ def main(argv: list[str] | None = None) -> int:
         write_tracked(args.tracked_output_dir, snapshot)
     print("PASS: Y0 factual snapshot {}".format(snapshot["snapshot_id"]))
     print(json.dumps({
-        "completed_2021_2025": snapshot["yield_status"]["completed_2021_2025"],
-        "completed_2026": snapshot["yield_status"]["completed_2026"],
-        "unfinished_2026": snapshot["yield_status"]["unfinished_2026"],
+        "current_season": snapshot["yield_status"]["current_season"],
+        "completed_history": snapshot["yield_status"]["completed_history"],
+        "completed_current_season": snapshot["yield_status"]["completed_current_season"],
+        "unfinished_current_season": snapshot["yield_status"]["unfinished_current_season"],
         "unknown": snapshot["yield_status"]["counts"].get("UNKNOWN", 0),
         "join_conflicts": len(detail["operation_join_conflicts"]),
     }, ensure_ascii=False, sort_keys=True))

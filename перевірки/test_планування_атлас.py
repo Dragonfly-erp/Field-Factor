@@ -262,7 +262,9 @@ class Рамка(unittest.TestCase):
                 mock.patch("app.core.напрями.api.фактор_поля", lambda *а: {"екран": {}}), \
                 mock.patch("app.core.напрями.api.можна_взяти_для_планування", lambda *а: {}), \
                 mock.patch("app.core.живлення_зон.ціни_господарства", lambda *а: {}), \
-                mock.patch("app.core.кабінет.прочитати", lambda *а: {"правила": []}):
+                mock.patch("app.core.кабінет.прочитати", lambda *а: {"правила": []}), \
+                mock.patch("app.core.стан_сезону.поточний_сезон", lambda: 2027):
+            # Сезон 2026 тут — завершена історія (СЕЗ-1/2): урожаю досить, дата збирання потрібна лише поточному.
             д = ПА.зібрати("корінь", "Г", 2027)
         self.assertEqual([п["ключ"] for п in д["fields"]], ["П1"])
         self.assertEqual({п["ключ"]: п["чому"] for п in д["outside"]},
