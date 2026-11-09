@@ -132,9 +132,42 @@ class СторожаЧисел(unittest.TestCase):
         self.assertEqual(зросли, [("app/core/а.py", 3, 4), ("app/core/в.py", 0, 2)])
         self.assertEqual(зменшились, [("app/core/б.py", 1, 0)])
 
+    def test_храповик_рахує_decimal_і_запасні(self):
+        """Рецензія К.1, п. 7: `Decimal("…")`, `D("…")` і `.get(ключ, N)` — у мірі храповика; prec і середина — ні."""
+        шлях = os.path.join(self.тека, "кухня.py")
+        with open(шлях, "w", encoding="utf-8") as ф:
+            ф.write(textwrap.dedent('''
+                from decimal import Decimal, Context
+                D = Decimal
+                ПОНИЖЕННЯ = Decimal("0.30")
+                КОНТЕКСТ = Context(prec=36)
+
+
+                def f(дані, а, б):
+                    межа = D("0.35") * дані.get("x", 0.5)
+                    середина = (а + б) / 2
+                    return межа + Decimal("1") + середина
+            '''))
+        р = Ч.сканувати(шлях)
+        self.assertEqual(sorted(л["значення"] for л in р["літерали"]), [0.3, 0.35])
+        self.assertEqual(р["кошики"]["запасне"], 1)
+        self.assertEqual(Ч.лічби([dict(р, модуль="м")]), {"м": 3})
+
+    def test_храповик_зменшення_підтягує_базу(self):
+        рядки = [{"модуль": "app/core/а.py", "кошики": {"агро": 3, "запасне": 1}}]
+        шлях = os.path.join(self.тека, "храповик.json")
+        Ч.записати_храповик(рядки, шлях)
+        рядки[0]["кошики"]["агро"] = 2
+        self.assertEqual(Ч.оновити_вниз(рядки, шлях), [("app/core/а.py", 4, 3)])
+        self.assertEqual(Ч.храповик(рядки, шлях), ([], []))
+        рядки[0]["кошики"]["агро"] = 5
+        self.assertEqual(Ч.оновити_вниз(рядки, шлях), [])                   # лише вниз: зростання не записується
+        self.assertEqual(Ч.храповик(рядки, шлях)[0], [("app/core/а.py", 3, 6)])
+
     def test_храповик_репозиторію_зелений(self):
         with contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(Ч.головне(["--храповик"]), 0)
+            # `--модуль` — без автопідтягування бази: тест не пише у файл репозиторію.
+            self.assertEqual(Ч.головне(["--храповик", "--модуль", "app/core/"]), 0)
 
 
 if __name__ == "__main__":
