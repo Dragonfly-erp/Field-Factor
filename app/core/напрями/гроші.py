@@ -216,7 +216,7 @@ def прочитати_ціни(корінь, farm_id=None):
             "authority": де.get("authority"),
             "active_reference_states": де.get("active_reference_states"),
             "revisions": де.get("revisions"),
-            "working_presentation": "ex VAT (Owner decision 2026-10-08)",
+            "working_presentation": "VAT inclusive (DEC-186 п. 7; К.9)",
             "competing_authority_used": False,
             "old_price_book_used": False,
             "fingerprint": відпечаток_джерел(корінь, farm_id),

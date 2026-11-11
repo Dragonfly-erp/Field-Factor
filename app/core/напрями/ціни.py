@@ -523,7 +523,7 @@ def специфікація():
         "farm_approved_reference_is_a_realised_sale": False,
         "realised_sale_requires_evidence": list(ПІДТВЕРДНІ_ПОЛЯ),
         "market_reference_is_an_actual_farm_sale": False,
-        "working_presentation": "ex VAT (Owner decision 2026-10-08)",
+        "working_presentation": "VAT inclusive (DEC-186 п. 7; К.9)",
         "vat_treatment_states": list(ТРАКТУВАННЯ),
         "vat_rate_is_per_crop_not_global": True,
         "global_20_percent_applied_blindly": False,
