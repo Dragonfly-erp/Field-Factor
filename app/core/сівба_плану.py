@@ -57,6 +57,7 @@ import csv
 import datetime as _дт
 import hashlib
 import json
+import logging
 import os
 import re
 import statistics
@@ -1734,7 +1735,8 @@ def _траса_реєстру(в, рішення):
     try:
         АД.доповнити(в, *результати)
     except ValueError as п:   # результати з різних випусків кухні — дефект виклику, не мовчазний вибір
-        в.setdefault("невідоме", []).append("траса матриць не зібрана: %s" % п)
+        # Службова причина — у журнал, не в «невідоме» (яке йде на показ): траси немає, числа ті самі.
+        logging.getLogger("fieldfactor.сівба").warning("сівба: траса матриць не зібрана: %s", п)
 
 
 def _норма_реєстру(рішення, норма_d1):
