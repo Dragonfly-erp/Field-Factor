@@ -20,10 +20,23 @@
 "посилання": "https://www.soilquality.org.au/factsheets/take-all-disease",
 "тип": "extension"
 },
+"джерела-050d6c53981b": {
+"назва": "налаштування Власника 25.09.2026 (вага 0,8)",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: DEC-140",
+"рік": "2026",
+"тип": "джерело пакета знань"
+},
 "джерела-0584fde9b652": {
 "назва": "Aphanomyces Root Rot in Pulse Crops — Saskatchewan Pulse Growers",
 "посилання": "https://saskpulse.com/resources/aphanomyces-root-rot-in-pulse-crops/",
 "тип": "extension"
+},
+"джерела-06925ac3493b": {
+"назва": "NDSU Extension, White mold of soybean",
+"посилання": "https://www.ndsu.edu/agriculture/extension/publications/white-mold-soybean",
+"примітка": "пакет `пакети_даних/знання_ротація` (DEC-162, 07.11.2026); місце: https://www.ndsu.edu/agriculture/extension/publications/white-mold-soybean",
+"рік": "чинн",
+"тип": "джерело пакета знань"
 },
 "джерела-069aa267bf14": {
 "назва": "The Effect of Previous Crop Residues and Tillage on Fusarium Head Blight of Wheat — R. Dill-Macky; R. K. Jones, 2000",
@@ -52,6 +65,12 @@
 "назва": "Genome-wide association analysis for grain moisture content and dehydration rate on maize hybrids — Dong Y., Feng Z., Ye F., Li T., Li G., Li Z., Hao Y., Zhang X., Liu W., Xue J., Xu S.; Molecular Breeding 43(1):5",
 "посилання": "https://doi.org/10.1007/s11032-022-01349-x (PMC10248682)",
 "тип": "рецензоване"
+},
+"джерела-09797eea03ee": {
+"назва": "Midwest Laboratories Agronomy Handbook (табл. 8 «strictly as a guide»)",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Culman 2021 H5, рис. 4–5; Midwest с. 44–47",
+"рік": "2006",
+"тип": "джерело пакета знань"
 },
 "джерела-0b4ff103a558": {
 "назва": "Методика проведення експертизи сортів рослин групи зернових, круп'яних та зернобобових на придатність до поширення в Україні — Мінагрополітики України / УІЕСР, наказ 540 від 12.12.2016",
@@ -85,6 +104,13 @@
 "посилання": "https://apsjournals.apsnet.org/doi/10.1094/PDIS-05-20-0952-RE",
 "тип": "рецензоване"
 },
+"джерела-0db2b97ed74a": {
+"назва": "EGU26-21561 (тези), попередник і азот у пшениці, Центральна Німеччина",
+"посилання": "https://meetingorganizer.copernicus.org/EGU26/EGU26-21561.html",
+"примітка": "пакет `пакети_даних/знання_ротація` (DEC-162, 07.11.2026); місце: https://meetingorganizer.copernicus.org/EGU26/EGU26-21561.html",
+"рік": "2026",
+"тип": "джерело пакета знань"
+},
 "джерела-0e1d86e336b7": {
 "автор": "Sabeckis A., Semaškienė R., Jonavičienė A., Lavrukaitė K., Venslovas E.",
 "дата_перевірки": "2026-11-08",
@@ -103,6 +129,12 @@
 "назва": "Optimal Plant Population and Nitrogen Fertility for Dryland Corn in Western Nebraska — Jurg M Blumenthal, Drew J Lyon, Walter W Stroup (University of Nebraska-Lincoln)",
 "посилання": "https://digitalcommons.unl.edu/panhandleresext/2",
 "тип": "рецензоване"
+},
+"джерела-1041633e01e5": {
+"назва": "Michigan E2904",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Ohio с. 28 (Mg:K ≥ 2:1 за % ЄКО); Midwest с. 49 (K/Mg мг/кг > 3 — стежити); SGD 8 с. 96 (оптимум K:Mg мг/мг 1,7–5); Marschner гл. 2 (K і Ca пригнічують поглинання Mg, табл. 2.14)",
+"рік": "2012",
+"тип": "джерело пакета знань"
 },
 "джерела-104d29e69062": {
 "автор": "Hochschule Weihenstephan-Triesdorf / Hohenheim (навчальний матеріал)",
@@ -126,6 +158,12 @@
 "назва": "ДСТУ 4525:2006 «Кукурудза. Технічні умови» (із змінами згідно наказу Держспоживстандарту, зміна № 1 — № 326 від 12.09.2009); прийнято наказом Держспоживстандарту України від 28.02.2006 № 54 — Держспоживстандарт України; розробники Г. Гуменюк, В. Бурцев, Є. Лебідь, М. Кирпа, О. Гончар, А. Іваницька, ",
 "посилання": "https://elevator.com.ua/sites/default/files/docs/dstu4525-2006.pdf",
 "тип": "регуляторне"
+},
+"джерела-11b2e917d254": {
+"назва": "Marschner 2012 гл. 2",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Ohio с. 28 (Mg:K ≥ 2:1 за % ЄКО); Midwest с. 49 (K/Mg мг/кг > 3 — стежити); SGD 8 с. 96 (оптимум K:Mg мг/мг 1,7–5); Marschner гл. 2 (K і Ca пригнічують поглинання Mg, табл. 2.14)",
+"рік": "2012",
+"тип": "джерело пакета знань"
 },
 "джерела-12a16f579db8": {
 "назва": "Plasmodiophora brassicae in its environment - effects of temperature and light on resting spore survival in soil — Kher Zahr; Alian Sarkes; Yalong Yang; Qixing Zhou; David Feindel; Michael W. Harding; Jie Feng (Alberta Plant Health Lab, Alberta Agriculture and Forestry), 2019",
@@ -155,6 +193,18 @@
 "рік": "1994 / 2021 / 2022",
 "тип": "рецензоване"
 },
+"джерела-15daaf2d5f03": {
+"назва": "Журнал рішень DEC-152 п. 2, DEC-091 п. 2",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: DEC-152",
+"рік": "2026",
+"тип": "джерело пакета знань"
+},
+"джерела-196fb1bd952a": {
+"назва": "BML Österreich, Richtlinien für die sachgerechte Düngung (SGD 8), табл. 17 і 48",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: SGD 8 с. 41, 95–96",
+"рік": "2023",
+"тип": "джерело пакета знань"
+},
 "джерела-1aa8ad083462": {
 "автор": "LfL Bayern",
 "дата_перевірки": "2026-11-08",
@@ -182,6 +232,12 @@
 "посилання": "https://doi.org/10.1094/PDIS-04-13-0404-RE",
 "тип": "рецензоване"
 },
+"джерела-1eac39ccd7d3": {
+"назва": "Kopittke & Menzies 2007 (SSSAJ 71:259–265)",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Ward с. 50, 103; Pub 611 с. 169; Ohio с. 28; Illinois розд. Calcium-Magnesium Balance",
+"рік": "2007",
+"тип": "джерело пакета знань"
+},
 "джерела-1fd395b57649": {
 "автор": "Teagasc (Shay Phelan, Crops Specialist)",
 "дата_перевірки": "2026-11-08",
@@ -201,10 +257,28 @@
 "посилання": "https://doi.org/10.1556/CRC.38.2010.4.12",
 "тип": "рецензоване"
 },
+"джерела-243dc9ba32e8": {
+"назва": "Wisconsin A2809",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Ohio с. 28 (Mg:K ≥ 2:1 за % ЄКО); Midwest с. 49 (K/Mg мг/кг > 3 — стежити); SGD 8 с. 96 (оптимум K:Mg мг/мг 1,7–5); Marschner гл. 2 (K і Ca пригнічують поглинання Mg, табл. 2.14)",
+"рік": "2012",
+"тип": "джерело пакета знань"
+},
+"джерела-24e426df9fbc": {
+"назва": "правило Власника 27.09.2026 п. 1",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: RB209 S1 с. 12 (надлишок Mg з магнезіального вапна індукує дефіцит K), с. 25",
+"рік": "2026",
+"тип": "джерело пакета знань"
+},
 "джерела-251de5171870": {
 "назва": "Evaluating maize and soybean grain dry-down in the field with predictive algorithms and genotype-by-environment analysis — Rafael A. Martinez-Feria; Mark A. Licht; Raziel A. Ordonez; Jerry L. Hatfield; Jeffrey A. Coulter; Sotirios V. Archontoulis, 2019",
 "посилання": "https://doi.org/10.1038/s41598-019-43653-1",
 "тип": "рецензоване"
+},
+"джерела-25f5033c27a0": {
+"назва": "DEC-091 п. 2",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: DEC-091",
+"рік": "2026",
+"тип": "джерело пакета знань"
 },
 "джерела-26ec76ff3abc": {
 "назва": "Surface albedo following biochar application in durum wheat — L Genesio, F Miglietta, E Lugato, S Baronti, M Pieri, F P Vaccari",
@@ -215,6 +289,12 @@
 "назва": "Enhancing maize grain dry-down predictive models — Agricultural and Forest Meteorology; author list not retrieved at abstract level, 2023",
 "посилання": "https://www.sciencedirect.com/science/article/abs/pii/S0168192323001193",
 "тип": "рецензоване"
+},
+"джерела-2b12fac2ff9f": {
+"назва": "таблиця Власника «рівні за ємністю» 24.09.2026",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: DEC-091",
+"рік": "2026",
+"тип": "джерело пакета знань"
 },
 "джерела-2c6a2e765c66": {
 "автор": "Vytautas Magnus University (журнал Rural Development)",
@@ -262,6 +342,12 @@
 "посилання": "https://doi.org/10.1007/s12550-011-0115-6",
 "тип": "рецензоване"
 },
+"джерела-304fc838f50b": {
+"назва": "пасовищна тетанія)",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Ohio с. 28 (Mg:K ≥ 2:1 за % ЄКО); Midwest с. 49 (K/Mg мг/кг > 3 — стежити); SGD 8 с. 96 (оптимум K:Mg мг/мг 1,7–5); Marschner гл. 2 (K і Ca пригнічують поглинання Mg, табл. 2.14)",
+"рік": "2012",
+"тип": "джерело пакета знань"
+},
 "джерела-32766fdbd945": {
 "назва": "Merschman Seeds soybean characteristic charts, 2023 and 2025 editions — Merschman Seeds",
 "посилання": "https://merschmanseeds.com/uploads/images/Soybean_Chart_Merschman_Seed_Guide_2023.pdf ; https://merschmanseeds.com/uploads/images/2025_Soybeans_Plant_Characteristics_and_Disease_Ratings.pdf",
@@ -272,6 +358,20 @@
 "посилання": "https://doi.org/10.1016/j.cropro.2009.01.012",
 "тип": "рецензоване"
 },
+"джерела-3516e1281c69": {
+"назва": "Zhao J. et al. 2022. Global systematic review with meta-analysis reveals yield advantage of legume-based rotations and its drivers. Nature Communications 13:4926",
+"посилання": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9395539/",
+"примітка": "пакет `пакети_даних/знання_ротація` (DEC-162, 07.11.2026); місце: https://pmc.ncbi.nlm.nih.gov/articles/PMC9395539/",
+"рік": "2022",
+"тип": "джерело пакета знань"
+},
+"джерела-355efb1953e8": {
+"назва": "SEFARI)",
+"посилання": "https://canolacouncil.org/?p=18199",
+"примітка": "пакет `пакети_даних/знання_ротація` (DEC-162, 07.11.2026); місце: https://canolacouncil.org/?p=18199; https://www.cpm-magazine.co.uk/technical/tech-talk-clubroot-the-resilient-invader/",
+"рік": "2022",
+"тип": "джерело пакета знань"
+},
 "джерела-3726ec77b898": {
 "автор": "Culman S. та ін. (Ohio State, Purdue, Michigan State)",
 "дата_перевірки": "2026-11-08",
@@ -281,6 +381,12 @@
 "рік": "2020",
 "тип": "extension"
 },
+"джерела-3808821f6a8e": {
+"назва": "Kinsey & Walters 2006 (Hands-On Agronomy, вторинно)",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Culman 2021 H5, рис. 4–5; Midwest с. 44–47",
+"рік": "2006",
+"тип": "джерело пакета знань"
+},
 "джерела-384b7724cd21": {
 "автор": "Rath J., Herrmann A., Höppner F.",
 "дата_перевірки": "2026-11-08",
@@ -289,6 +395,18 @@
 "примітка": "книга знань 08.11.2026; сторінку відкрито",
 "рік": "2005",
 "тип": "extension"
+},
+"джерела-384ffdf228e5": {
+"назва": "Midwest Laboratories Agronomy Handbook",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Ward с. 74–75; Pub 611 с. 110; Midwest с. 44",
+"рік": "2020",
+"тип": "джерело пакета знань"
+},
+"джерела-38a012aebdf9": {
+"назва": "налаштування Власника 25.09.2026 (крайнощі K:Mg",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Ohio с. 28 (Mg:K ≥ 2:1 за % ЄКО); Midwest с. 49 (K/Mg мг/кг > 3 — стежити); SGD 8 с. 96 (оптимум K:Mg мг/мг 1,7–5); Marschner гл. 2 (K і Ca пригнічують поглинання Mg, табл. 2.14)",
+"рік": "2012",
+"тип": "джерело пакета знань"
 },
 "джерела-38eef749a060": {
 "автор": "AHDB (LearN; Strategic Cereal Farms)",
@@ -321,6 +439,13 @@
 "примітка": "книга знань 08.11.2026; сторінку відкрито",
 "рік": "2026",
 "тип": "extension"
+},
+"джерела-3b296a7ec900": {
+"назва": "RB209 Section 4",
+"посилання": "https://ahdb.org.uk/ewr",
+"примітка": "пакет `пакети_даних/знання_умови_року` (DEC-162, 07.11.2026); місце: https://ahdb.org.uk/ewr",
+"рік": "2019",
+"тип": "джерело пакета знань"
 },
 "джерела-3b2970e89700": {
 "автор": "Pikuła D. (IUNG-PIB Puławy)",
@@ -374,6 +499,12 @@
 "рік": "2019 (Stand Februar 2019)",
 "тип": "веб-джерело"
 },
+"джерела-3e4c749cf018": {
+"назва": "Illinois Agronomy Handbook",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Ward с. 50, 103; Pub 611 с. 169; Ohio с. 28; Illinois розд. Calcium-Magnesium Balance",
+"рік": "2007",
+"тип": "джерело пакета знань"
+},
 "джерела-3ed0723468b3": {
 "автор": "Stepanović S., Klein R., Richardson J., Radojičić J., Zivkovic O. (UNL CropWatch)",
 "дата_перевірки": "2026-11-08",
@@ -391,6 +522,19 @@
 "примітка": "книга знань 08.11.2026; сторінку не відкрито — дані за фрагментом / переказом",
 "рік": "2024",
 "тип": "регуляторне"
+},
+"джерела-3f1c32fb351f": {
+"назва": "Огляд джерел про килу у Британії (CPM 2022",
+"посилання": "https://canolacouncil.org/?p=18199",
+"примітка": "пакет `пакети_даних/знання_ротація` (DEC-162, 07.11.2026); місце: https://canolacouncil.org/?p=18199; https://www.cpm-magazine.co.uk/technical/tech-talk-clubroot-the-resilient-invader/",
+"рік": "2022",
+"тип": "джерело пакета знань"
+},
+"джерела-41287f737504": {
+"назва": "правило Власника 27.09.2026 (J. Soils Sediments, 2018)",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Culman 2021 рис. 2",
+"рік": "2018",
+"тип": "джерело пакета знань"
 },
 "джерела-4439daa2373b": {
 "автор": "Lothar Boese, LLFG Sachsen-Anhalt",
@@ -434,6 +578,19 @@
 "посилання": "https://www.pioneer.com/us/agronomy/compare-corn-maturity.html",
 "тип": "extension"
 },
+"джерела-463db0225032": {
+"назва": "Culman et al. 2021",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Culman 2021 рис. 2",
+"рік": "2018",
+"тип": "джерело пакета знань"
+},
+"джерела-48b8e2165120": {
+"назва": "AHDB EWR",
+"посилання": "https://ahdb.org.uk/ewr",
+"примітка": "пакет `пакети_даних/знання_умови_року` (DEC-162, 07.11.2026); місце: https://ahdb.org.uk/ewr",
+"рік": "2019",
+"тип": "джерело пакета знань"
+},
 "джерела-48f1333122ff": {
 "автор": "Nielsen R.L. (Purdue University)",
 "дата_перевірки": "2026-11-08",
@@ -442,6 +599,19 @@
 "примітка": "книга знань 08.11.2026; сторінку не відкрито — дані за фрагментом / переказом",
 "рік": "1996; 2008",
 "тип": "extension"
+},
+"джерела-48f57d936066": {
+"назва": "Marini L. et al. 2020. Crop rotations sustain cereal yields under a changing climate. Environmental Research Letters 15:124011",
+"посилання": "https://doi.org/10.1088/1748-9326/abc651",
+"примітка": "пакет `пакети_даних/знання_ротація` (DEC-162, 07.11.2026); місце: https://doi.org/10.1088/1748-9326/abc651",
+"рік": "2020",
+"тип": "джерело пакета знань"
+},
+"джерела-49ea12408802": {
+"назва": "Radzka 2014",
+"примітка": "пакет `пакети_даних/знання_умови_року` (DEC-162, 07.11.2026); місце: Material and methods",
+"рік": "2014",
+"тип": "джерело пакета знань"
 },
 "джерела-4a105a7712b4": {
 "назва": "Précocité des variétés de maïs grain (Josiane Lorgeou & Bruno Martin, ARVALIS) — Josiane Lorgeou and Bruno Martin, ARVALIS – Institut du végétal",
@@ -465,6 +635,12 @@
 "примітка": "книга знань 08.11.2026; сторінку відкрито",
 "рік": "2022–2023",
 "тип": "extension"
+},
+"джерела-4d7bb23747e6": {
+"назва": "AHDB RB209 S1, S4",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: RB209 S1 с. 25 (зернові відповідають лише на індексі 0; ріпак і бобові — на 0–1), S4 с. 20, 32; Ward с. 50 (зернові на 26–50 стабільно не відповідають); SGD 8 с. 95; Gelbes Heft с. 32 (кукурудза — високий попит Mg)",
+"рік": "2023",
+"тип": "джерело пакета знань"
 },
 "джерела-4f5283f165d4": {
 "автор": "Grimme E. (Landwirtschaftskammer Schleswig-Holstein), Bauernblatt",
@@ -540,6 +716,12 @@
 "посилання": "https://sops.gov.ua/uploads/page/vidanna/2024/viznachnik_vn.pdf",
 "тип": "регуляторне"
 },
+"джерела-55491f6e5609": {
+"назва": "TLLLR Thüringen, Düngung P K Mg за VDLUFA (бібліотека Власника), табл. 1 і 8",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: с. 2, 8 з 13",
+"рік": "1997",
+"тип": "джерело пакета знань"
+},
 "джерела-562806fea3b4": {
 "автор": "University of Minnesota Extension",
 "дата_перевірки": "2026-11-08",
@@ -563,6 +745,12 @@
 "посилання": "https://www.agry.purdue.edu/ext/corn/news/timeless/GrainDrying.html",
 "тип": "extension"
 },
+"джерела-5a2753e0c7a7": {
+"назва": "DEC-152 п. 3",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: DEC-152",
+"рік": "2026",
+"тип": "джерело пакета знань"
+},
 "джерела-5b6aacf65648": {
 "автор": "LSU AgCenter; USDA-ARS Akron; Oregon State University",
 "дата_перевірки": "2026-11-08",
@@ -581,10 +769,47 @@
 "рік": "2012",
 "тип": "extension"
 },
+"джерела-5bc4800c164a": {
+"назва": "WMO-No. 1090 (2012)",
+"примітка": "пакет `пакети_даних/знання_умови_року` (DEC-162, 07.11.2026); місце: таблиця класів (сторінку не перевірено)",
+"рік": "1993",
+"тип": "джерело пакета знань"
+},
+"джерела-5c97884341f5": {
+"назва": "Univ. of Wisconsin A2809 (Laboski, Peters), табл. 8.4",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: A2809 табл. 8.4",
+"рік": "2012",
+"тип": "джерело пакета знань"
+},
 "джерела-5d9cd5dba2a9": {
 "назва": "Post-anthesis moisture increased Fusarium head blight and deoxynivalenol levels in North Carolina winter wheat — Christina Cowger; Jennifer Patton-Özkurt; Gina Brown-Guedira; Leandro Perugini, 2009",
 "посилання": "https://doi.org/10.1094/PHYTO-99-4-0320",
 "тип": "рецензоване"
+},
+"джерела-5e4523b48c2b": {
+"назва": "LfL Bayern Gelbes Heft",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Pub 811 розд. 9 с. 224 (Mg ≤ 100 ppm — доломіт); Mid-Atlantic с. 194; Gelbes Heft с. 33 (класи A–C на кальконедостатніх — Mg-вапно); SGD 8 с. 95",
+"рік": "2012",
+"тип": "джерело пакета знань"
+},
+"джерела-5ed64ac31cf2": {
+"назва": "Seifert C.A., Roberts M.J., Lobell D.B. 2017. Continuous corn and soybean yield penalties across hundreds of thousands of fields. Agronomy Journal 109:541–548",
+"посилання": "https://doi.org/10.2134/agronj2016.03.0134",
+"примітка": "пакет `пакети_даних/знання_ротація` (DEC-162, 07.11.2026); місце: Core ideas, с. 545–547, рис. 2–4; https://doi.org/10.2134/agronj2016.03.0134",
+"рік": "2017",
+"тип": "джерело пакета знань"
+},
+"джерела-613244c7e2f0": {
+"назва": "SGD 8",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Pub 811 розд. 9 с. 224 (Mg ≤ 100 ppm — доломіт); Mid-Atlantic с. 194; Gelbes Heft с. 33 (класи A–C на кальконедостатніх — Mg-вапно); SGD 8 с. 95",
+"рік": "2012",
+"тип": "джерело пакета знань"
+},
+"джерела-61661fc7d5d5": {
+"назва": "Mid-Atlantic Nutrient Mgmt Handbook",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Pub 811 розд. 9 с. 224 (Mg ≤ 100 ppm — доломіт); Mid-Atlantic с. 194; Gelbes Heft с. 33 (класи A–C на кальконедостатніх — Mg-вапно); SGD 8 с. 95",
+"рік": "2012",
+"тип": "джерело пакета знань"
 },
 "джерела-61a5f266cfc3": {
 "автор": "Keshavarz R., Urbanowitz S. (Colorado State University Extension) — переказ Illinois study",
@@ -604,6 +829,12 @@
 "рік": "не перевірено",
 "тип": "extension"
 },
+"джерела-64f3272a0411": {
+"назва": "бланк Spectrum Analytic (вторинно)",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Culman 2021 H5, рис. 4–5; Midwest с. 44–47",
+"рік": "2006",
+"тип": "джерело пакета знань"
+},
 "джерела-66b1666d5ecd": {
 "назва": "Wyniki porejestrowych doświadczeń odmianowych — Kukurydza 2023 (COBORU) — Centralny Ośrodek Badania Odmian Roślin Uprawnych (COBORU), Słupia Wielka",
 "посилання": "https://coboru.gov.pl/Publikacje_COBORU/Wyniki_PDO/WPDO_kukurydza_2023.pdf",
@@ -613,6 +844,18 @@
 "назва": "Comprehensive review of Plasmodiophora brassicae: pathogenesis, pathotype diversity, and integrated control methods — Frontiers in Microbiology (review article), 2025",
 "посилання": "https://doi.org/10.3389/fmicb.2025.1531393",
 "тип": "рецензоване"
+},
+"джерела-68ef51621788": {
+"назва": "Excel Власника (DEC-132 п. 4)",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: DEC-152",
+"рік": "2026",
+"тип": "джерело пакета знань"
+},
+"джерела-692c7907a888": {
+"назва": "налаштування Власника 25.09.2026",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Ward с. 50, 103; Pub 611 с. 169; Ohio с. 28; Illinois розд. Calcium-Magnesium Balance",
+"рік": "2007",
+"тип": "джерело пакета знань"
 },
 "джерела-693e64e961a2": {
 "назва": "Example extension bulletin on residue and nitrogen — Example Extension Service, 2020",
@@ -633,6 +876,12 @@
 "посилання": "https://www.nrcs.usda.gov/",
 "тип": "extension"
 },
+"джерела-6d2c655fa49e": {
+"назва": "Michigan State Univ. Extension Bulletin E2904 (Warncke et al.)",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: E2904",
+"рік": "2004",
+"тип": "джерело пакета знань"
+},
 "джерела-6f4b5fc85b5a": {
 "назва": "Genomic Prediction Strategies for Dry-Down-Related Traits in Maize — Frontiers in Plant Science 2022, 13:930429",
 "посилання": "https://doi.org/10.3389/fpls.2022.930429",
@@ -647,10 +896,35 @@
 "рік": "2025",
 "тип": "веб-джерело"
 },
+"джерела-707292dfe506": {
+"назва": "NDSU PP1989 Canola diseases",
+"посилання": "https://www.ndsu.edu/agriculture/extension/publications/white-mold-soybean",
+"примітка": "пакет `пакети_даних/знання_ротація` (DEC-162, 07.11.2026); місце: https://www.ndsu.edu/agriculture/extension/publications/white-mold-soybean",
+"рік": "чинн",
+"тип": "джерело пакета знань"
+},
+"джерела-712040680a16": {
+"назва": "Radzka 2014 (критерій Skowera & Puła 2004)",
+"примітка": "пакет `пакети_даних/знання_умови_року` (DEC-162, 07.11.2026); місце: Material and methods",
+"рік": "2014",
+"тип": "джерело пакета знань"
+},
 "джерела-71e6baeb939d": {
 "назва": "(a) Наказ 540 methodology Табл. 4; (b) НУБіП України, Практична робота №11 «Сортові ознаки та характеристика гібридів кукурудзи», Таблиця 2 «Класифікація зразків кукурудзи за групами стиглості»; (c) ВНІС «Що таке ФАО»; (d) Agrostory «ФАО - класифікація гібридів кукурудзи за групами стиглості» — (a) ",
 "посилання": "https://sops.gov.ua/uploads/page/5b7d6a4993544.pdf ; https://nubip.edu.ua/sites/default/files/u167/praktichna_11_1.pdf ; https://vnis.com.ua/article/shcho-take-fao ; https://agrostory.com/uk/info-centr/agronomist/fao-klasyfikacziya-gibrydiv-kukurudzy-za-grupamy-styglosti/",
 "тип": "extension"
+},
+"джерела-752a85b8d113": {
+"назва": "WMO-No. 1090",
+"примітка": "пакет `пакети_даних/знання_умови_року` (DEC-162, 07.11.2026)",
+"рік": "1993",
+"тип": "джерело пакета знань"
+},
+"джерела-752bed2609f8": {
+"назва": "AHDB Nutrient Management Guide RB209, Section 4",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: RB209 S4 с. 15",
+"рік": "2026",
+"тип": "джерело пакета знань"
 },
 "джерела-75313eca3ef5": {
 "автор": "AHDB",
@@ -698,10 +972,24 @@
 "посилання": "https://www.agry.purdue.edu/ext/corn/news/timeless/hybridmaturity.html",
 "тип": "extension"
 },
+"джерела-76b423628a19": {
+"назва": "Bowles T.M. et al. 2020. Long-term evidence shows that crop-rotation diversification increases agricultural resilience to adverse growing conditions in North America. One Earth 2(3):284–293",
+"посилання": "https://doi.org/10.1016/j.oneear.2020.02.007",
+"примітка": "пакет `пакети_даних/знання_ротація` (DEC-162, 07.11.2026); місце: https://doi.org/10.1016/j.oneear.2020.02.007",
+"рік": "2020",
+"тип": "джерело пакета знань"
+},
 "джерела-790d647efe1f": {
 "назва": "Cross-reading of two official catalogues: Österreichische Beschreibende Sortenliste (BAES) 'Mais' and Bundessortenamt Beschreibende Sortenliste 2023 'Mais — Sortenübersicht' — Bundesamt für Ernährungssicherheit (Austria) and Bundessortenamt (Germany)",
 "посилання": "https://bsl.baes.gv.at/kulturen/mais-und-hirsearten/mais ; https://www.bundessortenamt.de/bsa/media/Files/BSL/bsl_getreide_2023.pdf",
 "тип": "регуляторне"
+},
+"джерела-79d6c70a49ca": {
+"назва": "USDA-ARS, Agricultural Research magazine, лютий 1999 (Nielsen, Akron CO): соняшник і вода",
+"посилання": "https://agresearchmag.ars.usda.gov/1999/feb/sunf",
+"примітка": "пакет `пакети_даних/знання_ротація` (DEC-162, 07.11.2026); місце: https://agresearchmag.ars.usda.gov/1999/feb/sunf",
+"рік": "1999",
+"тип": "джерело пакета знань"
 },
 "джерела-7a855bb98233": {
 "назва": "Державний реєстр сортів рослин, придатних для поширення в Україні — набір відкритих даних (data.gov.ua); ІПС «Сорт» УІЕСР — Мінагрополітики / Мінекономіки; УІЕСР",
@@ -740,6 +1028,13 @@
 "рік": "2013",
 "тип": "extension"
 },
+"джерела-807176ed53ee": {
+"назва": "AHDB/ADAS матриця ризику S (через Farmers Weekly)",
+"посилання": "https://fwi.co.uk/arable/crop-management/nutrition-and-fertiliser/sulphur-fertiliser-advice-for-oilseed-rape",
+"примітка": "пакет `пакети_даних/знання_умови_року` (DEC-162, 07.11.2026); місце: https://fwi.co.uk/arable/crop-management/nutrition-and-fertiliser/sulphur-fertiliser-advice-for-oilseed-rape",
+"рік": "2019",
+"тип": "джерело пакета знань"
+},
 "джерела-81c6ca4a54f6": {
 "автор": "Fachschule Hatzendorf / LK Steiermark",
 "дата_перевірки": "2026-11-08",
@@ -758,6 +1053,12 @@
 "рік": "2000",
 "тип": "extension"
 },
+"джерела-824f88c883e8": {
+"назва": "Wang et al. 2020, метааналіз 570 порівнянь (у DEC-091 п. 3)",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: DEC-091; RB209 S4 с. 20",
+"рік": "2020",
+"тип": "джерело пакета знань"
+},
 "джерела-8320ac1f01be": {
 "назва": "Role of Temperature and Moisture in the Production and Maturation of Gibberella zeae Perithecia — N. S. Dufault; E. D. De Wolf; P. E. Lipps; L. V. Madden, 2006",
 "посилання": "https://doi.org/10.1094/PD-90-0637",
@@ -772,6 +1073,13 @@
 "назва": "Fusarium and mycotoxin content of harvested grain was not related to tillage intensity in Norwegian spring wheat fields — I. S. Hofgaard; H. U. Aamot; T. Seehusen; H. Riley; R. Dill-Macky; B. M. Holen; G. Brodal, 2020",
 "посилання": "https://doi.org/10.3920/WMJ2020.2575",
 "тип": "рецензоване"
+},
+"джерела-83708dabf9fc": {
+"назва": "Angus J.F. et al. 2015. Break crops and rotations for wheat. Crop & Pasture Science 66:523–552",
+"посилання": "https://doi.org/10.1071/CP14252",
+"примітка": "пакет `пакети_даних/знання_ротація` (DEC-162, 07.11.2026); місце: анотація; https://doi.org/10.1071/CP14252",
+"рік": "2015",
+"тип": "джерело пакета знань"
 },
 "джерела-856749c6d3de": {
 "автор": "Oleksiak T. (IHAR-PIB)",
@@ -791,10 +1099,23 @@
 "рік": "2022",
 "тип": "extension"
 },
+"джерела-89e35ee55453": {
+"назва": "Ward Guide",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Ward с. 50, 103; Pub 611 с. 169; Ohio с. 28; Illinois розд. Calcium-Magnesium Balance",
+"рік": "2007",
+"тип": "джерело пакета знань"
+},
 "джерела-8a88cb01bb5d": {
 "назва": "Canola Diseases: Blackleg — North Dakota State University Extension",
 "посилання": "https://www.ndsu.edu/agriculture/extension/publications/canola-diseases-blackleg",
 "тип": "extension"
+},
+"джерела-8c4f5d9fac8e": {
+"назва": "AHDB, Take-all disease in cereals: prevent, detect, control",
+"посилання": "https://ahdb.org.uk/knowledge-library/take-all-disease-in-cereals-prevent-detect-control",
+"примітка": "пакет `пакети_даних/знання_ротація` (DEC-162, 07.11.2026); місце: https://ahdb.org.uk/knowledge-library/take-all-disease-in-cereals-prevent-detect-control",
+"рік": "2024",
+"тип": "джерело пакета знань"
 },
 "джерела-8c6763a8b1e7": {
 "автор": "Düngeverordnung Anlage 4; Schönberger H. (N.U. Agrar) у top agrar",
@@ -810,6 +1131,20 @@
 "посилання": "https://www.bundessortenamt.de/bsa/media/Files/BSL/bsl_futtergraeser_2024.pdf",
 "тип": "регуляторне"
 },
+"джерела-8d1bd68b113d": {
+"назва": "Zhao J. et al. 2020. Does crop rotation yield more in China? A meta-analysis. Field Crops Research 245:107659",
+"посилання": "https://doi.org/10.1016/j.fcr.2019.107659",
+"примітка": "пакет `пакети_даних/знання_ротація` (DEC-162, 07.11.2026); місце: анотація; https://doi.org/10.1016/j.fcr.2019.107659",
+"рік": "2020",
+"тип": "джерело пакета знань"
+},
+"джерела-8d8f55515a18": {
+"назва": "Dill-Macky R., Jones R.K. 2000. The effect of previous crop residues and tillage on Fusarium head blight of wheat. Plant Disease 84:71–76",
+"посилання": "https://apsnet.org/publications/plantdisease/2000/January/Pages/84_1_71.aspx",
+"примітка": "пакет `пакети_даних/знання_ротація` (DEC-162, 07.11.2026); місце: анотація; https://apsnet.org/publications/plantdisease/2000/January/Pages/84_1_71.aspx",
+"рік": "2000",
+"тип": "джерело пакета знань"
+},
 "джерела-8f46f3bdc9ed": {
 "автор": "Wang Z. та ін.",
 "дата_перевірки": "2026-11-08",
@@ -819,10 +1154,34 @@
 "рік": "2020",
 "тип": "рецензоване"
 },
+"джерела-8f9dd3800863": {
+"назва": "Журнал рішень DEC-092 п. 3",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: DEC-092",
+"рік": "2026",
+"тип": "джерело пакета знань"
+},
+"джерела-90509cb2a0d2": {
+"назва": "Kamprath 1970 (≈ 15 % кислих катіонів — урожай 90 %, у DEC-091)",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: DEC-152",
+"рік": "2026",
+"тип": "джерело пакета знань"
+},
 "джерела-907777860b18": {
 "назва": "Non-chemical control of take-all in cereals — AHDB (Agriculture and Horticulture Development Board), United Kingdom",
 "посилання": "https://ahdb.org.uk/knowledge-library/non-chemical-control-of-take-all-in-cereals",
 "тип": "extension"
+},
+"джерела-9251ca677fed": {
+"назва": "правило 25.09 (бенд — орієнтир читання, не ціль дози)",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: DEC-091",
+"рік": "2026",
+"тип": "джерело пакета знань"
+},
+"джерела-9298c8707d6e": {
+"назва": "LfL Bayern",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: RB209 S1 с. 25 (зернові відповідають лише на індексі 0; ріпак і бобові — на 0–1), S4 с. 20, 32; Ward с. 50 (зернові на 26–50 стабільно не відповідають); SGD 8 с. 95; Gelbes Heft с. 32 (кукурудза — високий попит Mg)",
+"рік": "2023",
+"тип": "джерело пакета знань"
 },
 "джерела-92c1c0f12f89": {
 "автор": "Frontiers in Plant Science (моделювання EONR); порівняння 31 інструменту (NDSU, Agron. J. 2020)",
@@ -843,15 +1202,34 @@
 "посилання": "https://doi.org/10.1016/j.cropro.2007.05.004",
 "тип": "рецензоване"
 },
+"джерела-9525a7270b68": {
+"назва": "K-State Agronomy eUpdate: Several factors affect successful soybean inoculation and nodulation",
+"посилання": "https://eupdate.agronomy.ksu.edu/article/several-factors-affect-successful-soybean-inoculation-and-nodulation-542-2",
+"примітка": "пакет `пакети_даних/знання_ротація` (DEC-162, 07.11.2026); місце: https://eupdate.agronomy.ksu.edu/article/several-factors-affect-successful-soybean-inoculation-and-nodulation-542-2; https://grdc.com.au/__data/assets/pdf_file/0039/448797/5474-MSFGRD-Acidic-Soils_Fact-Sheet_FA_online.pdf; Pois 2025 с. 13",
+"рік": "чинн",
+"тип": "джерело пакета знань"
+},
 "джерела-96837e2494a2": {
 "назва": "Mais — Österreichische Beschreibende Sortenliste (BAES) — Bundesamt für Ernährungssicherheit (BAES), Austria",
 "посилання": "https://bsl.baes.gv.at/kulturen/mais-und-hirsearten/mais",
 "тип": "регуляторне"
 },
+"джерела-978281417b47": {
+"назва": "правило Власника 27.09.2026 п. 2",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Pub 811 розд. 9 с. 224 (Mg ≤ 100 ppm — доломіт); Mid-Atlantic с. 194; Gelbes Heft с. 33 (класи A–C на кальконедостатніх — Mg-вапно); SGD 8 с. 95",
+"рік": "2012",
+"тип": "джерело пакета знань"
+},
 "джерела-97c53d64e952": {
 "назва": "Richtlinien für die Durchführung von landwirtschaftlichen Wertprüfungen und Sortenversuchen — Bundessortenamt (German Federal Plant Variety Office), Hannover; Landbuch Verlag; ISSN 1431-1089",
 "посилання": "https://www.bundessortenamt.de/bsa/media/Files/Richtlinie_LW2000.pdf",
 "тип": "регуляторне"
+},
+"джерела-981276d03832": {
+"назва": "OMAFRA Pub 611",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Ward с. 103; Pub 611 с. 110, 170",
+"рік": "2020",
+"тип": "джерело пакета знань"
 },
 "джерела-998a9701bf62": {
 "автор": "Zoubek G., Nygren A. (UNL CropWatch)",
@@ -861,6 +1239,13 @@
 "примітка": "книга знань 08.11.2026; сторінку відкрито",
 "рік": "2008",
 "тип": "extension"
+},
+"джерела-99f84bfc2085": {
+"назва": "AHDB, Integrated slug control in arable crops (PR393) та Information Sheet 04",
+"посилання": "https://ahdb.org.uk/integrated-slug-control-in-arable-crops-risk-assessment-trapping-agronomy-and-chemical-control",
+"примітка": "пакет `пакети_даних/знання_ротація` (DEC-162, 07.11.2026); місце: https://ahdb.org.uk/integrated-slug-control-in-arable-crops-risk-assessment-trapping-agronomy-and-chemical-control; Colza 2026 с. 36",
+"рік": "2016",
+"тип": "джерело пакета знань"
 },
 "джерела-9a21d9b2a974": {
 "назва": "Seed Vigor Testing of Subtropical Corn Hybrids (MAFES Research Report Vol. 23, No. 2) — Fawad S. Shah, Clarence E. Watson, Edgar R. Cabrera; Mississippi Agricultural & Forestry Experiment Station, Mississippi State University",
@@ -894,6 +1279,25 @@
 "рік": "1993; 2001",
 "тип": "рецензоване"
 },
+"джерела-a0b9e5951ad2": {
+"назва": "Terres Inovia, Guide de culture Pois conventionnel 2025",
+"посилання": "https://www.terresinovia.fr/sites/default/files/2025-05/guide-de-culture-pois-conventionnel-2025.pdf",
+"примітка": "пакет `пакети_даних/знання_ротація` (DEC-162, 07.11.2026); місце: Pois 2025 с. 3; Colza 2026 с. 3; https://www.terresinovia.fr/sites/default/files/2025-05/guide-de-culture-pois-conventionnel-2025.pdf",
+"рік": "2025",
+"тип": "джерело пакета знань"
+},
+"джерела-a1525333c8bc": {
+"назва": "Univ. Arizona SWES 316 (бібліотека)",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: правило 25.09",
+"рік": "2026",
+"тип": "джерело пакета знань"
+},
+"джерела-a271f4feeeb1": {
+"назва": "OMAFRA Pub 611 Soil Fertility Handbook",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Ward с. 74–75; Pub 611 с. 110; Midwest с. 44",
+"рік": "2020",
+"тип": "джерело пакета знань"
+},
 "джерела-a27cdc19b988": {
 "автор": "Oakes J., Longest R., Virginia Cooperative Extension",
 "дата_перевірки": "2026-11-08",
@@ -908,6 +1312,12 @@
 "посилання": "https://www.upov.int/documents/d/upov/tgp-documents-en-tg001_03.pdf",
 "тип": "регуляторне"
 },
+"джерела-a3b69d5edb54": {
+"назва": "OMAFRA Pub 811 розд. 9",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Pub 811 розд. 9 с. 224 (Mg ≤ 100 ppm — доломіт); Mid-Atlantic с. 194; Gelbes Heft с. 33 (класи A–C на кальконедостатніх — Mg-вапно); SGD 8 с. 95",
+"рік": "2012",
+"тип": "джерело пакета знань"
+},
 "джерела-a3fe73634e87": {
 "автор": "Grimme E. (Landwirtschaftskammer Schleswig-Holstein)",
 "дата_перевірки": "2026-11-08",
@@ -916,6 +1326,18 @@
 "примітка": "книга знань 08.11.2026; сторінку відкрито",
 "рік": "2024",
 "тип": "extension"
+},
+"джерела-a4a39983f1c0": {
+"назва": "DEC-140 п. 3",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: DEC-140",
+"рік": "2026",
+"тип": "джерело пакета знань"
+},
+"джерела-a4ed3306ecbc": {
+"назва": "Ward Guide (2020)",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Ward с. 103; Pub 611 с. 110, 170",
+"рік": "2020",
+"тип": "джерело пакета знань"
 },
 "джерела-a63b40c5388e": {
 "назва": "Understanding Corn Product Ratings — Bayer / Channel brand",
@@ -931,20 +1353,51 @@
 "рік": "б. д. (≈2016–2018)",
 "тип": "extension"
 },
+"джерела-a6f52d1d13de": {
+"назва": "Ward Laboratories, Ward Guide (2020)",
+"примітка": "пакет `пакети_даних/знання_діагностика_поля` (DEC-162, 07.11.2026); місце: табл. 38 «Soluble Salt Ratings», с. 55",
+"рік": "2020",
+"тип": "джерело пакета знань"
+},
 "джерела-a7004ed10bdb": {
 "назва": "Tackling Control of a Cosmopolitan Phytopathogen: Sclerotinia — Frontiers in Plant Science (review article), 2021",
 "посилання": "https://doi.org/10.3389/fpls.2021.707509",
 "тип": "рецензоване"
+},
+"джерела-a7a83c0d3125": {
+"назва": "налаштування Власника 25.09 (стеля сезону Mg 60)",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: DEC-152",
+"рік": "2026",
+"тип": "джерело пакета знань"
+},
+"джерела-a7e63f90be13": {
+"назва": "Chaganti & Culman 2017 (CFTM 3:1–7)",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Culman 2021 рис. 1 (78 % науковців LGU: наукової цінності немає)",
+"рік": "2007",
+"тип": "джерело пакета знань"
 },
 "джерела-a95b44458203": {
 "назва": "Вирощування гібридів кукурудзи інтенсивного типу в умовах зміни клімату за зрошення / Growing of maize hybrids of intensive type in the conditions of climate change under irrigation — Raisa Vozhegova, Olesia Drobit (Institute of Irrigated Agriculture NAAS); Vyacheslav Shebanin, Antonina Drobitko (My",
 "посилання": "https://doi.org/10.32636/01308521.2020-(67)-2-2 (Передгірне та гірське землеробство і тваринництво, Вип. 67 (II), pp. 29-43); PDF: https://phzt-journal.isgkr.com.ua/ua-67(2)/2.pdf",
 "тип": "рецензоване"
 },
+"джерела-a97dbb9a4990": {
+"назва": "повʼязані статті Akron",
+"посилання": "https://agresearchmag.ars.usda.gov/1999/feb/sunf",
+"примітка": "пакет `пакети_даних/знання_ротація` (DEC-162, 07.11.2026); місце: https://agresearchmag.ars.usda.gov/1999/feb/sunf",
+"рік": "1999",
+"тип": "джерело пакета знань"
+},
 "джерела-ae111fc92e18": {
 "назва": "Beschreibende Sortenliste Getreide, Mais, Oel- und Faserpflanzen 2026 — Bundessortenamt (Federal Plant Variety Office), Hannover",
 "посилання": "https://www.bundessortenamt.de/bsa/media/Files/BSL/bsl_getreide_2026.pdf",
 "тип": "регуляторне"
+},
+"джерела-ae6aa16ba06c": {
+"назва": "Marschner 2012 гл. 17",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Pub 811 розд. 9 с. 224 (Mg ≤ 100 ppm — доломіт); Mid-Atlantic с. 194; Gelbes Heft с. 33 (класи A–C на кальконедостатніх — Mg-вапно); SGD 8 с. 95",
+"рік": "2012",
+"тип": "джерело пакета знань"
 },
 "джерела-afa0bfcc6b64": {
 "автор": "ARVALIS – Institut du végétal (Terre-net)",
@@ -954,6 +1407,18 @@
 "примітка": "книга знань 08.11.2026; сторінку відкрито",
 "рік": "2022",
 "тип": "extension"
+},
+"джерела-b2096fca3894": {
+"назва": "правило 25.09.2026 (30 см ≈ 3,6 млн кг ґрунту)",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Culman 2021 рис. 1 (78 % науковців LGU: наукової цінності немає)",
+"рік": "2007",
+"тип": "джерело пакета знань"
+},
+"джерела-b2d3ed001889": {
+"назва": "AHDB RB209 Section 1",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: RB209 S1 с. 12 (надлишок Mg з магнезіального вапна індукує дефіцит K), с. 25",
+"рік": "2026",
+"тип": "джерело пакета знань"
 },
 "джерела-b3151a53f455": {
 "назва": "Tableau 1 : Définition des groupes de précocité des variétés en maïs grain / Tableau 2 : ... en maïs fourrage (ARVALIS) — ARVALIS – Institut du végétal (France)",
@@ -1012,6 +1477,12 @@
 "рік": "2007",
 "тип": "extension"
 },
+"джерела-bc80ed8a64da": {
+"назва": "DEC-152 п. 2",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Pub 811 розд. 9 с. 224 (Mg ≤ 100 ppm — доломіт); Mid-Atlantic с. 194; Gelbes Heft с. 33 (класи A–C на кальконедостатніх — Mg-вапно); SGD 8 с. 95",
+"рік": "2012",
+"тип": "джерело пакета знань"
+},
 "джерела-bc8800e08130": {
 "автор": "AHDB (RB209 Section 4), за CPM Magazine",
 "дата_перевірки": "2026-11-08",
@@ -1058,6 +1529,12 @@
 "рік": "2011",
 "тип": "extension"
 },
+"джерела-be854696890a": {
+"назва": "Marschner 2012 гл. 2 (табл. 2.15), гл. 17",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Marschner",
+"рік": "2012",
+"тип": "джерело пакета знань"
+},
 "джерела-be8933fe449b": {
 "автор": "KWS",
 "дата_перевірки": "2026-11-08",
@@ -1081,15 +1558,39 @@
 "посилання": "https://doi.org/10.1371/journal.pone.0138860",
 "тип": "рецензоване"
 },
+"джерела-bf6684006a3e": {
+"назва": "AHDB RB209 Section 1 (підтримання індексу 1 — 10–15 кг MgO щороку",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: RB209 S1 с. 25",
+"рік": "2026",
+"тип": "джерело пакета знань"
+},
+"джерела-c02b31477b1c": {
+"назва": "Ohio Agronomy Guide 15 ed.",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Ohio с. 28 (Mg:K ≥ 2:1 за % ЄКО); Midwest с. 49 (K/Mg мг/кг > 3 — стежити); SGD 8 с. 96 (оптимум K:Mg мг/мг 1,7–5); Marschner гл. 2 (K і Ca пригнічують поглинання Mg, табл. 2.14)",
+"рік": "2012",
+"тип": "джерело пакета знань"
+},
 "джерела-c087dbb74fce": {
 "назва": "Beschreibende Sortenliste Futtergräser 2018 vs. 2024 (Bundessortenamt), Wiesenlieschgras Sortenübersicht — Bundessortenamt",
 "посилання": "https://www.bundessortenamt.de/bsa/media/Files/BSL/bsl_futtergraeser_2018.pdf ; https://www.bundessortenamt.de/bsa/media/Files/BSL/bsl_futtergraeser_2024.pdf",
 "тип": "регуляторне"
 },
+"джерела-c0caf4ae5a3e": {
+"назва": "Tri-State Fertilizer Recommendations (Culman et al., Bulletin 974, 2020) — підлоги Власника 25.09",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Ward с. 50 табл. 31 (0–25 низький, 26–50 середній, від 51 — відгуку не очікують), с. 103; Midwest с. 49 (достатньо від 50–70)",
+"рік": "2020",
+"тип": "джерело пакета знань"
+},
 "джерела-c2f17c84471e": {
 "назва": "On-farm experiments over 5 years in a grain maize/winter wheat rotation: effect of maize residue treatments on Fusarium graminearum infection and deoxynivalenol contamination in wheat — Susanne Vogelgsang; Andreas Hecker; Tomke Musa; Brigitte Dorn; Hans-Rudolf Forrer, 2011",
 "посилання": "https://doi.org/10.1007/s12550-010-0079-y",
 "тип": "рецензоване"
+},
+"джерела-c6a095797633": {
+"назва": "правило балансу катіонів Власника 25.09.2026",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Ward с. 103; Pub 611 с. 110, 170",
+"рік": "2020",
+"тип": "джерело пакета знань"
 },
 "джерела-c8414f8cc3fe": {
 "автор": "Księżak J., Staniak M., Bojarszczuk J. (IUNG-PIB Puławy)",
@@ -1100,10 +1601,22 @@
 "рік": "2015",
 "тип": "extension"
 },
+"джерела-c8760b6bac7b": {
+"назва": "McKee et al. 1993",
+"примітка": "пакет `пакети_даних/знання_умови_року` (DEC-162, 07.11.2026); місце: таблиця класів (сторінку не перевірено)",
+"рік": "1993",
+"тип": "джерело пакета знань"
+},
 "джерела-c9b6b7fd447a": {
 "назва": "Державний реєстр сортів рослин, придатних для поширення в Україні - відкриті дані — Мінагрополітики України / data.gov.ua",
 "посилання": "https://data.gov.ua/dataset/eabd0bd2-2dc6-47e2-b748-9bd254da4956",
 "тип": "таблиця"
+},
+"джерела-c9c5362d11b4": {
+"назва": "Culman et al. 2021 (Agron. J. 113:5623–5634)",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Culman 2021 рис. 1 (78 % науковців LGU: наукової цінності немає)",
+"рік": "2007",
+"тип": "джерело пакета знань"
 },
 "джерела-ca5a9eefd054": {
 "автор": "INFORM (JRC ЄС, OCHA; дані FAO)",
@@ -1156,6 +1669,13 @@
 "посилання": "https://ahdb.org.uk/knowledge-library/septoria-tritici-in-winter-wheat",
 "тип": "веб-джерело"
 },
+"джерела-d33372932791": {
+"назва": "AHDB, Risk assessment for fusarium mycotoxins in wheat",
+"посилання": "https://ahdb.org.uk/knowledge-library/risk-assessment-for-fusarium-mycotoxins-in-wheat",
+"примітка": "пакет `пакети_даних/знання_ротація` (DEC-162, 07.11.2026); місце: https://ahdb.org.uk/knowledge-library/risk-assessment-for-fusarium-mycotoxins-in-wheat",
+"рік": "2023",
+"тип": "джерело пакета знань"
+},
 "джерела-d4b758fdf433": {
 "автор": "Orson J. (NIAB TAG, BCPC)",
 "дата_перевірки": "2026-11-08",
@@ -1192,6 +1712,12 @@
 "примітка": "книга знань 08.11.2026; сторінку не відкрито — дані за фрагментом / переказом",
 "рік": "1998",
 "тип": "рецензоване"
+},
+"джерела-da53973c5820": {
+"назва": "більші норми — на індексі 0)",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: RB209 S1 с. 25",
+"рік": "2026",
+"тип": "джерело пакета знань"
 },
 "джерела-daba0d367c52": {
 "назва": "Richtlinie Kapitel 4.2 Mais - editions 2000, 2008-03 and 2026-01 — Bundessortenamt",
@@ -1231,10 +1757,23 @@
 "рік": "2008",
 "тип": "extension"
 },
+"джерела-dc976b4ca772": {
+"назва": "Agriland/Teagasc",
+"посилання": "https://canolacouncil.org/?p=18199",
+"примітка": "пакет `пакети_даних/знання_ротація` (DEC-162, 07.11.2026); місце: https://canolacouncil.org/?p=18199; https://www.cpm-magazine.co.uk/technical/tech-talk-clubroot-the-resilient-invader/",
+"рік": "2022",
+"тип": "джерело пакета знань"
+},
 "джерела-deb8119184f7": {
 "назва": "Yield Response of Corn to Plant Population in Indiana (Purdue University Department of Agronomy, Applied Crop Production Research Update, updated March 2019) — R.L. (Bob) Nielsen, Jim Camberato & Jason Lee, Purdue University Department of Agronomy",
 "посилання": "https://www.agry.purdue.edu/ext/corn/news/timeless/CornPopulations.pdf",
 "тип": "extension"
+},
+"джерела-e012a8fa9a05": {
+"автор": "FieldFactor",
+"назва": "Пакети знань FieldFactor 07.11.2026 (DEC-162)",
+"рік": "2026",
+"тип": "методика"
 },
 "джерела-e09c1bf35423": {
 "назва": "Colonization of the Residues of Diverse Plant Species by Gibberella zeae and Their Contribution to Fusarium Head Blight Inoculum — S. A. Pereyra; R. Dill-Macky, 2008",
@@ -1249,6 +1788,12 @@
 "примітка": "книга знань 08.11.2026; сторінку відкрито",
 "рік": "б. д. (сторінка чинна 2026)",
 "тип": "extension"
+},
+"джерела-e286d65e95e9": {
+"назва": "Kopittke & Menzies 2007",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Culman 2021 рис. 1 (78 % науковців LGU: наукової цінності немає)",
+"рік": "2007",
+"тип": "джерело пакета знань"
 },
 "джерела-e2b494a43cec": {
 "назва": "Example soil science text on nitrogen mineralization — Example Soil Science Text, 2019",
@@ -1306,6 +1851,12 @@
 "посилання": "https://ipm.mgcafe.uky.edu/content/take-all-wheat",
 "тип": "extension"
 },
+"джерела-ef404d896896": {
+"назва": "Midwest Agronomy Handbook",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Ward с. 50 табл. 31 (0–25 низький, 26–50 середній, від 51 — відгуку не очікують), с. 103; Midwest с. 49 (достатньо від 50–70)",
+"рік": "2020",
+"тип": "джерело пакета знань"
+},
 "джерела-efce3d4747f6": {
 "автор": "Ruza A., Bankina B., Strikauska S.",
 "дата_перевірки": "2026-11-08",
@@ -1322,6 +1873,12 @@
 "примітка": "9 тем прогалин пакета Власника (норма, строк, густота, T1/T2, азот, Mg/K, ризики, ФАО, тепло до зими); 132 твердження; партія входу 2026-11-08_книга_знань",
 "рік": "2026",
 "тип": "база знань"
+},
+"джерела-f0c5503a8494": {
+"назва": "Ohio Agronomy Guide",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Ward с. 50, 103; Pub 611 с. 169; Ohio с. 28; Illinois розд. Calcium-Magnesium Balance",
+"рік": "2007",
+"тип": "джерело пакета знань"
 },
 "джерела-f0d933c46c21": {
 "автор": "Lothar Boese, LLFG Sachsen-Anhalt (dlz agrarmagazin)",
@@ -1349,6 +1906,12 @@
 "назва": "Corn Grain Dry Down in Field From Maturity to Harvest — Iowa State University Extension and Outreach, Integrated Crop Management, 2017",
 "посилання": "https://crops.extension.iastate.edu/cropnews/2017/09/corn-grain-dry-down-field-maturity-harvest",
 "тип": "extension"
+},
+"джерела-f489f58159e4": {
+"назва": "Midwest Handbook",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: Ohio с. 28 (Mg:K ≥ 2:1 за % ЄКО); Midwest с. 49 (K/Mg мг/кг > 3 — стежити); SGD 8 с. 96 (оптимум K:Mg мг/мг 1,7–5); Marschner гл. 2 (K і Ca пригнічують поглинання Mg, табл. 2.14)",
+"рік": "2012",
+"тип": "джерело пакета знань"
 },
 "джерела-f4d309697e71": {
 "автор": "дослідження в Елорі, Онтаріо (автори не перевірені; за пошуковим фрагментом core.ac.uk)",
@@ -1382,6 +1945,12 @@
 "назва": "Методика проведення експертизи сортів рослин групи зернових, круп'яних та зернобобових на придатність до поширення в Україні (за ред. Ткачик С. О.), Вінниця 2016, 82 с. Затверджено наказом Мінагрополітики від 12.12.2016 № 540 — Український інститут експертизи сортів рослин / Мінагрополітики України;",
 "посилання": "https://sops.gov.ua/uploads/page/5b7d6a4993544.pdf",
 "тип": "регуляторне"
+},
+"джерела-fccc090e4e0a": {
+"назва": "AHDB RB209 S4 (50–100 кг MgO раз на 3–4 роки)",
+"примітка": "пакет `пакети_даних/живлення_катіони` (DEC-162, 07.11.2026); місце: DEC-091; RB209 S4 с. 20",
+"рік": "2020",
+"тип": "джерело пакета знань"
 },
 "джерела-fe45c27cac0a": {
 "назва": "Fusarium head blight development and deoxynivalenol accumulation in wheat as influenced by post-anthesis moisture patterns — Kelsey F. Andersen; Laurence V. Madden; Pierce A. Paul, 2015",
@@ -1534,6 +2103,35 @@
 "ід": "твердження-01889462936a"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "інше",
+"код": "ТВ-КП-02",
+"культури": "ріпак озимий",
+"напрям": "не застосовується",
+"примітка": "виведено з КЛ-03, КЛ-09 (укладач пакета); календар — «Календар польових робіт»; пакет знання_ротація/календар_пари.csv:3",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "пшениця озима → ріпак озимий: поле звільняється кінець липня – середина серпня; оптимум сівби 15.08–05.09, край 15.09; запас до оптимуму 0…3 тижні — встигає, але впритул: пізнє збирання пшениці зсуває сівбу ріпаку за оптимум",
+"умови": "Лісостеп; попередник пшениця озима, наступна ріпак озимий",
+"якість_доказу": "низька"
+},
+"джерела": [
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-02e8f7f7cd32"
+},
+{
 "версія": 2,
 "ворота": "на перевірці",
 "дані": {
@@ -1596,6 +2194,40 @@
 "ід": "твердження-0432acce5337"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "форма залежності",
+"де": "с. 545–547",
+"код": "ТВ-СУ-03",
+"культури": "соя",
+"механізм": "агро_механізми-e775ee43f0eb",
+"на_що": "КР-РОТ-13 — ↑ ризик повтору (знак протилежний кукурудзі)",
+"напрям": "збільшує",
+"примітка": "вид модифікатора: крок; МКК-11: знак залежить від культури; РОТ-31 до сої застосовувати не можна без слова Власника; пакет знання_ротація/сила_пари_за_умовами.csv:4",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "КР-РОТ-13 · соя: тип поля СВ / вологе продуктивне поле → ↑ ризик повтору (знак протилежний кукурудзі); більший у прохолодних вологих продуктивних районах; зрошення +175 %",
+"умови": "тип поля СВ / вологе продуктивне поле (клас контексту: памʼять і тип поля)",
+"що_впливає": "тип поля СВ / вологе продуктивне поле",
+"якість_доказу": "середня"
+},
+"джерела": [
+"джерела-5ed64ac31cf2",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-043ba6b25dbd"
+},
+{
 "версія": 2,
 "ворота": "на перевірці",
 "дані": {
@@ -1656,6 +2288,102 @@
 }
 ],
 "ід": "твердження-053a969b7291"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "форма залежності",
+"де": "огляд",
+"код": "ТВ-СУ-11",
+"культури": "ріпак",
+"механізм": "агро_механізми-ac867b1aeba9",
+"на_що": "КР-РОТ-30 — ↑ ризик ріпаку",
+"напрям": "збільшує",
+"примітка": "вид модифікатора: крок; без підтвердженої кили — механізм «невідомо», не «активний»; пакет знання_ротація/сила_пари_за_умовами.csv:12",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "КР-РОТ-30 · ріпак: кисле поле (pH нижче ~7 у воді) і кила в районі → ↑ ризик ріпаку; pH ≥7,0–7,3 пригнічує; вапно −25 % тяжкості",
+"умови": "кисле поле (pH нижче ~7 у воді) і кила в районі (клас контексту: ґрунт по зонах; загрози захисту)",
+"що_впливає": "кисле поле (pH нижче ~7 у воді) і кила в районі",
+"якість_доказу": "середня"
+},
+"джерела": [
+"джерела-355efb1953e8",
+"джерела-3f1c32fb351f",
+"джерела-dc976b4ca772",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-05a1046572b3"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07 (Ж-М)",
+"де": "Pub 611 с. 36",
+"код": "ТВ-КТ-20",
+"на_що": "позначка: перевага нітратній формі (селітра) перед карбамідом і сульфатом амонію",
+"примітка": "крок порядку рішень: 3 антагоніст; у програму: позначка; для польових культур — лише позначка, вибір програми не змінює; пакет живлення_катіони/правила_катіонів.csv:21",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "високі норми амонійних добрив на ґрунті з низьким магнієм знижують доступність магнію",
+"умови": "магній — проблема і програма з амонійною формою N",
+"що_впливає": "NH4 → Mg"
+},
+"джерела": [
+"джерела-11b2e917d254",
+"джерела-981276d03832",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-05a2e8cf8e72"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "інше",
+"код": "ТВ-ВБ-03",
+"культури": "ріпак озимий",
+"на_що": "сухий рік — урожай: мінус через зрідженість і шкідників восени; спека в цвітіння — мінус (лише напрям); витрати: вища норма висіву / пересів; осінній інсектицид проти блішок. Вологий рік — урожай: напрям не знайдено; витрати: можлива закупівля фунгіциду в цвітіння (склеротиніоз) і другої осінньої обробки (фомоз); S — у базову закупівлю за вологої зими",
+"напрям": "залежить від умов",
+"примітка": "механізми: УР-20, УР-21, УР-28, УР-29, УР-43; % урожаю ріпаку за типом року — прогалина; зведення укладача пакета з джерел (знання_умови_року/джерела.csv); пакет знання_умови_року/довідка_вікна_і_статті_бюджету.csv:4",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "ріпак озимий: вікно типу року — серпень–вересень (сівба і сходи); квітень–травень (цвітіння); 15.07–26.09 — фомоз; сходи — найвразливіша фаза в сухий рік; склеротиніоз — волога в цвітіння",
+"умови": "Ky сезону: немає в зібраному",
+"якість_доказу": "середня"
+},
+"джерела": [
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-05c227346bd6"
 },
 {
 "версія": 2,
@@ -1840,6 +2568,36 @@
 "ід": "твердження-07b37a1230f1"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "інше",
+"код": "ТВ-КП-08",
+"культури": "пшениця озима",
+"механізм": "агро_механізми-d220da1abdbd",
+"напрям": "не застосовується",
+"примітка": "виведено з КЛ-08, КЛ-10 (укладач пакета); календар — «Календар польових робіт»; пакет знання_ротація/календар_пари.csv:9",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "кукурудза на зерно → пшениця озима: поле звільняється кінець вересня – кінець листопада; оптимум сівби 05.09–25.09, край 01.11; запас до оптимуму −1…−8 тижнів — здебільшого після оптимуму, частина — після краю; + фузаріоз (КР-РОТ-08)",
+"умови": "Лісостеп; попередник кукурудза на зерно, наступна пшениця озима",
+"якість_доказу": "низька"
+},
+"джерела": [
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-07f4f6f18dd9"
+},
+{
 "версія": 2,
 "ворота": "на перевірці",
 "дані": {
@@ -1902,6 +2660,37 @@
 }
 ],
 "ід": "твердження-0800d9696173"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "класифікація",
+"код": "ТВ-ТР-К-13",
+"межі": "клас і межі — «Класи погодних індексів» К-13 (сировина); тип року за класом — пропозиція укладача пакета, не джерела",
+"напрям": "не застосовується",
+"примітка": "пакет знання_умови_року/довідка_класи_типу_року.csv:14; —",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "SPI / SPEI: клас «близько норми» (−0,99 … 0,99) → тип року «нормальний»",
+"умови": "SPI / SPEI",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-752a85b8d113",
+"джерела-c8760b6bac7b",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-083c780a09b8"
 },
 {
 "версія": 2,
@@ -2089,6 +2878,39 @@
 "ід": "твердження-09dfb003459d"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07 (Ж-М)",
+"де": "Ward с. 50 табл. 31 (0–25 низький, 26–50 середній, від 51 — відгуку не очікують), с. 103; Midwest с. 49 (достатньо від 50–70)",
+"код": "ТВ-КТ-09",
+"межі": "метод аналізу: амоній-ацетат / Mehlich-3",
+"на_що": "магній — проблема незалежно від ЄКО",
+"примітка": "крок порядку рішень: 2 стан магнію; значення: 50 мг/кг; у програму: так; Індіана: Ca:Mg 1:1…49:1 без втрат урожаю, доки Mg > 50 (Ward с. 103); пакет живлення_катіони/правила_катіонів.csv:10",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "підлога достатності магнію — 50 мг/кг",
+"умови": "Mg < 50 мг/кг (амоній-ацетат)",
+"що_впливає": "підлога",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-a4ed3306ecbc",
+"джерела-c0caf4ae5a3e",
+"джерела-e012a8fa9a05",
+"джерела-ef404d896896"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-0a28fdb827c3"
+},
+{
 "версія": 2,
 "ворота": "на перевірці",
 "дані": {
@@ -2151,6 +2973,37 @@
 }
 ],
 "ід": "твердження-0afefd0ea928"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07 (Ж-М)",
+"де": "Mid-Atlantic с. 194; RB209 S1 с. 25 (5 т/га магнезіального вапняку ≥ 750 кг MgO, доступний роками), с. 31",
+"код": "ТВ-КТ-07",
+"на_що": "у рік вапнування — розчинний Mg (кізерит) у межах виносу культури",
+"примітка": "крок порядку рішень: 1 кислотність; у програму: так; пакет живлення_катіони/правила_катіонів.csv:8",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "доломіт діє повільно — швидкий магній розчинною формою",
+"умови": "вапнування і видимий / дуже низький магній",
+"що_впливає": "темп дії",
+"якість_доказу": "середня"
+},
+"джерела": [
+"джерела-61661fc7d5d5",
+"джерела-b2d3ed001889",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-0bd16f948dee"
 },
 {
 "версія": 2,
@@ -2271,6 +3124,37 @@
 }
 ],
 "ід": "твердження-0cc12140d94e"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "класифікація",
+"де": "Material and methods",
+"код": "ТВ-ТР-К-05",
+"межі": "клас і межі — «Класи погодних індексів» К-05 (сировина); тип року за класом — пропозиція укладача пакета, не джерела",
+"напрям": "не застосовується",
+"примітка": "пакет знання_умови_року/довідка_класи_типу_року.csv:6; —",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "ГТК (Селянінов): клас «оптимально» (1,31 … 1,60) → тип року «нормальний»",
+"умови": "ГТК (Селянінов)",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-49ea12408802",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-0d7751ad1d59"
 },
 {
 "версія": 2,
@@ -2551,6 +3435,40 @@
 "ід": "твердження-111db6cd8245"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "форма залежності",
+"де": "с. 8, 13",
+"код": "ТВ-СУ-13",
+"культури": "горох",
+"механізм": "агро_механізми-b6aab710f284",
+"на_що": "КР-РОТ-34 — ↑ ризик гороху",
+"напрям": "збільшує",
+"примітка": "вид модифікатора: крок; пакет знання_ротація/сила_пари_за_умовами.csv:14",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "КР-РОТ-34 · горох: важкий глинистий чи запливаючий перезволожений ґрунт; низини → ↑ ризик гороху; напрям",
+"умови": "важкий глинистий чи запливаючий перезволожений ґрунт; низини (клас контексту: ґрунт по зонах; рельєф і вода)",
+"що_впливає": "важкий глинистий чи запливаючий перезволожений ґрунт; низини",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-a0b9e5951ad2",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-119da10f253c"
+},
+{
 "версія": 2,
 "ворота": "на перевірці",
 "дані": {
@@ -2611,6 +3529,38 @@
 }
 ],
 "ід": "твердження-11a0815da4f3"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07 (Ж-М)",
+"де": "DEC-152",
+"код": "ТВ-КТ-27",
+"межі": "метод аналізу: амоній-ацетат",
+"на_що": "MgO = (110 − 0,9·Mg) × 1,12 (формула Власника), не більше стелі сезону",
+"примітка": "крок порядку рішень: 4 потенціал поля; значення: стеля 60 кг Mg = 99 кг MgO кг MgO/га; у програму: так; правило Власника — як записано в журналі рішень; формула не бачить ЄКО — тому спершу клас за КТ-09 / КТ-10; пакет живлення_катіони/правила_катіонів.csv:28",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "поле вище медіани господарства — повна норма за формулою",
+"умови": "група «Стабільно високі» або «Високі нестабільні» і магній — проблема",
+"що_впливає": "групи СВ, ВН"
+},
+"джерела": [
+"джерела-5a2753e0c7a7",
+"джерела-68ef51621788",
+"джерела-a7a83c0d3125",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-13867c68959a"
 },
 {
 "версія": 2,
@@ -2784,6 +3734,69 @@
 }
 ],
 "ід": "твердження-16357a633d7b"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07 (Ж-М)",
+"де": "Pub 611 с. 36",
+"код": "ТВ-КТ-23",
+"на_що": "лише пояснення",
+"примітка": "крок порядку рішень: 3 синергізм; у програму: довідка; «some research suggests»; пакет живлення_катіони/правила_катіонів.csv:24",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "достатній магній сприяє поглинанню і руху фосфору",
+"що_впливає": "Mg → P",
+"якість_доказу": "низька"
+},
+"джерела": [
+"джерела-981276d03832",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-164439aa3cb0"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "форма залежності",
+"де": "тези",
+"код": "ТВ-СУ-06",
+"культури": "пшениця після ріпаку",
+"механізм": "агро_механізми-686a8665c3a4",
+"на_що": "КР-РОТ-05 — ↓ плюс за високого N",
+"напрям": "зменшує",
+"примітка": "вид модифікатора: крок; пакет знання_ротація/сила_пари_за_умовами.csv:7",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "КР-РОТ-05 · пшениця після ріпаку: азотний фон поля → ↓ плюс за високого N; без N — до +100 % біомаси, за оптимального N — значно менше",
+"умови": "азотний фон поля (клас контексту: практика)",
+"що_впливає": "азотний фон поля",
+"якість_доказу": "низька"
+},
+"джерела": [
+"джерела-0db2b97ed74a",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-1699078e14ea"
 },
 {
 "версія": 2,
@@ -3327,6 +4340,36 @@
 "ід": "твердження-1d4c156fe9e2"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "інше",
+"код": "ТВ-ВБ-07",
+"культури": "горох",
+"на_що": "сухий рік — урожай: мінус від спеки в цвітіння (напрям); витрати: —. Вологий рік — урожай: мінус від афаноміцесу на мокрих і ущільнених ділянках (до −70 % за сильного ураження); витрати: можлива закупівля фунгіциду проти мікосферели у вологий рік",
+"напрям": "залежить від умов",
+"примітка": "механізми: УР-18, УР-37, УР-38; Ky гороху — прогалина; зведення укладача пакета з джерел (знання_умови_року/джерела.csv); пакет знання_умови_року/довідка_вікна_і_статті_бюджету.csv:8",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "горох: вікно типу року — червень (цвітіння; спека ≥28–30 °C 3–7 діб); травень–червень — волога ґрунту для кореневих гнилей; абортація квіток і бобів у спеку",
+"умови": "Ky сезону: немає в зібраному («bean» 1,15 — не горох)",
+"якість_доказу": "низька"
+},
+"джерела": [
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-1d9254746d01"
+},
+{
 "версія": 2,
 "ворота": "чернетка",
 "дані": {
@@ -3571,6 +4614,37 @@
 "ід": "твердження-20476272b13d"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "класифікація",
+"код": "ТВ-ТР-К-11",
+"межі": "клас і межі — «Класи погодних індексів» К-11 (сировина); тип року за класом — пропозиція укладача пакета, не джерела",
+"напрям": "не застосовується",
+"примітка": "пакет знання_умови_року/довідка_класи_типу_року.csv:12; —",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "SPI / SPEI: клас «дуже волого» (1,50 … 1,99) → тип року «вологий»",
+"умови": "SPI / SPEI",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-752a85b8d113",
+"джерела-c8760b6bac7b",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-20dc53d6229a"
+},
+{
 "версія": 2,
 "ворота": "на перевірці",
 "дані": {
@@ -3697,6 +4771,36 @@
 "ід": "твердження-21f19a59bee9"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07 (Ж-М)",
+"де": "DEC-092",
+"код": "ТВ-КТ-01",
+"на_що": "Mg — лише за підлогою достатності й формулою Власника; позначка «ЄКО немає — співвідношень не читали»",
+"примітка": "крок порядку рішень: 0 дані; у програму: так; правило Власника — як записано в журналі рішень; без ЄКО бенд і співвідношення не читаються; шкала лабораторії їх не заміщує; пакет живлення_катіони/правила_катіонів.csv:2",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "без ЄКО співвідношень і часток не читаємо",
+"умови": "ЄКО в аналізі немає",
+"що_впливає": "ЄКО",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-8f9dd3800863",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-21f7fe3f65f1"
+},
+{
 "версія": 2,
 "ворота": "чернетка",
 "дані": {
@@ -3813,6 +4917,40 @@
 }
 ],
 "ід": "твердження-2299132f52f8"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "форма залежності",
+"де": "сторінка",
+"код": "ТВ-СУ-10",
+"культури": "пшениця 2-га",
+"механізм": "агро_механізми-cc8a283e34f9",
+"на_що": "КР-РОТ-07 — ↑ (переривник слабший)",
+"напрям": "збільшує",
+"примітка": "вид модифікатора: крок; пакет знання_ротація/сила_пари_за_умовами.csv:11",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "КР-РОТ-07 · пшениця 2-га: злакові бурʼяни (пирій, стоколос) або падалиця на полі → ↑ (переривник слабший); напрям",
+"умови": "злакові бурʼяни (пирій, стоколос) або падалиця на полі (клас контексту: загрози захисту поля)",
+"що_впливає": "злакові бурʼяни (пирій, стоколос) або падалиця на полі",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-8c4f5d9fac8e",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-231425599a5b"
 },
 {
 "версія": 2,
@@ -4746,6 +5884,67 @@
 "ід": "твердження-29895cfce934"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07 (Ж-М)",
+"де": "RB209 S1 с. 12 (надлишок Mg з магнезіального вапна індукує дефіцит K), с. 25",
+"код": "ТВ-КТ-06",
+"на_що": "кальцитове вапно; доломітом не користуємось (магній притиснув би калій)",
+"примітка": "крок порядку рішень: 1 кислотність; у програму: так; правило Власника — як записано в журналі рішень; калій найменш захищений — захищаємо калій (Власник 27.09); пакет живлення_катіони/правила_катіонів.csv:7",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "кисле поле, де калій — потреба, а магній не проблема — кальцит",
+"умови": "H > 15 % ЄКО; калій нижче потреби; магній не проблема",
+"що_впливає": "матеріал вапна",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-24e426df9fbc",
+"джерела-b2d3ed001889",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-2a0925e4ce55"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07 (Ж-М)",
+"де": "RB209 S1 с. 25",
+"код": "ТВ-КТ-34",
+"на_що": "вапно — кальцієве; магній не вносимо",
+"примітка": "крок порядку рішень: довідка; у програму: так (разом з КТ-18); пакет живлення_катіони/правила_катіонів.csv:35",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "дуже високий магній — сумнів щодо доступності калію і стійкості структури",
+"умови": "індекс Mg > 5 (RB209) або Ca:Mg < 1",
+"що_впливає": "високий магній",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-b2d3ed001889",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-2a16867e4de1"
+},
+{
 "версія": 2,
 "ворота": "чернетка",
 "дані": {
@@ -4922,6 +6121,37 @@
 "ід": "твердження-2a60cbac26c7"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "класифікація",
+"де": "https://fwi.co.uk/arable/crop-management/nutrition-and-fertiliser/sulphur-fertiliser-advice-for-oilseed-rape",
+"код": "ТВ-ТР-К-20",
+"межі": "клас і межі — «Класи погодних індексів» К-20 (сировина); тип року за класом — пропозиція укладача пакета, не джерела",
+"напрям": "не застосовується",
+"примітка": "пакет знання_умови_року/довідка_класи_типу_року.csv:21; глини й тонкі мули — низький–середній ризик за тих самих опадів",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "опади листопад–лютий (ризик S, AHDB/ADAS): клас «високий ризик дефіциту S (пісок, суглинок)» (375) → тип року «вологий (для сірки)»",
+"умови": "опади листопад–лютий (ризик S, AHDB/ADAS)",
+"якість_доказу": "середня"
+},
+"джерела": [
+"джерела-807176ed53ee",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-2a6ef925f84e"
+},
+{
 "версія": 2,
 "ворота": "чернетка",
 "дані": {
@@ -5042,6 +6272,40 @@
 "ід": "твердження-2c60e6ba4148"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "форма залежності",
+"де": "анотація",
+"код": "ТВ-СУ-18",
+"культури": "усі",
+"механізм": "агро_механізми-4fbacda90f96",
+"на_що": "КР-РОТ-17 — ↑ сила механізмів ротації",
+"напрям": "збільшує",
+"примітка": "вид модифікатора: крок; Китай; пакет знання_ротація/сила_пари_за_умовами.csv:19",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "КР-РОТ-17 · усі: бідний на N ґрунт (загальний N ≤1,2 г/кг) / легкий чи середній ґрунт → ↑ сила механізмів ротації; напрям (більший ефект ротації)",
+"умови": "бідний на N ґрунт (загальний N ≤1,2 г/кг) / легкий чи середній ґрунт (клас контексту: ґрунт по зонах)",
+"що_впливає": "бідний на N ґрунт (загальний N ≤1,2 г/кг) / легкий чи середній ґрунт",
+"якість_доказу": "середня"
+},
+"джерела": [
+"джерела-8d1bd68b113d",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-2cf5ee2b87c5"
+},
+{
 "версія": 2,
 "ворота": "на перевірці",
 "дані": {
@@ -5104,6 +6368,37 @@
 }
 ],
 "ід": "твердження-2d63790d5823"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "класифікація",
+"де": "Material and methods",
+"код": "ТВ-ТР-К-08",
+"межі": "клас і межі — «Класи погодних індексів» К-08 (сировина); тип року за класом — пропозиція укладача пакета, не джерела",
+"напрям": "не застосовується",
+"примітка": "пакет знання_умови_року/довідка_класи_типу_року.csv:9; —",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "ГТК (Селянінов): клас «дуже волого» (2,51 … 3,00) → тип року «вологий (перезволожений)»",
+"умови": "ГТК (Селянінов)",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-49ea12408802",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-2e6431001a6e"
 },
 {
 "версія": 2,
@@ -5439,6 +6734,38 @@
 "ід": "твердження-3206cdd9e821"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07 (Ж-М)",
+"де": "Marschner гл. 2; Midwest с. 49; Ward с. 50",
+"код": "ТВ-КТ-21",
+"на_що": "див. КТ-05, КТ-06, КТ-16",
+"примітка": "крок порядку рішень: 3 антагоніст; у програму: так; пакет живлення_катіони/правила_катіонів.csv:22",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "калійні добрива і кальцитове вапно індукують дефіцит магнію",
+"умови": "високий K або вапнування кальцитом на бідному магнієм ґрунті",
+"що_впливає": "K, Ca → Mg",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-11b2e917d254",
+"джерела-89e35ee55453",
+"джерела-e012a8fa9a05",
+"джерела-f489f58159e4"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-323e26ab5791"
+},
+{
 "версія": 2,
 "ворота": "чернетка",
 "дані": {
@@ -5498,6 +6825,39 @@
 }
 ],
 "ід": "твердження-32938cbeb5b0"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07 (Ж-М)",
+"де": "SGD 8 с. 95; Gelbes Heft с. 33; Pub 811 с. 224 (pH > 6 і Mg ≤ 20 — 30 кг розчинного Mg); Midwest с. 49",
+"код": "ТВ-КТ-31",
+"на_що": "кізерит / сульфат магнію; при потребі K і Mg разом — калімагнезія (Patentkali)",
+"примітка": "крок порядку рішень: 6 матеріал; у програму: так; підбір добрив уже бере найдешевше покриття з паспортів (кізерит, калімагнезія); пакет живлення_катіони/правила_катіонів.csv:32",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "некисле поле з проблемою магнію — розчинний магній",
+"умови": "H ≤ 15 % ЄКО і магній — проблема",
+"що_впливає": "форма магнію",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-5e4523b48c2b",
+"джерела-613244c7e2f0",
+"джерела-a3b69d5edb54",
+"джерела-e012a8fa9a05",
+"джерела-f489f58159e4"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-33078e78cd85"
 },
 {
 "версія": 2,
@@ -6334,6 +7694,36 @@
 "ід": "твердження-3d8e4dab1aff"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "інше",
+"код": "ТВ-ВБ-08",
+"культури": "гречка",
+"на_що": "сухий рік — урожай: мінус (напрям); витрати: —. Вологий рік — урожай: напрям не знайдено; витрати: —",
+"напрям": "залежить від умов",
+"примітка": "механізми: УР-19; польових % немає — прогалина; зведення укладача пакета з джерел (знання_умови_року/джерела.csv); пакет знання_умови_року/довідка_вікна_і_статті_бюджету.csv:9",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "гречка: вікно типу року — липень–серпень (цвітіння і зав'язування; t >30 °C); зав'язування 15–53 % і без стресу; спека + посуха разом найгірші",
+"умови": "Ky сезону: немає в зібраному",
+"якість_доказу": "низька"
+},
+"джерела": [
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-3de21e4c14fd"
+},
+{
 "версія": 2,
 "ворота": "на перевірці",
 "дані": {
@@ -6516,6 +7906,38 @@
 }
 ],
 "ід": "твердження-3ec195f457ed"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07 (Ж-М)",
+"де": "DEC-091; RB209 S4 с. 20",
+"код": "ТВ-КТ-30",
+"межі": "метод аналізу: амоній-ацетат",
+"на_що": "частку понад винос лишаємо, якщо її річна вартість (на 3 роки дії) ≤ очікуваний приріст × урожай × ціна; інакше — лише винос",
+"примітка": "крок порядку рішень: 5 економіка; значення: приріст +9,4 % (Mg < 60), +4,9 % (Mg > 120), між — лінійно; дія 3 роки % урожаю; у програму: так; немає ціни продукції чи добрива — перевірку не робимо, позначка «економіку не перевірено»; пакет живлення_катіони/правила_катіонів.csv:31",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "відновлення окупається очікуваним приростом",
+"умови": "Mg-частина програми понад винос",
+"що_впливає": "доцільність",
+"якість_доказу": "середня"
+},
+"джерела": [
+"джерела-824f88c883e8",
+"джерела-e012a8fa9a05",
+"джерела-fccc090e4e0a"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-40d9d02ad965"
 },
 {
 "версія": 3,
@@ -7392,6 +8814,71 @@
 "ід": "твердження-442e33a83aff"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07 (Ж-М)",
+"де": "Ward с. 103; Pub 611 с. 110, 170",
+"код": "ТВ-КТ-03",
+"межі": "метод аналізу: амоній-ацетат",
+"на_що": "позначка довіри: частка Mg у ЄКО занижена, Ca:Mg завищене; дію не змінює",
+"примітка": "крок порядку рішень: 0 дані; значення: 7,2 pH H2O; у програму: так; карбонатний ґрунт ≠ високий кальцій перевапнованого піску (каталог бібліотеки, полиця 04); пакет живлення_катіони/правила_катіонів.csv:4",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "на карбонатному ґрунті амоній-ацетат завищує Ca і ЄКО за сумою основ",
+"умови": "pH водний > 7,2",
+"що_впливає": "карбонатність",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-981276d03832",
+"джерела-a4ed3306ecbc",
+"джерела-c6a095797633",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-4449f5bf271a"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07 (Ж-М)",
+"де": "DEC-152",
+"код": "ТВ-КТ-04",
+"межі": "метод аналізу: буферний pH / сума катіонів",
+"на_що": "спершу вапнування; магній і калій рахуються після нього",
+"примітка": "крок порядку рішень: 1 кислотність; значення: 15 % ЄКО; у програму: так; правило Власника — як записано в журналі рішень; кислотність поза рейтингами і завжди перша (правило 25.09); пакет живлення_катіони/правила_катіонів.csv:5",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "перша операція — зміна кислотності",
+"умови": "обмінний H > 15 % ЄКО",
+"що_впливає": "обмінний водень",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-15daaf2d5f03",
+"джерела-90509cb2a0d2",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-45e361743cd7"
+},
+{
 "версія": 2,
 "ворота": "чернетка",
 "дані": {
@@ -8261,6 +9748,40 @@
 "ід": "твердження-5016c3baca35"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "форма залежності",
+"де": "сторінка",
+"код": "ТВ-СУ-08",
+"культури": "пшениця 2-га",
+"механізм": "агро_механізми-cc8a283e34f9",
+"на_що": "КР-РОТ-07 — ↑ ризик повтору",
+"напрям": "збільшує",
+"примітка": "вид модифікатора: крок; пакет знання_ротація/сила_пари_за_умовами.csv:9",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "КР-РОТ-07 · пшениця 2-га: легкий ґрунт (пісок, супісок, легкий суглинок) → ↑ ризик повтору; втрати більші, ніж на структурних вологоємних ґрунтах (−10…−20 %)",
+"умови": "легкий ґрунт (пісок, супісок, легкий суглинок) (клас контексту: ґрунт по зонах)",
+"що_впливає": "легкий ґрунт (пісок, супісок, легкий суглинок)",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-8c4f5d9fac8e",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-503a051fa3e1"
+},
+{
 "версія": 2,
 "ворота": "чернетка",
 "дані": {
@@ -8442,6 +9963,35 @@
 "ід": "твердження-511e70fd1975"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "інше",
+"код": "ТВ-КП-05",
+"культури": "пшениця озима",
+"напрям": "не застосовується",
+"примітка": "виведено (укладач пакета); календар — «Календар польових робіт»; пакет знання_ротація/календар_пари.csv:6",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "горох → пшениця озима: поле звільняється до середини липня; оптимум сівби 05.09–25.09, край 01.11; запас до оптимуму >1,5 місяця — встигає",
+"умови": "Лісостеп; попередник горох, наступна пшениця озима",
+"якість_доказу": "низька"
+},
+"джерела": [
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-514e9e6ac56b"
+},
+{
 "версія": 2,
 "ворота": "на перевірці",
 "дані": {
@@ -8561,6 +10111,39 @@
 }
 ],
 "ід": "твердження-524565e97236"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07 (Ж-М)",
+"де": "Culman 2021 рис. 1 (78 % науковців LGU: наукової цінності немає)",
+"код": "ТВ-КТ-25",
+"на_що": "частки бенда — орієнтир читання; норма — підлога, крайність, потенціал поля й економіка",
+"примітка": "крок порядку рішень: заборона; у програму: так (заборона); навіть практики BCSR не застосовують її на ґрунтах з ЄКО < 8 (McKibben 2012, у Culman 2021) — усі 7 полів з дуже низьким Mg мають ЄКО 4,8–7,8; пакет живлення_катіони/правила_катіонів.csv:26",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "не доганяти дозою до ідеальних часток ЄКО",
+"умови": "завжди",
+"що_впливає": "BCSR",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-a7e63f90be13",
+"джерела-b2096fca3894",
+"джерела-c9c5362d11b4",
+"джерела-e012a8fa9a05",
+"джерела-e286d65e95e9"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-52614eeb3a2c"
 },
 {
 "версія": 2,
@@ -9425,6 +11008,73 @@
 "ід": "твердження-591ee39af4e9"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07 (Ж-М)",
+"де": "RB209 S1 с. 25 (зернові відповідають лише на індексі 0; ріпак і бобові — на 0–1), S4 с. 20, 32; Ward с. 50 (зернові на 26–50 стабільно не відповідають); SGD 8 с. 95; Gelbes Heft с. 32 (кукурудза — високий попит Mg)",
+"код": "ТВ-КТ-29",
+"на_що": "на цій культурі — винос; відновлення переноситься на ріпак, бобові, соняшник, кукурудзу (позначка)",
+"примітка": "крок порядку рішень: 5 економіка; у програму: так; відповідь на питання Г-8 № 1 у дусі DEC-152 п. 3–4 (варіант А); пакет живлення_катіони/правила_катіонів.csv:30",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "відновлення магнію — під чуйну культуру сівозміни",
+"умови": "культура з малою чуйністю (зернові, гречка) і Mg 26–50",
+"що_впливає": "чуйність культури",
+"якість_доказу": "середня"
+},
+"джерела": [
+"джерела-4d7bb23747e6",
+"джерела-613244c7e2f0",
+"джерела-89e35ee55453",
+"джерела-9298c8707d6e",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-59384dd7f958"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "форма залежності",
+"де": "PMC9395539",
+"код": "ТВ-СУ-04",
+"культури": "усі після бобових",
+"механізм": "агро_механізми-37d67f58823e",
+"на_що": "КР-РОТ-16 — ↑ плюс бобового попередника",
+"напрям": "збільшує",
+"примітка": "вид модифікатора: множник числа; на слабкому полі плюси теж сильніші; пакет знання_ротація/сила_пари_за_умовами.csv:5",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "КР-РОТ-16 · усі після бобових: тип поля СН / НН (низькоурожайне) → ↑ плюс бобового попередника; +32 % на низькоурожайних проти +7 % на високоурожайних",
+"умови": "тип поля СН / НН (низькоурожайне) (клас контексту: памʼять і тип поля)",
+"що_впливає": "тип поля СН / НН (низькоурожайне)",
+"якість_доказу": "середня"
+},
+"джерела": [
+"джерела-3516e1281c69",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-597de7b17aae"
+},
+{
 "версія": 2,
 "ворота": "чернетка",
 "дані": {
@@ -9850,6 +11500,39 @@
 "ід": "твердження-5c70038121db"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07 (Ж-М)",
+"де": "Ward с. 50; Ohio с. 28; Pub 611 с. 36",
+"код": "ТВ-КТ-18",
+"межі": "метод аналізу: амоній-ацетат",
+"на_що": "магній не вносимо; вапно — кальцитом, за потреби гіпс",
+"примітка": "крок порядку рішень: 3 співвідношення; значення: 1 екв.; у програму: так; на полях пілота немає (мінімум Ca:Mg 4,5); пакет живлення_катіони/правила_катіонів.csv:19",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "магнію більше за кальцій — надлишок магнію",
+"умови": "Ca:Mg (екв.) < 1",
+"що_впливає": "Ca:Mg",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-981276d03832",
+"джерела-a4ed3306ecbc",
+"джерела-e012a8fa9a05",
+"джерела-f0c5503a8494"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-5ccc84436cc5"
+},
+{
 "версія": 2,
 "ворота": "на перевірці",
 "дані": {
@@ -9974,6 +11657,41 @@
 }
 ],
 "ід": "твердження-5e9148c9a554"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "форма залежності",
+"де": "eUpdate; Pois 2025 с. 13",
+"код": "ТВ-СУ-12",
+"культури": "соя, горох",
+"механізм": "агро_механізми-8fe979dbbe60",
+"на_що": "КР-РОТ-41 — ↑ ризик бобових",
+"напрям": "збільшує",
+"примітка": "вид модифікатора: крок; поріг переводити до методу протоколу; пакет знання_ротація/сила_пари_за_умовами.csv:13",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "КР-РОТ-41 · соя, горох: кисле поле (pH у воді <5,6; для гороху <6) → ↑ ризик бобових; бульбочок до −90 % на дуже кислому",
+"умови": "кисле поле (pH у воді <5,6; для гороху <6) (клас контексту: ґрунт по зонах)",
+"що_впливає": "кисле поле (pH у воді <5,6; для гороху <6)",
+"якість_доказу": "середня"
+},
+"джерела": [
+"джерела-9525a7270b68",
+"джерела-a0b9e5951ad2",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-601339ceb2e3"
 },
 {
 "версія": 2,
@@ -10947,6 +12665,37 @@
 "ід": "твердження-667da41c3898"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "класифікація",
+"де": "Material and methods",
+"код": "ТВ-ТР-К-04",
+"межі": "клас і межі — «Класи погодних індексів» К-04 (сировина); тип року за класом — пропозиція укладача пакета, не джерела",
+"напрям": "не застосовується",
+"примітка": "пакет знання_умови_року/довідка_класи_типу_року.csv:5; межу сухий/нормальний 1,0 узгоджено з Litvinov 2020 (несприятливі роки кукурудзи ГТК ≤1,13 — частково перетинається)",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "ГТК (Селянінов): клас «досить сухо» (1,01 … 1,30) → тип року «нормальний»",
+"умови": "ГТК (Селянінов)",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-49ea12408802",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-66f9ecf28383"
+},
+{
 "версія": 2,
 "ворота": "чернетка",
 "дані": {
@@ -11004,6 +12753,40 @@
 }
 ],
 "ід": "твердження-67d1e36ed79a"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "форма залежності",
+"де": "PR393",
+"код": "ТВ-СУ-19",
+"культури": "пшениця після ріпаку",
+"механізм": "агро_механізми-f04282beaead",
+"на_що": "КР-РОТ-36 — ↑ ризик слимаків",
+"напрям": "збільшує",
+"примітка": "вид модифікатора: крок; пакет знання_ротація/сила_пари_за_умовами.csv:20",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "КР-РОТ-36 · пшениця після ріпаку: грудкувате ложе, нерозкладені рештки, мінімальний обробіток, важкий ґрунт → ↑ ризик слимаків; напрям; пороги 4 / 1 слимак на пастку",
+"умови": "грудкувате ложе, нерозкладені рештки, мінімальний обробіток, важкий ґрунт (клас контексту: практика; ґрунт)",
+"що_впливає": "грудкувате ложе, нерозкладені рештки, мінімальний обробіток, важкий ґрунт",
+"якість_доказу": "середня"
+},
+"джерела": [
+"джерела-99f84bfc2085",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-685b961788d9"
 },
 {
 "версія": 2,
@@ -11340,6 +13123,37 @@
 "ід": "твердження-69d5aaa9e0bf"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "класифікація",
+"де": "Material and methods",
+"код": "ТВ-ТР-К-09",
+"межі": "клас і межі — «Класи погодних індексів» К-09 (сировина); тип року за класом — пропозиція укладача пакета, не джерела",
+"напрям": "не застосовується",
+"примітка": "пакет знання_умови_року/довідка_класи_типу_року.csv:10; —",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "ГТК (Селянінов): клас «екстремально волого» (3,01) → тип року «вологий (перезволожений)»",
+"умови": "ГТК (Селянінов)",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-49ea12408802",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-6a5523d52d28"
+},
+{
 "версія": 2,
 "ворота": "чернетка",
 "дані": {
@@ -11574,6 +13388,37 @@
 }
 ],
 "ід": "твердження-6d102ead9478"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07 (Ж-М)",
+"де": "E2904",
+"код": "ТВ-КТ-11",
+"межі": "метод аналізу: амоній-ацетат",
+"на_що": "звірка класу; у розрахунок не входить",
+"примітка": "крок порядку рішень: 2 стан магнію; значення: 35 / 50 / 3 мг/кг; % основ; у програму: довідка; рядок з Ж-1б; пакет живлення_катіони/правила_катіонів.csv:12",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "Мічиган: вносити Mg за будь-якої з умов",
+"умови": "Mg < 35 мг/кг на піщаних, < 50 на важчих, або Mg < 3 % обмінних основ",
+"що_впливає": "звірка класу",
+"якість_доказу": "середня"
+},
+"джерела": [
+"джерела-6d2c655fa49e",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-6e72b98c67de"
 },
 {
 "версія": 2,
@@ -11929,6 +13774,40 @@
 }
 ],
 "ід": "твердження-73a158f362a9"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "форма залежності",
+"де": "сторінка; анотація",
+"код": "ТВ-СУ-15",
+"культури": "пшениця після кукурудзи",
+"механізм": "агро_механізми-d220da1abdbd",
+"на_що": "КР-РОТ-08, 09 — ↑ ризик фузаріозу",
+"напрям": "збільшує",
+"примітка": "вид модифікатора: крок / бали; механізми пакета: КР-РОТ-08, 09; крос-контекст → обробіток; пакет знання_ротація/сила_пари_за_умовами.csv:16",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "КР-РОТ-08, 09 · пшениця після кукурудзи: безполицевий обробіток / пряма сівба (журнал операцій) → ↑ ризик фузаріозу; AHDB: пряма сівба +4, безполицевий +2…3, оранка 0 балів; DMJ: урожай за оранки ~+10 %",
+"умови": "безполицевий обробіток / пряма сівба (журнал операцій) (клас контексту: практика)",
+"що_впливає": "безполицевий обробіток / пряма сівба (журнал операцій)"
+},
+"джерела": [
+"джерела-8d8f55515a18",
+"джерела-d33372932791",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-73d145c928b6"
 },
 {
 "версія": 2,
@@ -12650,6 +14529,37 @@
 "ід": "твердження-7690470b58ae"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "класифікація",
+"код": "ТВ-ТР-К-12",
+"межі": "клас і межі — «Класи погодних індексів» К-12 (сировина); тип року за класом — пропозиція укладача пакета, не джерела",
+"напрям": "не застосовується",
+"примітка": "пакет знання_умови_року/довідка_класи_типу_року.csv:13; —",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "SPI / SPEI: клас «помірно волого» (1,00 … 1,49) → тип року «вологий»",
+"умови": "SPI / SPEI",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-752a85b8d113",
+"джерела-c8760b6bac7b",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-76b2a5f1ea65"
+},
+{
 "версія": 2,
 "ворота": "чернетка",
 "дані": {
@@ -12709,6 +14619,36 @@
 }
 ],
 "ід": "твердження-7704abe8528e"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "інше",
+"код": "ТВ-ВБ-02",
+"культури": "жито озиме",
+"на_що": "сухий рік — урожай: мінус, менший ніж у пшениці (напрям); у досліді −14…−57 %; витрати: фунгіцидів менше (напрям, як пшениця). Вологий рік — урожай: напрям не знайдено; витрати: ризик ріжків у прохолодне вологе цвітіння — очищення £10–18/т; BYDV у теплу осінь",
+"напрям": "залежить від умов",
+"примітка": "механізми: УР-17, УР-26, УР-27; Ky для жита — прогалина; зведення укладача пакета з джерел (знання_умови_року/джерела.csv); пакет знання_умови_року/довідка_вікна_і_статті_бюджету.csv:3",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "жито озиме: вікно типу року — травень–червень (колосіння–налив); цвітіння — для ріжків; жито стійкіше до посухи за інших озимих зернових (Schittenhelm)",
+"умови": "Ky сезону: немає в зібраному",
+"якість_доказу": "низька"
+},
+"джерела": [
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-77d34db059da"
 },
 {
 "версія": 2,
@@ -12772,6 +14712,39 @@
 }
 ],
 "ід": "твердження-78b180fdd6d7"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07 (Ж-М)",
+"де": "DEC-091",
+"код": "ТВ-КТ-10",
+"межі": "метод аналізу: амоній-ацетат",
+"на_що": "дуже низький → проблема; низький + крайність проти Mg (КТ-16, КТ-17) → проблема; низький без крайності → підтримання",
+"примітка": "крок порядку рішень: 2 стан магнію; значення: бенди 24.09: дуже низький ≈ < 4 % ЄКО, низький ≈ < 8 %, оптимум ≈ 11–13 % мг/кг за бендом; у програму: так; частки — перерахунок меж бенда; самі межі — у кабінеті Власника; пакет живлення_катіони/правила_катіонів.csv:11",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "клас магнію за бендом ЄКО Власника: «дуже низький» — проблема завжди, «низький» — лише зі співвідношенням проти магнію",
+"умови": "Mg нижче меж бенда ЄКО",
+"що_впливає": "частка в ЄКО",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-25f5033c27a0",
+"джерела-2b12fac2ff9f",
+"джерела-9251ca677fed",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-79b8c40d1d23"
 },
 {
 "версія": 2,
@@ -13013,6 +14986,37 @@
 "ід": "твердження-7d65a867b303"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "класифікація",
+"де": "https://ahdb.org.uk/ewr",
+"код": "ТВ-ТР-К-19",
+"межі": "клас і межі — «Класи погодних індексів» К-19 (сировина); тип року за класом — пропозиція укладача пакета, не джерела",
+"напрям": "не застосовується",
+"примітка": "пакет знання_умови_року/довідка_класи_типу_року.csv:20; —",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "надлишкові зимові опади (EWR, AHDB): клас «високі» (250) → тип року «вологий (для азоту)»",
+"умови": "надлишкові зимові опади (EWR, AHDB)",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-48b8e2165120",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-7e43a34becbf"
+},
+{
 "версія": 2,
 "ворота": "на перевірці",
 "дані": {
@@ -13132,6 +15136,37 @@
 }
 ],
 "ід": "твердження-7e701410bddf"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "класифікація",
+"де": "Material and methods",
+"код": "ТВ-ТР-К-03",
+"межі": "клас і межі — «Класи погодних індексів» К-03 (сировина); тип року за класом — пропозиція укладача пакета, не джерела",
+"напрям": "не застосовується",
+"примітка": "пакет знання_умови_року/довідка_класи_типу_року.csv:4; —",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "ГТК (Селянінов): клас «сухо» (0,71 … 1,00) → тип року «сухий»",
+"умови": "ГТК (Селянінов)",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-49ea12408802",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-7e7f04992466"
 },
 {
 "версія": 3,
@@ -13282,6 +15317,40 @@
 }
 ],
 "ід": "твердження-7f04ad9485f7"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "форма залежності",
+"де": "PMC9395539",
+"код": "ТВ-СУ-05",
+"культури": "усі після бобових",
+"механізм": "агро_механізми-37d67f58823e",
+"на_що": "КР-РОТ-16 — ↓ плюс попередника",
+"напрям": "зменшує",
+"примітка": "вид модифікатора: коефіцієнт за умовою; пакет знання_ротація/сила_пари_за_умовами.csv:6",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "КР-РОТ-16 · усі після бобових: висока азотна практика поля (журнал операцій) → ↓ плюс попередника; −7 % ефекту на кожні 50 кг N/га; нуль понад ~236 кг",
+"умови": "висока азотна практика поля (журнал операцій) (клас контексту: практика)",
+"що_впливає": "висока азотна практика поля (журнал операцій)",
+"якість_доказу": "середня"
+},
+"джерела": [
+"джерела-3516e1281c69",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-7f2d549c31f9"
 },
 {
 "версія": 2,
@@ -13739,6 +15808,37 @@
 }
 ],
 "ід": "твердження-843c442a7d9f"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07 (Ж-М)",
+"де": "Culman 2021 рис. 2",
+"код": "ТВ-КТ-08",
+"на_що": "пояснення в рекомендації; число не змінює",
+"примітка": "крок порядку рішень: 1 кислотність; значення: +37,6…155 % засвоєння K %; у програму: довідка; правило Власника — як записано в журналі рішень; кальцій зганяє з комплексу саме магній (обидва двовалентні) — після вапнування обмінний Mg знижується; пакет живлення_катіони/правила_катіонів.csv:9",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "вапнування кислого ґрунту підвищує засвоєння калію і зменшує вимивання K і Mg",
+"умови": "pH KCl < 5,5",
+"що_впливає": "синергізм",
+"якість_доказу": "середня"
+},
+"джерела": [
+"джерела-41287f737504",
+"джерела-463db0225032",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-844a1d4a4911"
 },
 {
 "версія": 2,
@@ -14720,6 +16820,133 @@
 "ід": "твердження-8f832c897538"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07 (Ж-М)",
+"де": "Ward с. 50, 103; Pub 611 с. 169; Ohio с. 28; Illinois розд. Calcium-Magnesium Balance",
+"код": "ТВ-КТ-17",
+"межі": "метод аналізу: амоній-ацетат",
+"на_що": "підсилює статус «низький» до «проблема» (КТ-10); на некислому ґрунті — розчинний Mg, не доломіт; ціллю дози не є",
+"примітка": "крок порядку рішень: 3 співвідношення; значення: 12 екв.; у програму: так; урожай не залежить від Ca:Mg у межах 1:1…25:1 (Kopittke & Menzies), 267:1…1:1 (Reid 1996, Pub 611); пакет живлення_катіони/правила_катіонів.csv:18",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "широке Ca:Mg тисне магній лише в крайності",
+"умови": "Ca:Mg (екв.) > 12",
+"що_впливає": "Ca:Mg"
+},
+"джерела": [
+"джерела-1eac39ccd7d3",
+"джерела-3e4c749cf018",
+"джерела-692c7907a888",
+"джерела-89e35ee55453",
+"джерела-981276d03832",
+"джерела-e012a8fa9a05",
+"джерела-f0c5503a8494"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-8feee73383a8"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "класифікація",
+"код": "ТВ-ТР-К-16",
+"межі": "клас і межі — «Класи погодних індексів» К-16 (сировина); тип року за класом — пропозиція укладача пакета, не джерела",
+"напрям": "не застосовується",
+"примітка": "пакет знання_умови_року/довідка_класи_типу_року.csv:17; за SPI ±1 сухий і вологий тип — по ~16 % років; терцилі ряду — по 33 %",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "SPI / SPEI: клас «екстремально сухо» (−2,00) → тип року «сухий»",
+"умови": "SPI / SPEI",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-752a85b8d113",
+"джерела-c8760b6bac7b",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-91217f714ce6"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "інше",
+"код": "ТВ-КП-06",
+"культури": "пшениця озима",
+"напрям": "не застосовується",
+"примітка": "виведено з КЛ-06, КЛ-10 (укладач пакета); календар — «Календар польових робіт»; пакет знання_ротація/календар_пари.csv:7",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "соя → пшениця озима: поле звільняється середина вересня – початок жовтня; оптимум сівби 05.09–25.09, край 01.11; запас до оптимуму від 0 до −2 тижнів — часто після оптимуму, у межах краю; ранньостиглі сорти сої — встигає",
+"умови": "Лісостеп; попередник соя, наступна пшениця озима",
+"якість_доказу": "низька"
+},
+"джерела": [
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-91de8a35f1b7"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "класифікація",
+"де": "таблиця класів (сторінку не перевірено)",
+"код": "ТВ-ТР-К-10",
+"межі": "клас і межі — «Класи погодних індексів» К-10 (сировина); тип року за класом — пропозиція укладача пакета, не джерела",
+"напрям": "не застосовується",
+"примітка": "пакет знання_умови_року/довідка_класи_типу_року.csv:11; ймовірність — з нормального розподілу (виведено)",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "SPI / SPEI: клас «екстремально волого» (2,00) → тип року «вологий»",
+"умови": "SPI / SPEI",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-5bc4800c164a",
+"джерела-c8760b6bac7b",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-92c326a8b22e"
+},
+{
 "версія": 2,
 "ворота": "чернетка",
 "дані": {
@@ -14779,6 +17006,37 @@
 }
 ],
 "ід": "твердження-9363a45d28b7"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "класифікація",
+"де": "Material and methods",
+"код": "ТВ-ТР-К-06",
+"межі": "клас і межі — «Класи погодних індексів» К-06 (сировина); тип року за класом — пропозиція укладача пакета, не джерела",
+"напрям": "не застосовується",
+"примітка": "пакет знання_умови_року/довідка_класи_типу_року.csv:7; Litvinov 2020: оптимальні для кукурудзи роки мали ГТК до 1,76 — «вологий» за цією межею ще може бути сприятливим",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "ГТК (Селянінов): клас «досить волого» (1,61 … 2,00) → тип року «вологий»",
+"умови": "ГТК (Селянінов)",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-49ea12408802",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-93a757724f1f"
 },
 {
 "версія": 2,
@@ -15266,6 +17524,37 @@
 "ід": "твердження-99ee55c5058c"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07 (Ж-М)",
+"де": "RB209 S1 с. 25",
+"код": "ТВ-КТ-28",
+"на_що": "НН: винос + половина відновлення понад винос; СН: лише винос культури (підтримання), при Mg ≤ 25 — не менше 15 кг MgO на рік",
+"примітка": "крок порядку рішень: 4 потенціал поля; значення: частка відновлення НН 0,5 · СН 0; мінімум СН при Mg ≤ 25 — 15 кг MgO/га; у програму: так; правило Власника — як записано в журналі рішень; групу бере «Фактор поля» (рівень × стабільність урожаю); немає групи — як СВ, з позначкою; пакет живлення_катіони/правила_катіонів.csv:29",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "слабке і стабільно низьке поле — не вкладати забагато магнію",
+"умови": "група «Низькі нестабільні» або «Стабільно низькі»",
+"що_впливає": "групи НН, СН"
+},
+"джерела": [
+"джерела-5a2753e0c7a7",
+"джерела-bf6684006a3e",
+"джерела-da53973c5820",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-9a3f1addf73c"
+},
+{
 "версія": 2,
 "ворота": "на перевірці",
 "дані": {
@@ -15326,6 +17615,101 @@
 }
 ],
 "ід": "твердження-9ab6c1c83b15"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "класифікація",
+"де": "https://ahdb.org.uk/ewr",
+"код": "ТВ-ТР-К-18",
+"межі": "клас і межі — «Класи погодних індексів» К-18 (сировина); тип року за класом — пропозиція укладача пакета, не джерела",
+"напрям": "не застосовується",
+"примітка": "пакет знання_умови_року/довідка_класи_типу_року.csv:19; —",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "надлишкові зимові опади (EWR, AHDB): клас «помірні» (150 … 250) → тип року «нормальний (для азоту)»",
+"умови": "надлишкові зимові опади (EWR, AHDB)",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-48b8e2165120",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-9acb71bcb010"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07 (Ж-М)",
+"де": "с. 2, 8 з 13",
+"код": "ТВ-КТ-14",
+"межі": "метод аналізу: CaCl2 (Schachtschabel) — слабша за амоній-ацетат",
+"на_що": "A +80, B +50, C +30 кг MgO (пісок); A +60, B +40, C +20 (глина); D–E — 0",
+"примітка": "крок порядку рішень: 2 стан магнію; у програму: довідка; конструкція «клас за типом ґрунту» — так; числа — інша витяжка; пакет живлення_катіони/правила_катіонів.csv:15",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "Німеччина (Тюрингія): класи A–E за групою ґрунту, надбавки до виносу",
+"умови": "пісок A ≤ 20, B 20–35, C 35–50 мг/кг; суглинок A ≤ 40, B 40–75, C 75–110",
+"що_впливає": "звірка класу",
+"якість_доказу": "середня"
+},
+"джерела": [
+"джерела-55491f6e5609",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-9b75a14ecd4f"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07 (Ж-М)",
+"де": "Ward с. 74–75; Pub 611 с. 110; Midwest с. 44",
+"код": "ТВ-КТ-02",
+"межі": "метод аналізу: амоній-ацетат",
+"на_що": "мекв/100 г = мг/кг ÷ (10 × екв. маса); екв. маса Ca 20,04 · Mg 12,15 · K 39,10 · Na 22,99",
+"примітка": "крок порядку рішень: 0 дані; значення: 20,04; 12,15; 39,10; 22,99 мг на мекв; у програму: так; бібліотека Власника, 02_Системи_рекомендацій; пакет живлення_катіони/правила_катіонів.csv:3",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "співвідношення катіонів — лише в мілі-еквівалентах (по зарядах)",
+"умови": "завжди",
+"що_впливає": "еквіваленти",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-384ffdf228e5",
+"джерела-a271f4feeeb1",
+"джерела-a6f52d1d13de",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-9ba452e46ad3"
 },
 {
 "версія": 2,
@@ -15447,6 +17831,36 @@
 }
 ],
 "ід": "твердження-9bc146c24224"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "інше",
+"код": "ТВ-ВБ-04",
+"культури": "кукурудза",
+"на_що": "сухий рік — урожай: мінус: −37 % (Лісостеп, проти оптимальних років); −30 % (Україна 2012); −32 % (США, екстремальна посуха); витрати: фунгіцид — ні; можлива закупівля інсектициду проти совки в спекотний рік; ризик афлатоксину. Вологий рік — урожай: плюс до межі Ky (вологий сприятливий); перезволоження — мінус до −17 % у середньому (США); витрати: сушіння й усушка у вологу пізню осінь; можлива додаткова закупівля N після перезволоження весни; ризик DON",
+"напрям": "залежить від умов",
+"примітка": "механізми: УР-04, УР-06, УР-07, УР-08, УР-10, УР-11, УР-12, УР-35, УР-36, УР-39, УР-42, УР-45, УР-50, УР-51, УР-53; Власник: кукурудза — найбільший ризик на слабких полях (DEC-156 п. 4); зведення укладача пакета з джерел (знання_умови_року/джерела.csv); пакет знання_умови_року/довідка_вікна_і_статті_бюджету.csv:5",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "кукурудза: вікно типу року — липень (±2 тижні від викидання ниток); серпень — налив; вересень–жовтень — збиральна вологість; до 8 %/добу втрат за сильного стресу в цвітіння; Ky 1,25 — найчутливіша з восьми",
+"умови": "Ky сезону: 1,25",
+"якість_доказу": "середня"
+},
+"джерела": [
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-9bece2f68914"
 },
 {
 "версія": 2,
@@ -15656,6 +18070,37 @@
 "ід": "твердження-9d5626c653da"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07 (Ж-М)",
+"де": "RB209 S4 с. 15",
+"код": "ТВ-КТ-13",
+"межі": "метод аналізу: амоній-нітрат (близько до амоній-ацетату)",
+"на_що": "звірка класу; чуйність культур — КТ-29",
+"примітка": "крок порядку рішень: 2 стан магнію; у програму: довідка; пакет живлення_катіони/правила_катіонів.csv:14",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "Британія: індекс Mg",
+"умови": "індекс 0: 0–25; 1: 26–50; 2: 51–100; 3: 101–175 мг/л",
+"що_впливає": "звірка класу",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-752bed2609f8",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-9eba3101daa2"
+},
+{
 "версія": 2,
 "ворота": "чернетка",
 "дані": {
@@ -15715,6 +18160,67 @@
 }
 ],
 "ід": "твердження-9eed582de4f6"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "інше",
+"код": "ТВ-ВБ-01",
+"культури": "пшениця озима",
+"на_що": "сухий рік — урожай: мінус: −16 % (Україна 2012, вторинне); −9 % зернові Європа в роки посух; спека >29 °C — мінус; витрати: фунгіцидів на одну обробку менше, частина полів без фунгіциду (Баварія 2018); N за очікуваним урожаєм −20 кг/га на 1 т. Вологий рік — урожай: не автоматично плюс: в Україні вищі опади сезону не повʼязані з вищим урожаєм (Fang 2023); надлишок води шкодить у кількох країнах (Zampieri 2017); витрати: можлива закупівля T1/T2 (септоріоз) і T3 (фузаріоз колоса за вологого цвітіння); N вище за вологої зими (EWR); S у ризик-матриці; дощ на збиранні — знижка за клас",
+"напрям": "залежить від умов",
+"примітка": "механізми: УР-04, УР-05, УР-06, УР-08, УР-09, УР-13, УР-14, УР-22…УР-26, УР-40, УР-41, УР-43, УР-52; вікна — виведено з фенології й Ky; уточнити атомами фенології поля (критична_фаза_*); зведення укладача пакета з джерел (знання_умови_року/джерела.csv); пакет знання_умови_року/довідка_вікна_і_статті_бюджету.csv:2",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "пшениця озима: вікно типу року — квітень–червень (вихід у трубку — налив); окремо: осінь (BYDV), збирання (якість); Ky цвітіння 0,60 і формування врожаю 0,50 найвищі; посуха з кінця червня мало зачіпає озимі (JRC 2024)",
+"умови": "Ky сезону: 1,00",
+"якість_доказу": "середня"
+},
+"джерела": [
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-a0094c142515"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "класифікація",
+"де": "Material and methods",
+"код": "ТВ-ТР-К-07",
+"межі": "клас і межі — «Класи погодних індексів» К-07 (сировина); тип року за класом — пропозиція укладача пакета, не джерела",
+"напрям": "не застосовується",
+"примітка": "пакет знання_умови_року/довідка_класи_типу_року.csv:8; —",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "ГТК (Селянінов): клас «волого» (2,01 … 2,50) → тип року «вологий»",
+"умови": "ГТК (Селянінов)",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-49ea12408802",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-a00d27fc82de"
 },
 {
 "версія": 2,
@@ -16319,6 +18825,37 @@
 "ід": "твердження-a53e88922618"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "класифікація",
+"де": "Material and methods",
+"код": "ТВ-ТР-К-02",
+"межі": "клас і межі — «Класи погодних індексів» К-02 (сировина); тип року за класом — пропозиція укладача пакета, не джерела",
+"напрям": "не застосовується",
+"примітка": "пакет знання_умови_року/довідка_класи_типу_року.csv:3; —",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "ГТК (Селянінов): клас «дуже сухо» (0,41 … 0,70) → тип року «сухий»",
+"умови": "ГТК (Селянінов)",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-49ea12408802",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-a53fe9781431"
+},
+{
 "версія": 2,
 "ворота": "чернетка",
 "дані": {
@@ -16378,6 +18915,36 @@
 }
 ],
 "ід": "твердження-a5fba69ae99f"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "інше",
+"код": "ТВ-КП-07",
+"культури": "пшениця озима",
+"механізм": "агро_механізми-ec1108d1e288",
+"напрям": "не застосовується",
+"примітка": "виведено з КЛ-07, КЛ-10 (укладач пакета); календар — «Календар польових робіт»; пакет знання_ротація/календар_пари.csv:8",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "соняшник → пшениця озима: поле звільняється середина вересня – середина жовтня; оптимум сівби 05.09–25.09, край 01.11; запас до оптимуму −1…−3 тижні — після оптимуму; + висушений профіль (КР-РОТ-40)",
+"умови": "Лісостеп; попередник соняшник, наступна пшениця озима",
+"якість_доказу": "низька"
+},
+"джерела": [
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-a64d63463359"
 },
 {
 "версія": 2,
@@ -16859,6 +19426,35 @@
 "ід": "твердження-ab88cbabbf5d"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "інше",
+"код": "ТВ-КП-09",
+"культури": "ріпак озимий",
+"напрям": "не застосовується",
+"примітка": "виведено з КЛ-05…08, КЛ-09; CAB (укладач пакета); календар — «Календар польових робіт»; пакет знання_ротація/календар_пари.csv:10",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "соя / соняшник / кукурудза / гречка → ріпак озимий: поле звільняється вересень – листопад; оптимум сівби 15.08–05.09, край 15.09; запас до оптимуму після краю — не встигає за календарем (кабінет: критичний для кукурудзи й соняшнику; високий — соя, гречка)",
+"умови": "Лісостеп; попередник соя / соняшник / кукурудза / гречка, наступна ріпак озимий",
+"якість_доказу": "середня"
+},
+"джерела": [
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-ac712d4fbce1"
+},
+{
 "версія": 2,
 "ворота": "на перевірці",
 "дані": {
@@ -17234,6 +19830,38 @@
 "ід": "твердження-afee3e3857ac"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07 (Ж-М)",
+"де": "DEC-140",
+"код": "ТВ-КТ-19",
+"межі": "метод аналізу: амоній-ацетат",
+"на_що": "позначка в магнієвому блоці; калій — як у формулі Excel (DEC-140 п. 3)",
+"примітка": "крок порядку рішень: 3 співвідношення; значення: 40 / 5 екв.; у програму: позначка; пакет живлення_катіони/правила_катіонів.csv:20",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "крайнощі Ca:K",
+"умови": "Ca:K (екв.) > 40 — страждає K; < 5 — страждає Ca",
+"що_впливає": "Ca:K",
+"якість_доказу": "середня"
+},
+"джерела": [
+"джерела-050d6c53981b",
+"джерела-a4a39983f1c0",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-b0df7ac77692"
+},
+{
 "версія": 2,
 "ворота": "чернетка",
 "дані": {
@@ -17412,6 +20040,37 @@
 }
 ],
 "ід": "твердження-b49f8a38fc96"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07 (Ж-М)",
+"де": "SGD 8 с. 41, 95–96",
+"код": "ТВ-КТ-15",
+"межі": "метод аналізу: CaCl2 (Schachtschabel)",
+"на_що": "A 70 / 90, B 50 / 70, C 30 / 50 кг MgO на рік (K:Mg ≤ 5 / > 5); D–E — 0",
+"примітка": "крок порядку рішень: 2 стан магнію; у програму: довідка; річні норми можна зводити в дози раз на 2–3 роки, найкраще під просапні культури сівозміни; пакет живлення_катіони/правила_катіонів.csv:16",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "Австрія: класи Mg за важкістю ґрунту і норми з K:Mg",
+"умови": "легкі: B < 50, C 50–75, D 76–150; середні: A < 30, B 30–55, C 56–105; важкі: A < 40, B 40–75, C 76–135",
+"що_впливає": "звірка класу",
+"якість_доказу": "середня"
+},
+"джерела": [
+"джерела-196fb1bd952a",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-b5851ea621ca"
 },
 {
 "версія": 2,
@@ -17838,6 +20497,66 @@
 "ід": "твердження-bbab067fe117"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07 (Ж-М)",
+"де": "Marschner",
+"код": "ТВ-КТ-22",
+"на_що": "лікується вапнуванням (КТ-04, КТ-05)",
+"примітка": "крок порядку рішень: 3 антагоніст; у програму: довідка; пакет живлення_катіони/правила_катіонів.csv:23",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "алюміній, марганець і водень пригнічують поглинання магнію",
+"умови": "кислий ґрунт",
+"що_впливає": "Al, Mn, H → Mg"
+},
+"джерела": [
+"джерела-be854696890a",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-bc1d7080d3b5"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07 (Ж-М)",
+"де": "A2809 табл. 8.4",
+"код": "ТВ-КТ-12",
+"межі": "метод аналізу: амоній-ацетат",
+"на_що": "звірка класу",
+"примітка": "крок порядку рішень: 2 стан магнію; у програму: довідка; на пісках нижче оптимуму при K вище оптимуму — Mg обовʼязково, калій зменшити; пакет живлення_катіони/правила_катіонів.csv:13",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "Вісконсин: класи Mg за ґрунтом",
+"умови": "пісок: дуже низький 0–25, низький 26–50, оптимум 51–250; суглинок: 0–50, 51–100, 101–500",
+"що_впливає": "звірка класу",
+"якість_доказу": "середня"
+},
+"джерела": [
+"джерела-5c97884341f5",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-bde3eb7e3912"
+},
+{
 "версія": 2,
 "ворота": "чернетка",
 "дані": {
@@ -17901,6 +20620,41 @@
 "ід": "твердження-be4e51eeda87"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "форма залежності",
+"де": "анотації",
+"код": "ТВ-СУ-17",
+"культури": "кукурудза, зернові",
+"механізм": "агро_механізми-88da730dd1bb",
+"на_що": "КР-РОТ-14, 15 — ↑ користь різноманітної сівозміни",
+"напрям": "збільшує",
+"примітка": "вид модифікатора: крок; механізми пакета: КР-РОТ-14, 15; погодний рік — лише в бюджеті (DEC-156 п. 3); у ротації — лише памʼять поля; пакет знання_ротація/сила_пари_за_умовами.csv:18",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "КР-РОТ-14, 15 · кукурудза, зернові: поле з частим дефіцитом вологи / посушливий рік → ↑ користь різноманітної сівозміни; втрати в посуху менші на 14…90 %",
+"умови": "поле з частим дефіцитом вологи / посушливий рік (клас контексту: памʼять)",
+"що_впливає": "поле з частим дефіцитом вологи / посушливий рік",
+"якість_доказу": "середня"
+},
+"джерела": [
+"джерела-48f57d936066",
+"джерела-76b423628a19",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-bf38e6370432"
+},
+{
 "версія": 2,
 "ворота": "чернетка",
 "дані": {
@@ -17958,6 +20712,68 @@
 }
 ],
 "ід": "твердження-bfea7896b19d"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "інше",
+"код": "ТВ-КП-03",
+"культури": "ріпак озимий",
+"напрям": "не застосовується",
+"примітка": "виведено; КЛ-04 без джерела (укладач пакета); календар — «Календар польових робіт»; пакет знання_ротація/календар_пари.csv:4",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "жито озиме → ріпак озимий: поле звільняється кінець липня (немає джерела); оптимум сівби 15.08–05.09, край 15.09; запас до оптимуму ≈2–4 тижні — ймовірно встигає",
+"умови": "Лісостеп; попередник жито озиме, наступна ріпак озимий"
+},
+"джерела": [
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-c10eacb8948c"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "форма залежності",
+"де": "анотація",
+"код": "ТВ-СУ-07",
+"культури": "пшениця після ріпаку",
+"механізм": "агро_механізми-f41f389df2ab",
+"на_що": "КР-РОТ-01 — той самий +0,8 т/га = більший % на слабкому полі",
+"напрям": "залежить від умов",
+"примітка": "вид модифікатора: перерахунок у %; виведено з атомів: ефект олійних не залежить від рівня урожаю; пакет знання_ротація/сила_пари_за_умовами.csv:8",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "КР-РОТ-01 · пшениця після ріпаку: рівень урожаю поля → той самий +0,8 т/га = більший % на слабкому полі; на 4 т/га ≈ +20 %, на 8 т/га ≈ +10 % (виведено з абсолютного ефекту)",
+"умови": "рівень урожаю поля (клас контексту: памʼять і тип поля)",
+"що_впливає": "рівень урожаю поля",
+"якість_доказу": "середня"
+},
+"джерела": [
+"джерела-83708dabf9fc",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-c18415e56211"
 },
 {
 "версія": 2,
@@ -18230,6 +21046,71 @@
 "ід": "твердження-c3d3bdc02703"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "класифікація",
+"код": "ТВ-ТР-К-14",
+"межі": "клас і межі — «Класи погодних індексів» К-14 (сировина); тип року за класом — пропозиція укладача пакета, не джерела",
+"напрям": "не застосовується",
+"примітка": "пакет знання_умови_року/довідка_класи_типу_року.csv:15; —",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "SPI / SPEI: клас «помірно сухо» (−1,49 … −1,00) → тип року «сухий»",
+"умови": "SPI / SPEI",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-752a85b8d113",
+"джерела-c8760b6bac7b",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-c47156423a6b"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "форма залежності",
+"де": "с. 545–547",
+"код": "ТВ-СУ-01",
+"культури": "кукурудза",
+"механізм": "агро_механізми-d8cad1d68f67",
+"на_що": "КР-РОТ-11 — ↑ ризик повтору",
+"напрям": "збільшує",
+"примітка": "вид модифікатора: крок; підтверджує РОТ-30 і DEC-156 п. 4; пакет знання_ротація/сила_пари_за_умовами.csv:2",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "КР-РОТ-11 · кукурудза: тип поля СН / НН або низький індекс поля → ↑ ризик повтору; штраф більший на низькоурожайних територіях і в слабкі роки (числа на ступінь немає)",
+"умови": "тип поля СН / НН або низький індекс поля (клас контексту: памʼять і тип поля)",
+"що_впливає": "тип поля СН / НН або низький індекс поля",
+"якість_доказу": "середня"
+},
+"джерела": [
+"джерела-5ed64ac31cf2",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-c47e79db427d"
+},
+{
 "версія": 2,
 "ворота": "на перевірці",
 "дані": {
@@ -18354,6 +21235,37 @@
 "ід": "твердження-c5138137c464"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "класифікація",
+"де": "Material and methods",
+"код": "ТВ-ТР-К-01",
+"межі": "клас і межі — «Класи погодних індексів» К-01 (сировина); тип року за класом — пропозиція укладача пакета, не джерела",
+"напрям": "не застосовується",
+"примітка": "пакет знання_умови_року/довідка_класи_типу_року.csv:2; тип року — пропозиція виконавця (питання Власнику 1)",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "ГТК (Селянінов): клас «екстремально сухо» (0,40) → тип року «сухий»",
+"умови": "ГТК (Селянінов)",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-712040680a16",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-c576af023a86"
+},
+{
 "версія": 2,
 "ворота": "чернетка",
 "дані": {
@@ -18475,6 +21387,40 @@
 }
 ],
 "ід": "твердження-c66a400ae256"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "форма залежності",
+"де": "сторінка",
+"код": "ТВ-СУ-09",
+"культури": "пшениця 2-га",
+"механізм": "агро_механізми-cc8a283e34f9",
+"на_що": "КР-РОТ-07 — ↑ ризик повтору",
+"напрям": "збільшує",
+"примітка": "вид модифікатора: крок; знак протилежний килі ріпаку (СУ-11) — МКК-11; пакет знання_ротація/сила_пари_за_умовами.csv:10",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "КР-РОТ-07 · пшениця 2-га: лужний ґрунт або вапнування стерні перед 2-ю пшеницею (журнал) → ↑ ризик повтору; напрям",
+"умови": "лужний ґрунт або вапнування стерні перед 2-ю пшеницею (журнал) (клас контексту: ґрунт по зонах; практика)",
+"що_впливає": "лужний ґрунт або вапнування стерні перед 2-ю пшеницею (журнал)",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-8c4f5d9fac8e",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-c6cdaa671e67"
 },
 {
 "версія": 2,
@@ -18906,6 +21852,40 @@
 "ід": "твердження-c92a13d5cb40"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "форма залежності",
+"де": "с. 545",
+"код": "ТВ-СУ-02",
+"культури": "кукурудза",
+"механізм": "агро_механізми-d8cad1d68f67",
+"на_що": "КР-РОТ-11 — ↑ ризик повтору",
+"напрям": "збільшує",
+"примітка": "вид модифікатора: крок; пакет знання_ротація/сила_пари_за_умовами.csv:3",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "КР-РОТ-11 · кукурудза: поле з частим дефіцитом вологи (памʼять погоди поля) / легкий ґрунт → ↑ ризик повтору; більший у районах з низькою вологою; зрошення −48 %",
+"умови": "поле з частим дефіцитом вологи (памʼять погоди поля) / легкий ґрунт (клас контексту: ґрунт по зонах; памʼять)",
+"що_впливає": "поле з частим дефіцитом вологи (памʼять погоди поля) / легкий ґрунт",
+"якість_доказу": "середня"
+},
+"джерела": [
+"джерела-5ed64ac31cf2",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-c94f6ac33042"
+},
+{
 "версія": 2,
 "ворота": "чернетка",
 "дані": {
@@ -19149,6 +22129,36 @@
 "ід": "твердження-cb45f6e7f2b4"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "інше",
+"код": "ТВ-КП-01",
+"культури": "ріпак озимий",
+"механізм": "агро_механізми-e6e6481f9b72",
+"напрям": "не застосовується",
+"примітка": "виведено з КЛ-01, КЛ-09 (укладач пакета); календар — «Календар польових робіт»; пакет знання_ротація/календар_пари.csv:2",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "горох → ріпак озимий: поле звільняється до середини липня; оптимум сівби 15.08–05.09, край 15.09; запас до оптимуму ≈1 місяць — встигає; добра пара (КР-РОТ-19)",
+"умови": "Лісостеп; попередник горох, наступна ріпак озимий",
+"якість_доказу": "низька"
+},
+"джерела": [
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-cb4c317d0d1d"
+},
+{
 "версія": 2,
 "ворота": "на перевірці",
 "дані": {
@@ -19271,6 +22281,36 @@
 }
 ],
 "ід": "твердження-cb6b6fd5c683"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "інше",
+"код": "ТВ-ВБ-06",
+"культури": "соняшник",
+"на_що": "сухий рік — урожай: мінус: −41 % (Україна 2012, вторинне); −29…−38 % за дефіциту в цвітіння (окремі досліди); вугільна гниль; витрати: фунгіцидної відповіді немає. Вологий рік — урожай: U-подібний звʼязок урожаю з опадами в Україні (Fang 2023): помірно більше опадів — не завжди плюс; витрати: можлива закупівля фунгіциду проти фомопсису на сприйнятливих гібридах у дощовий червень; склеротиніоз кошика — лише ризик урожаю, не закупівля",
+"напрям": "залежить від умов",
+"примітка": "механізми: УР-04, УР-05, УР-08, УР-16, УР-30, УР-31, УР-32, УР-39, УР-53; зведення укладача пакета з джерел (знання_умови_року/джерела.csv); пакет знання_умови_року/довідка_вікна_і_статті_бюджету.csv:7",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "соняшник: вікно типу року — кінець червня — липень (бутонізація — цвітіння); серпень — налив; червень — фомопсис; Ky цвітіння 1,00 найвищий",
+"умови": "Ky сезону: 0,95",
+"якість_доказу": "середня"
+},
+"джерела": [
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-cb6cd8c8d195"
 },
 {
 "версія": 2,
@@ -19937,6 +22977,104 @@
 "ід": "твердження-d0f198573d8c"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "класифікація",
+"де": "https://ahdb.org.uk/ewr",
+"код": "ТВ-ТР-К-17",
+"межі": "клас і межі — «Класи погодних індексів» К-17 (сировина); тип року за класом — пропозиція укладача пакета, не джерела",
+"напрям": "не застосовується",
+"примітка": "пакет знання_умови_року/довідка_класи_типу_року.csv:18; мм дренажу від польової вологоємності восени до весни",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "надлишкові зимові опади (EWR, AHDB): клас «низькі» (150) → тип року «сухий (для азоту)»",
+"умови": "надлишкові зимові опади (EWR, AHDB)",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-3b296a7ec900",
+"джерела-48b8e2165120",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-d18e353f8792"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07 (Ж-М)",
+"де": "RB209 S1 с. 23; Ward с. 103",
+"код": "ТВ-КТ-33",
+"на_що": "перевірка аналізом раз на 3–5 років; щорічного виносу не відшкодовують",
+"примітка": "крок порядку рішень: довідка; значення: винос 10–15 кг MgO/га за урожай; у програму: довідка; пакет живлення_катіони/правила_катіонів.csv:34",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "обмінний магній змінюється повільно",
+"що_впливає": "темп змін",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-89e35ee55453",
+"джерела-b2d3ed001889",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-d19231545d3f"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07 (Ж-М)",
+"де": "Pub 811 розд. 9 с. 224 (Mg ≤ 100 ppm — доломіт); Mid-Atlantic с. 194; Gelbes Heft с. 33 (класи A–C на кальконедостатніх — Mg-вапно); SGD 8 с. 95",
+"код": "ТВ-КТ-05",
+"на_що": "доломітове вапно: магній заходить матеріалом; з добрив у рік вапнування — лише винос культури, розчинною формою",
+"примітка": "крок порядку рішень: 1 кислотність; у програму: так; правило Власника — як записано в журналі рішень; на кислому ґрунті Al блокує поглинання Mg — для меліорації Mg-вапняк (Marschner, Kaupenjohann 1987); пакет живлення_катіони/правила_катіонів.csv:6",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "кисле поле з проблемою магнію — доломіт",
+"умови": "H > 15 % ЄКО і магній — проблема (КТ-10)",
+"що_впливає": "матеріал вапна",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-5e4523b48c2b",
+"джерела-613244c7e2f0",
+"джерела-61661fc7d5d5",
+"джерела-978281417b47",
+"джерела-a3b69d5edb54",
+"джерела-ae6aa16ba06c",
+"джерела-bc80ed8a64da",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-d20a83758fe5"
+},
+{
 "версія": 2,
 "ворота": "чернетка",
 "дані": {
@@ -19994,6 +23132,35 @@
 }
 ],
 "ід": "твердження-d20e62eb373e"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "інше",
+"код": "ТВ-КП-04",
+"культури": "пшениця озима",
+"напрям": "не застосовується",
+"примітка": "виведено з КЛ-02, КЛ-10 (укладач пакета); календар — «Календар польових робіт»; пакет знання_ротація/календар_пари.csv:5",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "ріпак озимий → пшениця озима: поле звільняється липень; оптимум сівби 05.09–25.09, край 01.11; запас до оптимуму >1 місяць — встигає",
+"умови": "Лісостеп; попередник ріпак озимий, наступна пшениця озима",
+"якість_доказу": "низька"
+},
+"джерела": [
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-d2149c403949"
 },
 {
 "версія": 2,
@@ -20117,6 +23284,37 @@
 }
 ],
 "ід": "твердження-d3fa008c9da1"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "класифікація",
+"код": "ТВ-ТР-К-15",
+"межі": "клас і межі — «Класи погодних індексів» К-15 (сировина); тип року за класом — пропозиція укладача пакета, не джерела",
+"напрям": "не застосовується",
+"примітка": "пакет знання_умови_року/довідка_класи_типу_року.csv:16; —",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "SPI / SPEI: клас «сильно сухо» (−1,99 … −1,50) → тип року «сухий»",
+"умови": "SPI / SPEI",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-752a85b8d113",
+"джерела-c8760b6bac7b",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-d414fdc725da"
 },
 {
 "версія": 2,
@@ -20810,6 +24008,41 @@
 "ід": "твердження-d97772c1f7c6"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "форма залежності",
+"де": "стаття",
+"код": "ТВ-СУ-16",
+"культури": "пшениця після соняшнику",
+"механізм": "агро_механізми-ec1108d1e288",
+"на_що": "КР-РОТ-40 — ↑ ризик пари",
+"напрям": "збільшує",
+"примітка": "вид модифікатора: крок; пакет знання_ротація/сила_пари_за_умовами.csv:17",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "КР-РОТ-40 · пшениця після соняшнику: легкий ґрунт, мала вологоємність, поле з частим дефіцитом вологи → ↑ ризик пари; напрям",
+"умови": "легкий ґрунт, мала вологоємність, поле з частим дефіцитом вологи (клас контексту: ґрунт; памʼять)",
+"що_впливає": "легкий ґрунт, мала вологоємність, поле з частим дефіцитом вологи",
+"якість_доказу": "середня"
+},
+"джерела": [
+"джерела-79d6c70a49ca",
+"джерела-a97dbb9a4990",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-dbfc7ba6833b"
+},
+{
 "версія": 2,
 "ворота": "на перевірці",
 "дані": {
@@ -21050,6 +24283,37 @@
 }
 ],
 "ід": "твердження-e06fda55e031"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07 (Ж-М)",
+"де": "Gelbes Heft с. 33; Midwest с. 49",
+"код": "ТВ-КТ-32",
+"на_що": "довідка для скаутингу",
+"примітка": "крок порядку рішень: 6 матеріал; значення: 4,5–9 кг MgSO4 на 110 л; у програму: довідка; пакет живлення_катіони/правила_катіонів.csv:33",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "сульфат магнію по листу — швидка корекція видимого дефіциту, не заміна ґрунтового",
+"умови": "видимий дефіцит у вегетації",
+"що_впливає": "листкове",
+"якість_доказу": "середня"
+},
+"джерела": [
+"джерела-5e4523b48c2b",
+"джерела-e012a8fa9a05",
+"джерела-f489f58159e4"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-e0a3a550a8eb"
 },
 {
 "версія": 2,
@@ -21530,6 +24794,44 @@
 }
 ],
 "ід": "твердження-e97ab94534ec"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07 (Ж-М)",
+"де": "Ohio с. 28 (Mg:K ≥ 2:1 за % ЄКО); Midwest с. 49 (K/Mg мг/кг > 3 — стежити); SGD 8 с. 96 (оптимум K:Mg мг/мг 1,7–5); Marschner гл. 2 (K і Ca пригнічують поглинання Mg, табл. 2.14)",
+"код": "ТВ-КТ-16",
+"межі": "метод аналізу: амоній-ацетат",
+"на_що": "магній на щабель гірше (низький → проблема); калій не понад потребу; при одночасній потребі K і Mg — калій формою з магнієм (калімагнезія)",
+"примітка": "крок порядку рішень: 3 співвідношення; значення: 0,5 екв.; у програму: так; Bayern Gelbes Heft с. 32: при дуже високому K магній покращують і зменшенням калію; пакет живлення_катіони/правила_катіонів.csv:17",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "високий калій тисне магній",
+"умови": "K:Mg (екв.) > 0,5",
+"що_впливає": "K:Mg",
+"якість_доказу": "середня"
+},
+"джерела": [
+"джерела-1041633e01e5",
+"джерела-11b2e917d254",
+"джерела-243dc9ba32e8",
+"джерела-304fc838f50b",
+"джерела-38a012aebdf9",
+"джерела-613244c7e2f0",
+"джерела-c02b31477b1c",
+"джерела-e012a8fa9a05",
+"джерела-f489f58159e4"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-e97ea205a981"
 },
 {
 "версія": 2,
@@ -22158,6 +25460,38 @@
 }
 ],
 "ід": "твердження-ef613493e671"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07 (Ж-М)",
+"де": "Culman 2021 H5, рис. 4–5; Midwest с. 44–47",
+"код": "ТВ-КТ-26",
+"на_що": "у програмі — так само: достатність і крайнощі вирішують «чи», частки — лише «матеріал» і пояснення",
+"примітка": "крок порядку рішень: довідка; значення: Albrecht / Kinsey: Ca 60–70, Mg 10–20, K 3–5, Na ≈ 1, H 10–15 %; Midwest: Mg 10–15, Ca 65–75, K 2–5 %, основ 80–90 %; Spectrum (бланк): Mg 10–20, K 2–4, Ca 50–70 % % ЄКО; у програму: довідка; Culman 2021: поле з правильним pH уже в межах BCSR для Ca і K; Mg — ні (доломіт); Logan Labs, Brookside, Waypoint — власних довідників у бібліотеці немає; пакет живлення_катіони/правила_катіонів.csv:27",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "гібрид: достатність (SLAN) — чи вносити; частки BCSR — яким матеріалом і чи не перекошено",
+"що_впливає": "як поєднують лабораторії",
+"якість_доказу": "середня"
+},
+"джерела": [
+"джерела-09797eea03ee",
+"джерела-3808821f6a8e",
+"джерела-463db0225032",
+"джерела-64f3272a0411",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-ef679c563c9f"
 },
 {
 "версія": 2,
@@ -23037,6 +26371,36 @@
 "ід": "твердження-f6bb8dc3e320"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "інше",
+"код": "ТВ-ВБ-05",
+"культури": "соя",
+"на_що": "сухий рік — урожай: мінус: R5–кінець −45…−88 % (один дослід); павутинний кліщ — ще −10…−15 %; витрати: можлива закупівля акарициду; фунгіцид проти білої гнилі — ні. Вологий рік — урожай: плюс до межі Ky; витрати: можлива закупівля фунгіциду R1–R3 проти білої гнилі (ризик >40 %)",
+"напрям": "залежить від умов",
+"примітка": "механізми: УР-04, УР-05, УР-12, УР-15, УР-33, УР-34, УР-53; Fang 2023: порогу тепла для сої в Україні не виявлено; зведення укладача пакета з джерел (знання_умови_року/джерела.csv); пакет знання_умови_року/довідка_вікна_і_статті_бюджету.csv:6",
+"стан": "чернетка",
+"стан_доказу": "гіпотеза",
+"твердження": "соя: вікно типу року — кінець липня–серпень (R3–R5, найчутливіше середина R4 — середина R5); Ky формування врожаю 1,00 — найвищий",
+"умови": "Ky сезону: 0,85",
+"якість_доказу": "середня"
+},
+"джерела": [
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-f6c897c5e1ae"
+},
+{
 "версія": 2,
 "ворота": "чернетка",
 "дані": {
@@ -23819,6 +27183,41 @@
 "ід": "твердження-fc54afcd2734"
 },
 {
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07",
+"вид": "форма залежності",
+"де": "сторінка",
+"код": "ТВ-СУ-14",
+"культури": "господарі склеротиніозу",
+"механізм": "агро_механізми-66d2332f895d",
+"на_що": "КР-РОТ-28 — ↑ ризик",
+"напрям": "збільшує",
+"примітка": "вид модифікатора: крок; пакет знання_ротація/сила_пари_за_умовами.csv:15",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "КР-РОТ-28 · господарі склеротиніозу: низини, вологий ґрунт, густий стеблостій → ↑ ризик; напрям",
+"умови": "низини, вологий ґрунт, густий стеблостій (клас контексту: рельєф і вода)",
+"що_впливає": "низини, вологий ґрунт, густий стеблостій",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-06925ac3493b",
+"джерела-707292dfe506",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-fc54dc1b36ec"
+},
+{
 "версія": 2,
 "ворота": "чернетка",
 "дані": {
@@ -24001,6 +27400,38 @@
 }
 ],
 "ід": "твердження-fdc88028f4f1"
+},
+{
+"версія": 1,
+"ворота": "чернетка",
+"дані": {
+"версія": "пакет 2026-11-07 (Ж-М)",
+"де": "правило 25.09",
+"код": "ТВ-КТ-24",
+"межі": "метод аналізу: амоній-ацетат",
+"на_що": "окрема лінія (структура), у чергу елементів не потрапляє",
+"примітка": "крок порядку рішень: 3 антагоніст; значення: 6 % ЄКО; у програму: позначка; на полях пілота ESP ≤ 0,5 %; пакет живлення_катіони/правила_катіонів.csv:25",
+"стан": "чернетка",
+"стан_доказу": "підтверджено джерелом",
+"твердження": "натрій — про структуру, не про живлення",
+"умови": "ESP > 6 % ЄКО",
+"що_впливає": "Na",
+"якість_доказу": "висока"
+},
+"джерела": [
+"джерела-a1525333c8bc",
+"джерела-c6a095797633",
+"джерела-e012a8fa9a05"
+],
+"редакції": [
+{
+"версія": 1,
+"звідки": "імпорт твердження.csv",
+"коли": "2026-11-11T13:13:15",
+"хто": "С-БАЗ · записувач партії"
+}
+],
+"ід": "твердження-fe2194f479af"
 },
 {
 "версія": 2,
@@ -24304,6 +27735,6 @@
 "ід": "твердження-ffe485de594c"
 }
 ],
-"записів": 372,
+"записів": 462,
 "шар": "кухня"
 }
