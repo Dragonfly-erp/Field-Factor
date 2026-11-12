@@ -2065,9 +2065,22 @@ def _контекст_поля(корінь_картотеки, farm, payload, �
                        "field_type": тип.get("name"), "field_type_code": тип.get("code"),
                        "weather_point": тотожність.get("weather_point"),
                        "distance_to_weather_point_km": тотожність.get("distance_to_weather_point_km"),
-                       "data_as_of": станом_на},
+                       "data_as_of": станом_на,
+                       "field_card_provenance": _походження_картки(корінь_картотеки, farm)},
             "weather_and_yield": _погода_і_урожай(корінь_картотеки, farm, payload.get("canonical_field_id")),
             **КП.контекст(кухня)}
+
+
+def _походження_картки(корінь_картотеки, farm):
+    """Дата розрахунку, джерело й повнота картки поля (Г13): новим полем шапки, старі поля не чіпаються."""
+    from app.core import база_господарства as БГ
+    from app.core.похідне import дані as Д
+    try:
+        шлях = os.path.join(БГ.корінь_звіту(корінь_картотеки, farm), "_АІК_звіт", "pipeline", "out", "field_factor.json")
+        return Д.довідка_картки(шлях, відносно=str(корінь_картотеки))
+    except Exception as збій:  # noqa: BLE001 — довідка не має валити екран поля
+        return {"стан": "немає даних", "причина": "довідку не прочитано (%s)" % type(збій).__name__,
+                "дата_розрахунку": "невідомо"}
 
 
 def _погода_і_урожай(корінь_картотеки, farm, поле):
