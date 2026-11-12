@@ -166,7 +166,7 @@
           "price_uah_t": "10000.0",
           "as_of_date": "2026-09-20",
           "source": "ціни господарства (передано Власником) · закупівельні ціни господарства; поправка на логістику від портових котирувань середини вересня 2026",
-          "vat_status": "ex VAT (working presentation)",
+          "vat_status": "VAT inclusive (working presentation)",
           "delivery_basis": "EXW господарство",
           "price_class": "FARM_APPROVED_REFERENCE",
           "snapshot_version": "farm-import/2026-10-08",
@@ -1431,7 +1431,7 @@
                 "price_uah_t": "10000.0",
                 "as_of_date": "2026-09-20",
                 "source": "ціни господарства (передано Власником) · закупівельні ціни господарства; поправка на логістику від портових котирувань середини вересня 2026",
-                "vat_status": "ex VAT (working presentation)",
+                "vat_status": "VAT inclusive (working presentation)",
                 "delivery_basis": "EXW господарство",
                 "price_class": "FARM_APPROVED_REFERENCE",
                 "snapshot_version": "farm-import/2026-10-08",
@@ -3675,7 +3675,7 @@
       "Соя": "ACTIVE"
     },
     "revisions": 10,
-    "working_presentation": "ex VAT (Owner decision 2026-10-08)",
+    "working_presentation": "VAT inclusive (DEC-186 п. 7; К.9)",
     "competing_authority_used": false,
     "old_price_book_used": false,
     "fingerprint": "cfaa51b89a9bb58e"

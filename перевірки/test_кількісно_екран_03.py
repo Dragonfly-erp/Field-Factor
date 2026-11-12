@@ -496,7 +496,7 @@ class ВласністьЦіни(unittest.TestCase):
         self.assertTrue(провенанс["farm_ownership_established"])
         self.assertEqual(провенанс["authority"], "app/core/напрями/ціни.py")
         self.assertEqual(провенанс["working_presentation"],
-                         "ex VAT (Owner decision 2026-10-08)")
+                         "VAT inclusive (DEC-186 п. 7; К.9)")
         self.assertTrue(таблиця)
         for культура, з in таблиця.items():
             в = ГР.ворота_ціни(з, культура)

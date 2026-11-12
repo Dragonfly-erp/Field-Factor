@@ -201,6 +201,42 @@ def робоча_без_пдв(ціна, трактування, культур�
     }
 
 
+def робоча_з_пдв(ціна, трактування, культура):
+    """Робоча ціна продукції З ПДВ (К.9; методика комплектів і бюджету БЮД-61, 64, 66; DEC-186 п. 7) — одна ціна на
+    культуру для бюджету, ротації, окупності й грошей екрана 03.
+
+        джерело каже «з ПДВ»     → як є;
+        джерело молчить          → як указано, вважається з ПДВ, без ділення (БЮД-64, DEC-206 п. 5);
+        джерело каже «без ПДВ»   → × (1 + ставка ЦІЄЇ культури), `ПМ-БЮД-ПДВ-ПРОДУКЦІЇ`; ставки культури немає —
+                                   «не розраховано», глобальні 20 % не підставляються.
+
+    Робоча подача «без ПДВ» (рішення 2026-10-08, `робоча_без_пдв`) — замінено DEC-186 п. 7; поле
+    `working_price_ex_vat_uah_t` лишається історією запису, у гроші не йде."""
+    ставка = ставка_пдв(культура)
+    if ціна is None:
+        return {"working_price_uah_t": None, "basis": None, "vat_rate": ставка}
+    ціна = float(ціна)
+    if трактування == БЕЗ_ПДВ:
+        if ставка["rate"] is None:
+            return {"working_price_uah_t": None, "basis": "CANNOT_DERIVE_VAT_INCLUSIVE", "vat_rate": ставка,
+                    "why": "the quotation excludes VAT and no rate is declared for this crop"}
+        з = ціна * (1.0 + ставка["rate"])
+        return {"working_price_uah_t": round(з, 2), "basis": "DERIVED_FROM_VAT_EXCLUSIVE_QUOTE", "vat_rate": ставка,
+                "derivation": "%.2f × (1 + %.2f) = %.2f" % (ціна, ставка["rate"], з)}
+    return {"working_price_uah_t": round(ціна, 2),
+            "basis": ("SOURCE_PRICE_IS_VAT_INCLUSIVE" if трактування == З_ПДВ
+                      else "ASSUMED_VAT_INCLUSIVE_BECAUSE_SOURCE_IS_SILENT"),
+            "vat_rate": ставка, "derivation": "no conversion applied"}
+
+
+def робоча_ціна(рядок):
+    """Робоча ціна з ПДВ рядка таблиці (рахується при читанні з `price_uah_t` і трактування джерела — старі рядки
+    без поля теж) → (грн/т або None, подача)."""
+    р = робоча_з_пдв(рядок.get("price_uah_t"), рядок.get("source_vat_treatment") or ПДВ_НЕ_НАЗВАНО,
+                     рядок.get("crop"))
+    return р["working_price_uah_t"], р
+
+
 def запис(культура, ціна_грн_т, дата, джерело, базис, клас,
           трактування_пдв=ПДВ_НЕ_НАЗВАНО, url=None, нотатка=None,
           якість=None, farm=None, знімок=None, підтвердні=None):
@@ -487,7 +523,7 @@ def специфікація():
         "farm_approved_reference_is_a_realised_sale": False,
         "realised_sale_requires_evidence": list(ПІДТВЕРДНІ_ПОЛЯ),
         "market_reference_is_an_actual_farm_sale": False,
-        "working_presentation": "ex VAT (Owner decision 2026-10-08)",
+        "working_presentation": "VAT inclusive (DEC-186 п. 7; К.9)",
         "vat_treatment_states": list(ТРАКТУВАННЯ),
         "vat_rate_is_per_crop_not_global": True,
         "global_20_percent_applied_blindly": False,

@@ -118,8 +118,8 @@ def _рядок_у_запис(р, farm_id, джерело, шлях, власн�
 def _з_авторитету(корінь, farm_id):
     """Таблиця цін із ОДНОГО авторитету · `app/core/напрями/ціни.py`.
 
-    Для оцінювання береться РОБОЧА ціна без ПДВ: робоча економічна подача
-    без ПДВ — рішення Власника 2026-10-08. Активний рядок на культуру
+    Для оцінювання береться РОБОЧА ціна з ПДВ (К.9; DEC-186 п. 7, БЮД-66):
+    подача без ПДВ 2026-10-08 — замінено. Активний рядок на культуру
     вибирає сам авторитет, а не цей модуль.
     """
     from app.core.напрями import ціни as Ц
@@ -134,17 +134,19 @@ def _з_авторитету(корінь, farm_id):
         стани[культура] = стан["state"]
         if рядок is None:
             continue
-        робоча = рядок.get("working_price_ex_vat_uah_t")
+        # К.9 (БЮД-61, 64, 66; DEC-186 п. 7): робоча ціна — З ПДВ; подача «без ПДВ» 2026-10-08 — замінено.
+        робоча, подача = Ц.робоча_ціна(рядок)
         вихід[культура] = {
             "crop": культура,
-            # Оцінюємо РОБОЧОЮ ціною без ПДВ, і саме вона їде в леджер.
+            # Оцінюємо РОБОЧОЮ ціною з ПДВ, і саме вона їде в леджер.
             "price_uah_t": робоча,
             "quoted_price_uah_t": рядок.get("price_uah_t"),
             "as_of_date": рядок.get("quote_date"),
             "source": рядок.get("source"),
             "source_url": рядок.get("source_url"),
-            "vat_status": ("ex VAT (working presentation)" if робоча is not None
+            "vat_status": ("VAT inclusive (working presentation)" if робоча is not None
                            else None),
+            "working_price_basis": подача.get("basis"),
             "source_vat_treatment": рядок.get("source_vat_treatment"),
             "ex_vat_basis": рядок.get("ex_vat_basis"),
             "ex_vat_assumption": рядок.get("ex_vat_assumption"),
@@ -214,7 +216,7 @@ def прочитати_ціни(корінь, farm_id=None):
             "authority": де.get("authority"),
             "active_reference_states": де.get("active_reference_states"),
             "revisions": де.get("revisions"),
-            "working_presentation": "ex VAT (Owner decision 2026-10-08)",
+            "working_presentation": "VAT inclusive (DEC-186 п. 7; К.9)",
             "competing_authority_used": False,
             "old_price_book_used": False,
             "fingerprint": відпечаток_джерел(корінь, farm_id),

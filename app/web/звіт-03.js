@@ -1386,11 +1386,11 @@ window.Фактор03 = (() => {
     }[String(p.price_class||'')]||'клас ціни не передано';
     const sourceVat=String(p.source_vat_treatment||'');
     const vatExplanation=sourceVat==='SOURCE_DOES_NOT_STATE_VAT'
-      ?'ПДВ у джерелі не зазначено; робоча ціна без ПДВ — припущення.'
+      ?'ПДВ у джерелі не зазначено; робоча ціна — як указано, вважається з ПДВ.'
       :sourceVat==='SOURCE_STATES_VAT_INCLUDED'
-      ?'Джерело подає ціну з ПДВ; для розрахунку взято робочу ціну без ПДВ.'
+      ?'Джерело подає ціну з ПДВ; для розрахунку взято цю ціну.'
       :sourceVat==='SOURCE_STATES_VAT_EXCLUDED'
-      ?'Джерело прямо подає ціну без ПДВ.'
+      ?'Джерело прямо подає ціну без ПДВ; для розрахунку додано ПДВ за ставкою культури.'
       :p.ex_vat_assumption
       ?'Для ціни без ПДВ використано припущення; перевірте джерело.'
       :'Джерельне трактування ПДВ не передано.';
@@ -1481,7 +1481,7 @@ window.Фактор03 = (() => {
     const lo=d1SignedMoney(m.signed_low_uah_per_ha),hi=d1SignedMoney(m.signed_high_uah_per_ha);
     const range=lo!==null&&hi!==null?` Діапазон: ${esc(lo)} … ${esc(hi)}.`:'';
     const p=m.price_provenance||{};
-    const price=p.price_uah_t!==undefined?` Ціна: ${esc(p.price_uah_t)} грн/т, станом на ${esc(p.as_of_date||'дату з таблиці цін')}; ${esc(/ex.?vat/i.test(p.vat_status||'')?'без ПДВ (робоча ціна)':p.vat_status||'базис з таблиці цін')}.`:'';
+    const price=p.price_uah_t!==undefined?` Ціна: ${esc(p.price_uah_t)} грн/т, станом на ${esc(p.as_of_date||'дату з таблиці цін')}; ${esc(/vat.?incl/i.test(p.vat_status||'')?'з ПДВ (робоча ціна)':/ex.?vat/i.test(p.vat_status||'')?'без ПДВ (робоча ціна)':p.vat_status||'базис з таблиці цін')}.`:'';
     const cls=Number(m.signed_uah_per_ha)>0?'positive':Number(m.signed_uah_per_ha)<0?'negative':'neutral';
     return `<p class="е03-expert-money ${cls}"><b>${esc(value)}</b> · умовна валова оцінка LOW.${range}${price} Не доведений збиток і не чистий прибуток; з іншими складовими не додається.${m.modelled_input?' Залежить також від модельної М1000.':''}</p>`;
   }
@@ -1495,7 +1495,7 @@ window.Фактор03 = (() => {
     const range=lo!==null&&hi!==null?`${lo} … ${hi}`:null;
     if(value===null&&range===null)return '';
     const p=m.price_provenance||{};
-    const price=isApiNumber(p.price_uah_t)?` Ціна господарства: ${quantityValue(p.price_uah_t)} грн/т; ${p.as_of_date||'дата не передана'}; ${/ex.?vat/i.test(p.vat_status||'')?'без ПДВ':p.vat_status||'базис ціни не передано'}.`:'';
+    const price=isApiNumber(p.price_uah_t)?` Ціна господарства: ${quantityValue(p.price_uah_t)} грн/т; ${p.as_of_date||'дата не передана'}; ${/vat.?incl/i.test(p.vat_status||'')?'з ПДВ':/ex.?vat/i.test(p.vat_status||'')?'без ПДВ':p.vat_status||'базис ціни не передано'}.`:'';
     return `<p class="е03-conditional-money"><b>${esc(label)}: ${esc(value??range)}</b> · LOW — низька впевненість.${value!==null&&range!==null?` Діапазон: ${esc(range)}.`:''} ${esc(m.meaning_uk||'Грошовий масштаб умовного діапазону.')} ${esc(price)} Не доведений збиток і не чистий прибуток. Минуле, майбутнє, генотип та норму не додають.</p>`;
   }
   function d1ContextScenariosMarkup(c) {

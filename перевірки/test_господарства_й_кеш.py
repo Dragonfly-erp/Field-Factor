@@ -32,7 +32,7 @@ from app.core.напрями import гроші as ГР  # noqa: E402
 def _ціна(культура, грн, farm, дата="2026-01-15", клас="contract"):
     return {"культура": культура, "ціна_грн_т": грн, "дата": дата,
             "джерело": "synthetic %s contract" % farm,
-            "ПДВ": "without VAT", "базис": "EXW farm storage",
+            "ПДВ": "with VAT", "базис": "EXW farm storage",
             "клас_ціни": клас, "версія": "synthetic/%s" % дата}
 
 
@@ -66,12 +66,12 @@ class ДваГосподарстваОднаКультура(unittest.TestCase):
     def test_кожне_господарство_бачить_свою_ціну(self):
         а, _ = ГР.прочитати_ціни(str(self.корінь), "ФЕРМА-А")
         б, _ = ГР.прочитати_ціни(str(self.корінь), "ФЕРМА-Б")
-        # Ціна, якою оцінюють, — РОБОЧА без ПДВ; джерело каже «без ПДВ»,
+        # Ціна, якою оцінюють, — РОБОЧА з ПДВ (К.9); джерело каже «з ПДВ»,
         # тому перерахунку немає.
         self.assertEqual(float(а[КУЛЬТУРА]["price_uah_t"]), 7000.0)
         self.assertEqual(float(б[КУЛЬТУРА]["price_uah_t"]), 9500.0)
         self.assertEqual(а[КУЛЬТУРА]["source_vat_treatment"],
-                         "SOURCE_STATES_VAT_EXCLUDED")
+                         "SOURCE_STATES_VAT_INCLUDED")
 
     def test_спільна_чужа_ціна_не_підставляється(self):
         for farm in ("ФЕРМА-А", "ФЕРМА-Б"):
