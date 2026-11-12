@@ -282,7 +282,7 @@ assert.strictEqual(context.d1Markup(direction(null,null)),'','without a D1 paylo
         price_uah_t:'7200', source:'UkrAgroConsult',
         source_url:'https://ukragroconsult.com/grain-prices/',
         as_of_date:'2026-10-05',delivery_basis:'EXW',
-        vat_status:'ex VAT (working presentation)',
+        vat_status:'VAT inclusive (working presentation)',
         source_vat_treatment:'SOURCE_DOES_NOT_STATE_VAT',
         ex_vat_assumption:'ASSUMED_EX_VAT_BECAUSE_SOURCE_IS_SILENT',
         price_class:'MARKET_REFERENCE',snapshot_version:'market/2026-10-05',
@@ -292,7 +292,7 @@ assert.strictEqual(context.d1Markup(direction(null,null)),'','without a D1 paylo
     'ринкове котирування (не продаж господарства)',
     'UkrAgroConsult','2026-10-05','EXW',
     'ПДВ у джерелі не зазначено',
-    'робоча ціна без ПДВ — припущення',
+    'вважається з ПДВ',
     'market/2026-10-05','низька',
     'https://ukragroconsult.com/grain-prices/'])
     assert.ok(джерелоРинку.includes(обовязкове),
