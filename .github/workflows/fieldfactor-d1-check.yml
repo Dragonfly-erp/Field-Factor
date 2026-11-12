@@ -1,6 +1,12 @@
 name: FieldFactor D1 scientific acceptance
 
 on:
+  # Кожне відправлення в main проходить ту саму перевірку правил і чисел, що й pull request (без фільтра за
+  # шляхами: на main перевіряється все, а не лише змінене). Кроки, яким потрібен приватний корінь `робота/`,
+  # в CI звітують NOT RUN (це не PASS) — справжнє приймання на даних господарства робиться локально.
+  push:
+    branches:
+      - main
   pull_request:
     paths:
       - "app/core/напрями/**"
@@ -286,7 +292,7 @@ jobs:
   d1:
     name: D1 bidirectional rate and Y4-P2 guards
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -641,6 +647,59 @@ jobs:
       # один гербіцид одного разу в сезоні — не «високий»; «закриває» захисту за новим правилом.
       - name: Herbicide selection pressure by HRAC 2025 table 1 · rotation window (ZAKH-72)
         run: python -X utf8 -B setup/run_tests.py перевірки/test_hrac_сівозміна.py
+      # ДИМ КОМПІЛЯЦІЇ, А НЕ ПРИЙМАННЯ НА СПРАВЖНІХ ДАНИХ.
+      #
+      # Цей крок НЕ перевіряє 133 реальні поля: приватного кореня в CI
+      # немає, тому ворота звітують NOT RUN кодом 0. Назва крока раніше
+      # починалась зі слів «Real 133-field product gate», і зелений CI
+      # читався як пройдене приймання на справжніх даних. Тепер назва
+      # каже рівно те, що крок робить: файл імпортується й не ламається.
+      #
+      # Справжнє приймання має ОКРЕМИЙ режим, який падає кодом 1, якщо
+      # джерела немає:
+      #   python -X utf8 перевірки/d1_реальні_133.py       #       --private-root <корінь> --вимагати-джерело
+      # Його не можна запустити в цьому CI, бо приватні дані в Git не
+      # виїжджають; його результат приходить receipt-ом прогону.
+      - name: Validate canonical Y4 field-zone identity grain (no private records)
+        run: python -X utf8 -c "from перевірки.y4_звірка_приймання import _перевірити_зерно_зон; _перевірити_зерно_зон()"
+      - name: SMOKE ONLY · real-data gate imports (reports NOT RUN in CI, never a real-data PASS)
+        run: python -X utf8 "перевірки/d1_реальні_133.py"
+      # Той самий файл у режимі приймання МУСИТЬ падати без джерела.
+      # Інакше «справжнє приймання» тихо поверталось би зеленим нулем.
+      - name: Real acceptance mode must FAIL without a source
+        run: |
+          if python -X utf8 "перевірки/d1_реальні_133.py" --вимагати-джерело; then
+            echo "ПРОВАЛ: режим --вимагати-джерело повернув 0 без приватного кореня"
+            exit 1
+          fi
+          echo "ok: режим справжнього приймання відмовляється бути зеленим без джерела"
+
+  # Важка частина тієї самої перевірки винесена в окрему роботу, щоб вона йшла паралельно з d1 і вкладалась у ліміт часу.
+  # Склад перевірок не змінено: це ті самі кроки (атоми, порядок бази знань, ґрунт, маска, свіжість, кухня, паспорт,
+  # приватність по всіх файлах), лише в іншій роботі.
+  d1_heavy:
+    name: D1 knowledge base, atoms and privacy (parallel part)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install required numerical runtime
+        run: python -m pip install --disable-pip-version-check -c setup/runtime.lock.txt numpy
+      - name: Install required numeric core for existing Y4 P2 integration guards
+        run: python -m pip install -c setup/runtime.lock.txt numpy scipy pandas
+      # `openpyxl` потрібен САМЕ воротам книги: `--перевірити` звіряє
+      # tracked JSON із свіжою компіляцією з `.xlsx` байт у байт, тобто
+      # мусить прочитати саму книгу. Без цього пакета ці ворота падали на
+      # імпорті, і падали ТИХО для того, хто дивився лише локальний
+      # прогін: на машині розробника пакет уже стоїть.
+      - name: Install the workbook reader the canonical matrix gate needs
+        run: python -m pip install -c setup/runtime.lock.txt openpyxl
       # ШІСТЬ ПОЛИЦЬ · фундамент атомів (DEC-055). Контракт атома, карта
       # 28 дій на шість полиць, збирач, журнал перерахунку, довідник
       # «Джерела» і рендер карток без суми грошей між полицями.
@@ -714,35 +773,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Privacy guard self-check must pass red and green
+        if: ${{ !cancelled() }}
         run: python -X utf8 "перевірки/дані_в_git.py" --самоперевірка
         env:
           GH_TOKEN: ${{ github.token }}
-      # ДИМ КОМПІЛЯЦІЇ, А НЕ ПРИЙМАННЯ НА СПРАВЖНІХ ДАНИХ.
-      #
-      # Цей крок НЕ перевіряє 133 реальні поля: приватного кореня в CI
-      # немає, тому ворота звітують NOT RUN кодом 0. Назва крока раніше
-      # починалась зі слів «Real 133-field product gate», і зелений CI
-      # читався як пройдене приймання на справжніх даних. Тепер назва
-      # каже рівно те, що крок робить: файл імпортується й не ламається.
-      #
-      # Справжнє приймання має ОКРЕМИЙ режим, який падає кодом 1, якщо
-      # джерела немає:
-      #   python -X utf8 перевірки/d1_реальні_133.py       #       --private-root <корінь> --вимагати-джерело
-      # Його не можна запустити в цьому CI, бо приватні дані в Git не
-      # виїжджають; його результат приходить receipt-ом прогону.
-      - name: Validate canonical Y4 field-zone identity grain (no private records)
-        run: python -X utf8 -c "from перевірки.y4_звірка_приймання import _перевірити_зерно_зон; _перевірити_зерно_зон()"
-      - name: SMOKE ONLY · real-data gate imports (reports NOT RUN in CI, never a real-data PASS)
-        run: python -X utf8 "перевірки/d1_реальні_133.py"
-      # Той самий файл у режимі приймання МУСИТЬ падати без джерела.
-      # Інакше «справжнє приймання» тихо поверталось би зеленим нулем.
-      - name: Real acceptance mode must FAIL without a source
-        run: |
-          if python -X utf8 "перевірки/d1_реальні_133.py" --вимагати-джерело; then
-            echo "ПРОВАЛ: режим --вимагати-джерело повернув 0 без приватного кореня"
-            exit 1
-          fi
-          echo "ok: режим справжнього приймання відмовляється бути зеленим без джерела"
 
   d1_browser:
     name: D1 live browser · public synthetic inputs

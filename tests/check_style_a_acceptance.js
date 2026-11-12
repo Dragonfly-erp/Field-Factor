@@ -13,7 +13,7 @@
 let chromium;
 try { ({ chromium } = require("playwright")); } catch (_) {
   console.log("NOT RUN: Playwright не знайдено (NODE_PATH) — браузерне приймання не виконано");
-  process.exit(0);
+  process.exit(process.env.FF_BROWSER_REQUIRED === "1" ? 1 : 0);
 }
 const fs = require("fs");
 const {вибрати_господарство, адреси} = require("./адреси_екранів");
