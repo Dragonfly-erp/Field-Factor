@@ -72,6 +72,18 @@ def olsen_у_bray(v, п):
     return v * b[-1] / o[-1]
 
 
+def фосфор_зони(р, п):
+    """Фосфор зони в шкалі Bray. Колонка P_Bray несе метод Bray; Olsen — за записаним `P_method` (ДПР-23);
+    `P_Bray_норм` без записаного методу не береться (ДПР-22): немає методу — NaN, не припущення Bray."""
+    метод = р.get("P_method")
+    метод = "" if метод is None or pd.isna(метод) else str(метод)
+    if метод.startswith("Olsen"):
+        return olsen_у_bray(р["P_Olsen"], п)
+    if not pd.isna(р["P_Bray"]):
+        return р["P_Bray"]
+    return р["P_Bray_норм"] if метод.startswith("Bray") else float("nan")
+
+
 def зони(джерело, п):
     """Аркуш `soil` із площами зон і фосфором, зведеним до однієї шкали."""
     x = pd.ExcelFile(джерело)
@@ -86,12 +98,7 @@ def зони(джерело, п):
     if без_площі:
         sys.exit("зони без площі, зважування неможливе: %s" % ", ".join(без_площі))
 
-    def фосфор(р):
-        if str(р.get("P_method", "")).startswith("Olsen"):
-            return olsen_у_bray(р["P_Olsen"], п)
-        return р["P_Bray"] if not pd.isna(р["P_Bray"]) else р["P_Bray_норм"]
-
-    s["P_Bray_робоче"] = s.apply(фосфор, axis=1)
+    s["P_Bray_робоче"] = s.apply(lambda р: фосфор_зони(р, п), axis=1)
     s["_переведено"] = s["P_method"].astype(str).str.startswith("Olsen")
     return s
 
