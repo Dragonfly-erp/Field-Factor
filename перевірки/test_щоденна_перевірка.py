@@ -52,7 +52,7 @@ class ЩоденнаПеревірка(unittest.TestCase):
 
     def _копія(self, тека="2026-11-09_1300"):
         дзеркальник = None if shutil.which("robocopy") else _дзеркало_python
-        запис, ok = Р.на_диск(self.корінь, self.ціль, карантин=os.path.join(self.тимч, "карантин"), тека=тека,
+        запис, ok = Р.на_диск(self.корінь, self.ціль, тека=тека,
                               друк=lambda *_: None, дзеркальник=дзеркальник)
         self.assertTrue(ok, запис)
 
@@ -76,7 +76,7 @@ class ЩоденнаПеревірка(unittest.TestCase):
             записано = json.load(ф)
         self.assertEqual(os.path.dirname(шлях), os.path.join(self.корінь, "_стан"))
         self.assertTrue(os.path.basename(шлях).startswith("стан_"))
-        self.assertEqual([п["код"] for п in записано["перевірки"]], ["А", "Б", "В", "С-07, С-09", "С-11", "С-08"])
+        self.assertEqual([п["код"] for п in записано["перевірки"]], ["А", "Б", "В", "С-07, С-09", "С-11", "С-08", "ЗШ-1"])
         self.assertIn("ціла", записано["перевірки"][3]["що"])
 
     def test_червона_сторожа_червоне_з_html(self):

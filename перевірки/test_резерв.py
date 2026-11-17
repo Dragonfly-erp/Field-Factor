@@ -182,11 +182,10 @@ class НаДиск(_Теки, unittest.TestCase):
             ф.write('{"поля": 3}')
         self.ціль = os.path.join(self.тимч, "диск", "FieldFactor_резерв", "робота")
         os.makedirs(os.path.dirname(self.ціль))
-        self.карантин = os.path.join(self.тимч, "карантин")
         self.дзеркальник = None if shutil.which("robocopy") else _дзеркало_python
 
     def _на_диск(self, тека, **к):
-        return Р.на_диск(self.корінь, self.ціль, карантин=self.карантин, тека=тека, друк=self.друк.append,
+        return Р.на_диск(self.корінь, self.ціль, тека=тека, друк=self.друк.append,
                          дзеркальник=self.дзеркальник, **к)
 
     def test_на_диск_лише_перевірені_копії(self):
@@ -216,26 +215,20 @@ class НаДиск(_Теки, unittest.TestCase):
         with open(os.path.join(self.корінь, Р.ЖУРНАЛ_РЕЗЕРВУ), encoding="utf-8") as ф:
             self.assertIn("гаразд", ф.readlines()[-1])
 
-    def test_ротація_сім_днів_у_карантин_не_видаляє(self):
+    def test_ротація_два_дні_старші_видаляються(self):
         for д in range(1, 10):
             запис, ok = self._на_диск("2026-11-%02d_1300" % д)
             self.assertTrue(ok, запис)
         _, ok = self._на_диск("2026-11-09_1800")  # друга за день: лишається остання тека дня
         self.assertTrue(ok)
         локальні = [ім for ім, _, _ in Р.щоденні(self.корінь)]
-        self.assertEqual(локальні, ["2026-11-%02d_1300" % д for д in range(3, 9)] + ["2026-11-09_1800"])
+        self.assertEqual(локальні, ["2026-11-08_1300", "2026-11-09_1800"])
         на_диску = sorted(os.listdir(os.path.join(self.ціль, "_резерв", Р.ЩОДЕННІ)))
-        self.assertEqual(на_диску, локальні, "на Диску — ті самі 7 днів")
-        у_карантині = sorted(os.listdir(os.path.join(self.карантин, Р.datetime.date.today().isoformat(), Р.ЩОДЕННІ)))
-        self.assertEqual(у_карантині, ["2026-11-01_1300", "2026-11-02_1300", "2026-11-09_1300"])
-        for ім in у_карантині:  # перенесене ціле, не видалене: кожен файл на місці й з тим самим відбитком
-            тека = os.path.join(self.карантин, Р.datetime.date.today().isoformat(), Р.ЩОДЕННІ, ім)
-            for б in Р._прочитати_маніфест(тека)["бази"]:
-                відн = os.path.relpath(б["копія"], os.path.join("_резерв", Р.ЩОДЕННІ, ім))
-                self.assertEqual(Р.sha256(os.path.join(тека, відн)), б["sha256"])
-        with open(os.path.join(self.карантин, Р.datetime.date.today().isoformat(), "ПЕРЕНЕСЕНО.jsonl"),
-                  encoding="utf-8") as ф:
-            self.assertEqual(len(ф.readlines()), 3)
+        self.assertEqual(на_диску, локальні, "на Диску — ті самі 2 дні")
+        with open(os.path.join(self.корінь, "_резерв", Р.РОТАЦІЯ), encoding="utf-8") as ф:
+            видалені = [json.loads(р)["тека"] for р in ф]
+        self.assertEqual(sorted(os.path.basename(в) for в in видалені),
+                         ["2026-11-%02d_1300" % д for д in range(1, 8)] + ["2026-11-09_1300"])
 
     def test_червона_копія_не_їде_на_диск_і_не_запускає_ротацію(self):
         _, ok = self._на_диск("2026-11-08_1300")
@@ -251,7 +244,7 @@ class НаДиск(_Теки, unittest.TestCase):
             Р.перевірити = справжня
         self.assertFalse(ok)
         self.assertFalse(запис["копія_ok"])
-        self.assertEqual(запис["у_карантин"], [])
+        self.assertEqual(запис["видалено"], [])
         self.assertFalse(os.path.exists(os.path.join(self.ціль, "_резерв", Р.ЩОДЕННІ, "2026-11-09_1300")),
                          "неперевірена копія на Диск не їде")
         self.assertTrue(os.path.isdir(os.path.join(self.ціль, "_резерв", Р.ЩОДЕННІ, "2026-11-08_1300")))
@@ -262,15 +255,11 @@ class НаДиск(_Теки, unittest.TestCase):
 
     def test_диск_не_підключено_червоне_копія_лишається(self):
         запис, ok = Р.на_диск(self.корінь, os.path.join(self.тимч, "немає", "FieldFactor_резерв", "робота"),
-                              карантин=self.карантин, тека="2026-11-09_1300", друк=self.друк.append,
+                              тека="2026-11-09_1300", друк=self.друк.append,
                               дзеркальник=self.дзеркальник)
         self.assertFalse(ok)
         self.assertTrue(запис["копія_ok"])
         self.assertIn("не підключено", запис["біда"])
-
-    def test_карантин_усередині_теки_даних_заборонено(self):
-        with self.assertRaises(ValueError):
-            Р.ротація_щоденних(self.корінь, 7, os.path.join(self.корінь, "_карантин"))
 
     def test_прибрати_з_цілі_переміщує_застиглі_живі(self):
         # стан до 09.11: дзеркало несло живі бази й -wal

@@ -17,13 +17,12 @@ import re
 КОРІНЬ = pathlib.Path(__file__).resolve().parents[4]
 ВИХІД = КОРІНЬ / "пакети_даних"
 
-# Джерела лежать поза репозиторієм; шлях можна перевизначити змінною оточення.
-КНИГА_ВЛАСНИКА = pathlib.Path(os.environ.get(
-    "FF_КНИГА_ЗЗР",
-    r"C:\WORK D\Agroplace-weather\data\research_inputs\owner_2026-07-06\zzr_catalog_registry_moa_eu_2026-01-30.xlsx"))
-АТОМИ_AGROPLACE = pathlib.Path(os.environ.get("FF_AGROPLACE_ATOMI", r"C:\WORK D\Agroplace-weather\data\atom_kb"))
-HRAC_ЧУТЛИВІСТЬ_TS = pathlib.Path(os.environ.get(
-    "FF_AGROPLACE_HRAC_TS", r"C:\WORK D\Agroplace-weather\lib\data\hrac_crop_sensitivity.ts"))
+# Джерела лежать поза репозиторієм; усі зовнішні адреси — в `app/core/зовнішні_шляхи.py` (змінна оточення перевизначає).
+from app.core import зовнішні_шляхи as _ЗШ  # noqa: E402
+
+КНИГА_ВЛАСНИКА = _ЗШ.шлях("книга_ззр")
+АТОМИ_AGROPLACE = _ЗШ.шлях("атоми_agroplace")
+HRAC_ЧУТЛИВІСТЬ_TS = _ЗШ.шлях("hrac_чутливість")
 ПРИВАТНЕ = pathlib.Path(os.environ.get("FF_PRIVATE_ROOT") or r"C:\WORK D\FieldFactor\робота")
 ДОСЛІДЖЕННЯ_ЕФЕКТИВНОСТІ = ПРИВАТНЕ / "_дослідження" / "ефективність_2026-10-28"
 КЛАСИФІКАЦІЇ_ОФІЦІЙНІ = ПРИВАТНЕ / "_дослідження" / "класифікації_2026-11-03"

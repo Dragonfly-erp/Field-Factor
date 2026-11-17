@@ -20,7 +20,9 @@ if КОРІНЬ not in sys.path:
 from app.core.атоми import знання_constellation as ЗК  # noqa: E402
 from app.core.довідники import сховище as С  # noqa: E402
 
-АРХІВ = os.environ.get("FF_CONSTELLATION", r"C:/WORK D/Constellation claude to chat research")
+from app.core import зовнішні_шляхи as ЗШ  # noqa: E402
+
+АРХІВ = str(ЗШ.шлях("сузірʼя"))  # FF_CONSTELLATION перевизначає
 ЛІЧБИ = {"SOURCE": 207, "CLAIM": 240, "MECHANISM": 10, "TRAIT": 43, "SCALE": 18, "CALIBRATION": 8,
          "HARMONIZATION": 11, "ACTIVATION_MAP": 1}
 РОЗДІЛИ = {"твердження": 240, "ознаки_культур": 43, "шкали": 18, "калібрування": 8, "гармонізації": 11,
