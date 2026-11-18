@@ -34,8 +34,10 @@ try:
     є = os.path.exists(os.path.join(К, ".claude", "hooks", "guard.py"))
     рядок(потрібні <= події and є, "запобіжники підключено до програми" if потрібні <= події and є
           else "запобіжники підключено не повністю: бракує %s" % (", ".join(sorted(потрібні - події)) or "файла запобіжника"))
-    рядок(bool(н.get("disableClaudeAiConnectors")), "зайві підключення вимкнено для цього проєкту (діє в нових сесіях)"
-          if н.get("disableClaudeAiConnectors") else "зайві підключення для проєкту не вимкнено")
+    додатки = н.get("enabledPlugins", {})
+    рядки.append("до відома · додатки Figma і Remotion для проєкту %s; підключення облікового запису (Supabase, Vercel, Figma, "
+                 "Google Drive) налаштуванням проєкту не вимикаються — це робить Власник у застосунку"
+                 % ("вимкнено" if додатки.get("figma@inline") is False and додатки.get("remotion@inline") is False else "НЕ вимкнено"))
 except Exception as п:
     рядок(False, "файл налаштувань не читається: %s" % п)
 

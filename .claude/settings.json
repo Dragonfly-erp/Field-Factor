@@ -1,5 +1,4 @@
 {
-  "disableClaudeAiConnectors": true,
   "enabledPlugins": {
     "figma@inline": false,
     "remotion@inline": false
