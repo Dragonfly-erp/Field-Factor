@@ -94,5 +94,44 @@ for очік, опис, вхід in ВИПАДКИ:
     зле += not ок
     print("%s | %-9s | %s%s%s" % ("гаразд" if ок else "ЗЛЕ   ", "ЗУПИНЕНО" if стоп else "пропущено", опис,
                                    (" :: " + причина) if стоп and "-v" in sys.argv else "", (" !! " + пом) if пом else ""))
-print("\nвипадків: %d, не так: %d" % (len(ВИПАДКИ), зле))
+
+# ---- сторож після команди: на пробному сховищі в тимчасовій теці (справжні app/ і база не чіпаються) ----
+import os, tempfile
+проба = tempfile.mkdtemp(prefix="ff_guard_proba_").replace("\\", "/")
+os.makedirs(проба + "/app"); os.makedirs(проба + "/робота/_база_знань")
+open(проба + "/app/x.py", "w").write("a = 1\n")
+open(проба + "/робота/_база_знань/знання.sqlite", "w").write("база")
+for арг in (["init", "-q"], ["add", "app"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "x"]):
+    subprocess.run(["git", "-C", проба] + арг, capture_output=True)
+сер = dict(os.environ, FF_GUARD_TEST_ROOT=проба)
+
+def після(ід, команда, дія):
+    вхід = {"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_use_id": ід, "cwd": проба, "tool_input": {"command": команда}}
+    subprocess.run([PY, "-X", "utf8", G], input=json.dumps(вхід).encode("utf-8"), capture_output=True, env=сер)
+    дія()
+    вхід["hook_event_name"] = "PostToolUse"
+    р = subprocess.run([PY, "-X", "utf8", G], input=json.dumps(вхід).encode("utf-8"), capture_output=True, env=сер)
+    return '"block"' in р.stdout.decode("utf-8", "replace")
+
+def змінити_програму(): open(проба + "/app/x.py", "a").write("b = 2\n")
+def новий_файл_програми(): open(проба + "/app/new.py", "w").write("c = 3\n")
+def змінити_базу(): open(проба + "/робота/_база_знань/знання.sqlite", "a").write("ще")
+def нічого(): pass
+
+ПІСЛЯ = [
+ (False, "після: нічого не змінилось", "p1", "python calc.py", нічого),
+ (True,  "після: скрипт змінив файл програми", "p2", "python calc.py", змінити_програму),
+ (True,  "після: скрипт змінив його вдруге", "p3", "python calc.py", змінити_програму),
+ (True,  "після: скрипт створив новий файл у програмі", "p4", "python calc.py", новий_файл_програми),
+ (False, "після: стара зміна, нової немає", "p5", "python calc.py", нічого),
+ (True,  "після: скрипт змінив базу знань", "p6", "python calc.py", змінити_базу),
+ (False, "після: базу змінив запис слова Власника", "p7", "python перевірки/запис_слова_власника.py слово.json", змінити_базу),
+]
+for очік, опис, ід, команда, дія in ПІСЛЯ:
+    стоп = після(ід, команда, дія)
+    ок = стоп == очік
+    зле += not ок
+    print("%s | %-9s | %s" % ("гаразд" if ок else "ЗЛЕ   ", "НАЗВАНО" if стоп else "тихо", опис))
+
+print("\nвипадків: %d, не так: %d" % (len(ВИПАДКИ) + len(ПІСЛЯ), зле))
 sys.exit(1 if зле else 0)
