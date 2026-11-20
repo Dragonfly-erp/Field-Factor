@@ -9,7 +9,7 @@ from fractions import Fraction as Fr
 from typing import Dict, List, Optional, Sequence
 
 from .velychyna import Невідоме, ПомилкаВходу, Вел
-from .prohramy import статус_відповіді
+from .prohramy import статус_відповіді, домінує
 from .kv_pershi import Журнал
 
 Матриця = Dict[str, List[Fr]]
@@ -218,7 +218,7 @@ def кв45(ж: Журнал):
 
 def кв13(ж: Журнал):
     B, A = [Fr(100), Fr(100)], [Fr(110), Fr(120)]
-    дом = lambda a, b: all(x >= y for x, y in zip(a, b)) and any(x > y for x, y in zip(a, b))
+    дом = домінує
     ж.факт("КВ-13", "A переважає B у кожному світі; мінімальна парна перевага 10", (True, 10),
            (дом(A, B), min(x - y for x, y in zip(A, B))))
     A3, B3 = A + [Fr(90)], B + [Fr(100)]

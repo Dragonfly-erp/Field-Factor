@@ -9,6 +9,7 @@ from fractions import Fraction as Fr
 from typing import Dict, List, Optional, Set, Tuple
 
 from .velychyna import Невідоме, В
+from .prohramy import домінує
 from .kv_pershi import Журнал
 from .kv_fakty import Інт, конфлікт, факт_видимий
 
@@ -295,8 +296,7 @@ def недоміновані(поле: Dict[str, dict]):
     """Програма p домінована q, якщо вектор q не гірший у кожній компоненті й строго кращий хоч в одній."""
     рез = []
     for p, vp in поле.items():
-        dom = any(all(a >= b for a, b in zip(поле[q]["вектор"], vp["вектор"])) and
-                  any(a > b for a, b in zip(поле[q]["вектор"], vp["вектор"])) for q in поле if q != p)
+        dom = any(домінує(поле[q]["вектор"], vp["вектор"]) for q in поле if q != p)
         if not dom:
             рез.append(p)
     return sorted(рез)
