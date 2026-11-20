@@ -18,6 +18,10 @@ class Інт:
     lo: Fr
     hi: Fr
 
+    def __post_init__(self):
+        if self.lo > self.hi:
+            raise ПомилкаВходу(f"інтервал [{self.lo};{self.hi}]: нижня межа вище верхньої (від'ємна похибка чи переплутані межі) — не придатний інтервал")
+
     @staticmethod
     def навколо(x, пм) -> "Інт":
         return Інт(Fr(str(x)) - Fr(str(пм)), Fr(str(x)) + Fr(str(пм)))
