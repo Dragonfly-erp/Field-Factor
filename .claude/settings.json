@@ -84,6 +84,18 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"C:/WORK D/FieldFactor/runtime/python.exe\" -X utf8 \"C:/WORK D/FieldFactor/.claude/hooks/guard.py\"",
+            "timeout": 20,
+            "statusMessage": "Перевірка ЗАРАЗ.md"
+          }
+        ]
+      }
     ]
   }
 }
