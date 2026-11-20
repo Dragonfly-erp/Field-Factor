@@ -198,7 +198,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as т:
         ф = Path(т) / "пакет.json"
         ф.write_text(json.dumps(зіпсований, ensure_ascii=False), encoding="utf-8")
-        пр = subprocess.run([sys.executable, "-B", str(КОРІНЬ / "прогін_поля.py"), str(ф)], capture_output=True, text=True, encoding="utf-8")
+        пр = subprocess.run([sys.executable, "-B", str(КОРІНЬ / "прогін_поля.py"), str(ф)], capture_output=True, text=True, encoding="utf-8", errors="replace")
     перевірка("I-6 виклик ззовні з пошкодженим посиланням: ненульовий код виходу (2) і повідомлення", (2, True), (пр.returncode, "ПОМИЛКА ВХОДУ" in пр.stderr))
 
     # --- I-7: час доступності

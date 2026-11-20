@@ -31,6 +31,7 @@ def знайти_вхід() -> Path:
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")     # повідомлення про помилку входу — завжди UTF-8, незалежно від кодової сторінки консолі (батьківський процес читає UTF-8)
     try:
         шлях = Path(sys.argv[1]) if len(sys.argv) > 1 else знайти_вхід()
         сирий = json.loads(шлях.read_text(encoding="utf-8"))
