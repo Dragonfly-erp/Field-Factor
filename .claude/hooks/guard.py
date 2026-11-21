@@ -1519,6 +1519,9 @@ def _правила_git(дія, решта, налашт, тека, вид, ве
         if any(а in ("--force", "--move", "--copy") or re.fullmatch(r"-[a-zA-Z]*[fMmC][a-zA-Z]*", а) for а in решта):
             відмова("пересування чи перейменування гілки (git branch -f / -m) у спільному сховищі змінює main для всіх "
                     "сесій. Заборонено.")
+        if any(re.fullmatch(r"-[a-zA-Z]*D[a-zA-Z]*", а) for а in решта):
+            відмова("примусове видалення гілки (git branch -D) знищує незлиту роботу (слово Власника 21.11: «заборонити "
+                    "примусове видалення гілок»). Злиту гілку видаляє git branch -d.")
         return
     if дія in ("update-ref", "read-tree", "filter-branch", "filter-repo", "replace") or (дія == "symbolic-ref" and len(_позиційні(решта)) > 1) \
             or (дія == "checkout-index" and any(а in ("-a", "--all") or re.fullmatch(r"-[a-zA-Z]*[af][a-zA-Z]*", а) for а in решта)):
