@@ -54,6 +54,7 @@ GIT_ПРОЄКТУ = _дійсний(КОРІНЬ + "/.git")
 ТЕКА_БАЗИ = КОРІНЬ + "/робота/_база_знань"
 ПОРОГИ_ТОКЕНІВ = (150_000, 400_000, 700_000)
 МАКС_ДНІВ_ДОЗВОЛУ = 7
+МАКС_ДНІВ_ДОЗВОЛУ_ПРОГРАМИ = 365      # слово Власника 21.11: «дозвіл на програму лишити на всю програму» (з нагадуванням перед кінцем)
 ТИМЧ = _дійсний(tempfile.gettempdir())
 ТИМЧАСОВІ = (ТИМЧ, "C:/Temp", "C:/tmp", "C:/Windows/Temp")
 ДІМ = _дійсний(os.path.expanduser("~"))
@@ -216,7 +217,8 @@ def чинні_дозволи():
             continue
         if not str(з.get("слово_власника", "")).strip():
             continue
-        if від <= сьогодні <= до and (до - від).days <= МАКС_ДНІВ_ДОЗВОЛУ:
+        межа = МАКС_ДНІВ_ДОЗВОЛУ_ПРОГРАМИ if (set(з.get("шляхи") or []) == {"app/"} and not з.get("злиття")) else МАКС_ДНІВ_ДОЗВОЛУ
+        if від <= сьогодні <= до and (до - від).days <= межа:
             чинні.append(з)
     return чинні
 
@@ -1382,11 +1384,32 @@ def _віддалені_місцеві(тека):
     return True
 
 
+ВІДПРАВКА_АДРЕСА = "github.com/Dragonfly-erp/Field-Factor"
+_ВІДПРАВКА_ПРАПОРЦІ = {"-u", "--set-upstream", "-v", "--verbose", "--porcelain", "-q", "--quiet"}
+
+
+def _дозволена_відправка(решта, тека):
+    """Дозволено рівно `git push origin main` (з -u/-v/-q) у спільній теці проєкту, коли origin — репозиторій проєкту.
+    Заборонено: примус (-f, --force*, «+» у refspec), видалення гілок, --all/--mirror/--tags, --no-verify, інші адреси й гілки."""
+    позиційні = [а for а in решта if not а.startswith("-")]
+    прапорці = [а for а in решта if а.startswith("-")]
+    if позиційні != ["origin", "main"] or any(п not in _ВІДПРАВКА_ПРАПОРЦІ for п in прапорці):
+        return False
+    try:
+        адреса = subprocess.run(["git", "-C", str(тека), "config", "--get", "remote.origin.url"], capture_output=True,
+                                text=True, timeout=10).stdout.strip()
+    except Exception:
+        return False
+    return ВІДПРАВКА_АДРЕСА in адреса.replace("\\", "/")
+
+
 def _правила_git(дія, решта, налашт, тека, вид, верх, стан, діалект):
     if вид == "нема":
         return
     проєкт = вид in ("спільна", "дерево")
     перший = next((а for а in решта if not а.startswith("-")), "")
+    if дія == "push" and вид == "спільна" and _дозволена_відправка(решта, тека):
+        return      # слово Власника 21.11: «Можеш відправляти регулярно» — лише `git push origin main`, без примусу й без обходу перевірок
     if дія in ("push", "send-pack") or (дія in ("subtree", "lfs") and перший == "push") or (дія == "svn" and перший == "dcommit"):
         у_мережу = any(("://" in а and not а.startswith("file://")) or re.match(r"^[\w.-]+@[\w.-]+:", а) for а in решта)
         if проєкт or у_мережу or вид == "чуже?" or not _віддалені_місцеві(тека):
@@ -2412,7 +2435,10 @@ def розібрати_дозвіл(суть):
         return "не названо, на що дозвіл"
     if до is None:
         до = datetime.date.today() + datetime.timedelta(days=1)
-    return шляхи, злиття, min(до, datetime.date.today() + datetime.timedelta(days=МАКС_ДНІВ_ДОЗВОЛУ))
+    # слово Власника 21.11: дозвіл на програму — на всю програму й надовго; решта дозволів — як і раніше, до 7 днів
+    лише_програма = шляхи and set(шляхи) == {"app/"} and not злиття
+    межа = МАКС_ДНІВ_ДОЗВОЛУ_ПРОГРАМИ if лише_програма else МАКС_ДНІВ_ДОЗВОЛУ
+    return шляхи, злиття, min(до, datetime.date.today() + datetime.timedelta(days=межа))
 
 
 def дозвіл_зі_слова(вхід):
