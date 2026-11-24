@@ -64,7 +64,7 @@
   "app/core/кухня/читач.py": 0,
   "app/core/матриця_ефективності.py": 7,
   "app/core/модель_строку.py": 0,
-  "app/core/напрями/api.py": 11,
+  "app/core/напрями/api.py": 10,
   "app/core/напрями/maize_maturity.py": 4,
   "app/core/напрями/аналоги_сівби.py": 0,
   "app/core/напрями/аналітика_події.py": 0,
