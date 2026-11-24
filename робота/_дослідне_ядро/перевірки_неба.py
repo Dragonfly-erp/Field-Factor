@@ -10,9 +10,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from nebo import fakty, spilne, suzirya as С, vypadky, vypadky_dorobky, vypadky_nyuans, vypadky_ripak  # noqa: E402
+from nebo import fakty, spilne, suzirya as С, vypadky, vypadky_dorobky, vypadky_nyuans, vypadky_porada, vypadky_ripak  # noqa: E402
 
-ВИПАДКИ = vypadky.ВИПАДКИ + vypadky_nyuans.ВИПАДКИ + vypadky_ripak.ВИПАДКИ + vypadky_dorobky.ВИПАДКИ
+ВИПАДКИ = vypadky.ВИПАДКИ + vypadky_nyuans.ВИПАДКИ + vypadky_ripak.ВИПАДКИ + vypadky_dorobky.ВИПАДКИ + vypadky_porada.ВИПАДКИ
 
 РЯДКИ = []
 
@@ -283,6 +283,10 @@ try:
     перевірка("сила: без культури плану кислотність має середнє по культурах із виробничих полів (5–12 %)", [(5, 12)],
               [(п["від"], п["до"]) for п in syly.стан_сили(мех["ЖВ-001"], None, ф123)["порівняння"]])
     оголошення.append("на справжніх полях перенесено умов: %d із 193; решта мають стан «умова ще не перенесена»" % len(усі_умови))
+    # ---- порада (етап Б3): контрольні зміни на полях №66 і №123 бази — `перевірки_поради.py`
+    import перевірки_поради  # noqa: E402
+    перевірки_поради.перевірити(перевірка, р=реєстр)
+    оголошення.append("порада (Б3) перевірена контрольними змінами на полях №66 і №123 бази")
 except fakty.НемаєВходу as e:
     не_запущено = True
     оголошення.append("NOT RUN · частина 2 (справжні поля): %s" % e)
