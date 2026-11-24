@@ -109,3 +109,38 @@ def клас_фосфору(факти):
     if not знайдені:
         return None, None
     return min(к for к, _о in знайдені), "; ".join(о for _к, о in знайдені) + " (шкала лабораторії)"
+
+
+def клас_usda(пісок, мул, глина):
+    """Клас ґрунту за трикутником USDA з часток піску, мулу й глини у відсотках; None — часток немає.
+
+    Межі — стандартний трикутник Міністерства сільського господарства США (той самий, яким лабораторія називає клас
+    зони; перевірка на справжніх полях звіряє цю функцію з класом лабораторії кожної зони).
+    """
+    if None in (пісок, мул, глина):
+        return None
+    if мул + 1.5 * глина < 15:
+        return "SAND"
+    if мул + 2 * глина < 30:
+        return "LOAMY SAND"
+    if (7 <= глина < 20 and пісок > 52) or (глина < 7 and мул < 50):
+        return "SANDY LOAM"
+    if 7 <= глина < 27 and 28 <= мул < 50 and пісок <= 52:
+        return "LOAM"
+    if (мул >= 50 and 12 <= глина < 27) or (50 <= мул < 80 and глина < 12):
+        return "SILT LOAM"
+    if мул >= 80 and глина < 12:
+        return "SILT"
+    if 20 <= глина < 35 and мул < 28 and пісок > 45:
+        return "SANDY CLAY LOAM"
+    if 27 <= глина < 40 and 20 < пісок <= 45:
+        return "CLAY LOAM"
+    if 27 <= глина < 40 and пісок <= 20:
+        return "SILTY CLAY LOAM"
+    if глина >= 35 and пісок > 45:
+        return "SANDY CLAY"
+    if глина >= 40 and мул >= 40:
+        return "SILTY CLAY"
+    if глина >= 40:
+        return "CLAY"
+    return None
