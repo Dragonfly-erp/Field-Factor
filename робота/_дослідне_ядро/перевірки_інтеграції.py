@@ -27,8 +27,22 @@ from run_path import ПРОЄКТ  # noqa: E402
 РЯДКИ, ОГОЛОШЕННЯ = [], []
 
 
+def _стійкий_запис(o, верх=True):
+    """Текст значення для звіту, однаковий між запусками: множини друкуються впорядковано
+    (порядок елементів множини в Python залежить від запуску й бруднив відстежуваний вихід)."""
+    if isinstance(o, (set, frozenset)):
+        return "{" + ", ".join(sorted(_стійкий_запис(x, False) for x in o)) + "}" if o else "set()"
+    if isinstance(o, tuple):
+        return "(" + ", ".join(_стійкий_запис(x, False) for x in o) + ("," if len(o) == 1 else "") + ")"
+    if isinstance(o, list):
+        return "[" + ", ".join(_стійкий_запис(x, False) for x in o) + "]"
+    if isinstance(o, dict):
+        return "{" + ", ".join(f"{_стійкий_запис(k, False)}: {_стійкий_запис(v, False)}" for k, v in o.items()) + "}"
+    return str(o) if верх else repr(o)
+
+
 def перевірка(ім, очік, отрим):
-    РЯДКИ.append({"перевірка": ім, "очікували": str(очік), "отримали": str(отрим), "ок": очік == отрим})
+    РЯДКИ.append({"перевірка": ім, "очікували": _стійкий_запис(очік), "отримали": _стійкий_запис(отрим), "ок": очік == отрим})
 
 
 def оголош(текст):
