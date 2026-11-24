@@ -7,7 +7,11 @@ import copy
 import json
 import os
 import shutil
+import sys
 import tempfile
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from app.core import кабінет as КБ, ротація_поля as РП, захист_поля as ЗП
 
@@ -60,8 +64,18 @@ def test_стара_редакція_кабінету_оновлюється():
         shutil.rmtree(тека, ignore_errors=True)
 
 
+class ПравилаДЕК107(unittest.TestCase):
+    """Рецензія 23.11 (2 · Тести): функції без `TestCase` загальний запуск не бачив — файл не виконувався ніколи."""
+
+    def test_соняшник_повтор(self):
+        test_соняшник_повтор_18()
+
+    def test_мілкий_під_ярі(self):
+        test_мілкий_під_ярі_5()
+
+    def test_стара_редакція(self):
+        test_стара_редакція_кабінету_оновлюється()
+
+
 if __name__ == "__main__":
-    test_соняшник_повтор_18()
-    test_мілкий_під_ярі_5()
-    test_стара_редакція_кабінету_оновлюється()
-    print("OK")
+    unittest.main()

@@ -221,7 +221,9 @@ def _ровесники(ц, дані):
                     ("precipitation_mm", "опади_сума_мм"),
                     ("et0_mm", "ET0_сума_мм"),
                     ("heat_sum_above_10", "сума_активних_температур_вище_10"),
-                    ("solar_radiation_mj_m2", "радіація_сума_МДж"))
+                    ("solar_radiation_mj_m2", "радіація_сума_МДж"),
+                    # Без цього ключа ознака спеки в `_підтримка_контексту` не працювала ніколи (рецензія 23.11, 2.11).
+                    ("days_tmax_over_30", "днів_Tmax_вище_30"))
             },
 
         }
@@ -1379,13 +1381,20 @@ def _підтримка_контексту(контекст, низькі, ви�
         else:
             опора["state"] = "EMPIRICAL_CONTEXT_SUPPORT_OVERLAPS"
         перевірки.append(опора)
+    # Задум методу (перевірка `test_14`): відсутні виміри знижують підтримку, а не блокують — оцінка лишається з
+    # силою LOW. Але «не заблоковано» ≠ «підтверджено виміром»: це окрема позначка (рецензія 23.11, 2.11).
+    виміряні = [о["feature"] for о in перевірки
+                if о.get("state") == "EMPIRICAL_CONTEXT_SUPPORT_OVERLAPS" and о["target_measured"]]
     return {
         "checks": перевірки,
         "blocking_features": блокери,
+        "measured_support_features": виміряні,
         "source_feature_overlap_required": True,
         "unmeasured_is_unknown_not_zero": True,
         "numeric_weather_or_soil_threshold_invented": False,
         "supports_transfer": not блокери,
+        "supported_by_measurement": bool(виміряні),
+        "why_no_support": None if виміряні else "NO_MEASURED_CONTEXT_SUPPORT",
     }
 
 
@@ -1444,6 +1453,7 @@ def локальна_норма(ц, контекст):
         "DIFFERENT_SOWING_DEKADE": 0,
         "INCOMPATIBLE_RATE_UNIT": 0,
     }
+    неперевірено = {"weather_point": 0, "soil_texture": 0, "sowing_dekade": 0}
     hybrid = контекст.get("recorded_hybrid")
     hybrid_identity = ГТ.comparison_identity(hybrid)
     hybrid_key = hybrid_identity["comparison_key"]
@@ -1482,10 +1492,16 @@ def локальна_норма(ц, контекст):
         if p_unit != одиниця or p_value is None:
             rejected["INCOMPATIBLE_RATE_UNIT"] += 1
             continue
+        # Невідома метеоточка, текстура чи декада — не відсіює, але й не «збіглося»: лічиться окремо (рецензія 23.11, 2.11).
+        for ім, а, б in (("weather_point", point, p.get("weather_point_id")), ("soil_texture", texture, p.get("texture")),
+                         ("sowing_dekade", dekade, other_dekade)):
+            if not а or not б:
+                неперевірено[ім] += 1
         matched.append(dict(p, matched_rate=p_value))
     basis = dict(common, total_same_crop_season_peers=len(того_сезону),
                  matched_context_peer_count=len(matched),
                  peers_rejected_by_gate=rejected,
+                 matched_peers_with_unverified_context=неперевірено,
                  weather_point_match_requires_the_same_observed_point=True,
                  sowing_dekade_is_a_comparability_gate_not_a_sowing_rule=True,
                  genotype_separation_required_for_rate_number=True,

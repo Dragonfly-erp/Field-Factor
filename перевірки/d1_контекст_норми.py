@@ -328,3 +328,36 @@ class ModelledSoilIsContextNotCausality(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class ВідсутніВиміриНеПідтримка(unittest.TestCase):
+    """Рецензія 23.11, 2.11: без жодного виміру погоди й ґрунту `supports_transfer` був True; ознака спеки не
+    працювала ніколи — у ровесників не було ключа; відсутня метеоточка, текстура чи декада рахувались як «збіглося»."""
+
+    def test_без_вимірів_перенесення_немає(self):
+        порожні = [{"seasonal_climate": {}} for _ in range(4)]
+        п = D1._підтримка_контексту({"seasonal_climate": {}}, порожні[:2], порожні[2:])
+        self.assertTrue(п["supports_transfer"], "задум методу: без вимірів не блокує, сила LOW (test_14)")
+        self.assertFalse(п["supported_by_measurement"], "але й не підтверджено виміром")
+        self.assertEqual((п["measured_support_features"], п["why_no_support"]), ([], "NO_MEASURED_CONTEXT_SUPPORT"))
+
+    def test_спека_рахується_коли_виміряна(self):
+        def р(сп):
+            return {"seasonal_climate": {"days_tmax_over_30": сп}}
+        п = D1._підтримка_контексту({"seasonal_climate": {"days_tmax_over_30": 6.0}}, [р(4.0), р(8.0)], [р(5.0), р(9.0)])
+        self.assertTrue(п["supported_by_measurement"])
+        self.assertEqual(п["measured_support_features"], ["SEASON_HEAT_STRESS_DAYS"])
+
+    def test_ровесники_несуть_ознаку_спеки(self):
+        import inspect
+        джерело = inspect.getsource(D1)
+        блок = джерело[джерело.index("\"seasonal_climate\": {\n                key: _число"):]
+        блок = блок[:блок.index("},")]
+        self.assertIn("днів_Tmax_вище_30", блок)
+
+    def test_невідомий_контекст_лічиться_окремо(self):
+        r = rate(fixture(missing_context=True))
+        н = r["matched_peers_with_unverified_context"]
+        self.assertEqual(set(н), {"weather_point", "soil_texture", "sowing_dekade"})
+        self.assertGreater(sum(н.values()), 0)
+        self.assertEqual(sum(rate(fixture())["matched_peers_with_unverified_context"].values()), 0)
