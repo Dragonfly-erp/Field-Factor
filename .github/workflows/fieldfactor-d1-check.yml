@@ -806,3 +806,30 @@ jobs:
         # requests reach the real producer on public, invented source files.
         # Private Windows/report-pipeline acceptance remains a separate receipt.
         run: python -X utf8 tests/run_d1_browser_ci.py
+
+  # Нова робота цілі 23–24.11 (етап В4): небо на синтетичних випадках і живлення програми на книзі SWAT.
+  # Без приватного кореня `робота/`: частина неба «справжні поля» друкує NOT RUN (це не PASS);
+  # звірку з самою книгою (`перевірки/живлення_книги_звірка.py`) і ядро на даних господарства тут не запустити —
+  # книги й даних у Git немає; їх проганяють лише локальні «усі перевірки».
+  goal_new_work:
+    name: Goal 23-24.11 · sky synthetic cases, nutrition on the owner's book (no private data)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install numeric runtime
+        run: python -m pip install --disable-pip-version-check -c setup/runtime.lock.txt numpy scipy pandas openpyxl
+      - name: Sky · transferred mechanism conditions, forces and advice (synthetic cases)
+        run: python -X utf8 -B "робота/_дослідне_ядро/перевірки_неба.py"
+      - name: Nutrition on the owner's SWAT book and one price point with explicit VAT
+        run: python -X utf8 -B setup/run_tests.py "перевірки/test_живлення_книги.py" "перевірки/test_живлення_поля_книги.py"
+      - name: Planning chain that runs without private data (kit, atlas, protection, plan date, rotation, prices, unknown is not zero)
+        run: >-
+          python -X utf8 -B setup/run_tests.py "перевірки/test_комплект_плану.py" "перевірки/test_планування_атлас.py"
+          "перевірки/test_системи_захисту.py" "перевірки/test_дата_плану.py" "перевірки/test_ротація_поля.py"
+          "перевірки/test_ротація_одне_правило.py" "перевірки/test_модель_строку.py" "перевірки/test_живлення_зон.py"
+          "перевірки/test_ціни_схема.py" "перевірки/test_ціна_правда_й_метод.py" "перевірки/test_невідоме_не_нуль.py"
+          "перевірки/test_підсумок_поля.py"
