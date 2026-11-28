@@ -117,6 +117,23 @@
         "docs/product/plan"
       ],
       "port": 8770
+    },
+    {
+      "name": "макет Codex",
+      "runtimeExecutable": "runtime/python.exe",
+      "runtimeArgs": [
+        "-X",
+        "utf8",
+        "-B",
+        "-m",
+        "http.server",
+        "8771",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:\\WORK D\\FieldFactor_prototype_planning"
+      ],
+      "port": 8771
     }
   ]
 }
