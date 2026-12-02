@@ -21,3 +21,6 @@ app/core/напрями/params/d2_g01_g02_rules.json -text
 app/core/напрями/params/d2_r2_3_owner_approval.json -text
 docs/product/implementation/d2-method/r2-3/** -text whitespace=cr-at-eol
 перевірки/fixtures/d2_r2_3/** -text whitespace=cr-at-eol
+
+# Погоджений контракт finding/v1 (02.12.2026, ред. 3): байти файлу незмінні, SHA-256 змісту d1ea1b5e… — без перетворення переносів
+ПРАВИЛА/СПІЛЬНИЙ_ВИСНОВОК.md -text
