@@ -1,0 +1,40 @@
+{
+  "status": "DEMO_ONLY",
+  "verified_commit": "f7f03682d5a5817705f873ba88a060ac8e9fcd04",
+  "scope": "24 generator checks for all three views; 12 additional independent persisted-file readback checks for main partial view and selected minimal and zonal outputs; no agronomic validation",
+  "generator_checks": 24,
+  "readback_checks": {
+    "reproducible_saved_main_files": true,
+    "area_100_fields_5000_ha": true,
+    "unique_600_seasons": true,
+    "annual_area": true,
+    "no_exact_chronology_conflicts": true,
+    "all_visible_gaps_recompute": true,
+    "crop_year_aggregates": true,
+    "map_means_and_links": true,
+    "actions_and_attribution": true,
+    "scenario_arithmetic": true,
+    "minimal_no_money": true,
+    "zonal_same_volume": true
+  },
+  "verified_blobs": {
+    "generate.mjs": "fe9abad4aaebe0463ee40807d4bc0499a6c98676",
+    "QA.json": "7d590b12132c8af6336745cb9a6c40937d46353d",
+    "summary.json": "7616ac5970ed96148209411c300abc1304745c70",
+    "partial-fields.json": "ba6389481ac33b15da3bb8b48f2856eacd23bb85",
+    "partial-history-2021-2023.json": "44a84b429e8aa7270a999d6d1ab8804efdf075a2",
+    "partial-history-2024-2026.json": "49b38cda711709ccc8d7dad18bd84a958a49af10",
+    "partial-spatial.json": "e2435c50fef552cfd757f11756231b13a8760b04",
+    "partial-results.json": "f6bfd63c143878b078a9b128ef94cfdd816e176d",
+    "casebook.json": "c9adbbf021496e90767bbc055799efd0fd34916d",
+    "minimal-results.json": "5f6b1574b09c844d5ae455f61042f79cb3341663"
+  },
+  "corrections": [
+    "20 exact chronology contradictions in first partial snapshot corrected in generator and dependent files regenerated; no exact contradictions remain.",
+    "Removed zero baseline scenario from minimal financial outputs."
+  ],
+  "limits": [
+    "Other view files validated by generator and committed blob hashes, not all independently reopened in this pass.",
+    "No HTML/PDF, production SkyCore or agronomic validation."
+  ]
+}
