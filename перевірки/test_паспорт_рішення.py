@@ -1,12 +1,13 @@
 import hashlib
 import json
+import shutil
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from app.core.паспорт_рішення import опублікувати_історію, паспорт_живлення, збережені_паспорти
+from app.core.паспорт_рішення import _системний_шлях, опублікувати_історію, паспорт_живлення, збережені_паспорти
 
 
 class ПаспортРішення(unittest.TestCase):
@@ -58,6 +59,17 @@ class ПаспортРішення(unittest.TestCase):
         self.assertNotEqual(first, second)
         self.assertTrue(first.exists())
         self.assertFalse(self.project("2021-01-10")["профіль"])
+
+    def test_deep_private_folder(self):
+        тимчасова = self.root.resolve()
+        self.root = тимчасова / ("nested" * 12) / ("context" * 12)
+        self.assertTrue(self.root.is_relative_to(тимчасова))
+        self.addCleanup(shutil.rmtree, _системний_шлях(тимчасова / ("nested" * 12)), True)
+        self.publish()
+        passport = self.project("2021-01-10")
+        stored = збережені_паспорти(self.root, self.farm, self.field, passport["версія"])
+        self.assertEqual(stored, passport)
+        self.assertGreater(len(str(self.root)) + len(passport["версія"]) + 55, 260)
 
     def test_other_field_cannot_be_published(self):
         with self.assertRaises(ValueError):
