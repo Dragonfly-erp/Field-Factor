@@ -1,0 +1,58 @@
+{
+  "status": "DEMO_ONLY",
+  "base_commit": "efbc5a9622a760dad7d2232587b4687331ad7c04",
+  "base_html": "435c46eb748e75935cc837b9b2852582be4fd7ed",
+  "modes": {
+    "partial": {
+      "sources": {
+        "catalog.json": "aeaf4a71e3625f5973773a2932e9f442ca86324e",
+        "weather-W1.json": "8a23ca0cf9b0e306aad31a4b591abdcd6320a95f",
+        "weather-W2.json": "a32d2c257d4c19ba0aefbb1e15aba398a3547445",
+        "weather-W3.json": "e2dd314ef210c69e8dd4695b74a06acaefcb88f7",
+        "casebook.json": "c9adbbf021496e90767bbc055799efd0fd34916d",
+        "partial-fields.json": "ba6389481ac33b15da3bb8b48f2856eacd23bb85",
+        "partial-history-2021-2023.json": "44a84b429e8aa7270a999d6d1ab8804efdf075a2",
+        "partial-history-2024-2026.json": "49b38cda711709ccc8d7dad18bd84a958a49af10",
+        "partial-spatial.json": "e2435c50fef552cfd757f11756231b13a8760b04",
+        "partial-results.json": "f6bfd63c143878b078a9b128ef94cfdd816e176d"
+      },
+      "html": "FieldFactor_Report.html",
+      "html_blob": "5b7ce4adbf91a638387227c12a5780b6f736c813",
+      "payload_bytes": 2701576
+    },
+    "rich": {
+      "sources": {
+        "catalog.json": "aeaf4a71e3625f5973773a2932e9f442ca86324e",
+        "weather-W1.json": "8a23ca0cf9b0e306aad31a4b591abdcd6320a95f",
+        "weather-W2.json": "a32d2c257d4c19ba0aefbb1e15aba398a3547445",
+        "weather-W3.json": "e2dd314ef210c69e8dd4695b74a06acaefcb88f7",
+        "casebook.json": "c9adbbf021496e90767bbc055799efd0fd34916d",
+        "rich-fields.json": "7cf88a463665c33cda986454c821d0ea55b7f17b",
+        "rich-history-2021-2023.json": "80deac721741d56563be47c443cbfe20b25b4d4e",
+        "rich-history-2024-2026.json": "246271ef9be4eb98e9ba83d90b2fd318dc5859d1",
+        "rich-spatial.json": "2825ff4a7e54f19b4a9b4ced482caee02cd02275",
+        "rich-results.json": "e89b43c4819af3d39d34b64360c6d4a87a32262c"
+      },
+      "html": "FieldFactor_Report_rich.html",
+      "html_blob": "0203e141efaf3c94f800570bf585c52a8dde8532",
+      "payload_bytes": 3356490
+    },
+    "minimal": {
+      "sources": {
+        "catalog.json": "aeaf4a71e3625f5973773a2932e9f442ca86324e",
+        "weather-W1.json": "8a23ca0cf9b0e306aad31a4b591abdcd6320a95f",
+        "weather-W2.json": "a32d2c257d4c19ba0aefbb1e15aba398a3547445",
+        "weather-W3.json": "e2dd314ef210c69e8dd4695b74a06acaefcb88f7",
+        "casebook.json": "c9adbbf021496e90767bbc055799efd0fd34916d",
+        "minimal-fields.json": "913e841e018918d2675434fd346ef047b086df03",
+        "minimal-history-2021-2023.json": "3f65106e778a850feea0bbc10a23721266401fd0",
+        "minimal-history-2024-2026.json": "e13eb931641b36b3faec3969b31d2cf8643d0106",
+        "minimal-spatial.json": "61871d1e309e08c86090f64e2e4235eb51ad4a10",
+        "minimal-results.json": "5f6b1574b09c844d5ae455f61042f79cb3341663"
+      },
+      "html": "FieldFactor_Report_minimal.html",
+      "html_blob": "69f5b3de4ca298eceeb9ebe9a8c0f32a9317ca2a",
+      "payload_bytes": 731118
+    }
+  }
+}
