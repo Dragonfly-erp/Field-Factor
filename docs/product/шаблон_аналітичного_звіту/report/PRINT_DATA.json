@@ -186,6 +186,10 @@
     "contours": [
       90,
       4462
+    ],
+    "soil": [
+      55,
+      2749
     ]
   },
   "cost": 72891840.11,
@@ -480,7 +484,7 @@
     "actions": 119,
     "high": 34,
     "questions": 98,
-    "expensive": 0,
+    "expensive": 47,
     "liming": 13
   },
   "examples": {
@@ -592,5 +596,9 @@
         "D001-2026"
       ]
     }
+  },
+  "question_priorities": {
+    "review": 51,
+    "clarify_before_expensive_change": 47
   }
 }
