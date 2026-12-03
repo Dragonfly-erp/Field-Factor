@@ -5,6 +5,55 @@
 своєму джерелі: немає джерела — немає цифри пелюстки. Екран показує це значками, а не словами.
 """
 
+import datetime
+import json
+import pathlib
+import re
+
+
+ТАБЛИЦЯ_БЕНДІВ_ЄКО = pathlib.Path("_АІК_звіт/pipeline/params/рівні_за_ємністю.json")
+_ДАТА_В_ТЕКСТІ = re.compile(r"(\d{2})\.(\d{2})\.(\d{4})")
+
+
+def локальний_контекст(корінь, господарство, шлях=None, дата=None):
+    """Читає приватний дозвіл і ретроспективні опори лише для відповідного господарства."""
+    файл = pathlib.Path(шлях) if шлях else pathlib.Path(корінь) / господарство / "локальний_контекст_аналітики.json"
+    try:
+        дані = json.loads(файл.read_bytes())
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(дані, dict) or дані.get("схема") != "fieldfactor.local-analysis-context/v1" or дані.get("господарство") != господарство:
+        return {}
+    вихід = {}
+    for ключ in ("DEC-231", "історичний_опис"):
+        запис = дані.get(ключ)
+        if not isinstance(запис, dict) or not isinstance(запис.get("джерело"), str) or not запис["джерело"].strip():
+            continue
+        try:
+            від = datetime.date.fromisoformat(запис["відомо_від"])
+            if дата is not None and від > datetime.date.fromisoformat(str(дата)):
+                continue
+        except (KeyError, TypeError, ValueError):
+            continue
+        вихід[ключ] = запис
+    return вихід
+
+
+def дата_отримання_проби(т):
+    м = _ДАТА_В_ТЕКСТІ.search(т or "")
+    return f"{м.group(3)}-{м.group(2)}-{м.group(1)}" if м else None
+
+
+def доступна_проба(запис, дата):
+    """На дату рішення вже відомі і дата відбору, і доказ отримання лабораторного результату."""
+    try:
+        вимір = datetime.date.fromisoformat(str(запис.get("дата_відбору")))
+        від = datetime.date.fromisoformat(str(дата_отримання_проби(запис.get("джерело_протоколу"))))
+    except ValueError:
+        return False
+    return вимір <= від <= дата
+
+
 ДЖЕРЕЛА = (("межі", "Межі поля"), ("урожай", "Урожаї"), ("ґрунт", "Аналіз ґрунту"), ("погода", "Погода"),
            ("журнал", "Журнал операцій"))
 # На чому стоїть пелюстка (правило DEC-088 «цифра лише з джерела»).

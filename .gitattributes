@@ -24,3 +24,7 @@ docs/product/implementation/d2-method/r2-3/** -text whitespace=cr-at-eol
 
 # Погоджений контракт finding/v1 (02.12.2026, ред. 3): байти файлу незмінні, SHA-256 змісту d1ea1b5e… — без перетворення переносів
 ПРАВИЛА/СПІЛЬНИЙ_ВИСНОВОК.md -text
+
+# Restore the two original Windows files used in the F12 provenance manifest.
+app/core/картка_поля.py text eol=crlf
+app/core/живлення_поля_книги.py text eol=crlf
