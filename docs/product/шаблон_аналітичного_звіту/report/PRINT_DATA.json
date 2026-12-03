@@ -1,0 +1,596 @@
+{
+  "source_html": "5b7ce4adbf91a638387227c12a5780b6f736c813",
+  "source_commit": "db008b252781304d8df048af5619726cdf8301a0",
+  "data_status": "DEMO_ONLY",
+  "year": 2026,
+  "weather": [
+    {
+      "zone": "W1",
+      "rain": 127.8,
+      "med": 154.6,
+      "temp": 20.8,
+      "hot": 15,
+      "dry": 10
+    },
+    {
+      "zone": "W2",
+      "rain": 155.4,
+      "med": 168.6,
+      "temp": 22.2,
+      "hot": 25,
+      "dry": 9
+    },
+    {
+      "zone": "W3",
+      "rain": 76,
+      "med": 121.7,
+      "temp": 21.2,
+      "hot": 14,
+      "dry": 14
+    }
+  ],
+  "crops": [
+    {
+      "year": 2026,
+      "crop": "WHT",
+      "n_fields": 39,
+      "n_observed": 34,
+      "area_ha": 1942,
+      "observed_area_ha": 1676,
+      "production_t": 8842.55,
+      "weighted_yield_t_ha": 5.276,
+      "median_t_ha": 5.73
+    },
+    {
+      "year": 2026,
+      "crop": "SUN",
+      "n_fields": 10,
+      "n_observed": 9,
+      "area_ha": 506,
+      "observed_area_ha": 470,
+      "production_t": 1044.12,
+      "weighted_yield_t_ha": 2.2215,
+      "median_t_ha": 2.08
+    },
+    {
+      "year": 2026,
+      "crop": "MZE",
+      "n_fields": 21,
+      "n_observed": 20,
+      "area_ha": 1083,
+      "observed_area_ha": 1026,
+      "production_t": 8207.53,
+      "weighted_yield_t_ha": 7.9995,
+      "median_t_ha": 7.775
+    },
+    {
+      "year": 2026,
+      "crop": "PEA",
+      "n_fields": 10,
+      "n_observed": 9,
+      "area_ha": 499,
+      "observed_area_ha": 448,
+      "production_t": 1240.54,
+      "weighted_yield_t_ha": 2.7691,
+      "median_t_ha": 2.69
+    },
+    {
+      "year": 2026,
+      "crop": "RPS",
+      "n_fields": 9,
+      "n_observed": 8,
+      "area_ha": 428,
+      "observed_area_ha": 392,
+      "production_t": 1151.62,
+      "weighted_yield_t_ha": 2.9378,
+      "median_t_ha": 3.145
+    },
+    {
+      "year": 2026,
+      "crop": "SOY",
+      "n_fields": 11,
+      "n_observed": 10,
+      "area_ha": 542,
+      "observed_area_ha": 487,
+      "production_t": 1037.1,
+      "weighted_yield_t_ha": 2.1296,
+      "median_t_ha": 2.1
+    }
+  ],
+  "money": [
+    {
+      "source": "DEMO_observed",
+      "n": 90,
+      "area_ha": 4499,
+      "gap_t": 2234.755,
+      "attributed_t": 215.533,
+      "unattributed_t": 2019.222,
+      "gap_uah": 21762653.5,
+      "attributed_uah": 2304011.7,
+      "unattributed_uah": 19458641.8
+    },
+    {
+      "source": "DEMO_modeled",
+      "n": 8,
+      "area_ha": 386,
+      "gap_t": 234.18,
+      "attributed_t": 0,
+      "unattributed_t": 234.18,
+      "gap_uah": 2218230,
+      "attributed_uah": 0,
+      "unattributed_uah": 2218230
+    }
+  ],
+  "types": [
+    [
+      "high_variable",
+      [
+        30,
+        1532
+      ]
+    ],
+    [
+      "high_stable",
+      [
+        20,
+        973
+      ]
+    ],
+    [
+      "low_stable",
+      [
+        30,
+        1511
+      ]
+    ],
+    [
+      "low_variable",
+      [
+        19,
+        947
+      ]
+    ],
+    [
+      "unclassified",
+      [
+        1,
+        37
+      ]
+    ]
+  ],
+  "coverage": {
+    "bank": [
+      100,
+      5000
+    ],
+    "yield": [
+      90,
+      4499
+    ],
+    "sowing": [
+      80,
+      4057
+    ],
+    "fert": [
+      70,
+      3450
+    ],
+    "care": [
+      60,
+      2980
+    ],
+    "tillage": [
+      70,
+      3532
+    ],
+    "contours": [
+      90,
+      4462
+    ]
+  },
+  "cost": 72891840.11,
+  "parts": {
+    "seed": 18817330.6,
+    "fert": 29790241,
+    "care": 4068263.51,
+    "operations": 20216005
+  },
+  "scenarios": [
+    {
+      "id": "BASE",
+      "n": 0,
+      "cost": 0,
+      "revenue": 0,
+      "savings": 0,
+      "net": 0,
+      "fields": []
+    },
+    {
+      "id": "SELECTIVE",
+      "n": 5,
+      "cost": 183160,
+      "revenue": 981466,
+      "savings": 0,
+      "net": 798306,
+      "fields": [
+        "D060",
+        "D052",
+        "D100",
+        "D045",
+        "D065"
+      ]
+    },
+    {
+      "id": "BROADER",
+      "n": 10,
+      "cost": 287280,
+      "revenue": 1267404,
+      "savings": 29900,
+      "net": 1010024,
+      "fields": [
+        "D060",
+        "D052",
+        "D100",
+        "D045",
+        "D065",
+        "D085",
+        "D059",
+        "D078",
+        "D025",
+        "D049"
+      ]
+    }
+  ],
+  "profile": {
+    "id": "D024",
+    "field_id": "D024",
+    "n_prior": 5,
+    "prior_mean_ratio": 0.9175,
+    "prior_sd": 0.10594,
+    "latest_ratio": 0.769517,
+    "type": "low_variable",
+    "soil_sample_id": "D024-soil-2023-4",
+    "weather": {
+      "period": "01.06–31.08",
+      "rain_mm": 127.8,
+      "mean_temp_c": 20.8,
+      "hot_days_30": 15,
+      "source": "WEATHER-W1-2026"
+    },
+    "nutrients": {
+      "known": {
+        "N": 27.9,
+        "P2O5": 71.3,
+        "K2O": 0,
+        "MgO": 0,
+        "S": 0
+      },
+      "complete": true,
+      "unknown_materials": 0
+    },
+    "cost": {
+      "known_uah_ha": 10677.45,
+      "components": {
+        "seed": 2534.95,
+        "fert": 4417.5,
+        "care": 0,
+        "operations": 3725
+      },
+      "missing": [
+        "care"
+      ],
+      "scope": "DEMO часткові матеріали, паливо й оплата; НЕ собівартість",
+      "complete": false
+    },
+    "crop_history": [
+      {
+        "crop": "MZE",
+        "n": 2,
+        "mean_ratio": 0.9898
+      },
+      {
+        "crop": "SOY",
+        "n": 1,
+        "mean_ratio": 0.8718
+      },
+      {
+        "crop": "WHT",
+        "n": 1,
+        "mean_ratio": 1.00712
+      },
+      {
+        "crop": "SUN",
+        "n": 1,
+        "mean_ratio": 0.72897
+      },
+      {
+        "crop": "PEA",
+        "n": 1,
+        "mean_ratio": 0.76952
+      }
+    ],
+    "radar_inputs": {
+      "state": {
+        "ratio": 0.9175,
+        "pH": 5.96,
+        "K": 179.7,
+        "slope": 4.3,
+        "weather_rain_mm": 127.8
+      },
+      "attention": {
+        "rotation": null,
+        "genetics": null,
+        "seed_rate": null,
+        "sowing_date": null,
+        "nutrition": null,
+        "protection": null,
+        "tillage": 1,
+        "harvest": null
+      },
+      "note": "raw inputs only, no approved scores"
+    }
+  },
+  "maps": [
+    {
+      "kind": "yield_model",
+      "mean": 2.63,
+      "unit": "t/ha",
+      "values": [
+        1.87,
+        2.25,
+        2.63,
+        3.1,
+        2.3,
+        2.38,
+        3.08,
+        3.36,
+        1.89,
+        2.26,
+        2.89,
+        3.14,
+        2.31,
+        2.61,
+        2.89,
+        3.12
+      ]
+    },
+    {
+      "kind": "yield_observed",
+      "mean": 2.07,
+      "unit": "t/ha",
+      "values": [
+        1.56,
+        1.97,
+        2.22,
+        2.69,
+        1.68,
+        1.72,
+        2.2,
+        2.68,
+        1.52,
+        1.87,
+        2.42,
+        2.35,
+        1.7,
+        1.95,
+        2.12,
+        2.47
+      ]
+    },
+    {
+      "kind": "sowing_actual",
+      "mean": 844983,
+      "unit": "seeds/ha",
+      "values": [
+        748849,
+        804638,
+        909349,
+        901028,
+        759326,
+        790931,
+        841950,
+        952686,
+        759319,
+        822513,
+        862480,
+        946489,
+        733884,
+        844636,
+        892534,
+        949116
+      ]
+    },
+    {
+      "kind": "fertilizer_actual",
+      "mean": 155,
+      "unit": "kg/ha",
+      "values": [
+        130.45,
+        136.86,
+        158.56,
+        183.73,
+        135.98,
+        146.25,
+        164.01,
+        179.11,
+        136.46,
+        146.31,
+        160.96,
+        173.79,
+        140.96,
+        134.83,
+        164.49,
+        187.25
+      ]
+    },
+    {
+      "kind": "tillage_actual",
+      "mean": 1,
+      "unit": "passes",
+      "values": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "zonal": [
+    {
+      "id": "B",
+      "seed": 4896136,
+      "rev": 0,
+      "save": 0,
+      "extra": 0,
+      "net": 0
+    },
+    {
+      "id": "U",
+      "seed": 4692136,
+      "rev": 15912,
+      "save": 13260,
+      "extra": 0,
+      "net": 29172
+    },
+    {
+      "id": "Z",
+      "seed": 4692136,
+      "rev": 38454,
+      "save": 13260,
+      "extra": 6800,
+      "net": 44914
+    }
+  ],
+  "findings": {
+    "all": 119,
+    "positive": 48,
+    "admitted": 13,
+    "actions": 119,
+    "high": 34,
+    "questions": 98,
+    "expensive": 0,
+    "liming": 13
+  },
+  "examples": {
+    "positive": {
+      "id": "D001-2026-F-strength",
+      "status": "DEMO_ONLY",
+      "revision": "demo-1",
+      "field_id": "D001",
+      "season_id": "D001-2026",
+      "crop": "WHT",
+      "title": "Історична відносна перевага",
+      "kind": "positive_history",
+      "source_refs": [
+        "D001-2021",
+        "D001-2022",
+        "D001-2023",
+        "D001-2024",
+        "D001-2025"
+      ],
+      "severity": "positive",
+      "directions": [
+        "rotation",
+        "genetics",
+        "nutrition"
+      ],
+      "economics": {
+        "included_in_demo_total": false,
+        "t": null,
+        "uah": null
+      }
+    },
+    "included": {
+      "id": "D007-2026-F-tillage",
+      "status": "DEMO_ONLY",
+      "revision": "demo-1",
+      "field_id": "D007",
+      "season_id": "D007-2026",
+      "crop": "RPS",
+      "area_ha": 65,
+      "title": "Обробіток і рельєф",
+      "mechanism": "DEMO_tillage",
+      "kind": "DEMO_scripted_attribution",
+      "source_refs": [
+        "D007",
+        "D007-2026-tillage-1",
+        "D007-2026-tillage-2",
+        "D007-2026-tillage-3"
+      ],
+      "severity": "medium",
+      "directions": [
+        "tillage"
+      ],
+      "overlap_id": "D007-2026-POOL",
+      "evidence": "Умовний демонстраційний механізм; правила відбору й частка НЕ затверджена методика",
+      "alternatives": [
+        "середовище",
+        "інші операції",
+        "якість обліку"
+      ],
+      "economics": {
+        "included_in_demo_total": true,
+        "gap_id": "D007-2026-G",
+        "t": 25.773,
+        "range_t": [
+          16.752,
+          34.794
+        ],
+        "uah": 502573.5,
+        "reason": "Сценарно задано для тесту арифметики, не причинний доказ"
+      }
+    },
+    "lime": {
+      "id": "D007-2026-A-acidity",
+      "status": "DEMO_candidate_not_approved",
+      "finding_id": "D007-2026-F-acidity",
+      "field_id": "D007",
+      "area_ha": 65,
+      "direction": "nutrition",
+      "related_directions": [
+        "nutrition",
+        "rotation"
+      ],
+      "strategy": "correction",
+      "priority": "high_attention",
+      "title": "Оцінити необхідність вапнування",
+      "mode": "uniform_or_trial_review",
+      "condition": "Майбутня культура не обрана; перевірити застосовність",
+      "cost_uah": 114075,
+      "delta_revenue_uah": null,
+      "savings_uah": null,
+      "net_change_uah": null,
+      "financial_status": "DEMO_cost_only_no_payback",
+      "parameter_demo": {
+        "rate_t_ha": 1.5
+      },
+      "payback": null
+    },
+    "question": {
+      "id": "D001-2026-Q",
+      "field_id": "D001",
+      "season_id": "D001-2026",
+      "missing": [
+        "sowing",
+        "threat_intensity"
+      ],
+      "priority": "review",
+      "decision": "Уточнити дані, що можуть змінити рішення",
+      "source_refs": [
+        "D001-2026"
+      ]
+    }
+  }
+}
