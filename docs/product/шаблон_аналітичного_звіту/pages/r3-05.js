@@ -99,3 +99,134 @@ let k=kpis(kpi("Знахідки",a.length+"","у поточному фільт�
 return panel("Реєстр механізмів","Незалежний від джерела урожаю: знання є навіть без ledger",ctl+k+t+note("Площі різних механізмів можуть перекриватися. Серйозність — мітка R2. Кількість заданих оцінок не є рівнем доказовості; шкалу впевненості не вигадуємо."))+panel("Адресні знахідки","Натисніть для розбору семи кроків",dt)
 }
 
+
+
+const I05={
+water:["Вода × ґрунт × густота",["DEMO_water_seed"],["Погодні експозиції","Ґрунтовий контекст","Генетика / висів","Реакція / перевірка"],"Опади не вимір вологості; висів не стояння. Відгук на норму залежить від поєднання умов.","rate|weather"],
+nutrition:["Живлення × pH × культура",["DEMO_K","DEMO_acidity"],["Проба / метод / дата","Стан ґрунту","Програма / культура","Можлива корекція"],"Стан, внесення і засвоєння розділені; не додаємо втрати за pH і K без спільної моделі.","Krate|K"],
+rotation:["Ротація × загрози × захист",["DEMO_rotation","DEMO_protection"],["Історія культур","Записані загрози","Засоби / проходи","Контроль результату"],"Повтор, загроза і захист можуть бути частинами одного ланцюга, не трьома незалежними втратами.","care|threat"],
+sowing:["Сівба × генетика × фази",["DEMO_sowing_date","DEMO_water_seed","DEMO_harvest"],["Дата / точність","Генетика / фази","Погодні вікна","Результат"],"Оцінка рішення на дату сівби відрізняється від ретроспективи погоди і результату.","date|weather"],
+tillage:["Ґрунт × рельєф × обробіток",["DEMO_tillage"],["Текстура / схил","Видимі проходи","Фізичний стан","Перевірка"],"Проходи на схилі не доводять ерозії або ущільнення.","tillage|texture"]
+};
+function block5_05(sc){
+let it=I05[state.interaction05],fs=sc.f.filter(f=>it[1].includes(mkey05(f))),pools=group(sc.f.filter(f=>f.overlap_id),f=>f.overlap_id),multi=pools.filter(([k,a])=>a.length>1);
+let keys=Object.keys(M05).filter(k=>k!=="positive"&&sc.f.some(f=>mkey05(f)===k)),sets=new Map(keys.map(k=>[k,new Set(sc.f.filter(f=>mkey05(f)===k).map(f=>f.season_id))]));
+let ctl=controls(ctrl34("interaction05","Контекст",Object.entries(I05).map(([k,v])=>[k,v[0]]),state.interaction05));
+let chain=`<div class="chain05">${it[2].map((l,i)=>`<div><small>${i+1}</small><b>${E(l)}</b></div>${i<it[2].length-1?"<span>→</span>":""}`).join("")}</div>`;
+let related=table(["Поле","Механізм","Статус"],fs.map(f=>[gapBtn05(f.season_id),findBtn05(f.id,meta05(f)[0]),kind05(f)]));
+let mx=table(["Спільні адреси",...keys.map(k=>M05[k][0])],keys.map(k=>[M05[k][0],...keys.map(j=>{let n=[...sets.get(k)].filter(x=>sets.get(j).has(x)).length;return n?`<span class="cell34" style="background:rgba(177,133,74,${Math.min(.65,.1+n*.028)})">${n}</span>`:"—"})]));
+let pool=table(["Поле","Пояснення-кандидати","Включено R2","Умовні грн","Залишок грн"],multi.map(([k,a])=>{let g=byLedger05.get(a[0].season_id),f=a.find(inc05);return [gapBtn05(a[0].season_id),a.map(x=>findBtn05(x.id,meta05(x)[0])).join(" · "),f?meta05(f)[0]:"Немає оцінки",N(f?.economics?.uah),N(g?.unattributed_uah)]}));
+let addresses=uniq(fs.map(f=>f.field_id)),h=sc.rs.filter(h=>addresses.includes(h.field_id));
+let a=panel("Причинний контекст", "Пояснювальна схема для перевірки, не встановлений каузальний ланцюг",ctl+chain+insight(it[0],it[3]));
+let b=grid(panel("Карта адрес",`${addresses.length} полів · ${N(area(h))} га (не площа пошкодження)`,mapGap05(sc.rs,[],"gap_ha",addresses)),panel("Знахідки у контексті","R2 · адреси не означають доведений механізм",related+bt05("Дослідити у лабораторії 03",`data-lab05="${it[4]}"`)));
+return a+b+panel("Матриця перетину механізмів","Кількість спільних поле-сезонів; не вага взаємодії",mx+note("Діагональ — кількість адрес одного механізму. Перетин адрес не доводить взаємодію."))+panel("Спільні пули пояснень",`${multi.length} пулів із ≥2 знахідками`,pool+note("Включаємо максимум одну задану частку на пул. Не складаємо альтернативні оцінки, не роздаємо залишок."))
+}
+function block6_05(sc){
+let a=sc.rs.map(h=>({h,c:cost34(h)})),known=a.filter(x=>x.c.total!=null),total=known.length?sum(known,x=>x.c.total*x.h.area_ha):null;
+let part=["seed","fert","care","operations"].map(k=>{let b=a.filter(x=>x.c.known[k]);return [{seed:"Насіння",fert:"Добрива",care:"Догляд",operations:"Роботи"}[k],b.length,N(area(b.map(x=>x.h))),b.length?N(sum(b,x=>x.c.parts[k]*x.h.area_ha)):"—"]});
+let pot=sc.a.filter(x=>x.financial_status==="DEMO_potential_operation_saving_yield_unknown");
+let rec=pot.map(x=>{let f=byFinding05.get(x.finding_id),h=H.get(f.season_id),p=prices34.get(h.harvest_year),mach=D.machines.disc;return [gapBtn05(h.id),h.tillage?.status==="unknown"?"—":h.tillage?.operations?.length??"—",N(mach?.[0],1),N(p?.diesel_uah_l,1),N(mach?.[1]),actionBtn05(x.id,N(x.savings_uah)),"Невідомо"]});
+let p1=panel("Вартість відомих ресурсів","За журналом і синтетичними цінами; не повна собівартість",kpis(kpi("Відома частина",million05(total),known.length+" полів з числом"),kpi("Доведений надлишок","—","не оцінений незалежно"))+table(["Компонент","n","га","грн"],part)+note("Вся вартість матеріалів або робіт не є надлишковою витратою."));
+let p2=panel("Кандидати на економію","Умовна вартість одного проходу",kpis(kpi("Адреси",pot.length+"","кандидати R2"),kpi("Доведені втрати ресурсів","—","ефект невідомий"))+insight("Не скорочувати лише через число","Факт повторних проходів не доводить, що один із них зайвий. Перевіряємо мету операції, стан ґрунту та наслідок для культури.",true));
+let tab=table(["Поле","Записані проходи","Дизель, л/га","Ціна, грн/л","Оплата, грн/га","Умовна економія, грн","Ефект урожаю"],rec);
+return grid(p1,p2)+panel("Окремий реєстр ресурсних сигналів","Умовне дискування · довідник R2; не включено в історичний розрив",tab+note("Умовна економія = (дизель × ціна + оплата) × площа. Немає підтвердження, що саме цей прохід був зайвий. Не сумуємо всі альтернативи як доведений збиток.")+bt05("Перейти до обробітку 04",'data-tech05="tillage"'))
+}
+function block7_05(sc){
+let a=sc.f.filter(f=>["DEMO_acidity","DEMO_K"].includes(mkey05(f)));
+let t=table(["Поле","Кандидат","Проба / дата","pH або K, мг/кг","K₂O внесено, кг/га","Дія","Умовні витрати, грн","Статус"],a.map(f=>{let h=H.get(f.season_id),n=nutrient34(h),ac=byFindingAction05.get(f.id),s=f.source_refs.map(id=>D.soil.find(x=>x.id===id)).find(Boolean),v=mkey05(f)==="DEMO_K"?s?.K?.value:s?.pH?.value;return [gapBtn05(h.id),findBtn05(f.id,meta05(f)[0]),s?E(s.id+" · "+s.date):"—",N(v,2),N(n.known?.K2O,1)+(n.known&&!n.complete?" частк.":""),ac?actionBtn05(ac.id,ac.title):"—",N(ac?.cost_uah),E(FIN05[ac?.financial_status]??"Не оцінено")]}));
+let k=kpis(kpi("Кислотність",a.filter(f=>mkey05(f)==="DEMO_acidity").length+"","знахідок R2"),kpi("Калій",a.filter(f=>mkey05(f)==="DEMO_K").length+"","знахідок R2"),kpi("Доведена потреба","—","не надана у R2"),kpi("Остаточна норма","—","не призначаємо"));
+return panel("Виправні обмеження","Кандидати на оцінку, не доведений дефіцит ресурсів",k+t+note("Показуємо пробу саме з джерельного finding. Стан ґрунту ≠ норма внесення ≠ засвоєння. Перевірити метод, дату, культуру, повноту програми і незалежний відгук.")+insight("Вапнування — окремий агрономічний захід","Необхідність визначається агрономічно; показуємо вартість і бюджет. Період окупності не застосовується.",true))
+}
+function block8_05(sc){
+let a=chosen05(sc),g=agg05(a),b=a.filter(x=>x.unattributed_t>0).sort((x,y)=>(y.unattributed_uah??-1)-(x.unattributed_uah??-1)),q=sc.q,missing=sc.rs.filter(h=>!sc.l.some(g=>g.season_id===h.id));
+let top=bars(b.slice(0,10).map(x=>[gapBtn05(x.season_id,x.field_id),x.unattributed_uah,N(x.unattributed_uah/1000)+" тис. грн","#9ba59a"]));
+let tab=table(["Поле","Культура","га","Розрив, грн","Умовно включено","Залишок, грн","Питання"],b.map(x=>{let z=q.find(z=>z.season_id===x.season_id);return [gapBtn05(x.season_id),cname(x.crop),N(x.area_ha),N(x.gap_uah),N(x.attributed_uah),N(x.unattributed_uah),E(z?qText05(z.missing):"Немає Q-запису")]}));
+let c=group(q.flatMap(x=>x.missing.map(k=>({x,k}))),x=>x.k).map(([k,v])=>[Q05[k]??k,uniq(v.map(x=>x.x.season_id)).length]).sort((a,b)=>b[1]-a[1]);
+let qs=table(["Поле","Чого бракує","Пріоритет","Джерело"],q.map(x=>[gapBtn05(x.season_id),E(qText05(x.missing)),x.priority==="clarify_before_expensive_change"?"До дорогого втручання":"Переглянути",E(x.source_refs.join(", "))]));
+let p1=panel("Непояснений залишок",SRC05[state.source05],kpis(kpi("Залишок",million05(g.unattributed_uah),N(g.unattributed_t,2)+" т"),kpi("Частка",g.gap_uah>0?N(100*g.unattributed_uah/g.gap_uah,1)+"%":"—","від вибраного розриву"))+mapGap05(sc.rs,a,"unknown"));
+let p2=panel("Масштаб невідомих причин","Топ-10 за залишком, не пріоритет витрати",top+note("Розмір залишку — не обіцянка повернути гроші. Пріоритет довивчення визначає цінність знання для конкретного рішення."));
+let p3=panel("Покриття відкритими питаннями","Кількість унікальних адрес з відповідним пропуском",bars(c.map(([k,n])=>[E(k),n,n+" полів","#9da989"]),sc.rs.length)+note("Одна адреса може мати кілька пропусків, їх не додаємо."));
+let p4=panel("Без бази розриву","Не нуль і не відсутність проблеми",kpis(kpi("Без ledger",missing.length+"",N(area(missing))+" га"))+table(["Поле","Культура","Стан"],missing.map(h=>[gapBtn05(h.id),cname(h.crop),seen34(h)?"Немає придатної медіани":"Немає придатного урожайного джерела"])));
+return grid(p1,p2)+panel("Поля з непоясненим розривом","Ті самі джерела й знаменники",tab)+grid(p3,p4)+panel("Реєстр Q","Питання довивчення окремо від грошей",qs+note("Для 2021–25 R2 не сформував Q. Порожній реєстр не означає, що даних достатньо."))
+}
+function block9_05(sc){
+let a=sc.a.filter(x=>state.action05==="all"||x.strategy===state.action05);
+let ctl=controls(ctrl34("action05","Стратегія",[["all","Усі"],...Object.entries(STR05)],state.action05));
+let t=table(["Поле","Кандидат","Стратегія","Напрям","га","Δ т/га","Δ виручка, грн","Вкладення","Економія","Δ після витрат","Статус"],a.map(x=>{let f=byFinding05.get(x.finding_id);return [gapBtn05(f.season_id),actionBtn05(x.id,x.title),STR05[x.strategy]??x.strategy,dir34[x.direction]??x.direction,N(x.area_ha),x.delta_yield_t_ha==null?"—":S(x.delta_yield_t_ha,2),N(x.delta_revenue_uah),N(x.cost_uah),N(x.savings_uah),x.net_change_uah==null?"—":S(x.net_change_uah,0),E(FIN05[x.financial_status]??"Позитивна історія; ефект невідомий")]}));
+let packages=state.year===2026?D.scenarios??[]:[],ids=new Set(sc.a.map(a=>a.id)),cards=[];
+for(let x of packages){
+let title=x.id==="BASE"?"База":x.id==="SELECTIVE"?"Вибірковий":"Ширший";
+let k=kpis(kpi("Маржинальний контраст",x.net_change_uah==null?"—":S(x.net_change_uah/1000,1)+" тис. грн","не фактичний прибуток"));
+let v=table(["Показник","грн"],[["Зміна виручки",N(x.revenue_uah)],["Економія",N(x.savings_uah)],["Вкладення",N(x.cost_uah)],["Δ після відомих витрат",N(x.net_change_uah)]]);
+let l=detail("Дії пакета",x.action_ids.length?x.action_ids.map(id=>actionBtn05(id,byAction05.get(id)?.field_id+" · "+(byAction05.get(id)?.title??id))).join("<br>"):"Без змін");
+cards.push(panel(title,"Усе господарство · R2 · ціни 2026",k+v+note(`${x.field_ids.length} полів; ${x.action_ids.filter(id=>ids.has(id)).length} дій у поточному зрізі. Пакет не перераховано фільтром.`)+l));
+}
+let p1=panel("Кандидати дій","Інший часовий контур; не повернення минулого недобору",ctl+t+note("Кожен рядок — окрема альтернатива. Невідомі компоненти не нулі; не сумуємо всі кандидатні дії. Вапнування — лише агрономічна потреба та вартість."));
+let p2=panel("Порівняння пакетів R2","Одна альтернатива на поле в межах пакета; пакети не додаємо",cards.length?grid(...cards):empty("Сценарії R2 сформовано тільки на базі 2026."));
+return p1+p2+insight("Майбутня економіка не є історичною діагностикою","Зміни урожаю в пакетах задані для сценарію тієї самої культури, не прогноз SkyCore. Остаточні рішення, сумісність ефектів, пріоритети та бюджет — у 08–09.",true)
+}
+function gapDrawer05(id){
+let h=H.get(id);if(!h)return;
+let g=byLedger05.get(id),f=F.get(h.field_id),fs=find34.filter(x=>x.season_id===id),q=questions34.find(x=>x.season_id===id),past=own(h);
+let body=[tag("DEMO · Діагностика поля-сезону"),`<h2>${E(id)} · ${cname(h.crop)}</h2><p>${E(f.farm)} · ${f.zone} · ${N(h.area_ha)} га</p>`];
+if(g){let k=kpis(kpi("Врожай",N(g.yield_t_ha,3)+" т/га",SRC05[g.source]),kpi("Медіана",N(g.reference_t_ha,3)+" т/га","n="+g.n),kpi("Розрив",N(g.gap_t,3)+" т",money05(g.gap_uah)),kpi("Ціна",money05(g.price_uah_t),"грн/т DEMO"));body.push(panel("Розрив і база",E(g.id),k+balance05([g])+note("Знакове відхилення "+S(g.signed_diff_t_ha,3)+" т/га. Власна медіана попередніх років тієї самої культури "+N(past.v,2)+" (n="+past.n+") — окремо.")))}
+else body.push(empty("Немає придатної бази розриву — число невідоме."));
+let hist=ledger05.filter(x=>x.field_id===h.field_id&&x.year<=h.harvest_year);
+body.push(panel("Історія", "Джерела окремо",table(["Рік","Культура","Джерело","Δ т/га","Розрив, грн"],hist.map(x=>[x.year,cname(x.crop),SRC05[x.source],S(x.signed_diff_t_ha,3),N(x.gap_uah)]))));
+body.push(panel("Пов’язані знахідки","Адреси гіпотез та спостережень",table(["Знахідка","Статус","Умовні грн"],fs.map(f=>[findBtn05(f.id,f.title),kind05(f),N(f.economics?.uah)]))));
+if(q)body.push(panel("Відкриті питання","Q",E(qText05(q.missing))));
+body.push(controls(bt05("Первинний паспорт",`data-season34="${id}"`),bt05("Технологія поля",`data-open-tech34="${id}"`)));
+showDrawer(body.join(""))
+}
+function fact05(ref,h){
+let s=D.soil.find(x=>x.id===ref);if(s)return ["Проба",E(ref),E(`${s.date}, ${s.zone_id??"поле"}, ${s.depth_cm?.join("–")??"—"} см; pH ${N(s.pH?.value,2)} (${s.pH?.method??"—"}); K ${N(s.K?.value,1)} ${s.K?.unit??""} (${s.K?.method??"—"}); P ${N(s.P?.value,1)}`)];
+let x=H.get(ref);if(x)return ["Поле-сезон",E(ref),E(`${cname(x.crop)} · урожай ${N(x.harvest?.yield_t_ha,2)} т/га · індекс ${N(index34(x),3)}`)];
+let f=F.get(ref);if(f)return ["Поле",E(ref),E(`${tex[f.texture]??"невідомо"}; схил ${N(f.slope_pct,1)}%; ${f.zone}; ${N(f.area_ha)} га`)];
+let o=ops(h).find(x=>x.id===ref);if(o)return ["Операція",E(ref),E(`${kindText34[o.kind]??o.kind}; ${fmtDate(o.date)}; ${o.machine??"—"}; ${o.seeds_ha!=null?N(o.seeds_ha)+" насінин/га; ":""}${(o.materials??[]).map(m=>`${products34[m.product]?.name??m.product} ${N(m.quantity,2)} ${m.unit}`).join("; ")}`)];
+if(ref.startsWith("WEATHER-")){let [_,z,y]=ref.split("-"),v=stats(z,dt(+y,6),dt(+y,8,31));return ["Погода",E(ref),E(`${z}, 01.06–31.08: ${N(v.rain,1)} мм, ${N(v.temp,1)} °C; не вимір ґрунтової води.`)]}
+return ["Джерело",E(ref),"Доступний лише ID."]
+}
+function findingDrawer05(id){
+let f=byFinding05.get(id);if(!f)return;
+let h=H.get(f.season_id),g=byLedger05.get(f.season_id),a=byFindingAction05.get(id),m=meta05(f),e=f.economics??{},x=exposure(h,"critical"),p=F.get(h.field_id),n=nutrient34(h),other=find34.filter(z=>z.season_id===f.season_id&&z.id!==f.id&&!pos05(z)),r=e.range_t;
+let body=[tag("DEMO · Розбір механізму"),`<h2>${E(f.title)}</h2><p>${gapBtn05(h.id)} · ${cname(h.crop)} · ${N(h.area_ha)} га · ${kind05(f)}</p>`];
+body.push(panel("1 · Спостереження","Джерела саме цього finding",table(["Тип","ID","Факт"],(f.source_refs??[]).map(ref=>fact05(ref,h)))+note("Проба може бути недоступною на дату рішення; не підміняємо знання на той момент ретроспективою.")));
+let ct=table(["Контекст","Факт"],[["Текстура / схил",E(tex[p.texture]??"невідомо")+" / "+N(p.slope_pct,1)+"%"],["Культура / попередник",cname(h.crop)+" / "+cname(h.previous_crop)],["Генетика / висів",E(h.sowing?.genotype??"—")+" / "+N(h.sowing?.seeds_ha)],["Сівба",E(fmtDate(h.sowing?.date))],["Критичне вікно",N(x?.rain,1)+" мм · "+N(x?.dry)+" діб сухої серії, модельне"],["K₂O",N(n.known?.K2O,1)+" кг/га · "+(n.complete?"повна записана":n.known?"часткова":"невідомо")],["Урожай із запису",N(h.harvest?.yield_t_ha,2)+" т/га"]]);
+body.push(panel("2 · Механізм і контекст",E(m[1]),insight(E(m[0]),E(m[3]))+ct));
+body.push(panel("3 · Докази та альтернативи",kind05(f),`<p>${E(f.evidence??"Історичні спостереження R2")}</p><p>${E(m[4])}</p><p>Альтернативи R2: ${E(f.alternatives?.join(", ")??"не встановлено")}</p>`+insight("Межа доказу",noProof05,true)));
+let physical=inc05(f)?kpis(kpi("Умовний центр",N(e.t,3)+" т",N(e.t/h.area_ha,3)+" т/га"),kpi("Діапазон",r?r.map(v=>N(v,3)).join("–")+" т":"—","задано R2"),kpi("Умовна сума",money05(e.uah),N(e.uah/h.area_ha)+" грн/га"),kpi("Ціна",money05(g?.price_uah_t),"грн/т"))+note("Діапазон грн: "+(r&&g?.price_uah_t!=null?r.map(v=>N(v*g.price_uah_t)).join("–")+" грн":"—")):empty(pos05(f)?"Історична перевага не монетизована як доведена прибавка.":"Причинний ефект не оцінено; невідомо ≠ нуль.");
+body.push(panel("4 · Фізичний і грошовий наслідок","Лише збережена оцінка R2",physical));
+let pool=note(`Ledger: ${E(g?.id??"—")} · пул: ${E(f.overlap_id??"не задано")} · включено: ${inc05(f)?"так, умовно":"ні"}.`);
+if(g)pool+=balance05([g]);
+pool+=table(["Інші кандидати","Статус"],other.map(z=>[findBtn05(z.id,z.title),kind05(z)]));
+body.push(panel("5 · Спільний пул","Включена частка не є сумою всіх пояснень",pool));
+body.push(panel("6 · На що можемо вплинути","Напрям уваги, не готовий рецепт",`<p>${E(m[2])} · ${E(f.directions.map(k=>dir34[k]??k).join(", "))}</p>`+(a?actionBtn05(a.id,a.title):note("Кандидат не сформовано"))));
+body.push(panel("7 · Що перевірити","Контрольні точки",`<p>${E(m[5])}</p>`+controls(bt05("Дослідити в 03",`data-lab05="${m[6]}"`),bt05("Операції 04",`data-open-tech34="${h.id}"`))));
+showDrawer(body.join(""))
+}
+function actionDrawer05(id){
+let a=byAction05.get(id);if(!a)return;let f=byFinding05.get(a.finding_id),h=H.get(f.season_id),p=prices34.get(h.harvest_year);
+let param=a.parameter_demo?Object.entries(a.parameter_demo).map(([k,v])=>({rate_t_ha:"Умовна норма матеріалу, т/га",increment_kg_ha:"Умовний додаток матеріалу, кг/га",change_seeds_ha:"Умовна зміна насінин/га"}[k]??k)+": "+N(v,2)).join("; "):"Не визначено";
+let body=[tag("DEMO · Кандидат майбутньої дії"),`<h2>${E(a.title)}</h2><p>${gapBtn05(h.id)} · ${cname(h.crop)} · ${N(a.area_ha)} га</p>`];
+body.push(panel("Підстава",STR05[a.strategy]??a.strategy,findBtn05(f.id,f.title)+`<p>${E(a.condition??"Перевірити переносимість")}</p>`+note("Параметри: "+E(param)+" · сценарні, не призначення.")));
+let t=table(["Показник","Число"],[["Δ урожаю, т/га",a.delta_yield_t_ha==null?"—":S(a.delta_yield_t_ha,2)],["Ціна культури, грн/т",N(p?.crop_uah_t?.[h.crop])],["Δ виручки",money05(a.delta_revenue_uah)],["Вкладення",money05(a.cost_uah)],["Можлива економія",money05(a.savings_uah)],["Δ після відомих витрат",a.net_change_uah==null?"—":S(a.net_change_uah,0)+" грн"]]);
+let msg=a.financial_status==="DEMO_cost_only_no_payback"?insight("Вапнування","Агрономічна потреба й бюджет; період окупності не застосовується.",true):insight("Межа","Ефект сценарний, не прогноз; невідомі складові не нулі. Не додаємо перекривні кандидати.",true);
+body.push(panel("Окрема економіка майбутньої дії",E(FIN05[a.financial_status]??"Ефект не оцінено"),t+msg));
+showDrawer(body.join(""))
+}
+function page05(){
+let sc=scope05(),ob=agg05(sc.l.filter(g=>g.source==="DEMO_observed")),mo=agg05(sc.l.filter(g=>g.source==="DEMO_modeled"));
+let a=[hero("05 · Причинно-економічна діагностика","Причини, обмеження та втрати","Від розриву до пояснення, від пояснення до адресних можливостей. Діагностика минулого та оцінка майбутніх змін не є одним числом.","<strong>Розрив ≠ доведена втрата.</strong><p>Умовні DEMO частки показують форму звіту, не результати SkyCore.</p>")];
+a.push(kpis(kpi("Спостережений розрив",million05(ob.gap_uah),`${ob.n} полів · ${N(ob.area)} га`),kpi("Умовно віднесено R2",million05(ob.attributed_uah),`${ob.gap_uah>0?N(100*ob.attributed_uah/ob.gap_uah,1)+"%":"—"} спостереженого розриву`),kpi("Непояснений залишок",million05(ob.unattributed_uah),`${ob.gap_uah>0?N(100*ob.unattributed_uah/ob.gap_uah,1)+"%":"—"} спостереженого розриву`),kpi("Модельний розрив · окремо",million05(mo.gap_uah),`${mo.n} полів · ${N(mo.area)} га`)));
+a.push(insight("Головне для власника",`${sc.f.filter(f=>!pos05(f)).length} діагностичних знахідок і ${sc.f.filter(pos05).length} позитивних історичних спостережень. Масштаб розриву, серйозність, доказовість, поширеність та можливість дії — різні характеристики.`));
+a.push(controls(bt05("Механізми ↓",'data-scroll="054"'),bt05("Відкриті питання ↓",'data-scroll="058"'),bt05("Майбутні можливості ↓",'data-scroll="059"')));
+let blocks=[["05.1","Розмір розриву","Орієнтир, фізична величина, гроші, джерело",block1_05],["05.2","Розрив по полях","Ранжування за різними критеріями",block2_05],["05.3","Що пояснено","Сумісний розклад і непояснений залишок",block3_05],["05.4","Причини й обмеження","Реєстр механізмів, підстав та адрес",block4_05],["05.5","Взаємодії","Контексти, перетини, спільні пули",block5_05],["05.6","Ресурсні втрати та надлишок","Відомі витрати, умовна економія, доказ",block6_05],["05.7","Недостатні вкладення","Кандидати корекції та межі",block7_05],["05.8","Пояснене / непояснене","Залишок, покриття, питання",block8_05],["05.9","Майбутні можливості","Окремі сценарії дій",block9_05]];
+for(let [id,l,d,fn] of blocks)a.push(section(id,l,d,fn(sc)));
+a.push(detail("Методика та статус чисел",note("Єдине джерело історичного розриву та розкладу — ledger partial-results.json. Підсумовуємо рядки того самого джерела. Медіана культури-року; власний рівень окремо. Модель не вимір. Невідоме не нуль. Умовна атрибуція сценарна, максимум одна частка на overlap pool. Діапазони конкретних оцінок не сумуються. Відомі витрати, можливі економія та майбутній ефект не є історичною втратою. Не розраховуємо нові причинні коефіцієнти. Повної собівартості, доведених причинних втрат та затверджених норм немає."))+src());
+return a.join("")
+}
+function export05(){let a=chosen05(scope05()),cols0=["season_id","crop","year","source","area_ha","reference","n","reference_t_ha","yield_t_ha","signed_diff_t_ha","gap_t_ha","gap_t","price_uah_t","gap_uah","attributed_t","attributed_uah","unattributed_t","unattributed_uah"],out=[cols0.concat("status"),...a.map(g=>cols0.map(k=>g[k]??"").concat("DEMO_ONLY"))],u=win.URL.createObjectURL(new Blob(["\ufeff"+out.map(x=>x.join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"})),l=doc.createElement("a");l.href=u;l.download="FieldFactor_DEMO_05_"+state.year+"_"+state.source05+".csv";l.click();win.URL.revokeObjectURL(u)}
+doc.addEventListener("change",e=>{let k=e.target.id;if(!["source05","map05","rank05","filter05","mech05","severity05","sort05","direction05","interaction05","action05","unit05"].includes(k))return;state[k]=e.target.value;render()});
+doc.addEventListener("click",e=>{let b=e.target.closest?.("[data-gap05],[data-finding05],[data-action05],[data-source05],[data-mech05],[data-lab05],[data-tech05],[data-export05]");if(!b)return;let d=b.dataset;if(d.gap05)gapDrawer05(d.gap05);else if(d.finding05)findingDrawer05(d.finding05);else if(d.action05)actionDrawer05(d.action05);else if(d.source05){state.source05=d.source05;render();$("s051")?.scrollIntoView({behavior:"smooth"})}else if(d.mech05){state.mech05=d.mech05;state.filter05="all";render();$("s054")?.scrollIntoView({behavior:"smooth"})}else if(d.lab05){close();preset34(d.lab05,true)}else if(d.tech05){close();page("04");$("s047")?.scrollIntoView({behavior:"smooth"})}else if(d.export05)export05()});
+doc.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.tagName!=="BUTTON"&&e.target.dataset?.gap05){e.preventDefault();gapDrawer05(e.target.dataset.gap05)}});
+
