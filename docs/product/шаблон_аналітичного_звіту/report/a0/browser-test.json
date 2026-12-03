@@ -1,0 +1,319 @@
+{
+  "browser": "Chromium 144.0.7559.96",
+  "html_sha256": "9a498ca6860f1d10927115d1e376bd7fe9b0510d8425d026b4c9c19f54f02460",
+  "results": [
+    {
+      "test": "desktop/partial: KPI coverage, findings",
+      "result": "PASS"
+    },
+    {
+      "test": "desktop/partial: 10 gallery sections",
+      "result": "PASS"
+    },
+    {
+      "test": "desktop/partial: no body horizontal overflow",
+      "result": "PASS"
+    },
+    {
+      "test": "desktop/partial: unknown states",
+      "result": "PASS"
+    },
+    {
+      "test": "desktop/partial: grid columns",
+      "result": "PASS"
+    },
+    {
+      "test": "desktop/rich: KPI coverage, findings",
+      "result": "PASS"
+    },
+    {
+      "test": "desktop/rich: 10 gallery sections",
+      "result": "PASS"
+    },
+    {
+      "test": "desktop/rich: no body horizontal overflow",
+      "result": "PASS"
+    },
+    {
+      "test": "desktop/rich: unknown states",
+      "result": "PASS"
+    },
+    {
+      "test": "desktop/rich: grid columns",
+      "result": "PASS"
+    },
+    {
+      "test": "desktop/minimal: KPI coverage, findings",
+      "result": "PASS"
+    },
+    {
+      "test": "desktop/minimal: 10 gallery sections",
+      "result": "PASS"
+    },
+    {
+      "test": "desktop/minimal: no body horizontal overflow",
+      "result": "PASS"
+    },
+    {
+      "test": "desktop/minimal: unknown states",
+      "result": "PASS"
+    },
+    {
+      "test": "desktop/minimal: grid columns",
+      "result": "PASS"
+    },
+    {
+      "test": "desktop: crop filter",
+      "result": "PASS"
+    },
+    {
+      "test": "desktop: empty combined filter",
+      "result": "PASS"
+    },
+    {
+      "test": "desktop: reset filters",
+      "result": "PASS"
+    },
+    {
+      "test": "desktop: passport / missing yield",
+      "result": "PASS"
+    },
+    {
+      "test": "desktop: Escape closes dialog",
+      "result": "PASS"
+    },
+    {
+      "test": "desktop: linked spatial cells",
+      "result": "PASS"
+    },
+    {
+      "test": "desktop: layer selector",
+      "result": "PASS"
+    },
+    {
+      "test": "desktop: sorting",
+      "result": "PASS"
+    },
+    {
+      "test": "desktop: CSV 24 rows and missing value",
+      "result": "PASS"
+    },
+    {
+      "test": "desktop: zero runtime errors",
+      "result": "PASS"
+    },
+    {
+      "test": "desktop: offline/no remote requests",
+      "result": "PASS"
+    },
+    {
+      "test": "mobile/partial: KPI coverage, findings",
+      "result": "PASS"
+    },
+    {
+      "test": "mobile/partial: 10 gallery sections",
+      "result": "PASS"
+    },
+    {
+      "test": "mobile/partial: no body horizontal overflow",
+      "result": "PASS"
+    },
+    {
+      "test": "mobile/partial: unknown states",
+      "result": "PASS"
+    },
+    {
+      "test": "mobile/partial: grid columns",
+      "result": "PASS"
+    },
+    {
+      "test": "mobile/rich: KPI coverage, findings",
+      "result": "PASS"
+    },
+    {
+      "test": "mobile/rich: 10 gallery sections",
+      "result": "PASS"
+    },
+    {
+      "test": "mobile/rich: no body horizontal overflow",
+      "result": "PASS"
+    },
+    {
+      "test": "mobile/rich: unknown states",
+      "result": "PASS"
+    },
+    {
+      "test": "mobile/rich: grid columns",
+      "result": "PASS"
+    },
+    {
+      "test": "mobile/minimal: KPI coverage, findings",
+      "result": "PASS"
+    },
+    {
+      "test": "mobile/minimal: 10 gallery sections",
+      "result": "PASS"
+    },
+    {
+      "test": "mobile/minimal: no body horizontal overflow",
+      "result": "PASS"
+    },
+    {
+      "test": "mobile/minimal: unknown states",
+      "result": "PASS"
+    },
+    {
+      "test": "mobile/minimal: grid columns",
+      "result": "PASS"
+    },
+    {
+      "test": "mobile: crop filter",
+      "result": "PASS"
+    },
+    {
+      "test": "mobile: empty combined filter",
+      "result": "PASS"
+    },
+    {
+      "test": "mobile: reset filters",
+      "result": "PASS"
+    },
+    {
+      "test": "mobile: passport / missing yield",
+      "result": "PASS"
+    },
+    {
+      "test": "mobile: Escape closes dialog",
+      "result": "PASS"
+    },
+    {
+      "test": "mobile: linked spatial cells",
+      "result": "PASS"
+    },
+    {
+      "test": "mobile: layer selector",
+      "result": "PASS"
+    },
+    {
+      "test": "mobile: sorting",
+      "result": "PASS"
+    },
+    {
+      "test": "mobile: CSV 24 rows and missing value",
+      "result": "PASS"
+    },
+    {
+      "test": "mobile: zero runtime errors",
+      "result": "PASS"
+    },
+    {
+      "test": "mobile: offline/no remote requests",
+      "result": "PASS"
+    },
+    {
+      "test": "tablet/partial: KPI coverage, findings",
+      "result": "PASS"
+    },
+    {
+      "test": "tablet/partial: 10 gallery sections",
+      "result": "PASS"
+    },
+    {
+      "test": "tablet/partial: no body horizontal overflow",
+      "result": "PASS"
+    },
+    {
+      "test": "tablet/partial: unknown states",
+      "result": "PASS"
+    },
+    {
+      "test": "tablet/partial: grid columns",
+      "result": "PASS"
+    },
+    {
+      "test": "tablet/rich: KPI coverage, findings",
+      "result": "PASS"
+    },
+    {
+      "test": "tablet/rich: 10 gallery sections",
+      "result": "PASS"
+    },
+    {
+      "test": "tablet/rich: no body horizontal overflow",
+      "result": "PASS"
+    },
+    {
+      "test": "tablet/rich: unknown states",
+      "result": "PASS"
+    },
+    {
+      "test": "tablet/rich: grid columns",
+      "result": "PASS"
+    },
+    {
+      "test": "tablet/minimal: KPI coverage, findings",
+      "result": "PASS"
+    },
+    {
+      "test": "tablet/minimal: 10 gallery sections",
+      "result": "PASS"
+    },
+    {
+      "test": "tablet/minimal: no body horizontal overflow",
+      "result": "PASS"
+    },
+    {
+      "test": "tablet/minimal: unknown states",
+      "result": "PASS"
+    },
+    {
+      "test": "tablet/minimal: grid columns",
+      "result": "PASS"
+    },
+    {
+      "test": "tablet: crop filter",
+      "result": "PASS"
+    },
+    {
+      "test": "tablet: empty combined filter",
+      "result": "PASS"
+    },
+    {
+      "test": "tablet: reset filters",
+      "result": "PASS"
+    },
+    {
+      "test": "tablet: passport / missing yield",
+      "result": "PASS"
+    },
+    {
+      "test": "tablet: Escape closes dialog",
+      "result": "PASS"
+    },
+    {
+      "test": "tablet: linked spatial cells",
+      "result": "PASS"
+    },
+    {
+      "test": "tablet: layer selector",
+      "result": "PASS"
+    },
+    {
+      "test": "tablet: sorting",
+      "result": "PASS"
+    },
+    {
+      "test": "tablet: CSV 24 rows and missing value",
+      "result": "PASS"
+    },
+    {
+      "test": "tablet: zero runtime errors",
+      "result": "PASS"
+    },
+    {
+      "test": "tablet: offline/no remote requests",
+      "result": "PASS"
+    }
+  ],
+  "scope": "A0 standalone gallery only; not full R4 browser audit."
+}

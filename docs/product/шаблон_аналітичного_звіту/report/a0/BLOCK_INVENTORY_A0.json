@@ -1,0 +1,270 @@
+{
+  "status": "DEMO_ONLY",
+  "method": "Static source inventory, not runtime/browser proof. Dynamic 00/08/09 IDs derive from exact block arrays and section numbering. Runtime drilldown regression remains A9.",
+  "base": "5ae7409b401f110a511d9d93af923f51977e942a",
+  "sources": {
+    "pages/00.html": "435c46eb748e75935cc837b9b2852582be4fd7ed",
+    "report/FieldFactor_Report.html": "5b7ce4adbf91a638387227c12a5780b6f736c813",
+    "report/FieldFactor_Report_rich.html": "0203e141efaf3c94f800570bf585c52a8dde8532",
+    "report/FieldFactor_Report_minimal.html": "69f5b3de4ca298eceeb9ebe9a8c0f32a9317ca2a"
+  },
+  "counts": {
+    "00": 8,
+    "01": 7,
+    "02": 7,
+    "03": 8,
+    "04": 10,
+    "05": 9,
+    "06": 8,
+    "07": 8,
+    "08": 7,
+    "09": 8
+  },
+  "ids": [
+    "00.1",
+    "00.2",
+    "00.3",
+    "00.4",
+    "00.5",
+    "00.6",
+    "00.7",
+    "00.8",
+    "01.1",
+    "01.2",
+    "01.3",
+    "01.4",
+    "01.5",
+    "01.6",
+    "01.7",
+    "02.1",
+    "02.2",
+    "02.3",
+    "02.4",
+    "02.5",
+    "02.6",
+    "02.7",
+    "03.1",
+    "03.2",
+    "03.3",
+    "03.4",
+    "03.5",
+    "03.6",
+    "03.7",
+    "03.8",
+    "04.1",
+    "04.2",
+    "04.3",
+    "04.4",
+    "04.5",
+    "04.6",
+    "04.7",
+    "04.8",
+    "04.9",
+    "04.10",
+    "05.1",
+    "05.2",
+    "05.3",
+    "05.4",
+    "05.5",
+    "05.6",
+    "05.7",
+    "05.8",
+    "05.9",
+    "06.1",
+    "06.2",
+    "06.3",
+    "06.4",
+    "06.5",
+    "06.6",
+    "06.7",
+    "06.8",
+    "07.1",
+    "07.2",
+    "07.3",
+    "07.4",
+    "07.5",
+    "07.6",
+    "07.7",
+    "07.8",
+    "08.1",
+    "08.2",
+    "08.3",
+    "08.4",
+    "08.5",
+    "08.6",
+    "08.7",
+    "09.1",
+    "09.2",
+    "09.3",
+    "09.4",
+    "09.5",
+    "09.6",
+    "09.7",
+    "09.8"
+  ],
+  "axes": [
+    {
+      "id": "crop",
+      "label": "Культура"
+    },
+    {
+      "id": "genotype",
+      "label": "Гібрид / сорт"
+    },
+    {
+      "id": "fao",
+      "label": "ФАО"
+    },
+    {
+      "id": "rate",
+      "label": "Норма висіву"
+    },
+    {
+      "id": "date",
+      "label": "Строк сівби"
+    },
+    {
+      "id": "window",
+      "label": "Положення відносно модельного вікна"
+    },
+    {
+      "id": "spacing",
+      "label": "Міжряддя"
+    },
+    {
+      "id": "depth",
+      "label": "Глибина сівби"
+    },
+    {
+      "id": "previous",
+      "label": "Попередник"
+    },
+    {
+      "id": "rotation",
+      "label": "Інтервал повернення"
+    },
+    {
+      "id": "type",
+      "label": "Тип поведінки (тільки 2026)"
+    },
+    {
+      "id": "texture",
+      "label": "Текстура ґрунту"
+    },
+    {
+      "id": "pH",
+      "label": "pH KCl до сівби"
+    },
+    {
+      "id": "P",
+      "label": "P до сівби"
+    },
+    {
+      "id": "K",
+      "label": "K до сівби"
+    },
+    {
+      "id": "Mg",
+      "label": "Mg до сівби"
+    },
+    {
+      "id": "S",
+      "label": "S до сівби"
+    },
+    {
+      "id": "OM",
+      "label": "Органічна речовина до сівби"
+    },
+    {
+      "id": "CEC",
+      "label": "ЄКО до сівби"
+    },
+    {
+      "id": "Nrate",
+      "label": "N · лише повна записана програма"
+    },
+    {
+      "id": "Prate",
+      "label": "P₂O₅ · повна програма"
+    },
+    {
+      "id": "Krate",
+      "label": "K₂O · повна програма"
+    },
+    {
+      "id": "care",
+      "label": "Проходи догляду"
+    },
+    {
+      "id": "threat",
+      "label": "Записані загрози"
+    },
+    {
+      "id": "tillage",
+      "label": "Система обробітку"
+    },
+    {
+      "id": "tillpasses",
+      "label": "Проходи обробітку"
+    },
+    {
+      "id": "irrigated",
+      "label": "Зрошення"
+    },
+    {
+      "id": "harvest",
+      "label": "Строк збирання"
+    },
+    {
+      "id": "zone",
+      "label": "Погодна зона"
+    },
+    {
+      "id": "rain",
+      "label": "Опади критичного вікна"
+    },
+    {
+      "id": "weather",
+      "label": "Історичний ранг опадів"
+    },
+    {
+      "id": "year",
+      "label": "Рік урожаю"
+    },
+    {
+      "id": "farm",
+      "label": "Ферма"
+    }
+  ],
+  "dynamic": {
+    "00": [
+      "passport",
+      "findings",
+      "result",
+      "economy",
+      "attention",
+      "directions",
+      "budget",
+      "questions"
+    ],
+    "08": [
+      "lessonsBlock",
+      "fieldBlock",
+      "planeBlock",
+      "strategyBlock",
+      "opportunityBlock",
+      "questionsBlock",
+      "positives"
+    ],
+    "09": [
+      "costsBlock",
+      "rotationBlock",
+      "needsBlock",
+      "strategyCompare",
+      "addressBlock",
+      "resourceBlock",
+      "expectedBlock",
+      "tasksBlock"
+    ]
+  }
+}

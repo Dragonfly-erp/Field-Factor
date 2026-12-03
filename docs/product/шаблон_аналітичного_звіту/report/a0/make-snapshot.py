@@ -1,0 +1,39 @@
+import json
+from pathlib import Path
+# Compact, lossless projection of selected R2 DEMO_ONLY source records; scope is explicit.
+areas=[52,48,54,46,40,60,65,35,67,33,46,54,41,59,44,56,53,47,43,57,42,58,63,37]
+zones=[1,1,1,1,2,2,2,2,3,3]*2+[1]*4
+crop='WHT SUN MZE PEA WHT WHT RPS WHT WHT SOY MZE SUN MZE PEA WHT WHT RPS SOY MZE SOY WHT SOY MZE PEA'.split()
+yield_=[6.67,2.81,6.58,2.27,6.52,5.82,2.15,4.24,6.57,2.6,7.18,1.81,8.6,3.26,4.59,4.08,3.64,2.93,7.19,1.96,6.75,2.31,7.4,2.07]
+slope=[6.3,5.1,3.8,1.9,1.4,4.8,3.8,7.3,7,2,1.5,5.8,6.6,5.5,.5,1.5,6.6,7.3,7,6.4,4.2,6.1,1.2,4.3]
+ratioP=[1.164049,1.350962,.846302,.843866,None,1.015707,.683625,.739965,1.146597,1.238095,.923473,.870192,1.106109,1.211896,.801047,.712042,1.157393,1.395238,.924759,.933333,1.17801,1.1,.951768,.769517]
+ratioR=[1.285164,1.387654,.889189,.815081,1.256262,1.121387,.733788,.816956,1.265896,1.160714,.97027,.893827,1.162162,1.170557,.884393,.786127,1.242321,1.308036,.971622,.875,1.300578,1.03125,1,.743268]
+minCrop='- - MZE PEA WHT - RPS - WHT SOY - SUN MZE PEA WHT WHT - SOY MZE SOY WHT SOY - PEA'.split()
+minContour={1,4,8,11,17,20,24}
+# Exact crop summaries: 2021–26 MZE; 2026 all six crops. [year,crop,weighted,median,n,area_observed,area_total,n_fields].
+P=[[1,'MZE',10.7191,10.13,19,954,1064,21],[2,'MZE',7.7204,7.995,20,1046,1119,22],[3,'MZE',10.5737,10.955,20,1081,1182,22],[4,'MZE',7.1421,6.8,21,994,1041,22],[5,'MZE',11.5198,11.4,20,996,1111,22],[6,'MZE',7.9995,7.775,20,1026,1083,21],[6,'WHT',5.276,5.73,34,1676,1942,39],[6,'SUN',2.2215,2.08,9,470,506,10],[6,'PEA',2.7691,2.69,9,448,499,10],[6,'RPS',2.9378,3.145,8,392,428,9],[6,'SOY',2.1296,2.1,10,487,542,11]]
+R=[[1,'MZE',10.9067,11.82,21,1064,1064,21],[2,'MZE',7.7528,7.995,22,1119,1119,22],[3,'MZE',10.6477,11.165,22,1182,1182,22],[4,'MZE',7.2079,7.42,22,1041,1041,22],[5,'MZE',11.5489,11.4,22,1111,1111,22],[6,'MZE',7.9222,7.4,21,1083,1083,21],[6,'WHT',5.1302,5.19,39,1942,1942,39],[6,'SUN',2.1738,2.025,10,506,506,10],[6,'PEA',2.7927,2.785,10,499,499,10],[6,'RPS',2.9161,2.93,9,428,428,9],[6,'SOY',2.1438,2.24,11,542,542,11]]
+M=[[i,'MZE',None,None,0,0,a,n] for i,a,n in [(1,860,17),(2,978,19),(3,942,17),(4,706,14),(5,670,13),(6,922,18)]]+[[6,c,None,None,0,0,a,n] for c,a,n in [('WHT',1277,26),('SUN',239,5),('PEA',283,6),('RPS',279,6),('SOY',466,9)]]
+# n, ha; histogram on ALL field records, not the 24-record sample.
+histP=[[9,403],[13,616],[19,905],[9,500],[11,530],[9,465],[12,635],[8,408]]
+histR=[[9,403],[14,662],[21,1011],[10,555],[12,593],[10,516],[15,803],[9,457]]
+histM=[[1,46],[6,281],[7,341],[5,268],[6,324],[1,61],[8,433],[1,35]]
+ops=[['sow','D024-2026-S','2026-03-21','2026-03-21','day'],['harvest','D024-2026-H','2026-07-08','2026-07-08','day'],['tillage:stubble','D024-2026-tillage-1','2026-02-22','2026-02-22','day'],['tillage:cultivation','D024-2026-tillage-2','2026-03-01','2026-03-31','month'],['tillage:rolling','D024-2026-tillage-3','2026-03-01','2026-03-31','month'],['fertilization:base','D024-2026-fertilization-1','2026-03-13','2026-03-13','day']]
+opsR=ops+[['care:protection','D024-2026-care-1','2026-04-07','2026-04-07','day'],['care:protection_and_nutrition','D024-2026-care-2','2026-04-27','2026-04-27','day'],['care:protection','D024-2026-care-3',None,None,'unknown']]
+maps=[['yield_model','t/ha','DEMO_independent_unanchored_model',2.63,[1.87,2.25,2.63,3.1,2.3,2.38,3.08,3.36,1.89,2.26,2.89,3.14,2.31,2.61,2.89,3.12],None,None],['yield_observed','t/ha','DEMO_simulated_combine',2.07,[1.56,1.97,2.22,2.69,1.68,1.72,2.2,2.68,1.52,1.87,2.42,2.35,1.7,1.95,2.12,2.47],None,None],['sowing_actual','seeds/ha','DEMO_as_applied',844983,[748849,804638,909349,901028,759326,790931,841950,952686,759319,822513,862480,946489,733884,844636,892534,949116],'D024-2026-S',None],['fertilizer_actual','kg/ha','DEMO_as_applied',155,[130.45,136.86,158.56,183.73,135.98,146.25,164.01,179.11,136.46,146.31,160.96,173.79,140.96,134.83,164.49,187.25],'D024-2026-fertilization-1','DAP'],['tillage_actual','passes','DEMO_as_applied',1,[1]*16,'D024-2026-tillage-1',None]]
+data={}
+for mode in ['partial','rich','minimal']:
+ p=mode=='partial';r=mode=='rich';m=mode=='minimal';rows=[]
+ for i,a in enumerate(areas,1):
+  j=i-1;contour=(i not in {4,17}) if p else (True if r else i in minContour)
+  rows.append([f'{i:03}',a,'W'+str(zones[j]),slope[j] if contour else None,int(contour),(None if minCrop[j]=='-' else minCrop[j]) if m else crop[j],None if m or (p and i==5) else yield_[j],None if m else (ratioP if p else ratioR)[j]])
+ data[mode]={'rows':rows,'hist':histP if p else histR if r else histM,'crop':P if p else R if r else M,'coverage':dict(fields=100,area_ha=5000,field_seasons=600,crop_rows=420 if m else 600,yield_rows=540 if p else 600 if r else 0,sowing_rows=480 if p else 600 if r else 0,fertilization_rows=450 if p else 600 if r else 0,care_rows=360 if p else 600 if r else 0,tillage_rows=420 if p else 600 if r else 0,soil_fields=55 if p else 100 if r else 0,contours=90 if p else 100 if r else 35),'money':[['DEMO_observed',90,4499,2234.755,21762653.5,2304011.7,19458641.8],['DEMO_modeled',8,386,234.18,2218230,0,2218230]] if p else [['DEMO_observed',100,5000,2011.695,19986105.5,3222165.9,16763939.6]] if r else [],'counts':[119,48,98,47,119] if p else [170,48,80,0,170] if r else [6,0,100,100,6],'sc':[['BASE',0,0,0,0],['SELECTIVE',798306,183160,981466,0],['BROADER',1010024,287280,1267404,29900]] if p else [['BASE',0,0,0,0],['SELECTIVE',1244180,201400,1445580,0],['BROADER',1989346,458280,2447626,0]] if r else [],'case':{'previous':None if m else 'MZE','genotype':None if m else 'ДЕМО-Г2','seeds':None if m else 844983,'statuses':['unknown']*3 if m else ['recorded','recorded','unknown' if p else 'recorded'],'ops':[] if m else ops if p else opsR,'state':{'ratio':.9175 if p else .871 if r else None,'pH':None if m else 5.96,'K':None if m else 179.7,'slope':4.3,'weather_rain_mm':127.8},'maps':[] if m else maps}}
+# Exact coverage for every crop/year. Columns: n known, n fields, ha known, ha crop.
+matP=[['WHT',[36,40,1858,2053],[32,38,1506,1824],[34,38,1674,1872],[34,39,1752,1971],[35,38,1779,1937],[34,39,1676,1942]],['MZE',[19,21,954,1064],[20,22,1046,1119],[20,22,1081,1182],[21,22,994,1041],[20,22,996,1111],[20,21,1026,1083]],['SUN',[8,9,398,435],[9,10,491,558],[8,10,378,460],[8,10,420,501],[7,10,364,494],[9,10,470,506]],['SOY',[9,10,380,441],[10,10,506,506],[10,10,500,500],[9,10,451,505],[11,11,569,569],[10,11,487,542]],['PEA',[9,10,441,488],[10,10,508,508],[7,9,361,446],[9,9,502,502],[10,10,433,433],[9,10,448,499]],['RPS',[9,10,483,519],[9,10,438,485],[11,11,540,540],[9,10,437,480],[7,9,374,456],[8,9,392,428]]]
+matR=[[a[0],*[[x[1],x[1],x[3],x[3]] for x in a[1:]]] for a in matP]
+matM=[['WHT',[0,29,0,1510],[0,23,0,1107],[0,23,0,1140],[0,29,0,1487],[0,25,0,1264],[0,26,0,1277]],['MZE',[0,17,0,860],[0,19,0,978],[0,17,0,942],[0,14,0,706],[0,13,0,670],[0,18,0,922]],['SUN',[0,5,0,259],[0,7,0,387],[0,6,0,278],[0,6,0,270],[0,8,0,384],[0,5,0,239]],['SOY',[0,3,0,125],[0,6,0,305],[0,8,0,410],[0,5,0,266],[0,10,0,502],[0,9,0,466]],['PEA',[0,8,0,393],[0,8,0,388],[0,9,0,446],[0,9,0,502],[0,8,0,339],[0,6,0,283]],['RPS',[0,8,0,401],[0,7,0,345],[0,7,0,383],[0,7,0,322],[0,6,0,318],[0,6,0,279]]]
+for mode,mat in [('partial',matP),('rich',matR),('minimal',matM)]:
+ data[mode]['matrix']=mat
+ # Source polygon formula verified against every non-null polygon_m for D001–D024 in all three modes.
+ data[mode]['geometry']={r[0]:[[80+i%10*1600,100+i//10*850],[80+i%10*1600+r[1]*20,100+i//10*850],[80+i%10*1600+r[1]*20,600+i//10*850],[80+i%10*1600,600+i//10*850],[80+i%10*1600,100+i//10*850]] for i,r in enumerate(data[mode]['rows']) if r[4]}
+Path('snapshot.json').write_text(json.dumps({'source_commit':'5ae7409b401f110a511d9d93af923f51977e942a','source_projection_blob':'29e08735eabc31c413637c86bd3577bf1950534e','weather':[['W1',127.8,154.6,20.8,15,10],['W2',155.4,168.6,22.2,25,9],['W3',76,121.7,21.2,14,14]],'modes':data},ensure_ascii=False,separators=(',',':'))+'\n')
