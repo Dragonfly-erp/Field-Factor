@@ -7,7 +7,9 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from app.core.паспорт_рішення import _системний_шлях, опублікувати_історію, паспорт_живлення, збережені_паспорти
+from app.core.файлові_шляхи import системний_шлях
+from app.core.знання_живлення import _запис_з_перечитуванням
+from app.core.паспорт_рішення import опублікувати_історію, паспорт_живлення, збережені_паспорти
 
 
 class ПаспортРішення(unittest.TestCase):
@@ -64,12 +66,26 @@ class ПаспортРішення(unittest.TestCase):
         тимчасова = self.root.resolve()
         self.root = тимчасова / ("nested" * 12) / ("context" * 12)
         self.assertTrue(self.root.is_relative_to(тимчасова))
-        self.addCleanup(shutil.rmtree, _системний_шлях(тимчасова / ("nested" * 12)), True)
+        self.addCleanup(shutil.rmtree, системний_шлях(тимчасова / ("nested" * 12)), True)
         self.publish()
         passport = self.project("2021-01-10")
         stored = збережені_паспорти(self.root, self.farm, self.field, passport["версія"])
         self.assertEqual(stored, passport)
         self.assertGreater(len(str(self.root)) + len(passport["версія"]) + 55, 260)
+
+    def test_deep_finding_and_solver_trace(self):
+        root = self.root / ("field" * 17) / ("snapshot" * 10)
+        self.addCleanup(shutil.rmtree, системний_шлях(root.parent), True)
+        data = b'{"revision":1}'
+        digest = hashlib.sha256(data).hexdigest()
+        for item in ("висновки.json", "сліди/живлення.json"):
+            target = root / "_прогони_ядра" / self.farm / self.field / "2021" / "живлення" / digest / item
+            self.assertGreater(len(str(target)), 260)
+            actual, ref = _запис_з_перечитуванням(root, target, data, digest)
+            self.assertEqual(actual, {"revision": 1})
+            self.assertEqual(ref, {"файл": target.relative_to(root).as_posix(), "sha256": digest})
+            self.assertEqual(системний_шлях(root / ref["файл"]).read_bytes(), data)
+            self.assertEqual(_запис_з_перечитуванням(root, target, data, digest), (actual, ref))
 
     def test_other_field_cannot_be_published(self):
         with self.assertRaises(ValueError):

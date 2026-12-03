@@ -8,6 +8,8 @@
 import datetime
 import json
 import pathlib
+
+from app.core.файлові_шляхи import системний_шлях
 import re
 
 
@@ -19,7 +21,7 @@ def локальний_контекст(корінь, господарство, 
     """Читає приватний дозвіл і ретроспективні опори лише для відповідного господарства."""
     файл = pathlib.Path(шлях) if шлях else pathlib.Path(корінь) / господарство / "локальний_контекст_аналітики.json"
     try:
-        дані = json.loads(файл.read_bytes())
+        дані = json.loads(системний_шлях(файл).read_bytes())
     except (OSError, ValueError):
         return {}
     if not isinstance(дані, dict) or дані.get("схема") != "fieldfactor.local-analysis-context/v1" or дані.get("господарство") != господарство:
