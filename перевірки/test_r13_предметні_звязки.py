@@ -80,7 +80,7 @@ class SubjectLinksTests(unittest.TestCase):
         rows = перевірити_предметні_звязки(data, trace)
         by_rule = {r["правило"]: r for r in rows}
         self.assertEqual(by_rule["Р1"]["стан"], "відкрито")
-        self.assertIn("H і Ca", by_rule["Р1"]["чого_бракує"])
+        self.assertIn("явного правила Р1", by_rule["Р1"]["чого_бракує"])
         self.assertEqual(by_rule["Р2"]["стан"], "відкрито")
         self.assertIn("гілка OR", by_rule["Р2"]["чого_бракує"])
         self.assertFalse(by_rule["Р1"]["первинні_факти"])

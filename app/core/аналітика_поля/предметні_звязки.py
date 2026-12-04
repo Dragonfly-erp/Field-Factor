@@ -7,6 +7,8 @@
 
 from __future__ import annotations
 
+from app.core.аналітика_поля import р1_докази as Р1_ДОКАЗИ
+
 
 ПРОВЕНАНС = {
     "Р1": "рушій.py:610–644; висновки.py:60; ядро.py:553–566",
@@ -90,7 +92,7 @@ def _book_trace_matches(row, intermediate):
     return len(seen) == len(zones)
 
 
-def перевірити_предметні_звязки(findings, trace=None, *, поле_id=None):
+def перевірити_предметні_звязки(findings, trace=None, *, поле_id=None, книга=None):
     """Повертає записи для наявних дій Р1, Р2 і Р3-калій.
 
     `findings`: чинне fieldfactor.findings/v1 з масивами `факти`, `висновки`.
@@ -114,7 +116,11 @@ def перевірити_предметні_звязки(findings, trace=None, *
                  "стан": "відкрито", "прогноз_майбутнього_ефекту": None,
                  "джерело_правила": ПРОВЕНАНС[rule]}
         if rule == "Р1":
-            entry["чого_бракує"] = "finding/v1 H і Ca зон та посилання на додатний вихід книги SWAT, який запускає Р1"
+            checked = Р1_ДОКАЗИ.перевірити_р1(action, findings, trace, книга)
+            entry.update({key: checked[key] for key in
+                          ("стан", "первинні_факти", "чого_бракує")})
+            if checked.get("слід_книги"):
+                entry["слід_книги"] = checked["слід_книги"]
         elif rule == "Р2":
             entry["чого_бракує"] = "окремі finding/v1 Bray і балансу P та явна гілка OR, яка запустила Р2"
         else:
