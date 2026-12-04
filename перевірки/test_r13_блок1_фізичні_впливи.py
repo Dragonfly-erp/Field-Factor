@@ -72,6 +72,9 @@ def fixture(*, yield_t_ha=5.0, price=10000.0, area=10.0):
           "погода_року": lambda f, base: None,
           "азот": lambda f, base: None,
           "оцінки": lambda f, record: [],
+          "МЕТОДИ": types.SimpleNamespace(
+              attempts_from_money_record=lambda record, season: [],
+              select_historical_methods=lambda context, attempts: {"methods": [], "accounting_status": "synthetic"}),
           "С": types.SimpleNamespace(параметр=lambda key: None)}
     actual_functions(ns)
     ns["БАЗА"][FIELD] = ns["база_поля"](FIELD)
