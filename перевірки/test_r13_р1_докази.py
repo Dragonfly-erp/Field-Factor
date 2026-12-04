@@ -39,7 +39,10 @@ def fixture():
               "область": {"господарство_id": "H", "поле_id": "F"},
               "залежності": {"факти": list(refs.values()), "правила": [{"правило_id": "Р1"}],
                               "розкладено_на_факти": "так"}}
-    book = {"crop": {"елементи": {"вапно": 100}, "вапно_зони": [{"зона": "1", "знач": 100}]}}
+    book = {"crop": {"елементи": {"вапно": 100}, "вапно_зони": [{"зона": "1", "знач": 100}],
+                     "входи_вапна": [{"зона": "1", "значення":
+                                       {"Hp": zone["H_percent"], "Ca": zone["Ca"],
+                                        "BD": zone["bulk_density"], "CEC": zone["ЄКО"]}}]}}
     trace = {"схема": "fieldfactor.trace/v1", "рядки": [
         {"finding_id": "r1-action", "revision": "a-rev", "господарство_id": "H", "поле": "F", "status": "застосовано",
          "decision_id": "живлення/F/crop", "candidate": "crop", "код_книги_sha256": "code-sha",
@@ -102,6 +105,9 @@ class R1EvidenceTests(unittest.TestCase):
         wrong_book = copy.deepcopy(book)
         wrong_book["crop"]["вапно_зони"][0]["знач"] = 0
         self.assertEqual(перевірити_р1(action, {"факти": facts}, trace, wrong_book)["стан"], "відкрито")
+        changed_input = copy.deepcopy(book)
+        changed_input["crop"]["входи_вапна"][0]["значення"]["Hp"] = 25
+        self.assertEqual(перевірити_р1(action, {"факти": facts}, trace, changed_input)["стан"], "відкрито")
 
     def test_trace_builder_uses_same_zone_and_rejects_stale_projection(self):
         _, facts, action, _, book = fixture()
@@ -116,6 +122,9 @@ class R1EvidenceTests(unittest.TestCase):
                                        {"схема": "fieldfactor.trace/v1", "рядки": [row]}, book)["стан"],
                          "простежено_до_первинних_фактів_і_книги")
         book["crop"]["висновки_зон"][0]["sample_id"] = "different"
+        self.assertEqual(підготувати_слід_р1(facts, book, "H", "F", "book-code"), (None, []))
+        book["crop"]["висновки_зон"][0]["sample_id"] = "S1"
+        book["crop"]["входи_вапна"][0]["значення"]["BD"] = 1.2
         self.assertEqual(підготувати_слід_р1(facts, book, "H", "F", "book-code"), (None, []))
 
     def test_subject_links_exposes_exact_r1_chain(self):

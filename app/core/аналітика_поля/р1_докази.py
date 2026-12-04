@@ -6,8 +6,9 @@
 книги; pH у поясненні дії сам по собі не є її тригером. ЄКО вже має
 первинний finding/v1 у висновки.py:60,245–310, інші три тут додаються.
 
-Модуль не рахує норму й не створює рекомендацію. Чинний trace/v1 ще не
-містить входів вапна; до його доповнення перевірка чесно лишається відкритою.
+Модуль не рахує норму й не створює рекомендацію. Trace/v1 підтверджується
+лише коли книга зберегла фактичні входи вапна та всі вони збігаються з
+первинними фактами того самого поля, зони і проби.
 """
 
 from __future__ import annotations
@@ -98,8 +99,8 @@ def _scope(record):
 def підготувати_слід_р1(факти, книга, господарство, поле, код_книги_sha256):
     """Звірити зональні входи чинної книги з finding/v1; не рахувати норму.
 
-    Посилання K у книзі фіксує ту саму пробу зони, з якої чинний адаптер
-    читає H, Ca, BD і CEC. Без нього повний граф Р1 не заявляється.
+    Посилання K у книзі фіксує ту саму пробу зони; окремі `входи_вапна`
+    підтверджують точні H, Ca, BD і CEC, прочитані чинним адаптером.
     """
     if not isinstance(книга, Mapping) or not код_книги_sha256:
         return None, []
@@ -117,18 +118,20 @@ def підготувати_слід_р1(факти, книга, господар
         if str(candidate).startswith("_") or not isinstance(book_row, Mapping):
             continue
         output = (book_row.get("елементи") or {}).get("вапно")
-        ids, links, lime = (book_row.get("зони_ід") or [],
-                            book_row.get("висновки_зон") or [], book_row.get("вапно_зони") or [])
+        ids, links, lime, inputs = (book_row.get("зони_ід") or [],
+                                   book_row.get("висновки_зон") or [],
+                                   book_row.get("вапно_зони") or [], book_row.get("входи_вапна") or [])
         if (not isinstance(output, (int, float)) or isinstance(output, bool) or output <= 0 or
-                not ids or len(ids) != len(links) or len(ids) != len(lime)):
+                not ids or len(ids) != len(links) or len(ids) != len(lime) or len(ids) != len(inputs)):
             continue
         rows, refs, k_ref, seen = [], [], None, set()
-        for book_id, link, lime_zone in zip(ids, links, lime):
-            if not isinstance(link, Mapping) or not isinstance(lime_zone, Mapping):
+        for book_id, link, lime_zone, book_input in zip(ids, links, lime, inputs):
+            if not isinstance(link, Mapping) or not isinstance(lime_zone, Mapping) or not isinstance(book_input, Mapping):
                 break
             zid, sid = link.get("zone_id"), link.get("sample_id")
             if (not zid or sid is None or (str(zid), str(sid)) in seen or
                     str(lime_zone.get("зона")) != str(book_id) or
+                    str(book_input.get("зона")) != str(book_id) or
                     not link.get("finding_id") or not link.get("revision")):
                 break
             current_k = (link["finding_id"], link["revision"])
@@ -146,6 +149,8 @@ def підготувати_слід_р1(факти, книга, господар
                 fact = matches[0]
                 input_refs[indicator] = _ref(fact)
                 values[indicator] = fact["твердження"]["значення"]
+                if (book_input.get("значення") or {}).get(ВХОДИ_КНИГИ[indicator]) != values[indicator]:
+                    break
                 refs.append(_ref(fact))
             else:
                 rows.append({"zone_id": zid, "sample_id": sid, "зона_книги": book_id,
@@ -176,7 +181,7 @@ def перевірити_р1(action, findings, trace, книга=None):
     Рядок також має `зони_всього` і sha канонічного виходу кандидата книги.
     `книга` — той самий запис `дані/книги/<поле>.json["книга"]`; без нього
     заяву про повний ланцюг не робимо.
-    Поточний K-only trace не проходить ці ворота.
+    Сам K-only trace не проходить ці ворота.
     """
     result = {"дія": _ref(action), "стан": "відкрито", "первинні_факти": [],
               "майбутній_ефект": None,
@@ -211,19 +216,22 @@ def перевірити_р1(action, findings, trace, книга=None):
             continue
         book_output = (book_row.get("елементи") or {}).get("вапно")
         book_zones = book_row.get("вапно_зони") or []
+        book_inputs = book_row.get("входи_вапна") or []
         if (not isinstance(output, (int, float)) or isinstance(output, bool) or output <= 0 or not zones or
-                row.get("зони_всього") != len(zones) or len(book_zones) != len(zones) or
+                row.get("зони_всього") != len(zones) or len(book_zones) != len(zones) or len(book_inputs) != len(zones) or
                 book_output != output):
             continue
         book_by_id = {str(z.get("зона")): z for z in book_zones}
-        if len(book_by_id) != len(book_zones):
+        inputs_by_id = {str(z.get("зона")): z for z in book_inputs}
+        if len(book_by_id) != len(book_zones) or len(inputs_by_id) != len(book_inputs):
             continue
         used, evidence, seen = set(), [], set()
         for zone in zones:
             zid, sid = zone.get("zone_id"), zone.get("sample_id")
             refs, values = zone.get("факти") or {}, zone.get("значення") or {}
             book_zone = book_by_id.get(str(zone.get("зона_книги")))
-            if (not zid or sid is None or (zid, str(sid)) in seen or not book_zone or
+            book_input = inputs_by_id.get(str(zone.get("зона_книги")))
+            if (not zid or sid is None or (zid, str(sid)) in seen or not book_zone or not book_input or
                     book_zone.get("знач") != zone.get("вапно_кг_га")):
                 break
             seen.add((zid, str(sid)))
@@ -234,6 +242,7 @@ def перевірити_р1(action, findings, trace, книга=None):
                         (fact.get("твердження") or {}).get("код") != f"ґрунт.{indicator}" or
                         (fact.get("твердження") or {}).get("значення") is None or
                         (fact.get("твердження") or {}).get("значення") != values.get(indicator) or
+                        (book_input.get("значення") or {}).get(ВХОДИ_КНИГИ[indicator]) != values.get(indicator) or
                         not any(z.get("zone_id") == zid and sid in (z.get("sample_ids") or [])
                                 for z in (fact.get("область") or {}).get("зони") or [])):
                     break
