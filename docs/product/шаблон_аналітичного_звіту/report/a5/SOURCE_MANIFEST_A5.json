@@ -1,0 +1,30 @@
+{
+  "status": "DEMO_ONLY",
+  "base_head": "5703d67dc4a65aca684a290e8130edcc7a809afd",
+  "modes": {
+    "partial": {
+      "source_blob": "84e53ca65a32cfe16c9f5264a1e71546857bbd4c",
+      "a5_blob": "93fed8f5e956b46c2ccb5e959f6eb7c14b20683f",
+      "sha256": "43b6a2e60c572c37992ac9076504116e2779fb1f6ac3c4fc5b5a92ad4c58a457",
+      "bytes": 1310467,
+      "reverse_exact": true,
+      "payload_identical": true
+    },
+    "rich": {
+      "source_blob": "8992f4b3ab0ce20813bdae1767937c674194e1d8",
+      "a5_blob": "9a773a9adbcb02c21165a41727e6cbcd4d47c0cb",
+      "sha256": "5f32860ccb41a9d5d54b71362b585a5e111fb91a5eb2f025b68ec3a9c0a90d48",
+      "bytes": 1446794,
+      "reverse_exact": true,
+      "payload_identical": true
+    },
+    "minimal": {
+      "source_blob": "4bad1aaf9251ddcf2b321825791e4366c3cc425f",
+      "a5_blob": "551ee7f245c891f65bafd2de464b7314c8159daa",
+      "sha256": "f05d83c2a1d05773eaa62be093bbc314062f6a0a7ead0af27cce7a7021c75564",
+      "bytes": 743802,
+      "reverse_exact": true,
+      "payload_identical": true
+    }
+  }
+}
