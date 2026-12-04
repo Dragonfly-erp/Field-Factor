@@ -1,0 +1,271 @@
+{
+  "scope": "Real Chromium on exact source-generated single-chart excerpts and test-only map/table/drawer, minimal baseline structural CSS. NOT full integrated R4 runtime. No new agronomic data.",
+  "chromium": "144.0.7559.96",
+  "checks": 64,
+  "pass": 64,
+  "fixture_sha256": "c9bcddc8ebcbbded78d58c98882a799fd9709d675b4b2b8cb415b224cc2babf7",
+  "results": [
+    {
+      "label": "desktop/01 chapter switch",
+      "pass_": true
+    },
+    {
+      "label": "desktop/01 adapter enabled",
+      "pass_": true
+    },
+    {
+      "label": "desktop/01 no body overflow",
+      "pass_": true
+    },
+    {
+      "label": "desktop/01 grid columns",
+      "pass_": true
+    },
+    {
+      "label": "desktop/01 source chart values available",
+      "pass_": true
+    },
+    {
+      "label": "desktop/01 real disclosure opens",
+      "pass_": true
+    },
+    {
+      "label": "desktop/01 chart label",
+      "pass_": true
+    },
+    {
+      "label": "desktop keyboard opens drawer",
+      "pass_": true
+    },
+    {
+      "label": "desktop modal label",
+      "pass_": true
+    },
+    {
+      "label": "desktop modal focus",
+      "pass_": true
+    },
+    {
+      "label": "desktop Escape closes drawer",
+      "pass_": true
+    },
+    {
+      "label": "desktop focus restored",
+      "pass_": true
+    },
+    {
+      "label": "desktop/02 chapter switch",
+      "pass_": true
+    },
+    {
+      "label": "desktop/02 adapter enabled",
+      "pass_": true
+    },
+    {
+      "label": "desktop/02 no body overflow",
+      "pass_": true
+    },
+    {
+      "label": "desktop/02 grid columns",
+      "pass_": true
+    },
+    {
+      "label": "desktop/02 source chart values available",
+      "pass_": true
+    },
+    {
+      "label": "desktop/02 real disclosure opens",
+      "pass_": true
+    },
+    {
+      "label": "desktop/02 chart label",
+      "pass_": true
+    },
+    {
+      "label": "desktop no JS errors",
+      "pass_": true,
+      "errors": []
+    },
+    {
+      "label": "desktop no external requests",
+      "pass_": true,
+      "requests": []
+    },
+    {
+      "label": "tablet/01 chapter switch",
+      "pass_": true
+    },
+    {
+      "label": "tablet/01 adapter enabled",
+      "pass_": true
+    },
+    {
+      "label": "tablet/01 no body overflow",
+      "pass_": true
+    },
+    {
+      "label": "tablet/01 grid columns",
+      "pass_": true
+    },
+    {
+      "label": "tablet/01 source chart values available",
+      "pass_": true
+    },
+    {
+      "label": "tablet/01 real disclosure opens",
+      "pass_": true
+    },
+    {
+      "label": "tablet/01 chart label",
+      "pass_": true
+    },
+    {
+      "label": "tablet keyboard opens drawer",
+      "pass_": true
+    },
+    {
+      "label": "tablet modal label",
+      "pass_": true
+    },
+    {
+      "label": "tablet modal focus",
+      "pass_": true
+    },
+    {
+      "label": "tablet Escape closes drawer",
+      "pass_": true
+    },
+    {
+      "label": "tablet focus restored",
+      "pass_": true
+    },
+    {
+      "label": "tablet/02 chapter switch",
+      "pass_": true
+    },
+    {
+      "label": "tablet/02 adapter enabled",
+      "pass_": true
+    },
+    {
+      "label": "tablet/02 no body overflow",
+      "pass_": true
+    },
+    {
+      "label": "tablet/02 grid columns",
+      "pass_": true
+    },
+    {
+      "label": "tablet/02 source chart values available",
+      "pass_": true
+    },
+    {
+      "label": "tablet/02 real disclosure opens",
+      "pass_": true
+    },
+    {
+      "label": "tablet/02 chart label",
+      "pass_": true
+    },
+    {
+      "label": "tablet no JS errors",
+      "pass_": true,
+      "errors": []
+    },
+    {
+      "label": "tablet no external requests",
+      "pass_": true,
+      "requests": []
+    },
+    {
+      "label": "mobile/01 chapter switch",
+      "pass_": true
+    },
+    {
+      "label": "mobile/01 adapter enabled",
+      "pass_": true
+    },
+    {
+      "label": "mobile/01 no body overflow",
+      "pass_": true
+    },
+    {
+      "label": "mobile/01 grid columns",
+      "pass_": true
+    },
+    {
+      "label": "mobile/01 source chart values available",
+      "pass_": true
+    },
+    {
+      "label": "mobile/01 real disclosure opens",
+      "pass_": true
+    },
+    {
+      "label": "mobile/01 chart label",
+      "pass_": true
+    },
+    {
+      "label": "mobile keyboard opens drawer",
+      "pass_": true
+    },
+    {
+      "label": "mobile modal label",
+      "pass_": true
+    },
+    {
+      "label": "mobile modal focus",
+      "pass_": true
+    },
+    {
+      "label": "mobile Escape closes drawer",
+      "pass_": true
+    },
+    {
+      "label": "mobile focus restored",
+      "pass_": true
+    },
+    {
+      "label": "mobile section jump focus",
+      "pass_": true
+    },
+    {
+      "label": "mobile/02 chapter switch",
+      "pass_": true
+    },
+    {
+      "label": "mobile/02 adapter enabled",
+      "pass_": true
+    },
+    {
+      "label": "mobile/02 no body overflow",
+      "pass_": true
+    },
+    {
+      "label": "mobile/02 grid columns",
+      "pass_": true
+    },
+    {
+      "label": "mobile/02 source chart values available",
+      "pass_": true
+    },
+    {
+      "label": "mobile/02 real disclosure opens",
+      "pass_": true
+    },
+    {
+      "label": "mobile/02 chart label",
+      "pass_": true
+    },
+    {
+      "label": "mobile no JS errors",
+      "pass_": true,
+      "errors": []
+    },
+    {
+      "label": "mobile no external requests",
+      "pass_": true,
+      "requests": []
+    }
+  ]
+}
