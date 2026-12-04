@@ -1,0 +1,143 @@
+{
+  "stage": "A7",
+  "status": "PASS_WITH_DOCUMENTED_SCOPE",
+  "date": "2026-12-04",
+  "owner_acceptance": "not_claimed",
+  "implementation_commit": "fa5bf6b7ad2fa732fd137eefabdd66ba0d6cc5cc",
+  "source_manifest": "SOURCE_MANIFEST_A7.json",
+  "source_sha256": {
+    "partial": "284985eb3f88a066d30b828ac5501e8f18f2192b9f518326e95af3e0c27eef6f",
+    "rich": "d9c12d71b39260e20b0ad40dabae0d53de99860250e6172c5a4258d7140a6652",
+    "minimal": "724151437ded8ffa9191b595d518d6c9ffba55cc76bb3aa0c244107072794fe0"
+  },
+  "static": {
+    "passed": 63,
+    "total": 63,
+    "receipt": "qa/SOURCE_INDEPENDENT_A7.json",
+    "sha256": "e1fd0cabe832e0979b5884667c05ed32cacfcf2bf8ee4c5a15d825b164f2ce56"
+  },
+  "browser": {
+    "passed": 1755,
+    "total": 1755,
+    "configurations": 9,
+    "browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36",
+    "method": "Exact HTML Blob URLs in real browser, synthetic DOM controls/focus; native QA separate",
+    "receipt": "qa/QA_BROWSER_A7.json",
+    "sha256": "f62965e3c96cfa0625da64e59d908a39dca447f91310e09ae0b461484daeb2ae",
+    "finished_at": "2026-12-04T14:53:41.983Z",
+    "categories": {
+      "A7_with_history_and_D036": 1152,
+      "regression00_07": 432,
+      "lab_inventory_and_samples": 90,
+      "CSV": 54,
+      "inventory_runtime_resources": 27
+    },
+    "matrix": [
+      {
+        "tag": "partial_desktop",
+        "passed": 203,
+        "total": 203,
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        }
+      },
+      {
+        "tag": "partial_tablet",
+        "passed": 203,
+        "total": 203,
+        "viewport": {
+          "width": 900,
+          "height": 1024
+        }
+      },
+      {
+        "tag": "partial_mobile",
+        "passed": 203,
+        "total": 203,
+        "viewport": {
+          "width": 390,
+          "height": 844
+        }
+      },
+      {
+        "tag": "rich_desktop",
+        "passed": 203,
+        "total": 203,
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        }
+      },
+      {
+        "tag": "rich_tablet",
+        "passed": 203,
+        "total": 203,
+        "viewport": {
+          "width": 900,
+          "height": 1024
+        }
+      },
+      {
+        "tag": "rich_mobile",
+        "passed": 203,
+        "total": 203,
+        "viewport": {
+          "width": 390,
+          "height": 844
+        }
+      },
+      {
+        "tag": "minimal_desktop",
+        "passed": 179,
+        "total": 179,
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        }
+      },
+      {
+        "tag": "minimal_tablet",
+        "passed": 179,
+        "total": 179,
+        "viewport": {
+          "width": 900,
+          "height": 1024
+        }
+      },
+      {
+        "tag": "minimal_mobile",
+        "passed": 179,
+        "total": 179,
+        "viewport": {
+          "width": 390,
+          "height": 844
+        }
+      }
+    ]
+  },
+  "native": {
+    "passed": 10,
+    "total": 10,
+    "receipt": "qa/QA_NATIVE_A7.json",
+    "sha256": "04dbf4f355063eacfa405ba40675a1436de73cb8f8854308ef4e4554d5a09db2"
+  },
+  "independent_browser_audit": {
+    "passed": 15,
+    "total": 15,
+    "receipt": "qa/BROWSER_AUDIT_A7.json"
+  },
+  "visual_evidence": {
+    "screenshots": 10,
+    "manifest": "qa/EVIDENCE_MANIFEST_A7.json"
+  },
+  "limits": "Браузерна матриця виконана у Chromium 156 на Linux; tablet/mobile — реальні iframe зазначеної ширини, не фізичні пристрої. Регресія 00–07 охоплює два зрізи (усі поля 2026; кукурудза 2025), текст, значення контролів і SVG. У лабораторії підтверджено 33 опції та рендер семи вибраних осей, без вичерпного перебору всіх комбінацій. Повний історичний набір тестів A1–A6, інші браузери, screen reader, повний WCAG-аудит, друк/PDF і повна інтеграція A9 тут не виконувались. Успадковані A4 питання щодо null/1000 за відсутньої ціни й підпису pH/K мг/кг залишено до окремої перевірки; A7 не змінює ці моделі.",
+  "next_stage": "A8, chapter00 only, after owner GO",
+  "stop_before": [
+    "A9",
+    "PDF",
+    "R5",
+    "merge",
+    "deploy"
+  ]
+}
