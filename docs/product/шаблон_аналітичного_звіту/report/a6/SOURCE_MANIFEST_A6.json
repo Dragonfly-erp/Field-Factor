@@ -1,0 +1,30 @@
+{
+  "status": "DEMO_ONLY",
+  "base_head": "4669fb9a80d0758dc8b3416023e6ed7ea6d1e24b",
+  "modes": {
+    "partial": {
+      "source_sha256": "43b6a2e60c572c37992ac9076504116e2779fb1f6ac3c4fc5b5a92ad4c58a457",
+      "sha256": "cfed24cc366ec309bb1d7569378c565eccc5fbc999f99805f8206b6b4c6ac789",
+      "blob": "e769862df002af064f6dc809f97fb7acfb26c7fd",
+      "bytes": 1323239,
+      "reverse_exact": true,
+      "payload_identical": true
+    },
+    "rich": {
+      "source_sha256": "5f32860ccb41a9d5d54b71362b585a5e111fb91a5eb2f025b68ec3a9c0a90d48",
+      "sha256": "52a89481849753cb6430cc48205d23cd5557521951c026d35ece83646602eb64",
+      "blob": "2cf7801acb59d75055975648356a5406628b743e",
+      "bytes": 1459566,
+      "reverse_exact": true,
+      "payload_identical": true
+    },
+    "minimal": {
+      "source_sha256": "f05d83c2a1d05773eaa62be093bbc314062f6a0a7ead0af27cce7a7021c75564",
+      "sha256": "768fe33b4db92f768bae0c9e3ee1fa91581dc205328b6cd7906d1f332a2f3643",
+      "blob": "0d55976f6019ed11eb603bf7f32fc0ab389fcc47",
+      "bytes": 756574,
+      "reverse_exact": true,
+      "payload_identical": true
+    }
+  }
+}
