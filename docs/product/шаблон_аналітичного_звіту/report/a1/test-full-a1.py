@@ -1,9 +1,11 @@
 """Full R4.3 A1 browser gate. Requires all three materialized A1 HTML files.
-This gate was NOT RUN in the chat environment (private file transfer blocked).
-Run: python test-full-a1.py (Python Playwright, Chromium executable).
+Run against the exact Git blobs listed below. Do not substitute fixture files.
+Run: python test-full-a1.py (Python Playwright, Pillow, Chromium executable).
 """
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from PIL import Image
+import math
 import csv,json,hashlib,os,re
 p=Path(__file__).parent
 files={m:p/('FieldFactor_Report_A1'+('' if m=='partial' else '_'+m)+'.html') for m in ('partial','rich','minimal')}
@@ -53,15 +55,18 @@ with sync_playwright() as w:
      else:pg.locator(f'.rail button[data-page="{ch}"]').click()
      pg.wait_for_selector(f'#report[data-ff-page="{ch}"]')
     for ch in ['01','02']:
-     go(ch);check(pg.locator('#report section.section').count()==7,key+'/'+ch+' seven blocks');check(pg.locator('#report section.section').evaluate_all('(x)=>x.map(n=>n.id)')==['s'+ch+str(i) for i in range(1,8)],key+'/'+ch+' exact IDs');check(pg.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),key+'/'+ch+' no overflow');check(pg.locator('#report .grid').first.evaluate('(n)=>getComputedStyle(n).gridTemplateColumns.split(" ").length')=={'desktop':12,'tablet':8,'mobile':4}[view],key+'/'+ch+' grid');pg.evaluate('window.scrollTo(0,0)');pg.screenshot(path=str(evidence/f'{mode}_{view}_{ch}_first.png'),animations='disabled')
+     go(ch);check(pg.locator('#report section.section').count()==7,key+'/'+ch+' seven blocks');check(pg.locator('#report section.section').evaluate_all('(x)=>x.map(n=>n.id)')==['s'+ch+str(i) for i in range(1,8)],key+'/'+ch+' exact IDs');check(pg.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),key+'/'+ch+' no overflow');check(pg.locator('#report .grid').first.evaluate('(n)=>getComputedStyle(n).gridTemplateColumns.split(" ").length')=={'desktop':12,'tablet':8,'mobile':4}[view],key+'/'+ch+' grid');pg.evaluate("window.scrollTo({top:0,left:0,behavior:'instant'})");pg.wait_for_function('window.scrollY===0');pg.screenshot(path=str(evidence/f'{mode}_{view}_{ch}_first.png'),animations='disabled')
+     full=evidence/f'{mode}_{view}_{ch}_full.png'
+     pg.screenshot(path=str(full),full_page=True,animations='disabled',timeout=60000)
+     chapter_image=Image.open(full)
      check(scope_count(pg)==(100,5000),key+'/'+ch+' all fields / ha')
      for section in pg.locator('#report section.section').all():
       sid=section.get_attribute('id')
       check(section.is_visible() and bool(section.inner_text().strip()),key+'/'+sid+' visible content')
       check(section.evaluate('(e)=>e.scrollWidth<=e.clientWidth+2'),key+'/'+sid+' section overflow')
-      section.screenshot(path=str(evidence/f'{mode}_{view}_{sid}.png'),animations='disabled',timeout=60000)
-     pg.evaluate('window.scrollTo(0,0)')
-     pg.screenshot(path=str(evidence/f'{mode}_{view}_{ch}_full.png'),full_page=True,animations='disabled',timeout=60000)
+      rect=section.evaluate('(e)=>{const r=e.getBoundingClientRect();return [r.left+scrollX,r.top+scrollY,r.right+scrollX,r.bottom+scrollY]}')
+      chapter_image.crop((math.floor(rect[0]),math.floor(rect[1]),math.ceil(rect[2]),math.ceil(rect[3]))).save(evidence/f'{mode}_{view}_{sid}.png')
+     chapter_image.close()
      pg.locator('#year').select_option('2021');check('2021' in pg.locator('#context').inner_text(),key+'/'+ch+' year filter');pg.locator('#year').select_option('2026');pg.locator('#crop').select_option('MZE');check('Кукурудза' in pg.locator('#context').inner_text(),key+'/'+ch+' crop filter');check(0<scope_count(pg)[0]<100,key+'/'+ch+' crop changes cohort')
      pg.locator('#crop').select_option('all')
      farm=pg.locator('#farm option').nth(1).get_attribute('value')
