@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-04",
+  "reviewed_head": "aebe4c818f0413a26ea4f23ef780712f2e3caea2",
+  "status": "REALIZED / PARTIAL / REVIEW",
+  "owner_acceptance": "A0 accepted; A1 not accepted",
+  "handoff_sha256": {
+    "verified": 11,
+    "total": 11,
+    "standalone_handoff_and_starter_identical_to_zip": true
+  },
+  "independent_source_check": {
+    "method": "Authenticated GitHub full UTF-8 source; independently computed Git SHA1 (known SHA1 abc vector verified); replayed exact build-a1.mjs adapt function on original R4 + checked adapter/token source, compared entire output; independently decoded LZ4 DEMO payload",
+    "source_blobs_match": 12,
+    "original_html_blob_match": 3,
+    "a1_html_blob_match": 3,
+    "exact_rebuild_match": 3,
+    "payload_equality": 3,
+    "mode_data": [
+      {
+        "mode": "partial",
+        "original_blob": "5b7ce4adbf91a638387227c12a5780b6f736c813",
+        "a1_blob": "b937bff890ef7ffaf6d38fb2a6eabe2036f89d3a",
+        "html_bytes": 1286732,
+        "fields": 100,
+        "seasons": 600,
+        "year_2026_fields": 100,
+        "year_2026_area_ha": 5000,
+        "yield_known_fields": 90,
+        "yield_known_area_ha": 4499,
+        "soil_records": 282,
+        "findings": 119,
+        "action_candidates": 119,
+        "open_questions": 98
+      },
+      {
+        "mode": "rich",
+        "original_blob": "0203e141efaf3c94f800570bf585c52a8dde8532",
+        "a1_blob": "c03dc4952b2aca900085af4b53cb02582bde091e",
+        "html_bytes": 1423059,
+        "fields": 100,
+        "seasons": 600,
+        "year_2026_fields": 100,
+        "year_2026_area_ha": 5000,
+        "yield_known_fields": 100,
+        "yield_known_area_ha": 5000,
+        "soil_records": 525,
+        "findings": 170,
+        "action_candidates": 170,
+        "open_questions": 80
+      },
+      {
+        "mode": "minimal",
+        "original_blob": "69f5b3de4ca298eceeb9ebe9a8c0f32a9317ca2a",
+        "a1_blob": "ea55e22eda23ba15add54004ed4af9c9bb2959c7",
+        "html_bytes": 720067,
+        "fields": 100,
+        "seasons": 600,
+        "year_2026_fields": 100,
+        "year_2026_area_ha": 5000,
+        "yield_known_fields": 0,
+        "yield_known_area_ha": 0,
+        "soil_records": 0,
+        "findings": 6,
+        "action_candidates": 6,
+        "open_questions": 100
+      }
+    ]
+  },
+  "prior_evidence": {
+    "program_v8_dom_stub": "111/111 PASS (prior, not new full-browser evidence)",
+    "fixture_browser": "64/64 PASS (prior, not full A1)"
+  },
+  "browser": {
+    "status": "BLOCKED / NOT RUN",
+    "chromium_available": "144.0.7559.96",
+    "full_browser_cases_executed": 0,
+    "full_report_screenshots": 0,
+    "blocker": "Full source is available through authenticated connector but exact private files cannot be materialized into browser filesystem; direct git ls-remote fails DNS; private preview file references are not accessible via materialization. Handoff ZIP contains only reference and fixture, not the 3 full files.",
+    "test_runner": "test-full-a1.py strengthened; actual browser assertions not run",
+    "remediation": "Transfer one ZIP containing only the three exact materialized A1 HTML files from this reviewed commit into browser environment. Verify expected Git blob SHA and run the browser gate; do not substitute fixture."
+  },
+  "changes": "Evidence, existing plan status and browser test only. No report, adapter, data, design, methodology or application changes. STOP before A2."
+}
