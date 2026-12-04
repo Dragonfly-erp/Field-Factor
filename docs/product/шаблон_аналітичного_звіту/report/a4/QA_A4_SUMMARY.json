@@ -1,0 +1,130 @@
+{
+  "status": "PASS",
+  "implementation": "acc1d81d2ff9cfc85745eb6d4dd5f68ef387c77b",
+  "chromium": "144.0.7559.96",
+  "A4_final": 8508,
+  "A4_browser_assertions": 1317,
+  "A4_repeated_ledger_assertions": 7191,
+  "A1_regression": 639,
+  "A2_regression": 1080,
+  "A3_regression": 1521,
+  "final_plus_regressions": 11748,
+  "smoke_additional": 8031,
+  "receipts": [
+    {
+      "file": "QA_A4_final_minimal_desktop.json",
+      "checks": 134,
+      "pass": 134,
+      "status": "PASS",
+      "sha256": "c823c3829c9609b8686d83b2f02f3416570ca3deefa8c6346a053fc2f9618347"
+    },
+    {
+      "file": "QA_A4_final_minimal_mobile.json",
+      "checks": 135,
+      "pass": 135,
+      "status": "PASS",
+      "sha256": "aad79d08bba3418662c60fa91eabb32c95cb04147173256347f273897ca9b781"
+    },
+    {
+      "file": "QA_A4_final_minimal_tablet.json",
+      "checks": 134,
+      "pass": 134,
+      "status": "PASS",
+      "sha256": "cf9e1af3399ed8011216d2868a5b09b882fc0dbfcbe30033024ef44625e925c4"
+    },
+    {
+      "file": "QA_A4_final_partial_desktop.json",
+      "checks": 1349,
+      "pass": 1349,
+      "status": "PASS",
+      "sha256": "4ab030a649757039c945128ed64811a6cba2c617b53b6281154baa765b39aea6"
+    },
+    {
+      "file": "QA_A4_final_partial_mobile.json",
+      "checks": 1350,
+      "pass": 1350,
+      "status": "PASS",
+      "sha256": "1316711ee8a574e3064bb039f4072b1db6c86481dcec892f41199687ec49952b"
+    },
+    {
+      "file": "QA_A4_final_partial_tablet.json",
+      "checks": 1349,
+      "pass": 1349,
+      "status": "PASS",
+      "sha256": "bcff2fe97cdccbf84ac198c624e5f119eeb5e602acc823ff7343b851fb7155a0"
+    },
+    {
+      "file": "QA_A4_final_rich_desktop.json",
+      "checks": 1352,
+      "pass": 1352,
+      "status": "PASS",
+      "sha256": "310e442878fb9fa7ee7dfbb97c56dc5e8e30e54def4d20c1f6e9ebfd72b2a031"
+    },
+    {
+      "file": "QA_A4_final_rich_mobile.json",
+      "checks": 1353,
+      "pass": 1353,
+      "status": "PASS",
+      "sha256": "4ae623df3b4cef41e095455e4c153cca2384a07103821f4ff2c1d0e5c4a99be8"
+    },
+    {
+      "file": "QA_A4_final_rich_tablet.json",
+      "checks": 1352,
+      "pass": 1352,
+      "status": "PASS",
+      "sha256": "f80f5b10023bbe0f12a0fb007ed05e3ce7f54558c2321a7894a70a498769c587"
+    },
+    {
+      "file": "A1_REGRESSION_QA.json",
+      "checks": 639,
+      "pass": 639,
+      "status": "PASS",
+      "sha256": "333a11e072b3845356ec0d871f988e4c56a4d134474d3f59f9197b78abf08eab"
+    },
+    {
+      "file": "A2_REGRESSION_QA_minimal.json",
+      "checks": 346,
+      "pass": 346,
+      "status": "PASS",
+      "sha256": "86b1c22850459c75489883698d207a12b26d5b63f1a31bb27c4d98170cbcc297"
+    },
+    {
+      "file": "A2_REGRESSION_QA_partial.json",
+      "checks": 367,
+      "pass": 367,
+      "status": "PASS",
+      "sha256": "2e1e1767d836035da6137adf783d37eb517433c0a5e5f2f6c5ccca7adde17dc4"
+    },
+    {
+      "file": "A2_REGRESSION_QA_rich.json",
+      "checks": 367,
+      "pass": 367,
+      "status": "PASS",
+      "sha256": "b60b2c3c66e9cc8601e85ec257cf2890016ac85b55796ace4db1fb2d5fe9af39"
+    },
+    {
+      "file": "A3_REGRESSION_QA_minimal.json",
+      "checks": 430,
+      "pass": 430,
+      "status": "PASS",
+      "sha256": "ab45272400c56da020f4de4089203cebd0e6420d5de6b37367e25a4693eec1e3"
+    },
+    {
+      "file": "A3_REGRESSION_QA_partial.json",
+      "checks": 547,
+      "pass": 547,
+      "status": "PASS",
+      "sha256": "d9b49df69c1a2de3a2d967a1cbbfc7283c04e56f1a9d829db0ff17ef75ffb854"
+    },
+    {
+      "file": "A3_REGRESSION_QA_rich.json",
+      "checks": 544,
+      "pass": 544,
+      "status": "PASS",
+      "sha256": "663c6a8472fa1bcdb171d702523db2927f2b5114f905a48af19dcb5f361efa3c"
+    }
+  ],
+  "scope": "DEMO_ONLY, offline set_content. 3 modes × 3 viewports, 11 controls first/last option. No A9/PDF/WCAG certification.",
+  "initial_runs": "Timeout after 1410/1410 partial desktop; synthetic focus failures, native keyboard pass. Logs preserved in ZIP.",
+  "evidence_storage": "Exact raw logs, tests, JSON and PNG in transfer ZIP, not committed. SHA-256 of full EVIDENCE_MANIFEST_A4.json: 454a47d90336bc33d7e209cb92ef762f5a6417bf0abb3fe5cf43a51b4206607c; QA_A4_SUMMARY.json in ZIP: 5dd075db7adbbbccb10ead9772f280fcef04debdd83c584223e236afda185308"
+}

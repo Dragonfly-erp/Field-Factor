@@ -1,0 +1,31 @@
+{
+  "status": "DEMO_ONLY",
+  "accepted_a3_commit": "ca9bfd9bdd902de21ae1f267ad1d1dc2a8ac7f86",
+  "modes": {
+    "partial": {
+      "source_blob": "76d41a967ff8021e5b92efefcaaae36c6ef16c9a",
+      "a4_blob": "84e53ca65a32cfe16c9f5264a1e71546857bbd4c",
+      "sha256": "61bd5c0d0efe01a0cce6fba8694317409917a7a2e74d53a061bb6968c7fe43db",
+      "bytes": 1304411,
+      "reverse_exact": true,
+      "payload_identical": true
+    },
+    "rich": {
+      "source_blob": "a2edb33251e6686bf72f481c00bc9fd2c8188215",
+      "a4_blob": "8992f4b3ab0ce20813bdae1767937c674194e1d8",
+      "sha256": "405f7d108320ec97a95bd8339e2837e6a02e00069eb7a9e4f82fd4ebe4b732ca",
+      "bytes": 1440738,
+      "reverse_exact": true,
+      "payload_identical": true
+    },
+    "minimal": {
+      "source_blob": "8a7b206ed2e071d6ecd69daaffe0a8437afb14e7",
+      "a4_blob": "4bad1aaf9251ddcf2b321825791e4366c3cc425f",
+      "sha256": "727b8ca495ed9c13a16827d9b09b119da50d2e7732c26abd66ac012458f0347c",
+      "bytes": 737746,
+      "reverse_exact": true,
+      "payload_identical": true
+    }
+  },
+  "method": "Exact reverse transform; only common embedded adapter, default chapter, and two obsolete presentation status captions changed (01.7, 04.10)."
+}
