@@ -1,0 +1,42 @@
+{
+  "status": "A5_PASS_PREVIOUS_REGRESSION_PARTIAL",
+  "implementation": "8073cca720f954f40977e70a1a2b6be150dee606",
+  "A5": {
+    "pass": 777,
+    "checks": 777,
+    "combinations": 9
+  },
+  "A1": {
+    "pass": 639,
+    "checks": 639
+  },
+  "A2": {
+    "partial": {
+      "pass": 364,
+      "checks": 367,
+      "note": "3 obsolete 06-unmigrated assertions; actual 07 expectation separately tested"
+    },
+    "rich": {
+      "pass": 367,
+      "checks": 367
+    },
+    "minimal": {
+      "pass": 346,
+      "checks": 346
+    }
+  },
+  "native": {
+    "pass": 90,
+    "checks": 90
+  },
+  "contexts": {
+    "raw_pass": 414,
+    "raw_checks": 450,
+    "invalid_hidden_button_focus_checks": 36,
+    "semantic_parity_pass": 90,
+    "semantic_parity_checks": 90,
+    "controls05": 11,
+    "csv": 18
+  },
+  "remaining": "Full historical A3/A4 harness not completed. No A9/WCAG/PDF/production certification. Detailed receipts in separate QA ZIP."
+}
