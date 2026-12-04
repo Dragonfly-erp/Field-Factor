@@ -7,7 +7,8 @@ import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
-from app.core.аналітика_поля.релевантність import НАПРЯМИ, markdown_summary, матриця_поля, побудувати_матрицю
+from app.core.аналітика_поля.релевантність import НАПРЯМИ, НАСКРІЗНІ_ОДЕРЖУВАЧІ, markdown_summary, матриця_поля, побудувати_матрицю
+from app.core.аналітика_поля.контекст_чинників import НАПРЯМИ as НАПРЯМИ_КОНТЕКСТУ
 
 
 class RelevanceTests(unittest.TestCase):
@@ -55,9 +56,9 @@ class RelevanceTests(unittest.TestCase):
         result = побудувати_матрицю([{"factor_id": "f", "напрями_рішень": ["ротація"]}], [], [
             {"ключ_інсайту": "other", "правило": "Р14", "площина": "Сівба — генетика", "тип": "дія"},
         ])
-        self.assertEqual(self.cell(result, "f", "генетика")["статус"], "не_оцінено")
+        self.assertEqual(self.cell(result, "f", "культура_й_гібрид")["статус"], "не_оцінено")
         self.assertEqual(self.cell(result, "f", "ротація")["статус"], "релевантно_без_визначеної_дії")
-        self.assertEqual(result["сигнали_дій"][0]["напрями"], ["генетика"])
+        self.assertEqual(result["сигнали_дій"][0]["напрями"], ["культура_й_гібрид", "сівба"])
 
     def test_adapter_uses_current_field_shape(self):
         result = матриця_поля({"гроші": [], "дії": [{"ключ_інсайту": "a", "правило": "Р5",
@@ -81,13 +82,59 @@ class RelevanceTests(unittest.TestCase):
         self.assertEqual(self.cell(result, "soil-A", "живлення")["статус"], "не_оцінено")
         self.assertEqual(result["сигнали_дій"][0]["напрями"], ["живлення"])
 
+    def test_documented_factor_context_is_not_action_or_future_effect(self):
+        field = {"гроші_запис": {"перевірено": [
+            {"чинник": "норма", "назва": "норма", "висновок": "оцінено", "значення_поля": 4},
+            {"чинник": "ґ_pH_KCl", "назва": "pH", "висновок": "неможливо", "бракує": "немає виміру"},
+        ]}, "гроші": [], "дії": []}
+        result = матриця_поля(field)
+        sowing = self.cell(result, "норма", "сівба")
+        self.assertEqual(sowing["статус"], "контекст_для_оцінювання")
+        self.assertEqual(sowing["дії_id"], [])
+        self.assertIsNone(sowing["майбутній_ефект_т_га"])
+        self.assertEqual(sowing["доказ_зв'язку"][0]["тип"], "документований_контекст_рішення")
+        self.assertEqual(self.cell(result, "ґ_pH_KCl", "вапнування")["статус"], "контекст_без_оцінки")
+        self.assertEqual(self.cell(result, "ґ_pH_KCl", "точне_управління")["статус"], "не_оцінено")
+        self.assertEqual(result["можливості"], [])
+
+    def test_existing_r9_factor_and_action_share_explicit_id(self):
+        field = {"гроші_запис": {"перевірено": []}, "гроші": [],
+                 "фактори_поля": [{"factor_id": "ризик_післядії_гербіцидів",
+                                    "стан": "оцінено_порядково", "значення_поля": 2,
+                                    "напрями_рішень": ["ротація", "захист"],
+                                    "пов'язані_дії": ["r9-finding"],
+                                    "джерела": [{"шлях": "синтетичні факти"}]}],
+                 "дії": [{"finding_id": "r9-finding", "revision": "r1", "правило": "Р9",
+                           "площина": "Ротація / захист", "тип": "дія", "місце": 7}]}
+        result = матриця_поля(field)
+        self.assertEqual(len(result["фактори"]), 1)
+        for direction in ("ротація", "захист"):
+            cell = self.cell(result, "ризик_післядії_гербіцидів", direction)
+            self.assertEqual(cell["статус"], "релевантно")
+            self.assertEqual(cell["дії_id"], ["r9-finding"])
+            self.assertIsNone(cell["майбутній_ефект_т_га"])
+        self.assertEqual(len(result["можливості"]), 2)
+
     def test_explicit_inapplicability_and_no_action_require_reason(self):
         result = побудувати_матрицю([{"factor_id": "f", "стани_рішень": {
             "захист": {"стан": "не_застосовується", "чому": "контекст не містить об'єкта", "джерело": "synthetic"},
-            "збирання": {"стан": "без_зміни_за_наявними_даними", "чому": "перевірку проведено", "джерело": "synthetic"},
+            "сівба": {"стан": "без_зміни_за_наявними_даними", "чому": "перевірку проведено", "джерело": "synthetic"},
         }}])
         self.assertEqual(self.cell(result, "f", "захист")["статус"], "не_застосовується")
-        self.assertEqual(self.cell(result, "f", "збирання")["статус"], "без_зміни_за_наявними_даними")
+        self.assertEqual(self.cell(result, "f", "сівба")["статус"], "без_зміни_за_наявними_даними")
+
+    def test_r01_nine_directions_keep_crosscutting_recipients_separate(self):
+        self.assertEqual(НАПРЯМИ, (
+            "культура_й_гібрид", "сівба", "живлення", "ротація", "захист",
+            "обробіток_і_трафік", "вапнування", "водний_режим", "точне_управління"))
+        self.assertEqual(НАСКРІЗНІ_ОДЕРЖУВАЧІ, ("збирання", "управління_знаннями"))
+        self.assertEqual(НАПРЯМИ, НАПРЯМИ_КОНТЕКСТУ)
+        result = побудувати_матрицю([], [], [
+            {"ключ_інсайту": "h", "правило": "Р18", "площина": "Збирання", "тип": "зберегти"},
+            {"ключ_інсайту": "k", "правило": "Р11", "площина": "Управління знаннями", "тип": "знання"},
+        ])
+        self.assertEqual(result["матриця"], [])
+        self.assertEqual([s["напрями"] for s in result["сигнали_дій"]], [["збирання"], ["управління_знаннями"]])
 
     def test_inherited_action_and_question_priority_without_new_score(self):
         actions = [
