@@ -1,0 +1,32 @@
+{
+  "stage": "A9",
+  "source_stage": "A8",
+  "source_head": "2288917d4279737cb5c9c47fd7a17d747a5b64a9",
+  "data_status": "DEMO_ONLY",
+  "modes": {
+    "partial": {
+      "name": "FieldFactor_Report_A9.html",
+      "source_sha256": "f0f11a39baa9f455f8d7d48994f40775c24f3bbbae1fc23421b092b176c11a68",
+      "sha256": "7091c56c671874625893f97d470adbd9612509de02727696f4aaa1583bf8a5b4",
+      "bytes": 1357941,
+      "payload_sha256": "bcb8ccd939a28f9eb39a4c903dc119f3c13be9f45141302f84c584b3642fb147",
+      "blob_sha1": "246e03cdaecbcab649998c8eebca701e1adaa278"
+    },
+    "rich": {
+      "name": "FieldFactor_Report_A9_rich.html",
+      "source_sha256": "d39e125dbe40d76d6718596b8a5191c364b0be658f61be920f542b88897a6b44",
+      "sha256": "795d834ae056d0a872083f0dac8e6bdce28a9d6487bef2bef9bbad1f3aa36d2f",
+      "bytes": 1494268,
+      "payload_sha256": "bced8af389c0fc5d57ca64425255b91f2ead51dd5abc9c420d155e03aa0f24e5",
+      "blob_sha1": "316006a83b06649547e88df6808bfbd956e9b4eb"
+    },
+    "minimal": {
+      "name": "FieldFactor_Report_A9_minimal.html",
+      "source_sha256": "f558fd1ff8c8bb6e556716b82e1887cb56e1c548495c7e2833e21438e27fa2d4",
+      "sha256": "2dac8879361afb2042d5d4695f31938be918c0a0d7688c448b5aec89fd05ba1f",
+      "bytes": 791276,
+      "payload_sha256": "fd7d50615d14976ceba1c9df36aa82c8472a194c72dc6e2ae8762397f9e868f8",
+      "blob_sha1": "fd63b4996ff51fbef89898b7769591ffc8a1d3e8"
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "stage": "A9",
+  "status": "PASS_WITH_SCOPE_READY_FOR_OWNER_REVIEW",
+  "source_head": "2288917d4279737cb5c9c47fd7a17d747a5b64a9",
+  "matrix": {
+    "partial_desktop": {
+      "passed": 908,
+      "total": 908,
+      "file_url": "BLOCKED_BY_ADMINISTRATOR"
+    },
+    "partial_tablet": {
+      "passed": 220,
+      "total": 220,
+      "file_url": "BLOCKED_BY_ADMINISTRATOR"
+    },
+    "partial_mobile": {
+      "passed": 220,
+      "total": 220,
+      "file_url": "BLOCKED_BY_ADMINISTRATOR"
+    },
+    "rich_desktop": {
+      "passed": 911,
+      "total": 911,
+      "file_url": "BLOCKED_BY_ADMINISTRATOR"
+    },
+    "rich_tablet": {
+      "passed": 220,
+      "total": 220,
+      "file_url": "BLOCKED_BY_ADMINISTRATOR"
+    },
+    "rich_mobile": {
+      "passed": 220,
+      "total": 220,
+      "file_url": "BLOCKED_BY_ADMINISTRATOR"
+    },
+    "minimal_desktop": {
+      "passed": 305,
+      "total": 305,
+      "file_url": "BLOCKED_BY_ADMINISTRATOR"
+    },
+    "minimal_tablet": {
+      "passed": 218,
+      "total": 218,
+      "file_url": "BLOCKED_BY_ADMINISTRATOR"
+    },
+    "minimal_mobile": {
+      "passed": 218,
+      "total": 218,
+      "file_url": "BLOCKED_BY_ADMINISTRATOR"
+    }
+  },
+  "total_matrix_assertions": 3440,
+  "passed_matrix_assertions": 3440,
+  "missing_price_test": {
+    "passed": 6,
+    "total": 6
+  },
+  "payload_parity": 3,
+  "byte_exact_rebuild": 3,
+  "screenshots": 90,
+  "csv_exports": 56,
+  "scope": "3 data modes × 3 viewport × 3 report scopes × 10 chapters; IDs 80; primary 33/context 34 axes desktop; source ledger/CSV; representative native keyboard and navigation; exact A8 regression excluding intended 05 text/SVG changes",
+  "browser": "Chromium 144.0.7559.96 offline exact set_content",
+  "limits": [
+    "file:// BLOCKED_BY_ADMINISTRATOR",
+    "not full WCAG or screen reader",
+    "other browsers not run",
+    "historical A1–A7 harness not fully repeated; integrated A9 suite used",
+    "not all filter combinations",
+    "PDF and R5 not run",
+    "owner acceptance pending"
+  ],
+  "initial_failures": "minimal initial timeout/crop selection and incorrect empty-scenario assertion; final corrected test passes; no HTML edits after tested hashes"
+}
