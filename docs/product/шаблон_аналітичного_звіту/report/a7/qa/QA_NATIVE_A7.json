@@ -1,0 +1,73 @@
+{
+  "status": "PASS",
+  "method": "Native browser UI controls through CUA Playwright locator.press/click/selectOption; observations recorded by coordinator, not an automated full accessibility audit.",
+  "date": "2026-12-04",
+  "source_sha256": "284985eb3f88a066d30b828ac5501e8f18f2192b9f518326e95af3e0c27eef6f",
+  "checks": [
+    {
+      "case": "closed_history_reverse_tab",
+      "pass": true,
+      "observed": "Close + Shift+Tab focuses History summary"
+    },
+    {
+      "case": "closed_history_forward_tab",
+      "pass": true,
+      "observed": "History summary + Tab focuses Close"
+    },
+    {
+      "case": "open_history_reverse_tab",
+      "pass": true,
+      "observed": "Open history; Close + Shift+Tab focuses 2026 button"
+    },
+    {
+      "case": "open_history_forward_tab",
+      "pass": true,
+      "observed": "2026 button + Tab focuses Close"
+    },
+    {
+      "case": "nested_primary_estimate",
+      "pass": true,
+      "observed": "Enter opens original action estimate within drawer"
+    },
+    {
+      "case": "nested_escape_origin",
+      "pass": true,
+      "observed": "Escape closes nested drawer and focuses original D001-2026-A-maintain button"
+    },
+    {
+      "case": "mobile_liming",
+      "pass": true,
+      "observed": "Enter opens D007 liming card: cost114075; no payback; translated mode label"
+    },
+    {
+      "case": "mobile_reverse_tab",
+      "pass": true,
+      "observed": "Close + Shift+Tab focuses History summary"
+    },
+    {
+      "case": "mobile_escape_origin",
+      "pass": true,
+      "observed": "Escape focuses originating D007-2026-A-acidity button"
+    },
+    {
+      "case": "mobile_sensitivity",
+      "pass": true,
+      "observed": "50% revenue yields490733 revenue and307573 net after183160 known cost"
+    }
+  ],
+  "native_csv": {
+    "file": "evidence/partial_2026_candidates_native.csv",
+    "rows": 119,
+    "bytes": 19943,
+    "sha256": "ca266454f69eb5c304a29c2e8c85b5df203f4d8bc35a9ed007ca02d413567e74",
+    "capture": "Native download before final focus-cycle/text-label patch; exact bytes independently match final-source browser CSV in all three partial viewports.",
+    "post_patch_repeated_download": "Second download wait timed out after exporting final JSON; not used as evidence."
+  },
+  "limits": [
+    "Single Chromium browser; no screen-reader or full WCAG audit",
+    "Desktop native screenshots1348×936; automated desktop iframe1440×1000",
+    "Tablet/mobile captures are real browser iframe viewports, not physical device testing"
+  ],
+  "passed": 10,
+  "total": 10
+}

@@ -1,0 +1,1585 @@
+{
+  "status": "PASS",
+  "method": "Independent static byte, source, payload and A0 inventory verification; not browser/runtime or owner acceptance. No build script imported or run.",
+  "time_utc": "2026-12-04T14:56:08.319189+00:00",
+  "source_base_head": "98f23d1f06841c612ad7b9eba7ff1cbe8ea58d84",
+  "inventory_git_blob": "2436860ab9ede4896b17f65798eb646d6af1dc52",
+  "allowed_substitutions": [
+    {
+      "id": "migrated-chapters",
+      "old_sha256": "06cf45cfe98e33c30eb39e9e5b7ba923891029811e8d12278e538ec029eabd8e",
+      "new_sha256": "2e36ebccd50f1d5a2073560e309f465d6401f9ebc7587caeab795fb4e4c180ca",
+      "old": "const migrated=new Set(['01','02','03','04','05','06','07']);",
+      "new": "const migrated=new Set(['01','02','03','04','05','06','07','08','09']);"
+    },
+    {
+      "id": "package-label",
+      "old_sha256": "e73168bb05400ebb57c463679406748c1cf864c7f41ce04a71d41ba3a1713d00",
+      "new_sha256": "51abcef96fe4e5acdf38aec714d1871668c020e2a9a7261c425f46258ad72721",
+      "old": "· A6</span>",
+      "new": "· A7</span>"
+    },
+    {
+      "id": "package-stage",
+      "old_sha256": "8a42e3a9836de8f9a2cf57f85ad8dc4966320d12bab39c34ddd390a3a176dd6d",
+      "new_sha256": "52854597326d96a85a4a5530853cf7abefe3a5dd94f247fbae5cdb17ad18b8d3",
+      "old": "ready?(page==='07'?",
+      "new": "ready?(['08','09'].includes(page)?'A7 · пріоритети та стратегія на погодженій основі A0; синтетичні DEMO_ONLY дані.':page==='07'?"
+    },
+    {
+      "id": "unmigrated-status",
+      "old_sha256": "12ec136da1e0eb5448751f958325b5438b2e939d97ecf93dd2726c5a362b4040",
+      "new_sha256": "f596b60f0a250f0cda80b75c3fb79eae2a545de7391546b4a6a626c15d2c3dcf",
+      "old": "в поточному пакеті A6.",
+      "new": "в поточному пакеті A7."
+    },
+    {
+      "id": "default-chapter",
+      "old_sha256": "4441741da00b22131508452582ff29a426f15814e09f535e0e74627b141b92e3",
+      "new_sha256": "af6408c93d9c87bd4a63719ea8e3ead5a6cd5582ece3fe47ea71323848420eab",
+      "old": "includes(win.location.hash)?win.location.hash.slice(1):\"07\";render();",
+      "new": "includes(win.location.hash)?win.location.hash.slice(1):\"08\";render();"
+    },
+    {
+      "id": "chapter-01-stage",
+      "old_sha256": "55287c5517a1d168c006980322b49beb00d78faa79af66628b91bae7f915386d",
+      "new_sha256": "f8eb0c1e5d3acfc30db0138b97da22a8a8fb5a790568b0fe95108597d73823b0",
+      "old": "Розділи 03–07 оформлено в A2–A6; 08–09 доступні у базовому R4, їхнє оформлення ще не фіналізовано.",
+      "new": "Розділи 03–09 оформлено в A2–A7; приймання звіту окреме."
+    },
+    {
+      "id": "address-map-visible-fields",
+      "old_sha256": "effeb45eb9d7ccca4b8075d625641c788402ab440e68d18253c2e6595d19f273",
+      "new_sha256": "cbd1d6b3f3a9de8e17d418d636774a1844d539690ac7ea316089f5c5c155e637",
+      "old": "p=chosen(),selected=new Set(p?.action_ids??[]),ids=uniq(sc.a.filter(x=>selected.has(x.id)).map(x=>x.field_id));",
+      "new": "p=chosen(),selected=new Set(p?.action_ids??[]),visibleFields=new Set(a.map(h=>h.field_id)),ids=uniq(sc.a.filter(x=>selected.has(x.id)&&visibleFields.has(x.field_id)).map(x=>x.field_id));"
+    },
+    {
+      "id": "address-map-crop-scope",
+      "old_sha256": "7b1641791078f8b773f8e46648ac5e6c0db633e97cd9bc642fd4d6029a542504",
+      "new_sha256": "febd2838035e2bff8651e9fb47040ca8d61c75fd82344becaddd90d2561efa28",
+      "old": "panel(\"Адреси обраного пакета\",\"Не карта внесення і не карта затвердженого бюджету\",mapGap05(sc.rs,[],\"gap_ha\",ids)",
+      "new": "panel(\"Адреси обраного пакета\",\"Не карта внесення і не карта затвердженого бюджету\",mapGap05(a,[],\"gap_ha\",ids)"
+    }
+  ],
+  "checks": [
+    {
+      "name": "independent-A0-inventory-blob",
+      "pass": true,
+      "expected": "2436860ab9ede4896b17f65798eb646d6af1dc52",
+      "actual": "2436860ab9ede4896b17f65798eb646d6af1dc52"
+    },
+    {
+      "name": "independent-A0-80-IDs",
+      "pass": true
+    },
+    {
+      "name": "independent-A0-33-axes",
+      "pass": true
+    },
+    {
+      "name": "independent-A0-dynamic-map",
+      "pass": true
+    },
+    {
+      "name": "manifest-base-head",
+      "pass": true
+    },
+    {
+      "name": "adapter-offline-no-network-API",
+      "pass": true
+    },
+    {
+      "name": "partial: trusted-A6-sha256",
+      "pass": true,
+      "expected": "cfed24cc366ec309bb1d7569378c565eccc5fbc999f99805f8206b6b4c6ac789",
+      "actual": "cfed24cc366ec309bb1d7569378c565eccc5fbc999f99805f8206b6b4c6ac789"
+    },
+    {
+      "name": "partial: A6-manifest-hash",
+      "pass": true
+    },
+    {
+      "name": "partial: A7-manifest-bytes-sha-blob",
+      "pass": true,
+      "sha256": "284985eb3f88a066d30b828ac5501e8f18f2192b9f518326e95af3e0c27eef6f",
+      "blob": "8723f0026d29e629658f27aacfea72d460c9af99",
+      "bytes": 1339139
+    },
+    {
+      "name": "partial: manifest-source-hash",
+      "pass": true
+    },
+    {
+      "name": "partial: payload-compressed-exact",
+      "pass": true,
+      "payload_sha256": "bcb8ccd939a28f9eb39a4c903dc119f3c13be9f45141302f84c584b3642fb147"
+    },
+    {
+      "name": "partial: payload-decoded-exact",
+      "pass": true,
+      "decoded_sha256": "8045e8b6e93dc838ceb73e6fda9e5e42d66699a7bd74bd8c537406c67579f2ff",
+      "decoded_bytes": 2701576
+    },
+    {
+      "name": "partial: payload-json-exact",
+      "pass": true
+    },
+    {
+      "name": "partial: planning.css-inline-exact",
+      "pass": true
+    },
+    {
+      "name": "partial: planning.js-inline-exact",
+      "pass": true
+    },
+    {
+      "name": "partial: independent-reverse-exact",
+      "pass": true,
+      "diff_if_failed": []
+    },
+    {
+      "name": "partial: analytical-core-exact-except-named-view-changes",
+      "pass": true,
+      "allowed_changes": [
+        "default-chapter",
+        "chapter-01-stage",
+        "address-map-visible-fields",
+        "address-map-crop-scope"
+      ],
+      "normalized_core_sha256": "9b58d58a695b95490fad851ec4cf4710a017b608ea17ee2c1602da8be13e8928",
+      "actual_core_sha256": "9b58d58a695b95490fad851ec4cf4710a017b608ea17ee2c1602da8be13e8928",
+      "diff_if_failed": []
+    },
+    {
+      "name": "partial: 80-source-ID-presence",
+      "pass": true,
+      "counts": {
+        "00": 8,
+        "01": 7,
+        "02": 7,
+        "03": 8,
+        "04": 10,
+        "05": 9,
+        "06": 8,
+        "07": 8,
+        "08": 7,
+        "09": 8
+      },
+      "total": 80
+    },
+    {
+      "name": "partial: all-chapter-counts",
+      "pass": true
+    },
+    {
+      "name": "partial: 33-axis-IDs-and-labels",
+      "pass": true,
+      "count": 33
+    },
+    {
+      "name": "partial: dynamic-functions-order",
+      "pass": true
+    },
+    {
+      "name": "partial: 15-A7-blocks-mapping",
+      "pass": true
+    },
+    {
+      "name": "partial: all-module-inventories-preserved",
+      "pass": true
+    },
+    {
+      "name": "partial: no-external-script-dependency",
+      "pass": true
+    },
+    {
+      "name": "partial: executable-script-syntax",
+      "pass": true,
+      "scripts": [
+        {
+          "attributes": "id=\"ff-a0-report-adapter-js\"",
+          "exit_code": 0,
+          "error": ""
+        },
+        {
+          "attributes": "id=\"ff-a6-zonal-js\"",
+          "exit_code": 0,
+          "error": ""
+        },
+        {
+          "attributes": "id=\"ff-a7-planning-js\"",
+          "exit_code": 0,
+          "error": ""
+        },
+        {
+          "attributes": "",
+          "exit_code": 0,
+          "error": ""
+        }
+      ]
+    },
+    {
+      "name": "rich: trusted-A6-sha256",
+      "pass": true,
+      "expected": "52a89481849753cb6430cc48205d23cd5557521951c026d35ece83646602eb64",
+      "actual": "52a89481849753cb6430cc48205d23cd5557521951c026d35ece83646602eb64"
+    },
+    {
+      "name": "rich: A6-manifest-hash",
+      "pass": true
+    },
+    {
+      "name": "rich: A7-manifest-bytes-sha-blob",
+      "pass": true,
+      "sha256": "d9c12d71b39260e20b0ad40dabae0d53de99860250e6172c5a4258d7140a6652",
+      "blob": "4494d2b9ddf86083d7c321e5e950cca2d33f711b",
+      "bytes": 1475466
+    },
+    {
+      "name": "rich: manifest-source-hash",
+      "pass": true
+    },
+    {
+      "name": "rich: payload-compressed-exact",
+      "pass": true,
+      "payload_sha256": "bced8af389c0fc5d57ca64425255b91f2ead51dd5abc9c420d155e03aa0f24e5"
+    },
+    {
+      "name": "rich: payload-decoded-exact",
+      "pass": true,
+      "decoded_sha256": "d3234c5d43f8045eeb98b522523bd1e54e8709a78528fdc7abdf3f3fceb98606",
+      "decoded_bytes": 3356490
+    },
+    {
+      "name": "rich: payload-json-exact",
+      "pass": true
+    },
+    {
+      "name": "rich: planning.css-inline-exact",
+      "pass": true
+    },
+    {
+      "name": "rich: planning.js-inline-exact",
+      "pass": true
+    },
+    {
+      "name": "rich: independent-reverse-exact",
+      "pass": true,
+      "diff_if_failed": []
+    },
+    {
+      "name": "rich: analytical-core-exact-except-named-view-changes",
+      "pass": true,
+      "allowed_changes": [
+        "default-chapter",
+        "chapter-01-stage",
+        "address-map-visible-fields",
+        "address-map-crop-scope"
+      ],
+      "normalized_core_sha256": "ef30887f468c062399b1bab8b4f0c02924cf8f10ae1ce4e9c05bc552b7e7082d",
+      "actual_core_sha256": "ef30887f468c062399b1bab8b4f0c02924cf8f10ae1ce4e9c05bc552b7e7082d",
+      "diff_if_failed": []
+    },
+    {
+      "name": "rich: 80-source-ID-presence",
+      "pass": true,
+      "counts": {
+        "00": 8,
+        "01": 7,
+        "02": 7,
+        "03": 8,
+        "04": 10,
+        "05": 9,
+        "06": 8,
+        "07": 8,
+        "08": 7,
+        "09": 8
+      },
+      "total": 80
+    },
+    {
+      "name": "rich: all-chapter-counts",
+      "pass": true
+    },
+    {
+      "name": "rich: 33-axis-IDs-and-labels",
+      "pass": true,
+      "count": 33
+    },
+    {
+      "name": "rich: dynamic-functions-order",
+      "pass": true
+    },
+    {
+      "name": "rich: 15-A7-blocks-mapping",
+      "pass": true
+    },
+    {
+      "name": "rich: all-module-inventories-preserved",
+      "pass": true
+    },
+    {
+      "name": "rich: no-external-script-dependency",
+      "pass": true
+    },
+    {
+      "name": "rich: executable-script-syntax",
+      "pass": true,
+      "scripts": [
+        {
+          "attributes": "id=\"ff-a0-report-adapter-js\"",
+          "exit_code": 0,
+          "error": ""
+        },
+        {
+          "attributes": "id=\"ff-a6-zonal-js\"",
+          "exit_code": 0,
+          "error": ""
+        },
+        {
+          "attributes": "id=\"ff-a7-planning-js\"",
+          "exit_code": 0,
+          "error": ""
+        },
+        {
+          "attributes": "",
+          "exit_code": 0,
+          "error": ""
+        }
+      ]
+    },
+    {
+      "name": "minimal: trusted-A6-sha256",
+      "pass": true,
+      "expected": "768fe33b4db92f768bae0c9e3ee1fa91581dc205328b6cd7906d1f332a2f3643",
+      "actual": "768fe33b4db92f768bae0c9e3ee1fa91581dc205328b6cd7906d1f332a2f3643"
+    },
+    {
+      "name": "minimal: A6-manifest-hash",
+      "pass": true
+    },
+    {
+      "name": "minimal: A7-manifest-bytes-sha-blob",
+      "pass": true,
+      "sha256": "724151437ded8ffa9191b595d518d6c9ffba55cc76bb3aa0c244107072794fe0",
+      "blob": "a8b1260fadec3f54387f41ad5b08ab5c96e15db6",
+      "bytes": 772474
+    },
+    {
+      "name": "minimal: manifest-source-hash",
+      "pass": true
+    },
+    {
+      "name": "minimal: payload-compressed-exact",
+      "pass": true,
+      "payload_sha256": "fd7d50615d14976ceba1c9df36aa82c8472a194c72dc6e2ae8762397f9e868f8"
+    },
+    {
+      "name": "minimal: payload-decoded-exact",
+      "pass": true,
+      "decoded_sha256": "b62774c1620dd9a24a6613fe1f588ab0855ec74671bfabc1b1aad03841bca97b",
+      "decoded_bytes": 731118
+    },
+    {
+      "name": "minimal: payload-json-exact",
+      "pass": true
+    },
+    {
+      "name": "minimal: planning.css-inline-exact",
+      "pass": true
+    },
+    {
+      "name": "minimal: planning.js-inline-exact",
+      "pass": true
+    },
+    {
+      "name": "minimal: independent-reverse-exact",
+      "pass": true,
+      "diff_if_failed": []
+    },
+    {
+      "name": "minimal: analytical-core-exact-except-named-view-changes",
+      "pass": true,
+      "allowed_changes": [
+        "default-chapter",
+        "chapter-01-stage",
+        "address-map-visible-fields",
+        "address-map-crop-scope"
+      ],
+      "normalized_core_sha256": "d7f483f5fa25f3cd5eda850c52564139dc2fdce442cb228623a17674fac6e4eb",
+      "actual_core_sha256": "d7f483f5fa25f3cd5eda850c52564139dc2fdce442cb228623a17674fac6e4eb",
+      "diff_if_failed": []
+    },
+    {
+      "name": "minimal: 80-source-ID-presence",
+      "pass": true,
+      "counts": {
+        "00": 8,
+        "01": 7,
+        "02": 7,
+        "03": 8,
+        "04": 10,
+        "05": 9,
+        "06": 8,
+        "07": 8,
+        "08": 7,
+        "09": 8
+      },
+      "total": 80
+    },
+    {
+      "name": "minimal: all-chapter-counts",
+      "pass": true
+    },
+    {
+      "name": "minimal: 33-axis-IDs-and-labels",
+      "pass": true,
+      "count": 33
+    },
+    {
+      "name": "minimal: dynamic-functions-order",
+      "pass": true
+    },
+    {
+      "name": "minimal: 15-A7-blocks-mapping",
+      "pass": true
+    },
+    {
+      "name": "minimal: all-module-inventories-preserved",
+      "pass": true
+    },
+    {
+      "name": "minimal: no-external-script-dependency",
+      "pass": true
+    },
+    {
+      "name": "minimal: executable-script-syntax",
+      "pass": true,
+      "scripts": [
+        {
+          "attributes": "id=\"ff-a0-report-adapter-js\"",
+          "exit_code": 0,
+          "error": ""
+        },
+        {
+          "attributes": "id=\"ff-a6-zonal-js\"",
+          "exit_code": 0,
+          "error": ""
+        },
+        {
+          "attributes": "id=\"ff-a7-planning-js\"",
+          "exit_code": 0,
+          "error": ""
+        },
+        {
+          "attributes": "",
+          "exit_code": 0,
+          "error": ""
+        }
+      ]
+    }
+  ],
+  "pass": 63,
+  "total": 63,
+  "modes": {
+    "partial": {
+      "file": "FieldFactor_Report_A7.html",
+      "sha256": "284985eb3f88a066d30b828ac5501e8f18f2192b9f518326e95af3e0c27eef6f",
+      "bytes": 1339139,
+      "source_sha256": "cfed24cc366ec309bb1d7569378c565eccc5fbc999f99805f8206b6b4c6ac789",
+      "counts": {
+        "actions": 119,
+        "findings": 119,
+        "questions": 98,
+        "scenarios": 3
+      },
+      "inventory": {
+        "counts": {
+          "00": 8,
+          "01": 7,
+          "02": 7,
+          "03": 8,
+          "04": 10,
+          "05": 9,
+          "06": 8,
+          "07": 8,
+          "08": 7,
+          "09": 8
+        },
+        "ids": [
+          "00.1",
+          "00.2",
+          "00.3",
+          "00.4",
+          "00.5",
+          "00.6",
+          "00.7",
+          "00.8",
+          "01.1",
+          "01.2",
+          "01.3",
+          "01.4",
+          "01.5",
+          "01.6",
+          "01.7",
+          "02.1",
+          "02.2",
+          "02.3",
+          "02.4",
+          "02.5",
+          "02.6",
+          "02.7",
+          "03.1",
+          "03.2",
+          "03.3",
+          "03.4",
+          "03.5",
+          "03.6",
+          "03.7",
+          "03.8",
+          "04.1",
+          "04.2",
+          "04.3",
+          "04.4",
+          "04.5",
+          "04.6",
+          "04.7",
+          "04.8",
+          "04.9",
+          "04.10",
+          "05.1",
+          "05.2",
+          "05.3",
+          "05.4",
+          "05.5",
+          "05.6",
+          "05.7",
+          "05.8",
+          "05.9",
+          "06.1",
+          "06.2",
+          "06.3",
+          "06.4",
+          "06.5",
+          "06.6",
+          "06.7",
+          "06.8",
+          "07.1",
+          "07.2",
+          "07.3",
+          "07.4",
+          "07.5",
+          "07.6",
+          "07.7",
+          "07.8",
+          "08.1",
+          "08.2",
+          "08.3",
+          "08.4",
+          "08.5",
+          "08.6",
+          "08.7",
+          "09.1",
+          "09.2",
+          "09.3",
+          "09.4",
+          "09.5",
+          "09.6",
+          "09.7",
+          "09.8"
+        ],
+        "duplicate_ids": [],
+        "axes": [
+          {
+            "id": "crop",
+            "label": "Культура"
+          },
+          {
+            "id": "genotype",
+            "label": "Гібрид / сорт"
+          },
+          {
+            "id": "fao",
+            "label": "ФАО"
+          },
+          {
+            "id": "rate",
+            "label": "Норма висіву"
+          },
+          {
+            "id": "date",
+            "label": "Строк сівби"
+          },
+          {
+            "id": "window",
+            "label": "Положення відносно модельного вікна"
+          },
+          {
+            "id": "spacing",
+            "label": "Міжряддя"
+          },
+          {
+            "id": "depth",
+            "label": "Глибина сівби"
+          },
+          {
+            "id": "previous",
+            "label": "Попередник"
+          },
+          {
+            "id": "rotation",
+            "label": "Інтервал повернення"
+          },
+          {
+            "id": "type",
+            "label": "Тип поведінки (тільки 2026)"
+          },
+          {
+            "id": "texture",
+            "label": "Текстура ґрунту"
+          },
+          {
+            "id": "pH",
+            "label": "pH KCl до сівби"
+          },
+          {
+            "id": "P",
+            "label": "P до сівби"
+          },
+          {
+            "id": "K",
+            "label": "K до сівби"
+          },
+          {
+            "id": "Mg",
+            "label": "Mg до сівби"
+          },
+          {
+            "id": "S",
+            "label": "S до сівби"
+          },
+          {
+            "id": "OM",
+            "label": "Органічна речовина до сівби"
+          },
+          {
+            "id": "CEC",
+            "label": "ЄКО до сівби"
+          },
+          {
+            "id": "Nrate",
+            "label": "N · лише повна записана програма"
+          },
+          {
+            "id": "Prate",
+            "label": "P₂O₅ · повна програма"
+          },
+          {
+            "id": "Krate",
+            "label": "K₂O · повна програма"
+          },
+          {
+            "id": "care",
+            "label": "Проходи догляду"
+          },
+          {
+            "id": "threat",
+            "label": "Записані загрози"
+          },
+          {
+            "id": "tillage",
+            "label": "Система обробітку"
+          },
+          {
+            "id": "tillpasses",
+            "label": "Проходи обробітку"
+          },
+          {
+            "id": "irrigated",
+            "label": "Зрошення"
+          },
+          {
+            "id": "harvest",
+            "label": "Строк збирання"
+          },
+          {
+            "id": "zone",
+            "label": "Погодна зона"
+          },
+          {
+            "id": "rain",
+            "label": "Опади критичного вікна"
+          },
+          {
+            "id": "weather",
+            "label": "Історичний ранг опадів"
+          },
+          {
+            "id": "year",
+            "label": "Рік урожаю"
+          },
+          {
+            "id": "farm",
+            "label": "Ферма"
+          }
+        ],
+        "dynamic": {
+          "00": [
+            "passport",
+            "findings",
+            "result",
+            "economy",
+            "attention",
+            "directions",
+            "budget",
+            "questions"
+          ],
+          "08": [
+            "lessonsBlock",
+            "fieldBlock",
+            "planeBlock",
+            "strategyBlock",
+            "opportunityBlock",
+            "questionsBlock",
+            "positives"
+          ],
+          "09": [
+            "costsBlock",
+            "rotationBlock",
+            "needsBlock",
+            "strategyCompare",
+            "addressBlock",
+            "resourceBlock",
+            "expectedBlock",
+            "tasksBlock"
+          ]
+        },
+        "a7_block_mapping": [
+          {
+            "id": "08.1",
+            "dom_id": "s081",
+            "title": "Карта уроків і можливостей",
+            "function": "lessonsBlock"
+          },
+          {
+            "id": "08.2",
+            "dom_id": "s082",
+            "title": "Пріоритети за полями",
+            "function": "fieldBlock"
+          },
+          {
+            "id": "08.3",
+            "dom_id": "s083",
+            "title": "Шість площин технології",
+            "function": "planeBlock"
+          },
+          {
+            "id": "08.4",
+            "dom_id": "s084",
+            "title": "Стратегії управління",
+            "function": "strategyBlock"
+          },
+          {
+            "id": "08.5",
+            "dom_id": "s085",
+            "title": "Картка можливості",
+            "function": "opportunityBlock"
+          },
+          {
+            "id": "08.6",
+            "dom_id": "s086",
+            "title": "Що довивчити",
+            "function": "questionsBlock"
+          },
+          {
+            "id": "08.7",
+            "dom_id": "s087",
+            "title": "Позитивний досвід",
+            "function": "positives"
+          },
+          {
+            "id": "09.1",
+            "dom_id": "s091",
+            "title": "Поточний принцип витрат",
+            "function": "costsBlock"
+          },
+          {
+            "id": "09.2",
+            "dom_id": "s092",
+            "title": "Розміщення культур і стратегія",
+            "function": "rotationBlock"
+          },
+          {
+            "id": "09.3",
+            "dom_id": "s093",
+            "title": "Потреби у вкладеннях",
+            "function": "needsBlock"
+          },
+          {
+            "id": "09.4",
+            "dom_id": "s094",
+            "title": "Порівняння стратегій",
+            "function": "strategyCompare"
+          },
+          {
+            "id": "09.5",
+            "dom_id": "s095",
+            "title": "Адресний бюджет",
+            "function": "addressBlock"
+          },
+          {
+            "id": "09.6",
+            "dom_id": "s096",
+            "title": "Обмежені ресурси",
+            "function": "resourceBlock"
+          },
+          {
+            "id": "09.7",
+            "dom_id": "s097",
+            "title": "Очікуваний результат і ризик",
+            "function": "expectedBlock"
+          },
+          {
+            "id": "09.8",
+            "dom_id": "s098",
+            "title": "Завдання наступного сезону",
+            "function": "tasksBlock"
+          }
+        ]
+      }
+    },
+    "rich": {
+      "file": "FieldFactor_Report_A7_rich.html",
+      "sha256": "d9c12d71b39260e20b0ad40dabae0d53de99860250e6172c5a4258d7140a6652",
+      "bytes": 1475466,
+      "source_sha256": "52a89481849753cb6430cc48205d23cd5557521951c026d35ece83646602eb64",
+      "counts": {
+        "actions": 170,
+        "findings": 170,
+        "questions": 80,
+        "scenarios": 3
+      },
+      "inventory": {
+        "counts": {
+          "00": 8,
+          "01": 7,
+          "02": 7,
+          "03": 8,
+          "04": 10,
+          "05": 9,
+          "06": 8,
+          "07": 8,
+          "08": 7,
+          "09": 8
+        },
+        "ids": [
+          "00.1",
+          "00.2",
+          "00.3",
+          "00.4",
+          "00.5",
+          "00.6",
+          "00.7",
+          "00.8",
+          "01.1",
+          "01.2",
+          "01.3",
+          "01.4",
+          "01.5",
+          "01.6",
+          "01.7",
+          "02.1",
+          "02.2",
+          "02.3",
+          "02.4",
+          "02.5",
+          "02.6",
+          "02.7",
+          "03.1",
+          "03.2",
+          "03.3",
+          "03.4",
+          "03.5",
+          "03.6",
+          "03.7",
+          "03.8",
+          "04.1",
+          "04.2",
+          "04.3",
+          "04.4",
+          "04.5",
+          "04.6",
+          "04.7",
+          "04.8",
+          "04.9",
+          "04.10",
+          "05.1",
+          "05.2",
+          "05.3",
+          "05.4",
+          "05.5",
+          "05.6",
+          "05.7",
+          "05.8",
+          "05.9",
+          "06.1",
+          "06.2",
+          "06.3",
+          "06.4",
+          "06.5",
+          "06.6",
+          "06.7",
+          "06.8",
+          "07.1",
+          "07.2",
+          "07.3",
+          "07.4",
+          "07.5",
+          "07.6",
+          "07.7",
+          "07.8",
+          "08.1",
+          "08.2",
+          "08.3",
+          "08.4",
+          "08.5",
+          "08.6",
+          "08.7",
+          "09.1",
+          "09.2",
+          "09.3",
+          "09.4",
+          "09.5",
+          "09.6",
+          "09.7",
+          "09.8"
+        ],
+        "duplicate_ids": [],
+        "axes": [
+          {
+            "id": "crop",
+            "label": "Культура"
+          },
+          {
+            "id": "genotype",
+            "label": "Гібрид / сорт"
+          },
+          {
+            "id": "fao",
+            "label": "ФАО"
+          },
+          {
+            "id": "rate",
+            "label": "Норма висіву"
+          },
+          {
+            "id": "date",
+            "label": "Строк сівби"
+          },
+          {
+            "id": "window",
+            "label": "Положення відносно модельного вікна"
+          },
+          {
+            "id": "spacing",
+            "label": "Міжряддя"
+          },
+          {
+            "id": "depth",
+            "label": "Глибина сівби"
+          },
+          {
+            "id": "previous",
+            "label": "Попередник"
+          },
+          {
+            "id": "rotation",
+            "label": "Інтервал повернення"
+          },
+          {
+            "id": "type",
+            "label": "Тип поведінки (тільки 2026)"
+          },
+          {
+            "id": "texture",
+            "label": "Текстура ґрунту"
+          },
+          {
+            "id": "pH",
+            "label": "pH KCl до сівби"
+          },
+          {
+            "id": "P",
+            "label": "P до сівби"
+          },
+          {
+            "id": "K",
+            "label": "K до сівби"
+          },
+          {
+            "id": "Mg",
+            "label": "Mg до сівби"
+          },
+          {
+            "id": "S",
+            "label": "S до сівби"
+          },
+          {
+            "id": "OM",
+            "label": "Органічна речовина до сівби"
+          },
+          {
+            "id": "CEC",
+            "label": "ЄКО до сівби"
+          },
+          {
+            "id": "Nrate",
+            "label": "N · лише повна записана програма"
+          },
+          {
+            "id": "Prate",
+            "label": "P₂O₅ · повна програма"
+          },
+          {
+            "id": "Krate",
+            "label": "K₂O · повна програма"
+          },
+          {
+            "id": "care",
+            "label": "Проходи догляду"
+          },
+          {
+            "id": "threat",
+            "label": "Записані загрози"
+          },
+          {
+            "id": "tillage",
+            "label": "Система обробітку"
+          },
+          {
+            "id": "tillpasses",
+            "label": "Проходи обробітку"
+          },
+          {
+            "id": "irrigated",
+            "label": "Зрошення"
+          },
+          {
+            "id": "harvest",
+            "label": "Строк збирання"
+          },
+          {
+            "id": "zone",
+            "label": "Погодна зона"
+          },
+          {
+            "id": "rain",
+            "label": "Опади критичного вікна"
+          },
+          {
+            "id": "weather",
+            "label": "Історичний ранг опадів"
+          },
+          {
+            "id": "year",
+            "label": "Рік урожаю"
+          },
+          {
+            "id": "farm",
+            "label": "Ферма"
+          }
+        ],
+        "dynamic": {
+          "00": [
+            "passport",
+            "findings",
+            "result",
+            "economy",
+            "attention",
+            "directions",
+            "budget",
+            "questions"
+          ],
+          "08": [
+            "lessonsBlock",
+            "fieldBlock",
+            "planeBlock",
+            "strategyBlock",
+            "opportunityBlock",
+            "questionsBlock",
+            "positives"
+          ],
+          "09": [
+            "costsBlock",
+            "rotationBlock",
+            "needsBlock",
+            "strategyCompare",
+            "addressBlock",
+            "resourceBlock",
+            "expectedBlock",
+            "tasksBlock"
+          ]
+        },
+        "a7_block_mapping": [
+          {
+            "id": "08.1",
+            "dom_id": "s081",
+            "title": "Карта уроків і можливостей",
+            "function": "lessonsBlock"
+          },
+          {
+            "id": "08.2",
+            "dom_id": "s082",
+            "title": "Пріоритети за полями",
+            "function": "fieldBlock"
+          },
+          {
+            "id": "08.3",
+            "dom_id": "s083",
+            "title": "Шість площин технології",
+            "function": "planeBlock"
+          },
+          {
+            "id": "08.4",
+            "dom_id": "s084",
+            "title": "Стратегії управління",
+            "function": "strategyBlock"
+          },
+          {
+            "id": "08.5",
+            "dom_id": "s085",
+            "title": "Картка можливості",
+            "function": "opportunityBlock"
+          },
+          {
+            "id": "08.6",
+            "dom_id": "s086",
+            "title": "Що довивчити",
+            "function": "questionsBlock"
+          },
+          {
+            "id": "08.7",
+            "dom_id": "s087",
+            "title": "Позитивний досвід",
+            "function": "positives"
+          },
+          {
+            "id": "09.1",
+            "dom_id": "s091",
+            "title": "Поточний принцип витрат",
+            "function": "costsBlock"
+          },
+          {
+            "id": "09.2",
+            "dom_id": "s092",
+            "title": "Розміщення культур і стратегія",
+            "function": "rotationBlock"
+          },
+          {
+            "id": "09.3",
+            "dom_id": "s093",
+            "title": "Потреби у вкладеннях",
+            "function": "needsBlock"
+          },
+          {
+            "id": "09.4",
+            "dom_id": "s094",
+            "title": "Порівняння стратегій",
+            "function": "strategyCompare"
+          },
+          {
+            "id": "09.5",
+            "dom_id": "s095",
+            "title": "Адресний бюджет",
+            "function": "addressBlock"
+          },
+          {
+            "id": "09.6",
+            "dom_id": "s096",
+            "title": "Обмежені ресурси",
+            "function": "resourceBlock"
+          },
+          {
+            "id": "09.7",
+            "dom_id": "s097",
+            "title": "Очікуваний результат і ризик",
+            "function": "expectedBlock"
+          },
+          {
+            "id": "09.8",
+            "dom_id": "s098",
+            "title": "Завдання наступного сезону",
+            "function": "tasksBlock"
+          }
+        ]
+      }
+    },
+    "minimal": {
+      "file": "FieldFactor_Report_A7_minimal.html",
+      "sha256": "724151437ded8ffa9191b595d518d6c9ffba55cc76bb3aa0c244107072794fe0",
+      "bytes": 772474,
+      "source_sha256": "768fe33b4db92f768bae0c9e3ee1fa91581dc205328b6cd7906d1f332a2f3643",
+      "counts": {
+        "actions": 6,
+        "findings": 6,
+        "questions": 100,
+        "scenarios": 0
+      },
+      "inventory": {
+        "counts": {
+          "00": 8,
+          "01": 7,
+          "02": 7,
+          "03": 8,
+          "04": 10,
+          "05": 9,
+          "06": 8,
+          "07": 8,
+          "08": 7,
+          "09": 8
+        },
+        "ids": [
+          "00.1",
+          "00.2",
+          "00.3",
+          "00.4",
+          "00.5",
+          "00.6",
+          "00.7",
+          "00.8",
+          "01.1",
+          "01.2",
+          "01.3",
+          "01.4",
+          "01.5",
+          "01.6",
+          "01.7",
+          "02.1",
+          "02.2",
+          "02.3",
+          "02.4",
+          "02.5",
+          "02.6",
+          "02.7",
+          "03.1",
+          "03.2",
+          "03.3",
+          "03.4",
+          "03.5",
+          "03.6",
+          "03.7",
+          "03.8",
+          "04.1",
+          "04.2",
+          "04.3",
+          "04.4",
+          "04.5",
+          "04.6",
+          "04.7",
+          "04.8",
+          "04.9",
+          "04.10",
+          "05.1",
+          "05.2",
+          "05.3",
+          "05.4",
+          "05.5",
+          "05.6",
+          "05.7",
+          "05.8",
+          "05.9",
+          "06.1",
+          "06.2",
+          "06.3",
+          "06.4",
+          "06.5",
+          "06.6",
+          "06.7",
+          "06.8",
+          "07.1",
+          "07.2",
+          "07.3",
+          "07.4",
+          "07.5",
+          "07.6",
+          "07.7",
+          "07.8",
+          "08.1",
+          "08.2",
+          "08.3",
+          "08.4",
+          "08.5",
+          "08.6",
+          "08.7",
+          "09.1",
+          "09.2",
+          "09.3",
+          "09.4",
+          "09.5",
+          "09.6",
+          "09.7",
+          "09.8"
+        ],
+        "duplicate_ids": [],
+        "axes": [
+          {
+            "id": "crop",
+            "label": "Культура"
+          },
+          {
+            "id": "genotype",
+            "label": "Гібрид / сорт"
+          },
+          {
+            "id": "fao",
+            "label": "ФАО"
+          },
+          {
+            "id": "rate",
+            "label": "Норма висіву"
+          },
+          {
+            "id": "date",
+            "label": "Строк сівби"
+          },
+          {
+            "id": "window",
+            "label": "Положення відносно модельного вікна"
+          },
+          {
+            "id": "spacing",
+            "label": "Міжряддя"
+          },
+          {
+            "id": "depth",
+            "label": "Глибина сівби"
+          },
+          {
+            "id": "previous",
+            "label": "Попередник"
+          },
+          {
+            "id": "rotation",
+            "label": "Інтервал повернення"
+          },
+          {
+            "id": "type",
+            "label": "Тип поведінки (тільки 2026)"
+          },
+          {
+            "id": "texture",
+            "label": "Текстура ґрунту"
+          },
+          {
+            "id": "pH",
+            "label": "pH KCl до сівби"
+          },
+          {
+            "id": "P",
+            "label": "P до сівби"
+          },
+          {
+            "id": "K",
+            "label": "K до сівби"
+          },
+          {
+            "id": "Mg",
+            "label": "Mg до сівби"
+          },
+          {
+            "id": "S",
+            "label": "S до сівби"
+          },
+          {
+            "id": "OM",
+            "label": "Органічна речовина до сівби"
+          },
+          {
+            "id": "CEC",
+            "label": "ЄКО до сівби"
+          },
+          {
+            "id": "Nrate",
+            "label": "N · лише повна записана програма"
+          },
+          {
+            "id": "Prate",
+            "label": "P₂O₅ · повна програма"
+          },
+          {
+            "id": "Krate",
+            "label": "K₂O · повна програма"
+          },
+          {
+            "id": "care",
+            "label": "Проходи догляду"
+          },
+          {
+            "id": "threat",
+            "label": "Записані загрози"
+          },
+          {
+            "id": "tillage",
+            "label": "Система обробітку"
+          },
+          {
+            "id": "tillpasses",
+            "label": "Проходи обробітку"
+          },
+          {
+            "id": "irrigated",
+            "label": "Зрошення"
+          },
+          {
+            "id": "harvest",
+            "label": "Строк збирання"
+          },
+          {
+            "id": "zone",
+            "label": "Погодна зона"
+          },
+          {
+            "id": "rain",
+            "label": "Опади критичного вікна"
+          },
+          {
+            "id": "weather",
+            "label": "Історичний ранг опадів"
+          },
+          {
+            "id": "year",
+            "label": "Рік урожаю"
+          },
+          {
+            "id": "farm",
+            "label": "Ферма"
+          }
+        ],
+        "dynamic": {
+          "00": [
+            "passport",
+            "findings",
+            "result",
+            "economy",
+            "attention",
+            "directions",
+            "budget",
+            "questions"
+          ],
+          "08": [
+            "lessonsBlock",
+            "fieldBlock",
+            "planeBlock",
+            "strategyBlock",
+            "opportunityBlock",
+            "questionsBlock",
+            "positives"
+          ],
+          "09": [
+            "costsBlock",
+            "rotationBlock",
+            "needsBlock",
+            "strategyCompare",
+            "addressBlock",
+            "resourceBlock",
+            "expectedBlock",
+            "tasksBlock"
+          ]
+        },
+        "a7_block_mapping": [
+          {
+            "id": "08.1",
+            "dom_id": "s081",
+            "title": "Карта уроків і можливостей",
+            "function": "lessonsBlock"
+          },
+          {
+            "id": "08.2",
+            "dom_id": "s082",
+            "title": "Пріоритети за полями",
+            "function": "fieldBlock"
+          },
+          {
+            "id": "08.3",
+            "dom_id": "s083",
+            "title": "Шість площин технології",
+            "function": "planeBlock"
+          },
+          {
+            "id": "08.4",
+            "dom_id": "s084",
+            "title": "Стратегії управління",
+            "function": "strategyBlock"
+          },
+          {
+            "id": "08.5",
+            "dom_id": "s085",
+            "title": "Картка можливості",
+            "function": "opportunityBlock"
+          },
+          {
+            "id": "08.6",
+            "dom_id": "s086",
+            "title": "Що довивчити",
+            "function": "questionsBlock"
+          },
+          {
+            "id": "08.7",
+            "dom_id": "s087",
+            "title": "Позитивний досвід",
+            "function": "positives"
+          },
+          {
+            "id": "09.1",
+            "dom_id": "s091",
+            "title": "Поточний принцип витрат",
+            "function": "costsBlock"
+          },
+          {
+            "id": "09.2",
+            "dom_id": "s092",
+            "title": "Розміщення культур і стратегія",
+            "function": "rotationBlock"
+          },
+          {
+            "id": "09.3",
+            "dom_id": "s093",
+            "title": "Потреби у вкладеннях",
+            "function": "needsBlock"
+          },
+          {
+            "id": "09.4",
+            "dom_id": "s094",
+            "title": "Порівняння стратегій",
+            "function": "strategyCompare"
+          },
+          {
+            "id": "09.5",
+            "dom_id": "s095",
+            "title": "Адресний бюджет",
+            "function": "addressBlock"
+          },
+          {
+            "id": "09.6",
+            "dom_id": "s096",
+            "title": "Обмежені ресурси",
+            "function": "resourceBlock"
+          },
+          {
+            "id": "09.7",
+            "dom_id": "s097",
+            "title": "Очікуваний результат і ризик",
+            "function": "expectedBlock"
+          },
+          {
+            "id": "09.8",
+            "dom_id": "s098",
+            "title": "Завдання наступного сезону",
+            "function": "tasksBlock"
+          }
+        ]
+      }
+    }
+  }
+}

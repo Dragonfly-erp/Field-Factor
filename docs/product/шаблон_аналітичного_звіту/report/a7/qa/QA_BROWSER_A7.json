@@ -1,0 +1,8291 @@
+{
+  "status": "PASS",
+  "method": "Exact HTML Blob URLs in real browser, synthetic DOM controls/focus; native QA separate",
+  "browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36",
+  "started_at": "2026-12-04T14:49:13.247Z",
+  "sources": {
+    "a6/partial": {
+      "sha256": "cfed24cc366ec309bb1d7569378c565eccc5fbc999f99805f8206b6b4c6ac789",
+      "bytes": 1323239,
+      "name": "FieldFactor_Report_A6.html"
+    },
+    "a6/rich": {
+      "sha256": "52a89481849753cb6430cc48205d23cd5557521951c026d35ece83646602eb64",
+      "bytes": 1459566,
+      "name": "FieldFactor_Report_A6_rich.html"
+    },
+    "a6/minimal": {
+      "sha256": "768fe33b4db92f768bae0c9e3ee1fa91581dc205328b6cd7906d1f332a2f3643",
+      "bytes": 756574,
+      "name": "FieldFactor_Report_A6_minimal.html"
+    },
+    "a7/partial": {
+      "sha256": "284985eb3f88a066d30b828ac5501e8f18f2192b9f518326e95af3e0c27eef6f",
+      "bytes": 1339139,
+      "name": "FieldFactor_Report_A7.html"
+    },
+    "a7/rich": {
+      "sha256": "d9c12d71b39260e20b0ad40dabae0d53de99860250e6172c5a4258d7140a6652",
+      "bytes": 1475466,
+      "name": "FieldFactor_Report_A7_rich.html"
+    },
+    "a7/minimal": {
+      "sha256": "724151437ded8ffa9191b595d518d6c9ffba55cc76bb3aa0c244107072794fe0",
+      "bytes": 772474,
+      "name": "FieldFactor_Report_A7_minimal.html"
+    }
+  },
+  "results": [
+    {
+      "tag": "partial_desktop",
+      "mode": "partial",
+      "view": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "checks": [
+        {
+          "name": "08.IDs",
+          "pass": true
+        },
+        {
+          "name": "08.migrated",
+          "pass": true
+        },
+        {
+          "name": "08.viewport",
+          "pass": true
+        },
+        {
+          "name": "08.overflow",
+          "pass": true
+        },
+        {
+          "name": "08.nav",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_1",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_1",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_2",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_2",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_3",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_3",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_4",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_4",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_5",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_5",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_6",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_6",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_7",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_7",
+          "pass": true
+        },
+        {
+          "name": "08.table_counts_direct_rows",
+          "pass": true
+        },
+        {
+          "name": "08.table_search",
+          "pass": true
+        },
+        {
+          "name": "08.search_preserves_totals",
+          "pass": true
+        },
+        {
+          "name": "08.search_clear_button",
+          "pass": true
+        },
+        {
+          "name": "08.search_global_reset",
+          "pass": true
+        },
+        {
+          "name": "09.IDs",
+          "pass": true
+        },
+        {
+          "name": "09.migrated",
+          "pass": true
+        },
+        {
+          "name": "09.viewport",
+          "pass": true
+        },
+        {
+          "name": "09.overflow",
+          "pass": true
+        },
+        {
+          "name": "09.nav",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_1",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_1",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_2",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_2",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_3",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_3",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_4",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_4",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_5",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_5",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_6",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_6",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_7",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_7",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_8",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_8",
+          "pass": true
+        },
+        {
+          "name": "09.table_counts_direct_rows",
+          "pass": true
+        },
+        {
+          "name": "09.table_search",
+          "pass": true
+        },
+        {
+          "name": "09.search_preserves_totals",
+          "pass": true
+        },
+        {
+          "name": "09.search_clear_button",
+          "pass": true
+        },
+        {
+          "name": "09.search_global_reset",
+          "pass": true
+        },
+        {
+          "name": "08.actions_source",
+          "pass": true,
+          "detail": {
+            "actual": 119,
+            "expected": 119
+          }
+        },
+        {
+          "name": "08.findings_source",
+          "pass": true
+        },
+        {
+          "name": "08.six_planes",
+          "pass": true
+        },
+        {
+          "name": "08.plane_options",
+          "pass": true
+        },
+        {
+          "name": "08.agronomist",
+          "pass": true
+        },
+        {
+          "name": "08.plane_rotation",
+          "pass": true
+        },
+        {
+          "name": "08.plane_sowing",
+          "pass": true
+        },
+        {
+          "name": "08.plane_nutrition",
+          "pass": true
+        },
+        {
+          "name": "08.plane_protection",
+          "pass": true
+        },
+        {
+          "name": "08.plane_tillage",
+          "pass": true
+        },
+        {
+          "name": "08.plane_harvest",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_focus_nutrition",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_panels_nutrition",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_focus_all",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_panels_all",
+          "pass": true
+        },
+        {
+          "name": "08.filter_priority",
+          "pass": true
+        },
+        {
+          "name": "08.filter_strategy",
+          "pass": true
+        },
+        {
+          "name": "08.kind_positive_history",
+          "pass": true
+        },
+        {
+          "name": "08.kind_hypothesis_or_observed_state",
+          "pass": true
+        },
+        {
+          "name": "08.kind_DEMO_scripted_attribution",
+          "pass": true
+        },
+        {
+          "name": "08.unclassified",
+          "pass": true
+        },
+        {
+          "name": "08.map_all",
+          "pass": true
+        },
+        {
+          "name": "08.map_high_attention",
+          "pass": true
+        },
+        {
+          "name": "08.map_review",
+          "pass": true
+        },
+        {
+          "name": "08.map_maintain",
+          "pass": true
+        },
+        {
+          "name": "08.sort_cost",
+          "pass": true
+        },
+        {
+          "name": "08.empty_search",
+          "pass": true
+        },
+        {
+          "name": "08.search_restored",
+          "pass": true
+        },
+        {
+          "name": "08.positive_registry",
+          "pass": true
+        },
+        {
+          "name": "08.Q_priority",
+          "pass": true
+        },
+        {
+          "name": "08.Q_missing",
+          "pass": true
+        },
+        {
+          "name": "08.card_identity_D007-2026-A-acidity",
+          "pass": true
+        },
+        {
+          "name": "08.card_D007-2026-A-acidity_delta_revenue_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D007-2026-A-acidity_cost_uah",
+          "pass": true,
+          "detail": {
+            "shown": "114 075 грн",
+            "source": 114075
+          }
+        },
+        {
+          "name": "08.card_D007-2026-A-acidity_savings_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D007-2026-A-acidity_net_change_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.liming_no_payback",
+          "pass": true
+        },
+        {
+          "name": "08.card_identity_D001-2026-A-maintain",
+          "pass": true
+        },
+        {
+          "name": "08.card_D001-2026-A-maintain_delta_revenue_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D001-2026-A-maintain_cost_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D001-2026-A-maintain_savings_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D001-2026-A-maintain_net_change_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_identity_D025-2026-A-K",
+          "pass": true
+        },
+        {
+          "name": "08.card_D025-2026-A-K_delta_revenue_uah",
+          "pass": true,
+          "detail": {
+            "shown": "+76 160 грн",
+            "source": 76160
+          }
+        },
+        {
+          "name": "08.card_D025-2026-A-K_cost_uah",
+          "pass": true,
+          "detail": {
+            "shown": "42 560 грн",
+            "source": 42560
+          }
+        },
+        {
+          "name": "08.card_D025-2026-A-K_savings_uah",
+          "pass": true,
+          "detail": {
+            "shown": "0 грн",
+            "source": 0
+          }
+        },
+        {
+          "name": "08.card_D025-2026-A-K_net_change_uah",
+          "pass": true,
+          "detail": {
+            "shown": "+33 600 грн",
+            "source": 33600
+          }
+        },
+        {
+          "name": "08.drawer_opens",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_history_initially_closed",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_reverse_trap_last_endpoint",
+          "pass": true,
+          "detail": {
+            "actual": "Історія поля",
+            "expected": "Історія поля"
+          }
+        },
+        {
+          "name": "08.drawer_forward_trap_first_endpoint",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_escape",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_focus_return_synthetic",
+          "pass": true
+        },
+        {
+          "name": "08.nested_primary_estimate",
+          "pass": true
+        },
+        {
+          "name": "08.nested_drawer_returns_origin",
+          "pass": true
+        },
+        {
+          "name": "08.to06",
+          "pass": true
+        },
+        {
+          "name": "09.partial_costs",
+          "pass": true
+        },
+        {
+          "name": "09.cost_group_type",
+          "pass": true
+        },
+        {
+          "name": "09.cost_group_farm",
+          "pass": true
+        },
+        {
+          "name": "09.cost_group_crop",
+          "pass": true
+        },
+        {
+          "name": "09.needs_source",
+          "pass": true
+        },
+        {
+          "name": "09.six_task_planes",
+          "pass": true
+        },
+        {
+          "name": "09.crop_table_scope",
+          "pass": true
+        },
+        {
+          "name": "09.crop_map_scope",
+          "pass": true
+        },
+        {
+          "name": "09.package_count",
+          "pass": true
+        },
+        {
+          "name": "09.package_sync_BASE",
+          "pass": true
+        },
+        {
+          "name": "09.package_selected_BASE",
+          "pass": true
+        },
+        {
+          "name": "09.package_money_BASE",
+          "pass": true,
+          "detail": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "09.package_sync_SELECTIVE",
+          "pass": true
+        },
+        {
+          "name": "09.package_selected_SELECTIVE",
+          "pass": true
+        },
+        {
+          "name": "09.package_money_SELECTIVE",
+          "pass": true,
+          "detail": [
+            981466,
+            0,
+            183160,
+            798306
+          ]
+        },
+        {
+          "name": "09.package_sync_BROADER",
+          "pass": true
+        },
+        {
+          "name": "09.package_selected_BROADER",
+          "pass": true
+        },
+        {
+          "name": "09.package_money_BROADER",
+          "pass": true,
+          "detail": [
+            1267404,
+            29900,
+            287280,
+            1010024
+          ]
+        },
+        {
+          "name": "09.limit_",
+          "pass": true
+        },
+        {
+          "name": "09.limit_0",
+          "pass": true
+        },
+        {
+          "name": "09.limit_183160",
+          "pass": true
+        },
+        {
+          "name": "09.sensitivity_arithmetic",
+          "pass": true,
+          "detail": {
+            "shown": [
+              -245367,
+              0,
+              228950,
+              -474317
+            ],
+            "expected": [
+              -245367,
+              0,
+              228950,
+              -474317
+            ]
+          }
+        },
+        {
+          "name": "09.not_forecast",
+          "pass": true
+        },
+        {
+          "name": "CSV.2026.name_bom",
+          "pass": true
+        },
+        {
+          "name": "CSV.2026.source_ids",
+          "pass": true
+        },
+        {
+          "name": "CSV.2026.values_nulls",
+          "pass": true
+        },
+        {
+          "name": "CSV.2025.name_bom",
+          "pass": true
+        },
+        {
+          "name": "CSV.2025.source_ids",
+          "pass": true
+        },
+        {
+          "name": "CSV.2025.values_nulls",
+          "pass": true
+        },
+        {
+          "name": "history08.no_candidates",
+          "pass": true
+        },
+        {
+          "name": "history08.experience",
+          "pass": true
+        },
+        {
+          "name": "history09.no_scenario",
+          "pass": true
+        },
+        {
+          "name": "D036.actions",
+          "pass": true
+        },
+        {
+          "name": "D036.scope",
+          "pass": true
+        },
+        {
+          "name": "D036.to07",
+          "pass": true
+        },
+        {
+          "name": "D036.BUZ",
+          "pass": true
+        },
+        {
+          "name": "lab.DOM33",
+          "pass": true,
+          "detail": [
+            "crop",
+            "genotype",
+            "fao",
+            "rate",
+            "date",
+            "window",
+            "spacing",
+            "depth",
+            "previous",
+            "rotation",
+            "type",
+            "texture",
+            "pH",
+            "P",
+            "K",
+            "Mg",
+            "S",
+            "OM",
+            "CEC",
+            "Nrate",
+            "Prate",
+            "Krate",
+            "care",
+            "threat",
+            "tillage",
+            "tillpasses",
+            "irrigated",
+            "harvest",
+            "zone",
+            "rain",
+            "weather",
+            "year",
+            "farm"
+          ]
+        },
+        {
+          "name": "lab.context_axes",
+          "pass": true
+        },
+        {
+          "name": "lab.render_crop",
+          "pass": true
+        },
+        {
+          "name": "lab.render_rate",
+          "pass": true
+        },
+        {
+          "name": "lab.render_pH",
+          "pass": true
+        },
+        {
+          "name": "lab.render_Nrate",
+          "pass": true
+        },
+        {
+          "name": "lab.render_care",
+          "pass": true
+        },
+        {
+          "name": "lab.render_harvest",
+          "pass": true
+        },
+        {
+          "name": "lab.render_farm",
+          "pass": true
+        },
+        {
+          "name": "lab.overflow",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.00.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.00.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.00.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.01.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.01.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.01.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.02.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.02.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.02.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.03.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.03.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.03.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.04.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.04.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.04.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.05.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.05.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.05.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.06.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.06.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.06.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.07.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.07.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.07.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.00.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.00.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.00.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.01.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.01.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.01.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.02.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.02.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.02.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.03.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.03.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.03.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.04.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.04.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.04.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.05.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.05.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.05.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.06.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.06.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.06.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.07.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.07.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.07.svg",
+          "pass": true
+        },
+        {
+          "name": "all80_DOM_IDs",
+          "pass": true
+        },
+        {
+          "name": "no_runtime_errors",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "no_external_resource_entries",
+          "pass": true
+        }
+      ],
+      "errors": [],
+      "source_sha256": "284985eb3f88a066d30b828ac5501e8f18f2192b9f518326e95af3e0c27eef6f",
+      "csv": [
+        {
+          "year": 2026,
+          "filename": "FieldFactor_DEMO_candidates_2026.csv",
+          "bytes": 19943,
+          "sha256": "ca266454f69eb5c304a29c2e8c85b5df203f4d8bc35a9ed007ca02d413567e74",
+          "rows": 119,
+          "method": "Blob captured at test boundary; no native download claim"
+        },
+        {
+          "year": 2025,
+          "filename": "FieldFactor_DEMO_candidates_2025.csv",
+          "bytes": 186,
+          "sha256": "c05231eb4f55b4f677c52a814bb8f5ab10eee0a9b1a0524c45e4159f345b2054",
+          "rows": 0,
+          "method": "Blob captured at test boundary; no native download claim"
+        }
+      ],
+      "passed": 203,
+      "total": 203
+    },
+    {
+      "tag": "partial_tablet",
+      "mode": "partial",
+      "view": "tablet",
+      "viewport": {
+        "width": 900,
+        "height": 1024
+      },
+      "checks": [
+        {
+          "name": "08.IDs",
+          "pass": true
+        },
+        {
+          "name": "08.migrated",
+          "pass": true
+        },
+        {
+          "name": "08.viewport",
+          "pass": true
+        },
+        {
+          "name": "08.overflow",
+          "pass": true
+        },
+        {
+          "name": "08.nav",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_1",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_1",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_2",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_2",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_3",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_3",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_4",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_4",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_5",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_5",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_6",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_6",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_7",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_7",
+          "pass": true
+        },
+        {
+          "name": "08.table_counts_direct_rows",
+          "pass": true
+        },
+        {
+          "name": "08.table_search",
+          "pass": true
+        },
+        {
+          "name": "08.search_preserves_totals",
+          "pass": true
+        },
+        {
+          "name": "08.search_clear_button",
+          "pass": true
+        },
+        {
+          "name": "08.search_global_reset",
+          "pass": true
+        },
+        {
+          "name": "09.IDs",
+          "pass": true
+        },
+        {
+          "name": "09.migrated",
+          "pass": true
+        },
+        {
+          "name": "09.viewport",
+          "pass": true
+        },
+        {
+          "name": "09.overflow",
+          "pass": true
+        },
+        {
+          "name": "09.nav",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_1",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_1",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_2",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_2",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_3",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_3",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_4",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_4",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_5",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_5",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_6",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_6",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_7",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_7",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_8",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_8",
+          "pass": true
+        },
+        {
+          "name": "09.table_counts_direct_rows",
+          "pass": true
+        },
+        {
+          "name": "09.table_search",
+          "pass": true
+        },
+        {
+          "name": "09.search_preserves_totals",
+          "pass": true
+        },
+        {
+          "name": "09.search_clear_button",
+          "pass": true
+        },
+        {
+          "name": "09.search_global_reset",
+          "pass": true
+        },
+        {
+          "name": "08.actions_source",
+          "pass": true,
+          "detail": {
+            "actual": 119,
+            "expected": 119
+          }
+        },
+        {
+          "name": "08.findings_source",
+          "pass": true
+        },
+        {
+          "name": "08.six_planes",
+          "pass": true
+        },
+        {
+          "name": "08.plane_options",
+          "pass": true
+        },
+        {
+          "name": "08.agronomist",
+          "pass": true
+        },
+        {
+          "name": "08.plane_rotation",
+          "pass": true
+        },
+        {
+          "name": "08.plane_sowing",
+          "pass": true
+        },
+        {
+          "name": "08.plane_nutrition",
+          "pass": true
+        },
+        {
+          "name": "08.plane_protection",
+          "pass": true
+        },
+        {
+          "name": "08.plane_tillage",
+          "pass": true
+        },
+        {
+          "name": "08.plane_harvest",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_focus_nutrition",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_panels_nutrition",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_focus_all",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_panels_all",
+          "pass": true
+        },
+        {
+          "name": "08.filter_priority",
+          "pass": true
+        },
+        {
+          "name": "08.filter_strategy",
+          "pass": true
+        },
+        {
+          "name": "08.kind_positive_history",
+          "pass": true
+        },
+        {
+          "name": "08.kind_hypothesis_or_observed_state",
+          "pass": true
+        },
+        {
+          "name": "08.kind_DEMO_scripted_attribution",
+          "pass": true
+        },
+        {
+          "name": "08.unclassified",
+          "pass": true
+        },
+        {
+          "name": "08.map_all",
+          "pass": true
+        },
+        {
+          "name": "08.map_high_attention",
+          "pass": true
+        },
+        {
+          "name": "08.map_review",
+          "pass": true
+        },
+        {
+          "name": "08.map_maintain",
+          "pass": true
+        },
+        {
+          "name": "08.sort_cost",
+          "pass": true
+        },
+        {
+          "name": "08.empty_search",
+          "pass": true
+        },
+        {
+          "name": "08.search_restored",
+          "pass": true
+        },
+        {
+          "name": "08.positive_registry",
+          "pass": true
+        },
+        {
+          "name": "08.Q_priority",
+          "pass": true
+        },
+        {
+          "name": "08.Q_missing",
+          "pass": true
+        },
+        {
+          "name": "08.card_identity_D007-2026-A-acidity",
+          "pass": true
+        },
+        {
+          "name": "08.card_D007-2026-A-acidity_delta_revenue_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D007-2026-A-acidity_cost_uah",
+          "pass": true,
+          "detail": {
+            "shown": "114 075 грн",
+            "source": 114075
+          }
+        },
+        {
+          "name": "08.card_D007-2026-A-acidity_savings_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D007-2026-A-acidity_net_change_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.liming_no_payback",
+          "pass": true
+        },
+        {
+          "name": "08.card_identity_D001-2026-A-maintain",
+          "pass": true
+        },
+        {
+          "name": "08.card_D001-2026-A-maintain_delta_revenue_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D001-2026-A-maintain_cost_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D001-2026-A-maintain_savings_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D001-2026-A-maintain_net_change_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_identity_D025-2026-A-K",
+          "pass": true
+        },
+        {
+          "name": "08.card_D025-2026-A-K_delta_revenue_uah",
+          "pass": true,
+          "detail": {
+            "shown": "+76 160 грн",
+            "source": 76160
+          }
+        },
+        {
+          "name": "08.card_D025-2026-A-K_cost_uah",
+          "pass": true,
+          "detail": {
+            "shown": "42 560 грн",
+            "source": 42560
+          }
+        },
+        {
+          "name": "08.card_D025-2026-A-K_savings_uah",
+          "pass": true,
+          "detail": {
+            "shown": "0 грн",
+            "source": 0
+          }
+        },
+        {
+          "name": "08.card_D025-2026-A-K_net_change_uah",
+          "pass": true,
+          "detail": {
+            "shown": "+33 600 грн",
+            "source": 33600
+          }
+        },
+        {
+          "name": "08.drawer_opens",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_history_initially_closed",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_reverse_trap_last_endpoint",
+          "pass": true,
+          "detail": {
+            "actual": "Історія поля",
+            "expected": "Історія поля"
+          }
+        },
+        {
+          "name": "08.drawer_forward_trap_first_endpoint",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_escape",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_focus_return_synthetic",
+          "pass": true
+        },
+        {
+          "name": "08.nested_primary_estimate",
+          "pass": true
+        },
+        {
+          "name": "08.nested_drawer_returns_origin",
+          "pass": true
+        },
+        {
+          "name": "08.to06",
+          "pass": true
+        },
+        {
+          "name": "09.partial_costs",
+          "pass": true
+        },
+        {
+          "name": "09.cost_group_type",
+          "pass": true
+        },
+        {
+          "name": "09.cost_group_farm",
+          "pass": true
+        },
+        {
+          "name": "09.cost_group_crop",
+          "pass": true
+        },
+        {
+          "name": "09.needs_source",
+          "pass": true
+        },
+        {
+          "name": "09.six_task_planes",
+          "pass": true
+        },
+        {
+          "name": "09.crop_table_scope",
+          "pass": true
+        },
+        {
+          "name": "09.crop_map_scope",
+          "pass": true
+        },
+        {
+          "name": "09.package_count",
+          "pass": true
+        },
+        {
+          "name": "09.package_sync_BASE",
+          "pass": true
+        },
+        {
+          "name": "09.package_selected_BASE",
+          "pass": true
+        },
+        {
+          "name": "09.package_money_BASE",
+          "pass": true,
+          "detail": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "09.package_sync_SELECTIVE",
+          "pass": true
+        },
+        {
+          "name": "09.package_selected_SELECTIVE",
+          "pass": true
+        },
+        {
+          "name": "09.package_money_SELECTIVE",
+          "pass": true,
+          "detail": [
+            981466,
+            0,
+            183160,
+            798306
+          ]
+        },
+        {
+          "name": "09.package_sync_BROADER",
+          "pass": true
+        },
+        {
+          "name": "09.package_selected_BROADER",
+          "pass": true
+        },
+        {
+          "name": "09.package_money_BROADER",
+          "pass": true,
+          "detail": [
+            1267404,
+            29900,
+            287280,
+            1010024
+          ]
+        },
+        {
+          "name": "09.limit_",
+          "pass": true
+        },
+        {
+          "name": "09.limit_0",
+          "pass": true
+        },
+        {
+          "name": "09.limit_183160",
+          "pass": true
+        },
+        {
+          "name": "09.sensitivity_arithmetic",
+          "pass": true,
+          "detail": {
+            "shown": [
+              -245367,
+              0,
+              228950,
+              -474317
+            ],
+            "expected": [
+              -245367,
+              0,
+              228950,
+              -474317
+            ]
+          }
+        },
+        {
+          "name": "09.not_forecast",
+          "pass": true
+        },
+        {
+          "name": "CSV.2026.name_bom",
+          "pass": true
+        },
+        {
+          "name": "CSV.2026.source_ids",
+          "pass": true
+        },
+        {
+          "name": "CSV.2026.values_nulls",
+          "pass": true
+        },
+        {
+          "name": "CSV.2025.name_bom",
+          "pass": true
+        },
+        {
+          "name": "CSV.2025.source_ids",
+          "pass": true
+        },
+        {
+          "name": "CSV.2025.values_nulls",
+          "pass": true
+        },
+        {
+          "name": "history08.no_candidates",
+          "pass": true
+        },
+        {
+          "name": "history08.experience",
+          "pass": true
+        },
+        {
+          "name": "history09.no_scenario",
+          "pass": true
+        },
+        {
+          "name": "D036.actions",
+          "pass": true
+        },
+        {
+          "name": "D036.scope",
+          "pass": true
+        },
+        {
+          "name": "D036.to07",
+          "pass": true
+        },
+        {
+          "name": "D036.BUZ",
+          "pass": true
+        },
+        {
+          "name": "lab.DOM33",
+          "pass": true,
+          "detail": [
+            "crop",
+            "genotype",
+            "fao",
+            "rate",
+            "date",
+            "window",
+            "spacing",
+            "depth",
+            "previous",
+            "rotation",
+            "type",
+            "texture",
+            "pH",
+            "P",
+            "K",
+            "Mg",
+            "S",
+            "OM",
+            "CEC",
+            "Nrate",
+            "Prate",
+            "Krate",
+            "care",
+            "threat",
+            "tillage",
+            "tillpasses",
+            "irrigated",
+            "harvest",
+            "zone",
+            "rain",
+            "weather",
+            "year",
+            "farm"
+          ]
+        },
+        {
+          "name": "lab.context_axes",
+          "pass": true
+        },
+        {
+          "name": "lab.render_crop",
+          "pass": true
+        },
+        {
+          "name": "lab.render_rate",
+          "pass": true
+        },
+        {
+          "name": "lab.render_pH",
+          "pass": true
+        },
+        {
+          "name": "lab.render_Nrate",
+          "pass": true
+        },
+        {
+          "name": "lab.render_care",
+          "pass": true
+        },
+        {
+          "name": "lab.render_harvest",
+          "pass": true
+        },
+        {
+          "name": "lab.render_farm",
+          "pass": true
+        },
+        {
+          "name": "lab.overflow",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.00.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.00.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.00.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.01.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.01.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.01.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.02.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.02.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.02.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.03.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.03.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.03.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.04.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.04.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.04.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.05.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.05.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.05.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.06.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.06.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.06.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.07.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.07.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.07.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.00.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.00.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.00.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.01.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.01.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.01.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.02.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.02.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.02.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.03.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.03.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.03.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.04.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.04.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.04.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.05.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.05.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.05.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.06.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.06.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.06.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.07.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.07.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.07.svg",
+          "pass": true
+        },
+        {
+          "name": "all80_DOM_IDs",
+          "pass": true
+        },
+        {
+          "name": "no_runtime_errors",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "no_external_resource_entries",
+          "pass": true
+        }
+      ],
+      "errors": [],
+      "source_sha256": "284985eb3f88a066d30b828ac5501e8f18f2192b9f518326e95af3e0c27eef6f",
+      "csv": [
+        {
+          "year": 2026,
+          "filename": "FieldFactor_DEMO_candidates_2026.csv",
+          "bytes": 19943,
+          "sha256": "ca266454f69eb5c304a29c2e8c85b5df203f4d8bc35a9ed007ca02d413567e74",
+          "rows": 119,
+          "method": "Blob captured at test boundary; no native download claim"
+        },
+        {
+          "year": 2025,
+          "filename": "FieldFactor_DEMO_candidates_2025.csv",
+          "bytes": 186,
+          "sha256": "c05231eb4f55b4f677c52a814bb8f5ab10eee0a9b1a0524c45e4159f345b2054",
+          "rows": 0,
+          "method": "Blob captured at test boundary; no native download claim"
+        }
+      ],
+      "passed": 203,
+      "total": 203
+    },
+    {
+      "tag": "partial_mobile",
+      "mode": "partial",
+      "view": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "checks": [
+        {
+          "name": "08.IDs",
+          "pass": true
+        },
+        {
+          "name": "08.migrated",
+          "pass": true
+        },
+        {
+          "name": "08.viewport",
+          "pass": true
+        },
+        {
+          "name": "08.overflow",
+          "pass": true
+        },
+        {
+          "name": "08.nav",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_1",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_1",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_2",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_2",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_3",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_3",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_4",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_4",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_5",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_5",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_6",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_6",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_7",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_7",
+          "pass": true
+        },
+        {
+          "name": "08.table_counts_direct_rows",
+          "pass": true
+        },
+        {
+          "name": "08.table_search",
+          "pass": true
+        },
+        {
+          "name": "08.search_preserves_totals",
+          "pass": true
+        },
+        {
+          "name": "08.search_clear_button",
+          "pass": true
+        },
+        {
+          "name": "08.search_global_reset",
+          "pass": true
+        },
+        {
+          "name": "09.IDs",
+          "pass": true
+        },
+        {
+          "name": "09.migrated",
+          "pass": true
+        },
+        {
+          "name": "09.viewport",
+          "pass": true
+        },
+        {
+          "name": "09.overflow",
+          "pass": true
+        },
+        {
+          "name": "09.nav",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_1",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_1",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_2",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_2",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_3",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_3",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_4",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_4",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_5",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_5",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_6",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_6",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_7",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_7",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_8",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_8",
+          "pass": true
+        },
+        {
+          "name": "09.table_counts_direct_rows",
+          "pass": true
+        },
+        {
+          "name": "09.table_search",
+          "pass": true
+        },
+        {
+          "name": "09.search_preserves_totals",
+          "pass": true
+        },
+        {
+          "name": "09.search_clear_button",
+          "pass": true
+        },
+        {
+          "name": "09.search_global_reset",
+          "pass": true
+        },
+        {
+          "name": "08.actions_source",
+          "pass": true,
+          "detail": {
+            "actual": 119,
+            "expected": 119
+          }
+        },
+        {
+          "name": "08.findings_source",
+          "pass": true
+        },
+        {
+          "name": "08.six_planes",
+          "pass": true
+        },
+        {
+          "name": "08.plane_options",
+          "pass": true
+        },
+        {
+          "name": "08.agronomist",
+          "pass": true
+        },
+        {
+          "name": "08.plane_rotation",
+          "pass": true
+        },
+        {
+          "name": "08.plane_sowing",
+          "pass": true
+        },
+        {
+          "name": "08.plane_nutrition",
+          "pass": true
+        },
+        {
+          "name": "08.plane_protection",
+          "pass": true
+        },
+        {
+          "name": "08.plane_tillage",
+          "pass": true
+        },
+        {
+          "name": "08.plane_harvest",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_focus_nutrition",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_panels_nutrition",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_focus_all",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_panels_all",
+          "pass": true
+        },
+        {
+          "name": "08.filter_priority",
+          "pass": true
+        },
+        {
+          "name": "08.filter_strategy",
+          "pass": true
+        },
+        {
+          "name": "08.kind_positive_history",
+          "pass": true
+        },
+        {
+          "name": "08.kind_hypothesis_or_observed_state",
+          "pass": true
+        },
+        {
+          "name": "08.kind_DEMO_scripted_attribution",
+          "pass": true
+        },
+        {
+          "name": "08.unclassified",
+          "pass": true
+        },
+        {
+          "name": "08.map_all",
+          "pass": true
+        },
+        {
+          "name": "08.map_high_attention",
+          "pass": true
+        },
+        {
+          "name": "08.map_review",
+          "pass": true
+        },
+        {
+          "name": "08.map_maintain",
+          "pass": true
+        },
+        {
+          "name": "08.sort_cost",
+          "pass": true
+        },
+        {
+          "name": "08.empty_search",
+          "pass": true
+        },
+        {
+          "name": "08.search_restored",
+          "pass": true
+        },
+        {
+          "name": "08.positive_registry",
+          "pass": true
+        },
+        {
+          "name": "08.Q_priority",
+          "pass": true
+        },
+        {
+          "name": "08.Q_missing",
+          "pass": true
+        },
+        {
+          "name": "08.card_identity_D007-2026-A-acidity",
+          "pass": true
+        },
+        {
+          "name": "08.card_D007-2026-A-acidity_delta_revenue_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D007-2026-A-acidity_cost_uah",
+          "pass": true,
+          "detail": {
+            "shown": "114 075 грн",
+            "source": 114075
+          }
+        },
+        {
+          "name": "08.card_D007-2026-A-acidity_savings_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D007-2026-A-acidity_net_change_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.liming_no_payback",
+          "pass": true
+        },
+        {
+          "name": "08.card_identity_D001-2026-A-maintain",
+          "pass": true
+        },
+        {
+          "name": "08.card_D001-2026-A-maintain_delta_revenue_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D001-2026-A-maintain_cost_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D001-2026-A-maintain_savings_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D001-2026-A-maintain_net_change_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_identity_D025-2026-A-K",
+          "pass": true
+        },
+        {
+          "name": "08.card_D025-2026-A-K_delta_revenue_uah",
+          "pass": true,
+          "detail": {
+            "shown": "+76 160 грн",
+            "source": 76160
+          }
+        },
+        {
+          "name": "08.card_D025-2026-A-K_cost_uah",
+          "pass": true,
+          "detail": {
+            "shown": "42 560 грн",
+            "source": 42560
+          }
+        },
+        {
+          "name": "08.card_D025-2026-A-K_savings_uah",
+          "pass": true,
+          "detail": {
+            "shown": "0 грн",
+            "source": 0
+          }
+        },
+        {
+          "name": "08.card_D025-2026-A-K_net_change_uah",
+          "pass": true,
+          "detail": {
+            "shown": "+33 600 грн",
+            "source": 33600
+          }
+        },
+        {
+          "name": "08.drawer_opens",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_history_initially_closed",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_reverse_trap_last_endpoint",
+          "pass": true,
+          "detail": {
+            "actual": "Історія поля",
+            "expected": "Історія поля"
+          }
+        },
+        {
+          "name": "08.drawer_forward_trap_first_endpoint",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_escape",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_focus_return_synthetic",
+          "pass": true
+        },
+        {
+          "name": "08.nested_primary_estimate",
+          "pass": true
+        },
+        {
+          "name": "08.nested_drawer_returns_origin",
+          "pass": true
+        },
+        {
+          "name": "08.to06",
+          "pass": true
+        },
+        {
+          "name": "09.partial_costs",
+          "pass": true
+        },
+        {
+          "name": "09.cost_group_type",
+          "pass": true
+        },
+        {
+          "name": "09.cost_group_farm",
+          "pass": true
+        },
+        {
+          "name": "09.cost_group_crop",
+          "pass": true
+        },
+        {
+          "name": "09.needs_source",
+          "pass": true
+        },
+        {
+          "name": "09.six_task_planes",
+          "pass": true
+        },
+        {
+          "name": "09.crop_table_scope",
+          "pass": true
+        },
+        {
+          "name": "09.crop_map_scope",
+          "pass": true
+        },
+        {
+          "name": "09.package_count",
+          "pass": true
+        },
+        {
+          "name": "09.package_sync_BASE",
+          "pass": true
+        },
+        {
+          "name": "09.package_selected_BASE",
+          "pass": true
+        },
+        {
+          "name": "09.package_money_BASE",
+          "pass": true,
+          "detail": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "09.package_sync_SELECTIVE",
+          "pass": true
+        },
+        {
+          "name": "09.package_selected_SELECTIVE",
+          "pass": true
+        },
+        {
+          "name": "09.package_money_SELECTIVE",
+          "pass": true,
+          "detail": [
+            981466,
+            0,
+            183160,
+            798306
+          ]
+        },
+        {
+          "name": "09.package_sync_BROADER",
+          "pass": true
+        },
+        {
+          "name": "09.package_selected_BROADER",
+          "pass": true
+        },
+        {
+          "name": "09.package_money_BROADER",
+          "pass": true,
+          "detail": [
+            1267404,
+            29900,
+            287280,
+            1010024
+          ]
+        },
+        {
+          "name": "09.limit_",
+          "pass": true
+        },
+        {
+          "name": "09.limit_0",
+          "pass": true
+        },
+        {
+          "name": "09.limit_183160",
+          "pass": true
+        },
+        {
+          "name": "09.sensitivity_arithmetic",
+          "pass": true,
+          "detail": {
+            "shown": [
+              -245367,
+              0,
+              228950,
+              -474317
+            ],
+            "expected": [
+              -245367,
+              0,
+              228950,
+              -474317
+            ]
+          }
+        },
+        {
+          "name": "09.not_forecast",
+          "pass": true
+        },
+        {
+          "name": "CSV.2026.name_bom",
+          "pass": true
+        },
+        {
+          "name": "CSV.2026.source_ids",
+          "pass": true
+        },
+        {
+          "name": "CSV.2026.values_nulls",
+          "pass": true
+        },
+        {
+          "name": "CSV.2025.name_bom",
+          "pass": true
+        },
+        {
+          "name": "CSV.2025.source_ids",
+          "pass": true
+        },
+        {
+          "name": "CSV.2025.values_nulls",
+          "pass": true
+        },
+        {
+          "name": "history08.no_candidates",
+          "pass": true
+        },
+        {
+          "name": "history08.experience",
+          "pass": true
+        },
+        {
+          "name": "history09.no_scenario",
+          "pass": true
+        },
+        {
+          "name": "D036.actions",
+          "pass": true
+        },
+        {
+          "name": "D036.scope",
+          "pass": true
+        },
+        {
+          "name": "D036.to07",
+          "pass": true
+        },
+        {
+          "name": "D036.BUZ",
+          "pass": true
+        },
+        {
+          "name": "lab.DOM33",
+          "pass": true,
+          "detail": [
+            "crop",
+            "genotype",
+            "fao",
+            "rate",
+            "date",
+            "window",
+            "spacing",
+            "depth",
+            "previous",
+            "rotation",
+            "type",
+            "texture",
+            "pH",
+            "P",
+            "K",
+            "Mg",
+            "S",
+            "OM",
+            "CEC",
+            "Nrate",
+            "Prate",
+            "Krate",
+            "care",
+            "threat",
+            "tillage",
+            "tillpasses",
+            "irrigated",
+            "harvest",
+            "zone",
+            "rain",
+            "weather",
+            "year",
+            "farm"
+          ]
+        },
+        {
+          "name": "lab.context_axes",
+          "pass": true
+        },
+        {
+          "name": "lab.render_crop",
+          "pass": true
+        },
+        {
+          "name": "lab.render_rate",
+          "pass": true
+        },
+        {
+          "name": "lab.render_pH",
+          "pass": true
+        },
+        {
+          "name": "lab.render_Nrate",
+          "pass": true
+        },
+        {
+          "name": "lab.render_care",
+          "pass": true
+        },
+        {
+          "name": "lab.render_harvest",
+          "pass": true
+        },
+        {
+          "name": "lab.render_farm",
+          "pass": true
+        },
+        {
+          "name": "lab.overflow",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.00.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.00.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.00.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.01.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.01.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.01.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.02.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.02.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.02.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.03.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.03.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.03.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.04.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.04.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.04.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.05.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.05.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.05.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.06.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.06.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.06.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.07.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.07.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.07.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.00.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.00.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.00.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.01.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.01.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.01.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.02.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.02.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.02.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.03.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.03.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.03.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.04.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.04.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.04.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.05.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.05.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.05.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.06.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.06.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.06.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.07.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.07.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.07.svg",
+          "pass": true
+        },
+        {
+          "name": "all80_DOM_IDs",
+          "pass": true
+        },
+        {
+          "name": "no_runtime_errors",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "no_external_resource_entries",
+          "pass": true
+        }
+      ],
+      "errors": [],
+      "source_sha256": "284985eb3f88a066d30b828ac5501e8f18f2192b9f518326e95af3e0c27eef6f",
+      "csv": [
+        {
+          "year": 2026,
+          "filename": "FieldFactor_DEMO_candidates_2026.csv",
+          "bytes": 19943,
+          "sha256": "ca266454f69eb5c304a29c2e8c85b5df203f4d8bc35a9ed007ca02d413567e74",
+          "rows": 119,
+          "method": "Blob captured at test boundary; no native download claim"
+        },
+        {
+          "year": 2025,
+          "filename": "FieldFactor_DEMO_candidates_2025.csv",
+          "bytes": 186,
+          "sha256": "c05231eb4f55b4f677c52a814bb8f5ab10eee0a9b1a0524c45e4159f345b2054",
+          "rows": 0,
+          "method": "Blob captured at test boundary; no native download claim"
+        }
+      ],
+      "passed": 203,
+      "total": 203
+    },
+    {
+      "tag": "rich_desktop",
+      "mode": "rich",
+      "view": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "checks": [
+        {
+          "name": "08.IDs",
+          "pass": true
+        },
+        {
+          "name": "08.migrated",
+          "pass": true
+        },
+        {
+          "name": "08.viewport",
+          "pass": true
+        },
+        {
+          "name": "08.overflow",
+          "pass": true
+        },
+        {
+          "name": "08.nav",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_1",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_1",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_2",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_2",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_3",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_3",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_4",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_4",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_5",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_5",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_6",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_6",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_7",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_7",
+          "pass": true
+        },
+        {
+          "name": "08.table_counts_direct_rows",
+          "pass": true
+        },
+        {
+          "name": "08.table_search",
+          "pass": true
+        },
+        {
+          "name": "08.search_preserves_totals",
+          "pass": true
+        },
+        {
+          "name": "08.search_clear_button",
+          "pass": true
+        },
+        {
+          "name": "08.search_global_reset",
+          "pass": true
+        },
+        {
+          "name": "09.IDs",
+          "pass": true
+        },
+        {
+          "name": "09.migrated",
+          "pass": true
+        },
+        {
+          "name": "09.viewport",
+          "pass": true
+        },
+        {
+          "name": "09.overflow",
+          "pass": true
+        },
+        {
+          "name": "09.nav",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_1",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_1",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_2",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_2",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_3",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_3",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_4",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_4",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_5",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_5",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_6",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_6",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_7",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_7",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_8",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_8",
+          "pass": true
+        },
+        {
+          "name": "09.table_counts_direct_rows",
+          "pass": true
+        },
+        {
+          "name": "09.table_search",
+          "pass": true
+        },
+        {
+          "name": "09.search_preserves_totals",
+          "pass": true
+        },
+        {
+          "name": "09.search_clear_button",
+          "pass": true
+        },
+        {
+          "name": "09.search_global_reset",
+          "pass": true
+        },
+        {
+          "name": "08.actions_source",
+          "pass": true,
+          "detail": {
+            "actual": 170,
+            "expected": 170
+          }
+        },
+        {
+          "name": "08.findings_source",
+          "pass": true
+        },
+        {
+          "name": "08.six_planes",
+          "pass": true
+        },
+        {
+          "name": "08.plane_options",
+          "pass": true
+        },
+        {
+          "name": "08.agronomist",
+          "pass": true
+        },
+        {
+          "name": "08.plane_rotation",
+          "pass": true
+        },
+        {
+          "name": "08.plane_sowing",
+          "pass": true
+        },
+        {
+          "name": "08.plane_nutrition",
+          "pass": true
+        },
+        {
+          "name": "08.plane_protection",
+          "pass": true
+        },
+        {
+          "name": "08.plane_tillage",
+          "pass": true
+        },
+        {
+          "name": "08.plane_harvest",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_focus_nutrition",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_panels_nutrition",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_focus_all",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_panels_all",
+          "pass": true
+        },
+        {
+          "name": "08.filter_priority",
+          "pass": true
+        },
+        {
+          "name": "08.filter_strategy",
+          "pass": true
+        },
+        {
+          "name": "08.kind_positive_history",
+          "pass": true
+        },
+        {
+          "name": "08.kind_hypothesis_or_observed_state",
+          "pass": true
+        },
+        {
+          "name": "08.kind_DEMO_scripted_attribution",
+          "pass": true
+        },
+        {
+          "name": "08.unclassified",
+          "pass": true
+        },
+        {
+          "name": "08.map_all",
+          "pass": true
+        },
+        {
+          "name": "08.map_high_attention",
+          "pass": true
+        },
+        {
+          "name": "08.map_review",
+          "pass": true
+        },
+        {
+          "name": "08.map_maintain",
+          "pass": true
+        },
+        {
+          "name": "08.sort_cost",
+          "pass": true
+        },
+        {
+          "name": "08.empty_search",
+          "pass": true
+        },
+        {
+          "name": "08.search_restored",
+          "pass": true
+        },
+        {
+          "name": "08.positive_registry",
+          "pass": true
+        },
+        {
+          "name": "08.Q_priority",
+          "pass": true
+        },
+        {
+          "name": "08.Q_missing",
+          "pass": true
+        },
+        {
+          "name": "08.card_identity_D007-2026-A-acidity",
+          "pass": true
+        },
+        {
+          "name": "08.card_D007-2026-A-acidity_delta_revenue_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D007-2026-A-acidity_cost_uah",
+          "pass": true,
+          "detail": {
+            "shown": "114 075 грн",
+            "source": 114075
+          }
+        },
+        {
+          "name": "08.card_D007-2026-A-acidity_savings_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D007-2026-A-acidity_net_change_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.liming_no_payback",
+          "pass": true
+        },
+        {
+          "name": "08.card_identity_D001-2026-A-maintain",
+          "pass": true
+        },
+        {
+          "name": "08.card_D001-2026-A-maintain_delta_revenue_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D001-2026-A-maintain_cost_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D001-2026-A-maintain_savings_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D001-2026-A-maintain_net_change_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_identity_D005-2026-A-K",
+          "pass": true
+        },
+        {
+          "name": "08.card_D005-2026-A-K_delta_revenue_uah",
+          "pass": true,
+          "detail": {
+            "shown": "+51 000 грн",
+            "source": 51000
+          }
+        },
+        {
+          "name": "08.card_D005-2026-A-K_cost_uah",
+          "pass": true,
+          "detail": {
+            "shown": "30 400 грн",
+            "source": 30400
+          }
+        },
+        {
+          "name": "08.card_D005-2026-A-K_savings_uah",
+          "pass": true,
+          "detail": {
+            "shown": "0 грн",
+            "source": 0
+          }
+        },
+        {
+          "name": "08.card_D005-2026-A-K_net_change_uah",
+          "pass": true,
+          "detail": {
+            "shown": "+20 600 грн",
+            "source": 20600
+          }
+        },
+        {
+          "name": "08.drawer_opens",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_history_initially_closed",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_reverse_trap_last_endpoint",
+          "pass": true,
+          "detail": {
+            "actual": "Історія поля",
+            "expected": "Історія поля"
+          }
+        },
+        {
+          "name": "08.drawer_forward_trap_first_endpoint",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_escape",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_focus_return_synthetic",
+          "pass": true
+        },
+        {
+          "name": "08.nested_primary_estimate",
+          "pass": true
+        },
+        {
+          "name": "08.nested_drawer_returns_origin",
+          "pass": true
+        },
+        {
+          "name": "08.to06",
+          "pass": true
+        },
+        {
+          "name": "09.partial_costs",
+          "pass": true
+        },
+        {
+          "name": "09.cost_group_type",
+          "pass": true
+        },
+        {
+          "name": "09.cost_group_farm",
+          "pass": true
+        },
+        {
+          "name": "09.cost_group_crop",
+          "pass": true
+        },
+        {
+          "name": "09.needs_source",
+          "pass": true
+        },
+        {
+          "name": "09.six_task_planes",
+          "pass": true
+        },
+        {
+          "name": "09.crop_table_scope",
+          "pass": true
+        },
+        {
+          "name": "09.crop_map_scope",
+          "pass": true
+        },
+        {
+          "name": "09.package_count",
+          "pass": true
+        },
+        {
+          "name": "09.package_sync_BASE",
+          "pass": true
+        },
+        {
+          "name": "09.package_selected_BASE",
+          "pass": true
+        },
+        {
+          "name": "09.package_money_BASE",
+          "pass": true,
+          "detail": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "09.package_sync_SELECTIVE",
+          "pass": true
+        },
+        {
+          "name": "09.package_selected_SELECTIVE",
+          "pass": true
+        },
+        {
+          "name": "09.package_money_SELECTIVE",
+          "pass": true,
+          "detail": [
+            1445580,
+            0,
+            201400,
+            1244180
+          ]
+        },
+        {
+          "name": "09.package_sync_BROADER",
+          "pass": true
+        },
+        {
+          "name": "09.package_selected_BROADER",
+          "pass": true
+        },
+        {
+          "name": "09.package_money_BROADER",
+          "pass": true,
+          "detail": [
+            2447626,
+            0,
+            458280,
+            1989346
+          ]
+        },
+        {
+          "name": "09.limit_",
+          "pass": true
+        },
+        {
+          "name": "09.limit_0",
+          "pass": true
+        },
+        {
+          "name": "09.limit_201400",
+          "pass": true
+        },
+        {
+          "name": "09.sensitivity_arithmetic",
+          "pass": true,
+          "detail": {
+            "shown": [
+              -361395,
+              0,
+              251750,
+              -613145
+            ],
+            "expected": [
+              -361395,
+              0,
+              251750,
+              -613145
+            ]
+          }
+        },
+        {
+          "name": "09.not_forecast",
+          "pass": true
+        },
+        {
+          "name": "CSV.2026.name_bom",
+          "pass": true
+        },
+        {
+          "name": "CSV.2026.source_ids",
+          "pass": true
+        },
+        {
+          "name": "CSV.2026.values_nulls",
+          "pass": true
+        },
+        {
+          "name": "CSV.2025.name_bom",
+          "pass": true
+        },
+        {
+          "name": "CSV.2025.source_ids",
+          "pass": true
+        },
+        {
+          "name": "CSV.2025.values_nulls",
+          "pass": true
+        },
+        {
+          "name": "history08.no_candidates",
+          "pass": true
+        },
+        {
+          "name": "history08.experience",
+          "pass": true
+        },
+        {
+          "name": "history09.no_scenario",
+          "pass": true
+        },
+        {
+          "name": "D036.actions",
+          "pass": true
+        },
+        {
+          "name": "D036.scope",
+          "pass": true
+        },
+        {
+          "name": "D036.to07",
+          "pass": true
+        },
+        {
+          "name": "D036.BUZ",
+          "pass": true
+        },
+        {
+          "name": "lab.DOM33",
+          "pass": true,
+          "detail": [
+            "crop",
+            "genotype",
+            "fao",
+            "rate",
+            "date",
+            "window",
+            "spacing",
+            "depth",
+            "previous",
+            "rotation",
+            "type",
+            "texture",
+            "pH",
+            "P",
+            "K",
+            "Mg",
+            "S",
+            "OM",
+            "CEC",
+            "Nrate",
+            "Prate",
+            "Krate",
+            "care",
+            "threat",
+            "tillage",
+            "tillpasses",
+            "irrigated",
+            "harvest",
+            "zone",
+            "rain",
+            "weather",
+            "year",
+            "farm"
+          ]
+        },
+        {
+          "name": "lab.context_axes",
+          "pass": true
+        },
+        {
+          "name": "lab.render_crop",
+          "pass": true
+        },
+        {
+          "name": "lab.render_rate",
+          "pass": true
+        },
+        {
+          "name": "lab.render_pH",
+          "pass": true
+        },
+        {
+          "name": "lab.render_Nrate",
+          "pass": true
+        },
+        {
+          "name": "lab.render_care",
+          "pass": true
+        },
+        {
+          "name": "lab.render_harvest",
+          "pass": true
+        },
+        {
+          "name": "lab.render_farm",
+          "pass": true
+        },
+        {
+          "name": "lab.overflow",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.00.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.00.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.00.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.01.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.01.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.01.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.02.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.02.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.02.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.03.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.03.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.03.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.04.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.04.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.04.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.05.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.05.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.05.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.06.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.06.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.06.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.07.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.07.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.07.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.00.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.00.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.00.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.01.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.01.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.01.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.02.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.02.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.02.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.03.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.03.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.03.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.04.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.04.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.04.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.05.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.05.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.05.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.06.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.06.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.06.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.07.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.07.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.07.svg",
+          "pass": true
+        },
+        {
+          "name": "all80_DOM_IDs",
+          "pass": true
+        },
+        {
+          "name": "no_runtime_errors",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "no_external_resource_entries",
+          "pass": true
+        }
+      ],
+      "errors": [],
+      "source_sha256": "d9c12d71b39260e20b0ad40dabae0d53de99860250e6172c5a4258d7140a6652",
+      "csv": [
+        {
+          "year": 2026,
+          "filename": "FieldFactor_DEMO_candidates_2026.csv",
+          "bytes": 28294,
+          "sha256": "e9419ea1db74d64f15531695bd2e98bcc14847a09087f5b2e896512a77f4ea94",
+          "rows": 170,
+          "method": "Blob captured at test boundary; no native download claim"
+        },
+        {
+          "year": 2025,
+          "filename": "FieldFactor_DEMO_candidates_2025.csv",
+          "bytes": 186,
+          "sha256": "c05231eb4f55b4f677c52a814bb8f5ab10eee0a9b1a0524c45e4159f345b2054",
+          "rows": 0,
+          "method": "Blob captured at test boundary; no native download claim"
+        }
+      ],
+      "passed": 203,
+      "total": 203
+    },
+    {
+      "tag": "rich_tablet",
+      "mode": "rich",
+      "view": "tablet",
+      "viewport": {
+        "width": 900,
+        "height": 1024
+      },
+      "checks": [
+        {
+          "name": "08.IDs",
+          "pass": true
+        },
+        {
+          "name": "08.migrated",
+          "pass": true
+        },
+        {
+          "name": "08.viewport",
+          "pass": true
+        },
+        {
+          "name": "08.overflow",
+          "pass": true
+        },
+        {
+          "name": "08.nav",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_1",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_1",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_2",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_2",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_3",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_3",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_4",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_4",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_5",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_5",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_6",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_6",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_7",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_7",
+          "pass": true
+        },
+        {
+          "name": "08.table_counts_direct_rows",
+          "pass": true
+        },
+        {
+          "name": "08.table_search",
+          "pass": true
+        },
+        {
+          "name": "08.search_preserves_totals",
+          "pass": true
+        },
+        {
+          "name": "08.search_clear_button",
+          "pass": true
+        },
+        {
+          "name": "08.search_global_reset",
+          "pass": true
+        },
+        {
+          "name": "09.IDs",
+          "pass": true
+        },
+        {
+          "name": "09.migrated",
+          "pass": true
+        },
+        {
+          "name": "09.viewport",
+          "pass": true
+        },
+        {
+          "name": "09.overflow",
+          "pass": true
+        },
+        {
+          "name": "09.nav",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_1",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_1",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_2",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_2",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_3",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_3",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_4",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_4",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_5",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_5",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_6",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_6",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_7",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_7",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_8",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_8",
+          "pass": true
+        },
+        {
+          "name": "09.table_counts_direct_rows",
+          "pass": true
+        },
+        {
+          "name": "09.table_search",
+          "pass": true
+        },
+        {
+          "name": "09.search_preserves_totals",
+          "pass": true
+        },
+        {
+          "name": "09.search_clear_button",
+          "pass": true
+        },
+        {
+          "name": "09.search_global_reset",
+          "pass": true
+        },
+        {
+          "name": "08.actions_source",
+          "pass": true,
+          "detail": {
+            "actual": 170,
+            "expected": 170
+          }
+        },
+        {
+          "name": "08.findings_source",
+          "pass": true
+        },
+        {
+          "name": "08.six_planes",
+          "pass": true
+        },
+        {
+          "name": "08.plane_options",
+          "pass": true
+        },
+        {
+          "name": "08.agronomist",
+          "pass": true
+        },
+        {
+          "name": "08.plane_rotation",
+          "pass": true
+        },
+        {
+          "name": "08.plane_sowing",
+          "pass": true
+        },
+        {
+          "name": "08.plane_nutrition",
+          "pass": true
+        },
+        {
+          "name": "08.plane_protection",
+          "pass": true
+        },
+        {
+          "name": "08.plane_tillage",
+          "pass": true
+        },
+        {
+          "name": "08.plane_harvest",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_focus_nutrition",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_panels_nutrition",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_focus_all",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_panels_all",
+          "pass": true
+        },
+        {
+          "name": "08.filter_priority",
+          "pass": true
+        },
+        {
+          "name": "08.filter_strategy",
+          "pass": true
+        },
+        {
+          "name": "08.kind_positive_history",
+          "pass": true
+        },
+        {
+          "name": "08.kind_hypothesis_or_observed_state",
+          "pass": true
+        },
+        {
+          "name": "08.kind_DEMO_scripted_attribution",
+          "pass": true
+        },
+        {
+          "name": "08.unclassified",
+          "pass": true
+        },
+        {
+          "name": "08.map_all",
+          "pass": true
+        },
+        {
+          "name": "08.map_high_attention",
+          "pass": true
+        },
+        {
+          "name": "08.map_review",
+          "pass": true
+        },
+        {
+          "name": "08.map_maintain",
+          "pass": true
+        },
+        {
+          "name": "08.sort_cost",
+          "pass": true
+        },
+        {
+          "name": "08.empty_search",
+          "pass": true
+        },
+        {
+          "name": "08.search_restored",
+          "pass": true
+        },
+        {
+          "name": "08.positive_registry",
+          "pass": true
+        },
+        {
+          "name": "08.Q_priority",
+          "pass": true
+        },
+        {
+          "name": "08.Q_missing",
+          "pass": true
+        },
+        {
+          "name": "08.card_identity_D007-2026-A-acidity",
+          "pass": true
+        },
+        {
+          "name": "08.card_D007-2026-A-acidity_delta_revenue_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D007-2026-A-acidity_cost_uah",
+          "pass": true,
+          "detail": {
+            "shown": "114 075 грн",
+            "source": 114075
+          }
+        },
+        {
+          "name": "08.card_D007-2026-A-acidity_savings_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D007-2026-A-acidity_net_change_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.liming_no_payback",
+          "pass": true
+        },
+        {
+          "name": "08.card_identity_D001-2026-A-maintain",
+          "pass": true
+        },
+        {
+          "name": "08.card_D001-2026-A-maintain_delta_revenue_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D001-2026-A-maintain_cost_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D001-2026-A-maintain_savings_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D001-2026-A-maintain_net_change_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_identity_D005-2026-A-K",
+          "pass": true
+        },
+        {
+          "name": "08.card_D005-2026-A-K_delta_revenue_uah",
+          "pass": true,
+          "detail": {
+            "shown": "+51 000 грн",
+            "source": 51000
+          }
+        },
+        {
+          "name": "08.card_D005-2026-A-K_cost_uah",
+          "pass": true,
+          "detail": {
+            "shown": "30 400 грн",
+            "source": 30400
+          }
+        },
+        {
+          "name": "08.card_D005-2026-A-K_savings_uah",
+          "pass": true,
+          "detail": {
+            "shown": "0 грн",
+            "source": 0
+          }
+        },
+        {
+          "name": "08.card_D005-2026-A-K_net_change_uah",
+          "pass": true,
+          "detail": {
+            "shown": "+20 600 грн",
+            "source": 20600
+          }
+        },
+        {
+          "name": "08.drawer_opens",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_history_initially_closed",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_reverse_trap_last_endpoint",
+          "pass": true,
+          "detail": {
+            "actual": "Історія поля",
+            "expected": "Історія поля"
+          }
+        },
+        {
+          "name": "08.drawer_forward_trap_first_endpoint",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_escape",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_focus_return_synthetic",
+          "pass": true
+        },
+        {
+          "name": "08.nested_primary_estimate",
+          "pass": true
+        },
+        {
+          "name": "08.nested_drawer_returns_origin",
+          "pass": true
+        },
+        {
+          "name": "08.to06",
+          "pass": true
+        },
+        {
+          "name": "09.partial_costs",
+          "pass": true
+        },
+        {
+          "name": "09.cost_group_type",
+          "pass": true
+        },
+        {
+          "name": "09.cost_group_farm",
+          "pass": true
+        },
+        {
+          "name": "09.cost_group_crop",
+          "pass": true
+        },
+        {
+          "name": "09.needs_source",
+          "pass": true
+        },
+        {
+          "name": "09.six_task_planes",
+          "pass": true
+        },
+        {
+          "name": "09.crop_table_scope",
+          "pass": true
+        },
+        {
+          "name": "09.crop_map_scope",
+          "pass": true
+        },
+        {
+          "name": "09.package_count",
+          "pass": true
+        },
+        {
+          "name": "09.package_sync_BASE",
+          "pass": true
+        },
+        {
+          "name": "09.package_selected_BASE",
+          "pass": true
+        },
+        {
+          "name": "09.package_money_BASE",
+          "pass": true,
+          "detail": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "09.package_sync_SELECTIVE",
+          "pass": true
+        },
+        {
+          "name": "09.package_selected_SELECTIVE",
+          "pass": true
+        },
+        {
+          "name": "09.package_money_SELECTIVE",
+          "pass": true,
+          "detail": [
+            1445580,
+            0,
+            201400,
+            1244180
+          ]
+        },
+        {
+          "name": "09.package_sync_BROADER",
+          "pass": true
+        },
+        {
+          "name": "09.package_selected_BROADER",
+          "pass": true
+        },
+        {
+          "name": "09.package_money_BROADER",
+          "pass": true,
+          "detail": [
+            2447626,
+            0,
+            458280,
+            1989346
+          ]
+        },
+        {
+          "name": "09.limit_",
+          "pass": true
+        },
+        {
+          "name": "09.limit_0",
+          "pass": true
+        },
+        {
+          "name": "09.limit_201400",
+          "pass": true
+        },
+        {
+          "name": "09.sensitivity_arithmetic",
+          "pass": true,
+          "detail": {
+            "shown": [
+              -361395,
+              0,
+              251750,
+              -613145
+            ],
+            "expected": [
+              -361395,
+              0,
+              251750,
+              -613145
+            ]
+          }
+        },
+        {
+          "name": "09.not_forecast",
+          "pass": true
+        },
+        {
+          "name": "CSV.2026.name_bom",
+          "pass": true
+        },
+        {
+          "name": "CSV.2026.source_ids",
+          "pass": true
+        },
+        {
+          "name": "CSV.2026.values_nulls",
+          "pass": true
+        },
+        {
+          "name": "CSV.2025.name_bom",
+          "pass": true
+        },
+        {
+          "name": "CSV.2025.source_ids",
+          "pass": true
+        },
+        {
+          "name": "CSV.2025.values_nulls",
+          "pass": true
+        },
+        {
+          "name": "history08.no_candidates",
+          "pass": true
+        },
+        {
+          "name": "history08.experience",
+          "pass": true
+        },
+        {
+          "name": "history09.no_scenario",
+          "pass": true
+        },
+        {
+          "name": "D036.actions",
+          "pass": true
+        },
+        {
+          "name": "D036.scope",
+          "pass": true
+        },
+        {
+          "name": "D036.to07",
+          "pass": true
+        },
+        {
+          "name": "D036.BUZ",
+          "pass": true
+        },
+        {
+          "name": "lab.DOM33",
+          "pass": true,
+          "detail": [
+            "crop",
+            "genotype",
+            "fao",
+            "rate",
+            "date",
+            "window",
+            "spacing",
+            "depth",
+            "previous",
+            "rotation",
+            "type",
+            "texture",
+            "pH",
+            "P",
+            "K",
+            "Mg",
+            "S",
+            "OM",
+            "CEC",
+            "Nrate",
+            "Prate",
+            "Krate",
+            "care",
+            "threat",
+            "tillage",
+            "tillpasses",
+            "irrigated",
+            "harvest",
+            "zone",
+            "rain",
+            "weather",
+            "year",
+            "farm"
+          ]
+        },
+        {
+          "name": "lab.context_axes",
+          "pass": true
+        },
+        {
+          "name": "lab.render_crop",
+          "pass": true
+        },
+        {
+          "name": "lab.render_rate",
+          "pass": true
+        },
+        {
+          "name": "lab.render_pH",
+          "pass": true
+        },
+        {
+          "name": "lab.render_Nrate",
+          "pass": true
+        },
+        {
+          "name": "lab.render_care",
+          "pass": true
+        },
+        {
+          "name": "lab.render_harvest",
+          "pass": true
+        },
+        {
+          "name": "lab.render_farm",
+          "pass": true
+        },
+        {
+          "name": "lab.overflow",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.00.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.00.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.00.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.01.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.01.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.01.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.02.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.02.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.02.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.03.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.03.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.03.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.04.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.04.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.04.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.05.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.05.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.05.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.06.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.06.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.06.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.07.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.07.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.07.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.00.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.00.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.00.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.01.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.01.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.01.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.02.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.02.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.02.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.03.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.03.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.03.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.04.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.04.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.04.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.05.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.05.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.05.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.06.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.06.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.06.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.07.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.07.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.07.svg",
+          "pass": true
+        },
+        {
+          "name": "all80_DOM_IDs",
+          "pass": true
+        },
+        {
+          "name": "no_runtime_errors",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "no_external_resource_entries",
+          "pass": true
+        }
+      ],
+      "errors": [],
+      "source_sha256": "d9c12d71b39260e20b0ad40dabae0d53de99860250e6172c5a4258d7140a6652",
+      "csv": [
+        {
+          "year": 2026,
+          "filename": "FieldFactor_DEMO_candidates_2026.csv",
+          "bytes": 28294,
+          "sha256": "e9419ea1db74d64f15531695bd2e98bcc14847a09087f5b2e896512a77f4ea94",
+          "rows": 170,
+          "method": "Blob captured at test boundary; no native download claim"
+        },
+        {
+          "year": 2025,
+          "filename": "FieldFactor_DEMO_candidates_2025.csv",
+          "bytes": 186,
+          "sha256": "c05231eb4f55b4f677c52a814bb8f5ab10eee0a9b1a0524c45e4159f345b2054",
+          "rows": 0,
+          "method": "Blob captured at test boundary; no native download claim"
+        }
+      ],
+      "passed": 203,
+      "total": 203
+    },
+    {
+      "tag": "rich_mobile",
+      "mode": "rich",
+      "view": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "checks": [
+        {
+          "name": "08.IDs",
+          "pass": true
+        },
+        {
+          "name": "08.migrated",
+          "pass": true
+        },
+        {
+          "name": "08.viewport",
+          "pass": true
+        },
+        {
+          "name": "08.overflow",
+          "pass": true
+        },
+        {
+          "name": "08.nav",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_1",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_1",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_2",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_2",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_3",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_3",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_4",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_4",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_5",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_5",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_6",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_6",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_7",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_7",
+          "pass": true
+        },
+        {
+          "name": "08.table_counts_direct_rows",
+          "pass": true
+        },
+        {
+          "name": "08.table_search",
+          "pass": true
+        },
+        {
+          "name": "08.search_preserves_totals",
+          "pass": true
+        },
+        {
+          "name": "08.search_clear_button",
+          "pass": true
+        },
+        {
+          "name": "08.search_global_reset",
+          "pass": true
+        },
+        {
+          "name": "09.IDs",
+          "pass": true
+        },
+        {
+          "name": "09.migrated",
+          "pass": true
+        },
+        {
+          "name": "09.viewport",
+          "pass": true
+        },
+        {
+          "name": "09.overflow",
+          "pass": true
+        },
+        {
+          "name": "09.nav",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_1",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_1",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_2",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_2",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_3",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_3",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_4",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_4",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_5",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_5",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_6",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_6",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_7",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_7",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_8",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_8",
+          "pass": true
+        },
+        {
+          "name": "09.table_counts_direct_rows",
+          "pass": true
+        },
+        {
+          "name": "09.table_search",
+          "pass": true
+        },
+        {
+          "name": "09.search_preserves_totals",
+          "pass": true
+        },
+        {
+          "name": "09.search_clear_button",
+          "pass": true
+        },
+        {
+          "name": "09.search_global_reset",
+          "pass": true
+        },
+        {
+          "name": "08.actions_source",
+          "pass": true,
+          "detail": {
+            "actual": 170,
+            "expected": 170
+          }
+        },
+        {
+          "name": "08.findings_source",
+          "pass": true
+        },
+        {
+          "name": "08.six_planes",
+          "pass": true
+        },
+        {
+          "name": "08.plane_options",
+          "pass": true
+        },
+        {
+          "name": "08.agronomist",
+          "pass": true
+        },
+        {
+          "name": "08.plane_rotation",
+          "pass": true
+        },
+        {
+          "name": "08.plane_sowing",
+          "pass": true
+        },
+        {
+          "name": "08.plane_nutrition",
+          "pass": true
+        },
+        {
+          "name": "08.plane_protection",
+          "pass": true
+        },
+        {
+          "name": "08.plane_tillage",
+          "pass": true
+        },
+        {
+          "name": "08.plane_harvest",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_focus_nutrition",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_panels_nutrition",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_focus_all",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_panels_all",
+          "pass": true
+        },
+        {
+          "name": "08.filter_priority",
+          "pass": true
+        },
+        {
+          "name": "08.filter_strategy",
+          "pass": true
+        },
+        {
+          "name": "08.kind_positive_history",
+          "pass": true
+        },
+        {
+          "name": "08.kind_hypothesis_or_observed_state",
+          "pass": true
+        },
+        {
+          "name": "08.kind_DEMO_scripted_attribution",
+          "pass": true
+        },
+        {
+          "name": "08.unclassified",
+          "pass": true
+        },
+        {
+          "name": "08.map_all",
+          "pass": true
+        },
+        {
+          "name": "08.map_high_attention",
+          "pass": true
+        },
+        {
+          "name": "08.map_review",
+          "pass": true
+        },
+        {
+          "name": "08.map_maintain",
+          "pass": true
+        },
+        {
+          "name": "08.sort_cost",
+          "pass": true
+        },
+        {
+          "name": "08.empty_search",
+          "pass": true
+        },
+        {
+          "name": "08.search_restored",
+          "pass": true
+        },
+        {
+          "name": "08.positive_registry",
+          "pass": true
+        },
+        {
+          "name": "08.Q_priority",
+          "pass": true
+        },
+        {
+          "name": "08.Q_missing",
+          "pass": true
+        },
+        {
+          "name": "08.card_identity_D007-2026-A-acidity",
+          "pass": true
+        },
+        {
+          "name": "08.card_D007-2026-A-acidity_delta_revenue_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D007-2026-A-acidity_cost_uah",
+          "pass": true,
+          "detail": {
+            "shown": "114 075 грн",
+            "source": 114075
+          }
+        },
+        {
+          "name": "08.card_D007-2026-A-acidity_savings_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D007-2026-A-acidity_net_change_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.liming_no_payback",
+          "pass": true
+        },
+        {
+          "name": "08.card_identity_D001-2026-A-maintain",
+          "pass": true
+        },
+        {
+          "name": "08.card_D001-2026-A-maintain_delta_revenue_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D001-2026-A-maintain_cost_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D001-2026-A-maintain_savings_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D001-2026-A-maintain_net_change_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_identity_D005-2026-A-K",
+          "pass": true
+        },
+        {
+          "name": "08.card_D005-2026-A-K_delta_revenue_uah",
+          "pass": true,
+          "detail": {
+            "shown": "+51 000 грн",
+            "source": 51000
+          }
+        },
+        {
+          "name": "08.card_D005-2026-A-K_cost_uah",
+          "pass": true,
+          "detail": {
+            "shown": "30 400 грн",
+            "source": 30400
+          }
+        },
+        {
+          "name": "08.card_D005-2026-A-K_savings_uah",
+          "pass": true,
+          "detail": {
+            "shown": "0 грн",
+            "source": 0
+          }
+        },
+        {
+          "name": "08.card_D005-2026-A-K_net_change_uah",
+          "pass": true,
+          "detail": {
+            "shown": "+20 600 грн",
+            "source": 20600
+          }
+        },
+        {
+          "name": "08.drawer_opens",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_history_initially_closed",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_reverse_trap_last_endpoint",
+          "pass": true,
+          "detail": {
+            "actual": "Історія поля",
+            "expected": "Історія поля"
+          }
+        },
+        {
+          "name": "08.drawer_forward_trap_first_endpoint",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_escape",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_focus_return_synthetic",
+          "pass": true
+        },
+        {
+          "name": "08.nested_primary_estimate",
+          "pass": true
+        },
+        {
+          "name": "08.nested_drawer_returns_origin",
+          "pass": true
+        },
+        {
+          "name": "08.to06",
+          "pass": true
+        },
+        {
+          "name": "09.partial_costs",
+          "pass": true
+        },
+        {
+          "name": "09.cost_group_type",
+          "pass": true
+        },
+        {
+          "name": "09.cost_group_farm",
+          "pass": true
+        },
+        {
+          "name": "09.cost_group_crop",
+          "pass": true
+        },
+        {
+          "name": "09.needs_source",
+          "pass": true
+        },
+        {
+          "name": "09.six_task_planes",
+          "pass": true
+        },
+        {
+          "name": "09.crop_table_scope",
+          "pass": true
+        },
+        {
+          "name": "09.crop_map_scope",
+          "pass": true
+        },
+        {
+          "name": "09.package_count",
+          "pass": true
+        },
+        {
+          "name": "09.package_sync_BASE",
+          "pass": true
+        },
+        {
+          "name": "09.package_selected_BASE",
+          "pass": true
+        },
+        {
+          "name": "09.package_money_BASE",
+          "pass": true,
+          "detail": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "09.package_sync_SELECTIVE",
+          "pass": true
+        },
+        {
+          "name": "09.package_selected_SELECTIVE",
+          "pass": true
+        },
+        {
+          "name": "09.package_money_SELECTIVE",
+          "pass": true,
+          "detail": [
+            1445580,
+            0,
+            201400,
+            1244180
+          ]
+        },
+        {
+          "name": "09.package_sync_BROADER",
+          "pass": true
+        },
+        {
+          "name": "09.package_selected_BROADER",
+          "pass": true
+        },
+        {
+          "name": "09.package_money_BROADER",
+          "pass": true,
+          "detail": [
+            2447626,
+            0,
+            458280,
+            1989346
+          ]
+        },
+        {
+          "name": "09.limit_",
+          "pass": true
+        },
+        {
+          "name": "09.limit_0",
+          "pass": true
+        },
+        {
+          "name": "09.limit_201400",
+          "pass": true
+        },
+        {
+          "name": "09.sensitivity_arithmetic",
+          "pass": true,
+          "detail": {
+            "shown": [
+              -361395,
+              0,
+              251750,
+              -613145
+            ],
+            "expected": [
+              -361395,
+              0,
+              251750,
+              -613145
+            ]
+          }
+        },
+        {
+          "name": "09.not_forecast",
+          "pass": true
+        },
+        {
+          "name": "CSV.2026.name_bom",
+          "pass": true
+        },
+        {
+          "name": "CSV.2026.source_ids",
+          "pass": true
+        },
+        {
+          "name": "CSV.2026.values_nulls",
+          "pass": true
+        },
+        {
+          "name": "CSV.2025.name_bom",
+          "pass": true
+        },
+        {
+          "name": "CSV.2025.source_ids",
+          "pass": true
+        },
+        {
+          "name": "CSV.2025.values_nulls",
+          "pass": true
+        },
+        {
+          "name": "history08.no_candidates",
+          "pass": true
+        },
+        {
+          "name": "history08.experience",
+          "pass": true
+        },
+        {
+          "name": "history09.no_scenario",
+          "pass": true
+        },
+        {
+          "name": "D036.actions",
+          "pass": true
+        },
+        {
+          "name": "D036.scope",
+          "pass": true
+        },
+        {
+          "name": "D036.to07",
+          "pass": true
+        },
+        {
+          "name": "D036.BUZ",
+          "pass": true
+        },
+        {
+          "name": "lab.DOM33",
+          "pass": true,
+          "detail": [
+            "crop",
+            "genotype",
+            "fao",
+            "rate",
+            "date",
+            "window",
+            "spacing",
+            "depth",
+            "previous",
+            "rotation",
+            "type",
+            "texture",
+            "pH",
+            "P",
+            "K",
+            "Mg",
+            "S",
+            "OM",
+            "CEC",
+            "Nrate",
+            "Prate",
+            "Krate",
+            "care",
+            "threat",
+            "tillage",
+            "tillpasses",
+            "irrigated",
+            "harvest",
+            "zone",
+            "rain",
+            "weather",
+            "year",
+            "farm"
+          ]
+        },
+        {
+          "name": "lab.context_axes",
+          "pass": true
+        },
+        {
+          "name": "lab.render_crop",
+          "pass": true
+        },
+        {
+          "name": "lab.render_rate",
+          "pass": true
+        },
+        {
+          "name": "lab.render_pH",
+          "pass": true
+        },
+        {
+          "name": "lab.render_Nrate",
+          "pass": true
+        },
+        {
+          "name": "lab.render_care",
+          "pass": true
+        },
+        {
+          "name": "lab.render_harvest",
+          "pass": true
+        },
+        {
+          "name": "lab.render_farm",
+          "pass": true
+        },
+        {
+          "name": "lab.overflow",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.00.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.00.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.00.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.01.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.01.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.01.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.02.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.02.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.02.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.03.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.03.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.03.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.04.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.04.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.04.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.05.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.05.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.05.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.06.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.06.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.06.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.07.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.07.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.07.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.00.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.00.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.00.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.01.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.01.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.01.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.02.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.02.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.02.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.03.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.03.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.03.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.04.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.04.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.04.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.05.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.05.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.05.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.06.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.06.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.06.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.07.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.07.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.07.svg",
+          "pass": true
+        },
+        {
+          "name": "all80_DOM_IDs",
+          "pass": true
+        },
+        {
+          "name": "no_runtime_errors",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "no_external_resource_entries",
+          "pass": true
+        }
+      ],
+      "errors": [],
+      "source_sha256": "d9c12d71b39260e20b0ad40dabae0d53de99860250e6172c5a4258d7140a6652",
+      "csv": [
+        {
+          "year": 2026,
+          "filename": "FieldFactor_DEMO_candidates_2026.csv",
+          "bytes": 28294,
+          "sha256": "e9419ea1db74d64f15531695bd2e98bcc14847a09087f5b2e896512a77f4ea94",
+          "rows": 170,
+          "method": "Blob captured at test boundary; no native download claim"
+        },
+        {
+          "year": 2025,
+          "filename": "FieldFactor_DEMO_candidates_2025.csv",
+          "bytes": 186,
+          "sha256": "c05231eb4f55b4f677c52a814bb8f5ab10eee0a9b1a0524c45e4159f345b2054",
+          "rows": 0,
+          "method": "Blob captured at test boundary; no native download claim"
+        }
+      ],
+      "passed": 203,
+      "total": 203
+    },
+    {
+      "tag": "minimal_desktop",
+      "mode": "minimal",
+      "view": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "checks": [
+        {
+          "name": "08.IDs",
+          "pass": true
+        },
+        {
+          "name": "08.migrated",
+          "pass": true
+        },
+        {
+          "name": "08.viewport",
+          "pass": true
+        },
+        {
+          "name": "08.overflow",
+          "pass": true
+        },
+        {
+          "name": "08.nav",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_1",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_1",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_2",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_2",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_3",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_3",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_4",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_4",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_5",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_5",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_6",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_6",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_7",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_7",
+          "pass": true
+        },
+        {
+          "name": "08.table_counts_direct_rows",
+          "pass": true
+        },
+        {
+          "name": "08.table_search",
+          "pass": true
+        },
+        {
+          "name": "08.search_preserves_totals",
+          "pass": true
+        },
+        {
+          "name": "08.search_clear_button",
+          "pass": true
+        },
+        {
+          "name": "08.search_global_reset",
+          "pass": true
+        },
+        {
+          "name": "09.IDs",
+          "pass": true
+        },
+        {
+          "name": "09.migrated",
+          "pass": true
+        },
+        {
+          "name": "09.viewport",
+          "pass": true
+        },
+        {
+          "name": "09.overflow",
+          "pass": true
+        },
+        {
+          "name": "09.nav",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_1",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_1",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_2",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_2",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_3",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_3",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_4",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_4",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_5",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_5",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_6",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_6",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_7",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_7",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_8",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_8",
+          "pass": true
+        },
+        {
+          "name": "09.table_counts_direct_rows",
+          "pass": true
+        },
+        {
+          "name": "09.table_search",
+          "pass": true
+        },
+        {
+          "name": "09.search_preserves_totals",
+          "pass": true
+        },
+        {
+          "name": "09.search_clear_button",
+          "pass": true
+        },
+        {
+          "name": "09.search_global_reset",
+          "pass": true
+        },
+        {
+          "name": "08.actions_source",
+          "pass": true,
+          "detail": {
+            "actual": 6,
+            "expected": 6
+          }
+        },
+        {
+          "name": "08.findings_source",
+          "pass": true
+        },
+        {
+          "name": "08.six_planes",
+          "pass": true
+        },
+        {
+          "name": "08.plane_options",
+          "pass": true
+        },
+        {
+          "name": "08.agronomist",
+          "pass": true
+        },
+        {
+          "name": "08.plane_rotation",
+          "pass": true
+        },
+        {
+          "name": "08.plane_sowing",
+          "pass": true
+        },
+        {
+          "name": "08.plane_nutrition",
+          "pass": true
+        },
+        {
+          "name": "08.plane_protection",
+          "pass": true
+        },
+        {
+          "name": "08.plane_tillage",
+          "pass": true
+        },
+        {
+          "name": "08.plane_harvest",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_focus_nutrition",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_panels_nutrition",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_focus_all",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_panels_all",
+          "pass": true
+        },
+        {
+          "name": "08.filter_priority",
+          "pass": true
+        },
+        {
+          "name": "08.filter_strategy",
+          "pass": true
+        },
+        {
+          "name": "08.kind_positive_history",
+          "pass": true
+        },
+        {
+          "name": "08.kind_hypothesis_or_observed_state",
+          "pass": true
+        },
+        {
+          "name": "08.kind_DEMO_scripted_attribution",
+          "pass": true
+        },
+        {
+          "name": "08.unclassified",
+          "pass": true
+        },
+        {
+          "name": "08.map_all",
+          "pass": true
+        },
+        {
+          "name": "08.map_high_attention",
+          "pass": true
+        },
+        {
+          "name": "08.map_review",
+          "pass": true
+        },
+        {
+          "name": "08.map_maintain",
+          "pass": true
+        },
+        {
+          "name": "08.sort_cost",
+          "pass": true
+        },
+        {
+          "name": "08.empty_search",
+          "pass": true
+        },
+        {
+          "name": "08.search_restored",
+          "pass": true
+        },
+        {
+          "name": "08.positive_registry",
+          "pass": true
+        },
+        {
+          "name": "08.Q_priority",
+          "pass": true
+        },
+        {
+          "name": "08.Q_missing",
+          "pass": true
+        },
+        {
+          "name": "08.card_identity_D026-2026-A-rotation",
+          "pass": true
+        },
+        {
+          "name": "08.card_D026-2026-A-rotation_delta_revenue_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D026-2026-A-rotation_cost_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D026-2026-A-rotation_savings_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D026-2026-A-rotation_net_change_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.drawer_opens",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_history_initially_closed",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_reverse_trap_last_endpoint",
+          "pass": true,
+          "detail": {
+            "actual": "Історія поля",
+            "expected": "Історія поля"
+          }
+        },
+        {
+          "name": "08.drawer_forward_trap_first_endpoint",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_escape",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_focus_return_synthetic",
+          "pass": true
+        },
+        {
+          "name": "08.nested_primary_estimate",
+          "pass": true
+        },
+        {
+          "name": "08.nested_drawer_returns_origin",
+          "pass": true
+        },
+        {
+          "name": "08.to06",
+          "pass": true
+        },
+        {
+          "name": "09.partial_costs",
+          "pass": true
+        },
+        {
+          "name": "09.cost_group_type",
+          "pass": true
+        },
+        {
+          "name": "09.cost_group_farm",
+          "pass": true
+        },
+        {
+          "name": "09.cost_group_crop",
+          "pass": true
+        },
+        {
+          "name": "09.needs_source",
+          "pass": true
+        },
+        {
+          "name": "09.six_task_planes",
+          "pass": true
+        },
+        {
+          "name": "09.crop_table_scope",
+          "pass": true
+        },
+        {
+          "name": "09.crop_map_scope",
+          "pass": true
+        },
+        {
+          "name": "09.package_count",
+          "pass": true
+        },
+        {
+          "name": "09.missing_scenario",
+          "pass": true
+        },
+        {
+          "name": "09.missing_cost_not_zero",
+          "pass": true
+        },
+        {
+          "name": "CSV.2026.name_bom",
+          "pass": true
+        },
+        {
+          "name": "CSV.2026.source_ids",
+          "pass": true
+        },
+        {
+          "name": "CSV.2026.values_nulls",
+          "pass": true
+        },
+        {
+          "name": "CSV.2025.name_bom",
+          "pass": true
+        },
+        {
+          "name": "CSV.2025.source_ids",
+          "pass": true
+        },
+        {
+          "name": "CSV.2025.values_nulls",
+          "pass": true
+        },
+        {
+          "name": "history08.no_candidates",
+          "pass": true
+        },
+        {
+          "name": "history08.experience",
+          "pass": true
+        },
+        {
+          "name": "history09.no_scenario",
+          "pass": true
+        },
+        {
+          "name": "D036.actions",
+          "pass": true
+        },
+        {
+          "name": "D036.scope",
+          "pass": true
+        },
+        {
+          "name": "D036.no_fabricated_BUZ",
+          "pass": true
+        },
+        {
+          "name": "lab.DOM33",
+          "pass": true,
+          "detail": [
+            "crop",
+            "genotype",
+            "fao",
+            "rate",
+            "date",
+            "window",
+            "spacing",
+            "depth",
+            "previous",
+            "rotation",
+            "type",
+            "texture",
+            "pH",
+            "P",
+            "K",
+            "Mg",
+            "S",
+            "OM",
+            "CEC",
+            "Nrate",
+            "Prate",
+            "Krate",
+            "care",
+            "threat",
+            "tillage",
+            "tillpasses",
+            "irrigated",
+            "harvest",
+            "zone",
+            "rain",
+            "weather",
+            "year",
+            "farm"
+          ]
+        },
+        {
+          "name": "lab.context_axes",
+          "pass": true
+        },
+        {
+          "name": "lab.render_crop",
+          "pass": true
+        },
+        {
+          "name": "lab.render_rate",
+          "pass": true
+        },
+        {
+          "name": "lab.render_pH",
+          "pass": true
+        },
+        {
+          "name": "lab.render_Nrate",
+          "pass": true
+        },
+        {
+          "name": "lab.render_care",
+          "pass": true
+        },
+        {
+          "name": "lab.render_harvest",
+          "pass": true
+        },
+        {
+          "name": "lab.render_farm",
+          "pass": true
+        },
+        {
+          "name": "lab.overflow",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.00.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.00.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.00.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.01.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.01.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.01.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.02.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.02.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.02.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.03.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.03.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.03.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.04.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.04.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.04.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.05.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.05.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.05.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.06.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.06.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.06.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.07.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.07.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.07.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.00.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.00.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.00.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.01.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.01.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.01.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.02.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.02.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.02.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.03.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.03.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.03.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.04.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.04.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.04.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.05.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.05.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.05.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.06.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.06.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.06.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.07.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.07.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.07.svg",
+          "pass": true
+        },
+        {
+          "name": "all80_DOM_IDs",
+          "pass": true
+        },
+        {
+          "name": "no_runtime_errors",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "no_external_resource_entries",
+          "pass": true
+        }
+      ],
+      "errors": [],
+      "source_sha256": "724151437ded8ffa9191b595d518d6c9ffba55cc76bb3aa0c244107072794fe0",
+      "csv": [
+        {
+          "year": 2026,
+          "filename": "FieldFactor_DEMO_candidates_2026.csv",
+          "bytes": 1212,
+          "sha256": "6c8c871ff14ef454e00e9f546fff8f40a620dca866d39b591cc0550c286cf220",
+          "rows": 6,
+          "method": "Blob captured at test boundary; no native download claim"
+        },
+        {
+          "year": 2025,
+          "filename": "FieldFactor_DEMO_candidates_2025.csv",
+          "bytes": 186,
+          "sha256": "c05231eb4f55b4f677c52a814bb8f5ab10eee0a9b1a0524c45e4159f345b2054",
+          "rows": 0,
+          "method": "Blob captured at test boundary; no native download claim"
+        }
+      ],
+      "passed": 179,
+      "total": 179
+    },
+    {
+      "tag": "minimal_tablet",
+      "mode": "minimal",
+      "view": "tablet",
+      "viewport": {
+        "width": 900,
+        "height": 1024
+      },
+      "checks": [
+        {
+          "name": "08.IDs",
+          "pass": true
+        },
+        {
+          "name": "08.migrated",
+          "pass": true
+        },
+        {
+          "name": "08.viewport",
+          "pass": true
+        },
+        {
+          "name": "08.overflow",
+          "pass": true
+        },
+        {
+          "name": "08.nav",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_1",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_1",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_2",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_2",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_3",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_3",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_4",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_4",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_5",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_5",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_6",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_6",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_7",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_7",
+          "pass": true
+        },
+        {
+          "name": "08.table_counts_direct_rows",
+          "pass": true
+        },
+        {
+          "name": "08.table_search",
+          "pass": true
+        },
+        {
+          "name": "08.search_preserves_totals",
+          "pass": true
+        },
+        {
+          "name": "08.search_clear_button",
+          "pass": true
+        },
+        {
+          "name": "08.search_global_reset",
+          "pass": true
+        },
+        {
+          "name": "09.IDs",
+          "pass": true
+        },
+        {
+          "name": "09.migrated",
+          "pass": true
+        },
+        {
+          "name": "09.viewport",
+          "pass": true
+        },
+        {
+          "name": "09.overflow",
+          "pass": true
+        },
+        {
+          "name": "09.nav",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_1",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_1",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_2",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_2",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_3",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_3",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_4",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_4",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_5",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_5",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_6",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_6",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_7",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_7",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_8",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_8",
+          "pass": true
+        },
+        {
+          "name": "09.table_counts_direct_rows",
+          "pass": true
+        },
+        {
+          "name": "09.table_search",
+          "pass": true
+        },
+        {
+          "name": "09.search_preserves_totals",
+          "pass": true
+        },
+        {
+          "name": "09.search_clear_button",
+          "pass": true
+        },
+        {
+          "name": "09.search_global_reset",
+          "pass": true
+        },
+        {
+          "name": "08.actions_source",
+          "pass": true,
+          "detail": {
+            "actual": 6,
+            "expected": 6
+          }
+        },
+        {
+          "name": "08.findings_source",
+          "pass": true
+        },
+        {
+          "name": "08.six_planes",
+          "pass": true
+        },
+        {
+          "name": "08.plane_options",
+          "pass": true
+        },
+        {
+          "name": "08.agronomist",
+          "pass": true
+        },
+        {
+          "name": "08.plane_rotation",
+          "pass": true
+        },
+        {
+          "name": "08.plane_sowing",
+          "pass": true
+        },
+        {
+          "name": "08.plane_nutrition",
+          "pass": true
+        },
+        {
+          "name": "08.plane_protection",
+          "pass": true
+        },
+        {
+          "name": "08.plane_tillage",
+          "pass": true
+        },
+        {
+          "name": "08.plane_harvest",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_focus_nutrition",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_panels_nutrition",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_focus_all",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_panels_all",
+          "pass": true
+        },
+        {
+          "name": "08.filter_priority",
+          "pass": true
+        },
+        {
+          "name": "08.filter_strategy",
+          "pass": true
+        },
+        {
+          "name": "08.kind_positive_history",
+          "pass": true
+        },
+        {
+          "name": "08.kind_hypothesis_or_observed_state",
+          "pass": true
+        },
+        {
+          "name": "08.kind_DEMO_scripted_attribution",
+          "pass": true
+        },
+        {
+          "name": "08.unclassified",
+          "pass": true
+        },
+        {
+          "name": "08.map_all",
+          "pass": true
+        },
+        {
+          "name": "08.map_high_attention",
+          "pass": true
+        },
+        {
+          "name": "08.map_review",
+          "pass": true
+        },
+        {
+          "name": "08.map_maintain",
+          "pass": true
+        },
+        {
+          "name": "08.sort_cost",
+          "pass": true
+        },
+        {
+          "name": "08.empty_search",
+          "pass": true
+        },
+        {
+          "name": "08.search_restored",
+          "pass": true
+        },
+        {
+          "name": "08.positive_registry",
+          "pass": true
+        },
+        {
+          "name": "08.Q_priority",
+          "pass": true
+        },
+        {
+          "name": "08.Q_missing",
+          "pass": true
+        },
+        {
+          "name": "08.card_identity_D026-2026-A-rotation",
+          "pass": true
+        },
+        {
+          "name": "08.card_D026-2026-A-rotation_delta_revenue_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D026-2026-A-rotation_cost_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D026-2026-A-rotation_savings_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D026-2026-A-rotation_net_change_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.drawer_opens",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_history_initially_closed",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_reverse_trap_last_endpoint",
+          "pass": true,
+          "detail": {
+            "actual": "Історія поля",
+            "expected": "Історія поля"
+          }
+        },
+        {
+          "name": "08.drawer_forward_trap_first_endpoint",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_escape",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_focus_return_synthetic",
+          "pass": true
+        },
+        {
+          "name": "08.nested_primary_estimate",
+          "pass": true
+        },
+        {
+          "name": "08.nested_drawer_returns_origin",
+          "pass": true
+        },
+        {
+          "name": "08.to06",
+          "pass": true
+        },
+        {
+          "name": "09.partial_costs",
+          "pass": true
+        },
+        {
+          "name": "09.cost_group_type",
+          "pass": true
+        },
+        {
+          "name": "09.cost_group_farm",
+          "pass": true
+        },
+        {
+          "name": "09.cost_group_crop",
+          "pass": true
+        },
+        {
+          "name": "09.needs_source",
+          "pass": true
+        },
+        {
+          "name": "09.six_task_planes",
+          "pass": true
+        },
+        {
+          "name": "09.crop_table_scope",
+          "pass": true
+        },
+        {
+          "name": "09.crop_map_scope",
+          "pass": true
+        },
+        {
+          "name": "09.package_count",
+          "pass": true
+        },
+        {
+          "name": "09.missing_scenario",
+          "pass": true
+        },
+        {
+          "name": "09.missing_cost_not_zero",
+          "pass": true
+        },
+        {
+          "name": "CSV.2026.name_bom",
+          "pass": true
+        },
+        {
+          "name": "CSV.2026.source_ids",
+          "pass": true
+        },
+        {
+          "name": "CSV.2026.values_nulls",
+          "pass": true
+        },
+        {
+          "name": "CSV.2025.name_bom",
+          "pass": true
+        },
+        {
+          "name": "CSV.2025.source_ids",
+          "pass": true
+        },
+        {
+          "name": "CSV.2025.values_nulls",
+          "pass": true
+        },
+        {
+          "name": "history08.no_candidates",
+          "pass": true
+        },
+        {
+          "name": "history08.experience",
+          "pass": true
+        },
+        {
+          "name": "history09.no_scenario",
+          "pass": true
+        },
+        {
+          "name": "D036.actions",
+          "pass": true
+        },
+        {
+          "name": "D036.scope",
+          "pass": true
+        },
+        {
+          "name": "D036.no_fabricated_BUZ",
+          "pass": true
+        },
+        {
+          "name": "lab.DOM33",
+          "pass": true,
+          "detail": [
+            "crop",
+            "genotype",
+            "fao",
+            "rate",
+            "date",
+            "window",
+            "spacing",
+            "depth",
+            "previous",
+            "rotation",
+            "type",
+            "texture",
+            "pH",
+            "P",
+            "K",
+            "Mg",
+            "S",
+            "OM",
+            "CEC",
+            "Nrate",
+            "Prate",
+            "Krate",
+            "care",
+            "threat",
+            "tillage",
+            "tillpasses",
+            "irrigated",
+            "harvest",
+            "zone",
+            "rain",
+            "weather",
+            "year",
+            "farm"
+          ]
+        },
+        {
+          "name": "lab.context_axes",
+          "pass": true
+        },
+        {
+          "name": "lab.render_crop",
+          "pass": true
+        },
+        {
+          "name": "lab.render_rate",
+          "pass": true
+        },
+        {
+          "name": "lab.render_pH",
+          "pass": true
+        },
+        {
+          "name": "lab.render_Nrate",
+          "pass": true
+        },
+        {
+          "name": "lab.render_care",
+          "pass": true
+        },
+        {
+          "name": "lab.render_harvest",
+          "pass": true
+        },
+        {
+          "name": "lab.render_farm",
+          "pass": true
+        },
+        {
+          "name": "lab.overflow",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.00.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.00.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.00.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.01.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.01.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.01.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.02.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.02.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.02.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.03.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.03.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.03.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.04.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.04.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.04.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.05.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.05.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.05.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.06.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.06.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.06.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.07.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.07.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.07.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.00.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.00.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.00.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.01.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.01.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.01.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.02.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.02.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.02.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.03.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.03.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.03.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.04.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.04.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.04.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.05.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.05.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.05.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.06.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.06.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.06.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.07.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.07.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.07.svg",
+          "pass": true
+        },
+        {
+          "name": "all80_DOM_IDs",
+          "pass": true
+        },
+        {
+          "name": "no_runtime_errors",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "no_external_resource_entries",
+          "pass": true
+        }
+      ],
+      "errors": [],
+      "source_sha256": "724151437ded8ffa9191b595d518d6c9ffba55cc76bb3aa0c244107072794fe0",
+      "csv": [
+        {
+          "year": 2026,
+          "filename": "FieldFactor_DEMO_candidates_2026.csv",
+          "bytes": 1212,
+          "sha256": "6c8c871ff14ef454e00e9f546fff8f40a620dca866d39b591cc0550c286cf220",
+          "rows": 6,
+          "method": "Blob captured at test boundary; no native download claim"
+        },
+        {
+          "year": 2025,
+          "filename": "FieldFactor_DEMO_candidates_2025.csv",
+          "bytes": 186,
+          "sha256": "c05231eb4f55b4f677c52a814bb8f5ab10eee0a9b1a0524c45e4159f345b2054",
+          "rows": 0,
+          "method": "Blob captured at test boundary; no native download claim"
+        }
+      ],
+      "passed": 179,
+      "total": 179
+    },
+    {
+      "tag": "minimal_mobile",
+      "mode": "minimal",
+      "view": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "checks": [
+        {
+          "name": "08.IDs",
+          "pass": true
+        },
+        {
+          "name": "08.migrated",
+          "pass": true
+        },
+        {
+          "name": "08.viewport",
+          "pass": true
+        },
+        {
+          "name": "08.overflow",
+          "pass": true
+        },
+        {
+          "name": "08.nav",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_1",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_1",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_2",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_2",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_3",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_3",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_4",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_4",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_5",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_5",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_6",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_6",
+          "pass": true
+        },
+        {
+          "name": "08.nav_focus_7",
+          "pass": true
+        },
+        {
+          "name": "08.block_content_7",
+          "pass": true
+        },
+        {
+          "name": "08.table_counts_direct_rows",
+          "pass": true
+        },
+        {
+          "name": "08.table_search",
+          "pass": true
+        },
+        {
+          "name": "08.search_preserves_totals",
+          "pass": true
+        },
+        {
+          "name": "08.search_clear_button",
+          "pass": true
+        },
+        {
+          "name": "08.search_global_reset",
+          "pass": true
+        },
+        {
+          "name": "09.IDs",
+          "pass": true
+        },
+        {
+          "name": "09.migrated",
+          "pass": true
+        },
+        {
+          "name": "09.viewport",
+          "pass": true
+        },
+        {
+          "name": "09.overflow",
+          "pass": true
+        },
+        {
+          "name": "09.nav",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_1",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_1",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_2",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_2",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_3",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_3",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_4",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_4",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_5",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_5",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_6",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_6",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_7",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_7",
+          "pass": true
+        },
+        {
+          "name": "09.nav_focus_8",
+          "pass": true
+        },
+        {
+          "name": "09.block_content_8",
+          "pass": true
+        },
+        {
+          "name": "09.table_counts_direct_rows",
+          "pass": true
+        },
+        {
+          "name": "09.table_search",
+          "pass": true
+        },
+        {
+          "name": "09.search_preserves_totals",
+          "pass": true
+        },
+        {
+          "name": "09.search_clear_button",
+          "pass": true
+        },
+        {
+          "name": "09.search_global_reset",
+          "pass": true
+        },
+        {
+          "name": "08.actions_source",
+          "pass": true,
+          "detail": {
+            "actual": 6,
+            "expected": 6
+          }
+        },
+        {
+          "name": "08.findings_source",
+          "pass": true
+        },
+        {
+          "name": "08.six_planes",
+          "pass": true
+        },
+        {
+          "name": "08.plane_options",
+          "pass": true
+        },
+        {
+          "name": "08.agronomist",
+          "pass": true
+        },
+        {
+          "name": "08.plane_rotation",
+          "pass": true
+        },
+        {
+          "name": "08.plane_sowing",
+          "pass": true
+        },
+        {
+          "name": "08.plane_nutrition",
+          "pass": true
+        },
+        {
+          "name": "08.plane_protection",
+          "pass": true
+        },
+        {
+          "name": "08.plane_tillage",
+          "pass": true
+        },
+        {
+          "name": "08.plane_harvest",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_focus_nutrition",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_panels_nutrition",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_focus_all",
+          "pass": true
+        },
+        {
+          "name": "08.plane_shortcut_panels_all",
+          "pass": true
+        },
+        {
+          "name": "08.filter_priority",
+          "pass": true
+        },
+        {
+          "name": "08.filter_strategy",
+          "pass": true
+        },
+        {
+          "name": "08.kind_positive_history",
+          "pass": true
+        },
+        {
+          "name": "08.kind_hypothesis_or_observed_state",
+          "pass": true
+        },
+        {
+          "name": "08.kind_DEMO_scripted_attribution",
+          "pass": true
+        },
+        {
+          "name": "08.unclassified",
+          "pass": true
+        },
+        {
+          "name": "08.map_all",
+          "pass": true
+        },
+        {
+          "name": "08.map_high_attention",
+          "pass": true
+        },
+        {
+          "name": "08.map_review",
+          "pass": true
+        },
+        {
+          "name": "08.map_maintain",
+          "pass": true
+        },
+        {
+          "name": "08.sort_cost",
+          "pass": true
+        },
+        {
+          "name": "08.empty_search",
+          "pass": true
+        },
+        {
+          "name": "08.search_restored",
+          "pass": true
+        },
+        {
+          "name": "08.positive_registry",
+          "pass": true
+        },
+        {
+          "name": "08.Q_priority",
+          "pass": true
+        },
+        {
+          "name": "08.Q_missing",
+          "pass": true
+        },
+        {
+          "name": "08.card_identity_D026-2026-A-rotation",
+          "pass": true
+        },
+        {
+          "name": "08.card_D026-2026-A-rotation_delta_revenue_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D026-2026-A-rotation_cost_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D026-2026-A-rotation_savings_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.card_D026-2026-A-rotation_net_change_uah",
+          "pass": true,
+          "detail": {
+            "shown": "—",
+            "source": null
+          }
+        },
+        {
+          "name": "08.drawer_opens",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_history_initially_closed",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_reverse_trap_last_endpoint",
+          "pass": true,
+          "detail": {
+            "actual": "Історія поля",
+            "expected": "Історія поля"
+          }
+        },
+        {
+          "name": "08.drawer_forward_trap_first_endpoint",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_escape",
+          "pass": true
+        },
+        {
+          "name": "08.drawer_focus_return_synthetic",
+          "pass": true
+        },
+        {
+          "name": "08.nested_primary_estimate",
+          "pass": true
+        },
+        {
+          "name": "08.nested_drawer_returns_origin",
+          "pass": true
+        },
+        {
+          "name": "08.to06",
+          "pass": true
+        },
+        {
+          "name": "09.partial_costs",
+          "pass": true
+        },
+        {
+          "name": "09.cost_group_type",
+          "pass": true
+        },
+        {
+          "name": "09.cost_group_farm",
+          "pass": true
+        },
+        {
+          "name": "09.cost_group_crop",
+          "pass": true
+        },
+        {
+          "name": "09.needs_source",
+          "pass": true
+        },
+        {
+          "name": "09.six_task_planes",
+          "pass": true
+        },
+        {
+          "name": "09.crop_table_scope",
+          "pass": true
+        },
+        {
+          "name": "09.crop_map_scope",
+          "pass": true
+        },
+        {
+          "name": "09.package_count",
+          "pass": true
+        },
+        {
+          "name": "09.missing_scenario",
+          "pass": true
+        },
+        {
+          "name": "09.missing_cost_not_zero",
+          "pass": true
+        },
+        {
+          "name": "CSV.2026.name_bom",
+          "pass": true
+        },
+        {
+          "name": "CSV.2026.source_ids",
+          "pass": true
+        },
+        {
+          "name": "CSV.2026.values_nulls",
+          "pass": true
+        },
+        {
+          "name": "CSV.2025.name_bom",
+          "pass": true
+        },
+        {
+          "name": "CSV.2025.source_ids",
+          "pass": true
+        },
+        {
+          "name": "CSV.2025.values_nulls",
+          "pass": true
+        },
+        {
+          "name": "history08.no_candidates",
+          "pass": true
+        },
+        {
+          "name": "history08.experience",
+          "pass": true
+        },
+        {
+          "name": "history09.no_scenario",
+          "pass": true
+        },
+        {
+          "name": "D036.actions",
+          "pass": true
+        },
+        {
+          "name": "D036.scope",
+          "pass": true
+        },
+        {
+          "name": "D036.no_fabricated_BUZ",
+          "pass": true
+        },
+        {
+          "name": "lab.DOM33",
+          "pass": true,
+          "detail": [
+            "crop",
+            "genotype",
+            "fao",
+            "rate",
+            "date",
+            "window",
+            "spacing",
+            "depth",
+            "previous",
+            "rotation",
+            "type",
+            "texture",
+            "pH",
+            "P",
+            "K",
+            "Mg",
+            "S",
+            "OM",
+            "CEC",
+            "Nrate",
+            "Prate",
+            "Krate",
+            "care",
+            "threat",
+            "tillage",
+            "tillpasses",
+            "irrigated",
+            "harvest",
+            "zone",
+            "rain",
+            "weather",
+            "year",
+            "farm"
+          ]
+        },
+        {
+          "name": "lab.context_axes",
+          "pass": true
+        },
+        {
+          "name": "lab.render_crop",
+          "pass": true
+        },
+        {
+          "name": "lab.render_rate",
+          "pass": true
+        },
+        {
+          "name": "lab.render_pH",
+          "pass": true
+        },
+        {
+          "name": "lab.render_Nrate",
+          "pass": true
+        },
+        {
+          "name": "lab.render_care",
+          "pass": true
+        },
+        {
+          "name": "lab.render_harvest",
+          "pass": true
+        },
+        {
+          "name": "lab.render_farm",
+          "pass": true
+        },
+        {
+          "name": "lab.overflow",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.00.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.00.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.00.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.01.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.01.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.01.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.02.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.02.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.02.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.03.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.03.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.03.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.04.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.04.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.04.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.05.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.05.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.05.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.06.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.06.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.06.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.07.text",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.07.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.all2026.07.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.00.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.00.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.00.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.01.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.01.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.01.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.02.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.02.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.02.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.03.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.03.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.03.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.04.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.04.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.04.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.05.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.05.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.05.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.06.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.06.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.06.svg",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.07.text",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.07.controls",
+          "pass": true
+        },
+        {
+          "name": "regression.maize2025.07.svg",
+          "pass": true
+        },
+        {
+          "name": "all80_DOM_IDs",
+          "pass": true
+        },
+        {
+          "name": "no_runtime_errors",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "name": "no_external_resource_entries",
+          "pass": true
+        }
+      ],
+      "errors": [],
+      "source_sha256": "724151437ded8ffa9191b595d518d6c9ffba55cc76bb3aa0c244107072794fe0",
+      "csv": [
+        {
+          "year": 2026,
+          "filename": "FieldFactor_DEMO_candidates_2026.csv",
+          "bytes": 1212,
+          "sha256": "6c8c871ff14ef454e00e9f546fff8f40a620dca866d39b591cc0550c286cf220",
+          "rows": 6,
+          "method": "Blob captured at test boundary; no native download claim"
+        },
+        {
+          "year": 2025,
+          "filename": "FieldFactor_DEMO_candidates_2025.csv",
+          "bytes": 186,
+          "sha256": "c05231eb4f55b4f677c52a814bb8f5ab10eee0a9b1a0524c45e4159f345b2054",
+          "rows": 0,
+          "method": "Blob captured at test boundary; no native download claim"
+        }
+      ],
+      "passed": 179,
+      "total": 179
+    }
+  ],
+  "csp": "default-src none; script inline+eval; style inline; frame blob; connect none; img data",
+  "current": {
+    "tag": "minimal_mobile",
+    "phase": "regression",
+    "passed": 177,
+    "total": 177
+  },
+  "passed": 1755,
+  "total": 1755,
+  "finished_at": "2026-12-04T14:53:41.983Z"
+}

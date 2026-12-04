@@ -1,0 +1,172 @@
+{
+  "status": "PASS",
+  "audit_checks": 15,
+  "audit_passed": 15,
+  "checks": [
+    {
+      "name": "browser_receipt_is_PASS",
+      "pass": true
+    },
+    {
+      "name": "exact_nine_configurations",
+      "pass": true
+    },
+    {
+      "name": "all_checks_successful",
+      "pass": true
+    },
+    {
+      "name": "counters_consistent",
+      "pass": true
+    },
+    {
+      "name": "exact_source_a6_partial",
+      "pass": true
+    },
+    {
+      "name": "exact_source_a6_rich",
+      "pass": true
+    },
+    {
+      "name": "exact_source_a6_minimal",
+      "pass": true
+    },
+    {
+      "name": "exact_source_a7_partial",
+      "pass": true
+    },
+    {
+      "name": "exact_source_a7_rich",
+      "pass": true
+    },
+    {
+      "name": "exact_source_a7_minimal",
+      "pass": true
+    },
+    {
+      "name": "required_contract_gates_present_in_every_configuration",
+      "pass": true
+    },
+    {
+      "name": "zero_runtime_errors",
+      "pass": true
+    },
+    {
+      "name": "native_csv_BOM",
+      "pass": true
+    },
+    {
+      "name": "native_csv_rows",
+      "pass": true
+    },
+    {
+      "name": "native_csv_equals_final_output_all_three_viewports",
+      "pass": true
+    }
+  ],
+  "browser_receipt": {
+    "path": "QA_BROWSER_A7.json",
+    "sha256": "f62965e3c96cfa0625da64e59d908a39dca447f91310e09ae0b461484daeb2ae",
+    "browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36",
+    "completed_at": "2026-12-04T14:53:41.983Z",
+    "passed": 1755,
+    "checks": 1755,
+    "configurations": 9,
+    "method": "Exact HTML Blob URLs in real browser, synthetic DOM controls/focus; native QA separate"
+  },
+  "categories": {
+    "A7_08_09": 1152,
+    "CSV": 54,
+    "laboratory_33_axes": 90,
+    "regression_00_07": 432,
+    "80_IDs_errors_network": 27
+  },
+  "modes": {
+    "partial": {
+      "A7_08_09": 408,
+      "CSV": 18,
+      "laboratory_33_axes": 30,
+      "regression_00_07": 144,
+      "80_IDs_errors_network": 9
+    },
+    "rich": {
+      "A7_08_09": 408,
+      "CSV": 18,
+      "laboratory_33_axes": 30,
+      "regression_00_07": 144,
+      "80_IDs_errors_network": 9
+    },
+    "minimal": {
+      "A7_08_09": 336,
+      "CSV": 18,
+      "laboratory_33_axes": 30,
+      "regression_00_07": 144,
+      "80_IDs_errors_network": 9
+    }
+  },
+  "sources": [
+    {
+      "stage": "a6",
+      "mode": "partial",
+      "name": "FieldFactor_Report_A6.html",
+      "sha256": "cfed24cc366ec309bb1d7569378c565eccc5fbc999f99805f8206b6b4c6ac789",
+      "bytes": 1323239,
+      "receipt_match": true
+    },
+    {
+      "stage": "a6",
+      "mode": "rich",
+      "name": "FieldFactor_Report_A6_rich.html",
+      "sha256": "52a89481849753cb6430cc48205d23cd5557521951c026d35ece83646602eb64",
+      "bytes": 1459566,
+      "receipt_match": true
+    },
+    {
+      "stage": "a6",
+      "mode": "minimal",
+      "name": "FieldFactor_Report_A6_minimal.html",
+      "sha256": "768fe33b4db92f768bae0c9e3ee1fa91581dc205328b6cd7906d1f332a2f3643",
+      "bytes": 756574,
+      "receipt_match": true
+    },
+    {
+      "stage": "a7",
+      "mode": "partial",
+      "name": "FieldFactor_Report_A7.html",
+      "sha256": "284985eb3f88a066d30b828ac5501e8f18f2192b9f518326e95af3e0c27eef6f",
+      "bytes": 1339139,
+      "receipt_match": true
+    },
+    {
+      "stage": "a7",
+      "mode": "rich",
+      "name": "FieldFactor_Report_A7_rich.html",
+      "sha256": "d9c12d71b39260e20b0ad40dabae0d53de99860250e6172c5a4258d7140a6652",
+      "bytes": 1475466,
+      "receipt_match": true
+    },
+    {
+      "stage": "a7",
+      "mode": "minimal",
+      "name": "FieldFactor_Report_A7_minimal.html",
+      "sha256": "724151437ded8ffa9191b595d518d6c9ffba55cc76bb3aa0c244107072794fe0",
+      "bytes": 772474,
+      "receipt_match": true
+    }
+  ],
+  "retained_fixture_sha256": "85d8739bb20838a3349dc3b42995df22caefb75753e3333124b84c9af999d64e",
+  "native_csv": {
+    "path": "evidence/partial_2026_candidates_native.csv",
+    "sha256": "ca266454f69eb5c304a29c2e8c85b5df203f4d8bc35a9ed007ca02d413567e74",
+    "bytes": 19943,
+    "rows": 119,
+    "bom": true,
+    "matches_final_receipt_partial_all_three": true,
+    "provenance": "Native download saved by parent during browser review; independently read as bytes and compared to all three final partial-mode CSV Blob captures. No claim of nine native downloads."
+  },
+  "limits": [
+    "Automated 3×3 cases execute synthetic DOM controls in real Chromium Blob iframes, not native clicks for every assertion.",
+    "Parent separately observed native keyboard endpoints and nested drawer focus; this audit verifies receipt and file bytes, not a separate native keyboard rerun.",
+    "Full historical harness, full WCAG, printing, PDF and A8/A9 are outside this A7 targeted gate."
+  ]
+}

@@ -1,0 +1,10 @@
+[
+  [
+    "p=chosen(),selected=new Set(p?.action_ids??[]),ids=uniq(sc.a.filter(x=>selected.has(x.id)).map(x=>x.field_id));",
+    "p=chosen(),selected=new Set(p?.action_ids??[]),visibleFields=new Set(a.map(h=>h.field_id)),ids=uniq(sc.a.filter(x=>selected.has(x.id)&&visibleFields.has(x.field_id)).map(x=>x.field_id));"
+  ],
+  [
+    "panel(\"Адреси обраного пакета\",\"Не карта внесення і не карта затвердженого бюджету\",mapGap05(sc.rs,[],\"gap_ha\",ids)",
+    "panel(\"Адреси обраного пакета\",\"Не карта внесення і не карта затвердженого бюджету\",mapGap05(a,[],\"gap_ha\",ids)"
+  ]
+]

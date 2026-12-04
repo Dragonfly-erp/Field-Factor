@@ -1,0 +1,184 @@
+{
+  "status": "CAPTURED_AND_VISUALLY_REVIEWED",
+  "capture": "CUA browser screenshot original JPEG bytes; screenshots from final source files only.",
+  "screenshots": [
+    {
+      "file": "evidence/08_planes_mobile.jpg",
+      "mode": "partial",
+      "viewport_label": "mobile",
+      "document_viewport": [
+        390,
+        844
+      ],
+      "image_size": [
+        390,
+        844
+      ],
+      "subject": "08.3 · шість площин",
+      "source_sha256": "284985eb3f88a066d30b828ac5501e8f18f2192b9f518326e95af3e0c27eef6f",
+      "sha256": "b4b4f869c1078a92ec1d5b6ceff117c6937d95324f2c4ce94fdc22769e0b8d8a",
+      "bytes": 40193
+    },
+    {
+      "file": "evidence/08_liming_drawer_mobile.jpg",
+      "mode": "partial",
+      "viewport_label": "mobile",
+      "document_viewport": [
+        390,
+        844
+      ],
+      "image_size": [
+        390,
+        844
+      ],
+      "subject": "08 · картка D007",
+      "source_sha256": "284985eb3f88a066d30b828ac5501e8f18f2192b9f518326e95af3e0c27eef6f",
+      "sha256": "e1d6440fab32243b461ed92465a4cc6cd399b82c18c874dde6bb34e32030f517",
+      "bytes": 43217
+    },
+    {
+      "file": "evidence/partial_mobile_09.jpg",
+      "mode": "partial",
+      "viewport_label": "mobile",
+      "document_viewport": [
+        390,
+        844
+      ],
+      "image_size": [
+        390,
+        844
+      ],
+      "subject": "09.4 · порівняння підходів",
+      "source_sha256": "284985eb3f88a066d30b828ac5501e8f18f2192b9f518326e95af3e0c27eef6f",
+      "sha256": "15e28874d23d03df5172f48f3004e9c0c545d645de208c0820a6eec4782cef5d",
+      "bytes": 45327
+    },
+    {
+      "file": "evidence/09_sensitivity_mobile.jpg",
+      "mode": "partial",
+      "viewport_label": "mobile",
+      "document_viewport": [
+        390,
+        844
+      ],
+      "image_size": [
+        390,
+        844
+      ],
+      "subject": "09.7 · чутливість",
+      "source_sha256": "284985eb3f88a066d30b828ac5501e8f18f2192b9f518326e95af3e0c27eef6f",
+      "sha256": "996a8f6b5cc07b724678d433a1fbb7716ef0f53feab8c984029d92cb8d4d7372",
+      "bytes": 45178
+    },
+    {
+      "file": "evidence/rich_tablet_08.jpg",
+      "mode": "rich",
+      "viewport_label": "tablet",
+      "document_viewport": [
+        900,
+        1024
+      ],
+      "image_size": [
+        900,
+        1024
+      ],
+      "subject": "08.5 · картка D005",
+      "source_sha256": "d9c12d71b39260e20b0ad40dabae0d53de99860250e6172c5a4258d7140a6652",
+      "sha256": "ec8c58eb734655ea886276726905120dd0c6425861f74c1706cdd437deece40c",
+      "bytes": 116677
+    },
+    {
+      "file": "evidence/rich_tablet_09.jpg",
+      "mode": "rich",
+      "viewport_label": "tablet",
+      "document_viewport": [
+        900,
+        1024
+      ],
+      "image_size": [
+        900,
+        1024
+      ],
+      "subject": "09.7 · чутливість",
+      "source_sha256": "d9c12d71b39260e20b0ad40dabae0d53de99860250e6172c5a4258d7140a6652",
+      "sha256": "cb64662bee4c5d237211f147fe88d98cf43918245ce370bd6251d5c567d1a6ca",
+      "bytes": 107225
+    },
+    {
+      "file": "evidence/minimal_mobile_08.jpg",
+      "mode": "minimal",
+      "viewport_label": "mobile",
+      "document_viewport": [
+        390,
+        844
+      ],
+      "image_size": [
+        390,
+        844
+      ],
+      "subject": "08.6 · питання",
+      "source_sha256": "724151437ded8ffa9191b595d518d6c9ffba55cc76bb3aa0c244107072794fe0",
+      "sha256": "6df67a99a0ce5dc138e94a7047534cc45d0e959d34713b8b184f92ba08b2e393",
+      "bytes": 40359
+    },
+    {
+      "file": "evidence/minimal_mobile_09.jpg",
+      "mode": "minimal",
+      "viewport_label": "mobile",
+      "document_viewport": [
+        390,
+        844
+      ],
+      "image_size": [
+        390,
+        844
+      ],
+      "subject": "09.7 · відсутній пакет, 09.8 · завдання",
+      "source_sha256": "724151437ded8ffa9191b595d518d6c9ffba55cc76bb3aa0c244107072794fe0",
+      "sha256": "eb5ef8251954d6a3d5da018a5334706a903d13362e74f3c6983a1e29f534d353",
+      "bytes": 41801
+    },
+    {
+      "file": "evidence/partial_desktop_08_final.jpg",
+      "mode": "partial",
+      "viewport_label": "desktop_native",
+      "document_viewport": [
+        1348,
+        936
+      ],
+      "image_size": [
+        1348,
+        926
+      ],
+      "subject": "08.5 · картка D006",
+      "source_sha256": "284985eb3f88a066d30b828ac5501e8f18f2192b9f518326e95af3e0c27eef6f",
+      "sha256": "8cb08ab00ea6620559afa8ce47457e56b4b2b817e5e2f9abf81012fe56e9a530",
+      "bytes": 111467
+    },
+    {
+      "file": "evidence/partial_desktop_09_final.jpg",
+      "mode": "partial",
+      "viewport_label": "desktop_native",
+      "document_viewport": [
+        1348,
+        936
+      ],
+      "image_size": [
+        1348,
+        926
+      ],
+      "subject": "09.4 · пакети",
+      "source_sha256": "284985eb3f88a066d30b828ac5501e8f18f2192b9f518326e95af3e0c27eef6f",
+      "sha256": "d9bdb4316990ae8b88f4b21432da7703c068fb54bb9302f6e7d2fada6ec1792d",
+      "bytes": 116613
+    }
+  ],
+  "csv": {
+    "file": "evidence/partial_2026_candidates_native.csv",
+    "rows": 119,
+    "bytes": 19943,
+    "sha256": "ca266454f69eb5c304a29c2e8c85b5df203f4d8bc35a9ed007ca02d413567e74",
+    "capture": "Native download before final focus-cycle/text-label patch; exact bytes independently match final-source browser CSV in all three partial viewports.",
+    "post_patch_repeated_download": "Second download wait timed out after exporting final JSON; not used as evidence."
+  }
+}
