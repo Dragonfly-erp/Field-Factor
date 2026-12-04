@@ -1,0 +1,529 @@
+{
+  "status": "PASS",
+  "scope": "V8 with DOM stub; exact full report payload and analytical HTML; no actual browser or adapter DOM execution",
+  "baseline": [
+    {
+      "mode": "partial",
+      "base": "5b7ce4adbf91a638387227c12a5780b6f736c813",
+      "output": "b937bff890ef7ffaf6d38fb2a6eabe2036f89d3a"
+    },
+    {
+      "mode": "rich",
+      "base": "0203e141efaf3c94f800570bf585c52a8dde8532",
+      "output": "c03dc4952b2aca900085af4b53cb02582bde091e"
+    },
+    {
+      "mode": "minimal",
+      "base": "69f5b3de4ca298eceeb9ebe9a8c0f32a9317ca2a",
+      "output": "ea55e22eda23ba15add54004ed4af9c9bb2959c7"
+    }
+  ],
+  "checks": 111,
+  "pass": 111,
+  "results": [
+    {
+      "label": "partial payload byte-identical",
+      "pass": true
+    },
+    {
+      "label": "partial static explicit block IDs identical",
+      "pass": true
+    },
+    {
+      "label": "partial 33 laboratory axes identical",
+      "pass": true
+    },
+    {
+      "label": "partial/2021/00 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 121395
+    },
+    {
+      "label": "partial/2021/01 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 226053
+    },
+    {
+      "label": "partial/2021/01 all seven blocks",
+      "pass": true
+    },
+    {
+      "label": "partial/2021/02 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 243885
+    },
+    {
+      "label": "partial/2021/02 all seven blocks",
+      "pass": true
+    },
+    {
+      "label": "partial/2021/03 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 255759
+    },
+    {
+      "label": "partial/2021/04 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 385176
+    },
+    {
+      "label": "partial/2021/05 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 147017
+    },
+    {
+      "label": "partial/2021/06 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 147150
+    },
+    {
+      "label": "partial/2021/07 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 95308
+    },
+    {
+      "label": "partial/2021/08 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 130364
+    },
+    {
+      "label": "partial/2021/09 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 84995
+    },
+    {
+      "label": "partial/2026/00 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 121395
+    },
+    {
+      "label": "partial/2026/01 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 226248
+    },
+    {
+      "label": "partial/2026/01 all seven blocks",
+      "pass": true
+    },
+    {
+      "label": "partial/2026/02 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 221099
+    },
+    {
+      "label": "partial/2026/02 all seven blocks",
+      "pass": true
+    },
+    {
+      "label": "partial/2026/03 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 403482
+    },
+    {
+      "label": "partial/2026/04 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 532499
+    },
+    {
+      "label": "partial/2026/05 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 288278
+    },
+    {
+      "label": "partial/2026/06 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 163830
+    },
+    {
+      "label": "partial/2026/07 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 111382
+    },
+    {
+      "label": "partial/2026/08 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 791850
+    },
+    {
+      "label": "partial/2026/09 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 287066
+    },
+    {
+      "label": "partial/filtered {\"page\":\"01\",\"year\":2026,\"field\":\"D024\",\"crop\":\"all\",\"farm\":\"all\",\"zone\":\"W1\",\"soil\":\"K\",\"layer\":\"soil\"}",
+      "pass": true
+    },
+    {
+      "label": "partial/filtered {\"page\":\"02\",\"year\":2026,\"field\":\"D024\",\"crop\":\"all\",\"farm\":\"all\",\"zone\":\"W1\",\"op\":\"c\",\"example\":\"D024\"}",
+      "pass": true
+    },
+    {
+      "label": "partial/filtered {\"page\":\"01\",\"year\":2024,\"field\":\"all\",\"crop\":\"MZE\",\"farm\":\"all\",\"zone\":\"W2\",\"soil\":\"pH\",\"layer\":\"slope\"}",
+      "pass": true
+    },
+    {
+      "label": "partial/filtered {\"page\":\"02\",\"year\":2025,\"field\":\"all\",\"crop\":\"MZE\",\"farm\":\"all\",\"zone\":\"W3\",\"dry\":10,\"hot\":32,\"rain\":30,\"map2\":\"rain\",\"op\":\"f\",\"example\":\"auto\"}",
+      "pass": true
+    },
+    {
+      "label": "partial/filtered {\"page\":\"02\",\"year\":2026,\"field\":\"all\",\"crop\":\"unknown\",\"farm\":\"all\",\"zone\":\"W1\",\"example\":\"auto\"}",
+      "pass": true
+    },
+    {
+      "label": "partial field drawer D004",
+      "pass": true
+    },
+    {
+      "label": "partial field drawer D024",
+      "pass": true
+    },
+    {
+      "label": "partial exposure drawer MZE|2",
+      "pass": true
+    },
+    {
+      "label": "partial exposure drawer WHT|4",
+      "pass": true
+    },
+    {
+      "label": "partial exposure drawer PEA|1",
+      "pass": true
+    },
+    {
+      "label": "rich payload byte-identical",
+      "pass": true
+    },
+    {
+      "label": "rich static explicit block IDs identical",
+      "pass": true
+    },
+    {
+      "label": "rich 33 laboratory axes identical",
+      "pass": true
+    },
+    {
+      "label": "rich/2021/00 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 112600
+    },
+    {
+      "label": "rich/2021/01 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 243817
+    },
+    {
+      "label": "rich/2021/01 all seven blocks",
+      "pass": true
+    },
+    {
+      "label": "rich/2021/02 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 250443
+    },
+    {
+      "label": "rich/2021/02 all seven blocks",
+      "pass": true
+    },
+    {
+      "label": "rich/2021/03 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 278827
+    },
+    {
+      "label": "rich/2021/04 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 430772
+    },
+    {
+      "label": "rich/2021/05 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 157616
+    },
+    {
+      "label": "rich/2021/06 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 149676
+    },
+    {
+      "label": "rich/2021/07 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 99386
+    },
+    {
+      "label": "rich/2021/08 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 158756
+    },
+    {
+      "label": "rich/2021/09 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 88627
+    },
+    {
+      "label": "rich/2026/00 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 112600
+    },
+    {
+      "label": "rich/2026/01 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 243950
+    },
+    {
+      "label": "rich/2026/01 all seven blocks",
+      "pass": true
+    },
+    {
+      "label": "rich/2026/02 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 248578
+    },
+    {
+      "label": "rich/2026/02 all seven blocks",
+      "pass": true
+    },
+    {
+      "label": "rich/2026/03 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 429512
+    },
+    {
+      "label": "rich/2026/04 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 592600
+    },
+    {
+      "label": "rich/2026/05 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 350910
+    },
+    {
+      "label": "rich/2026/06 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 165898
+    },
+    {
+      "label": "rich/2026/07 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 116279
+    },
+    {
+      "label": "rich/2026/08 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 1006829
+    },
+    {
+      "label": "rich/2026/09 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 342691
+    },
+    {
+      "label": "rich/filtered {\"page\":\"01\",\"year\":2026,\"field\":\"D024\",\"crop\":\"all\",\"farm\":\"all\",\"zone\":\"W1\",\"soil\":\"K\",\"layer\":\"soil\"}",
+      "pass": true
+    },
+    {
+      "label": "rich/filtered {\"page\":\"02\",\"year\":2026,\"field\":\"D024\",\"crop\":\"all\",\"farm\":\"all\",\"zone\":\"W1\",\"op\":\"c\",\"example\":\"D024\"}",
+      "pass": true
+    },
+    {
+      "label": "rich/filtered {\"page\":\"01\",\"year\":2024,\"field\":\"all\",\"crop\":\"MZE\",\"farm\":\"all\",\"zone\":\"W2\",\"soil\":\"pH\",\"layer\":\"slope\"}",
+      "pass": true
+    },
+    {
+      "label": "rich/filtered {\"page\":\"02\",\"year\":2025,\"field\":\"all\",\"crop\":\"MZE\",\"farm\":\"all\",\"zone\":\"W3\",\"dry\":10,\"hot\":32,\"rain\":30,\"map2\":\"rain\",\"op\":\"f\",\"example\":\"auto\"}",
+      "pass": true
+    },
+    {
+      "label": "rich/filtered {\"page\":\"02\",\"year\":2026,\"field\":\"all\",\"crop\":\"unknown\",\"farm\":\"all\",\"zone\":\"W1\",\"example\":\"auto\"}",
+      "pass": true
+    },
+    {
+      "label": "rich field drawer D004",
+      "pass": true
+    },
+    {
+      "label": "rich field drawer D024",
+      "pass": true
+    },
+    {
+      "label": "rich exposure drawer MZE|2",
+      "pass": true
+    },
+    {
+      "label": "rich exposure drawer WHT|4",
+      "pass": true
+    },
+    {
+      "label": "rich exposure drawer PEA|1",
+      "pass": true
+    },
+    {
+      "label": "minimal payload byte-identical",
+      "pass": true
+    },
+    {
+      "label": "minimal static explicit block IDs identical",
+      "pass": true
+    },
+    {
+      "label": "minimal 33 laboratory axes identical",
+      "pass": true
+    },
+    {
+      "label": "minimal/2021/00 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 85900
+    },
+    {
+      "label": "minimal/2021/01 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 143124
+    },
+    {
+      "label": "minimal/2021/01 all seven blocks",
+      "pass": true
+    },
+    {
+      "label": "minimal/2021/02 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 196180
+    },
+    {
+      "label": "minimal/2021/02 all seven blocks",
+      "pass": true
+    },
+    {
+      "label": "minimal/2021/03 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 104696
+    },
+    {
+      "label": "minimal/2021/04 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 269319
+    },
+    {
+      "label": "minimal/2021/05 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 85252
+    },
+    {
+      "label": "minimal/2021/06 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 87357
+    },
+    {
+      "label": "minimal/2021/07 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 52339
+    },
+    {
+      "label": "minimal/2021/08 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 40856
+    },
+    {
+      "label": "minimal/2021/09 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 58766
+    },
+    {
+      "label": "minimal/2026/00 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 85900
+    },
+    {
+      "label": "minimal/2026/01 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 143124
+    },
+    {
+      "label": "minimal/2026/01 all seven blocks",
+      "pass": true
+    },
+    {
+      "label": "minimal/2026/02 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 191568
+    },
+    {
+      "label": "minimal/2026/02 all seven blocks",
+      "pass": true
+    },
+    {
+      "label": "minimal/2026/03 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 174266
+    },
+    {
+      "label": "minimal/2026/04 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 356935
+    },
+    {
+      "label": "minimal/2026/05 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 113990
+    },
+    {
+      "label": "minimal/2026/06 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 89677
+    },
+    {
+      "label": "minimal/2026/07 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 52278
+    },
+    {
+      "label": "minimal/2026/08 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 192068
+    },
+    {
+      "label": "minimal/2026/09 unchanged analytical HTML",
+      "pass": true,
+      "bytes": 67021
+    },
+    {
+      "label": "minimal/filtered {\"page\":\"01\",\"year\":2026,\"field\":\"D024\",\"crop\":\"all\",\"farm\":\"all\",\"zone\":\"W1\",\"soil\":\"K\",\"layer\":\"soil\"}",
+      "pass": true
+    },
+    {
+      "label": "minimal/filtered {\"page\":\"02\",\"year\":2026,\"field\":\"D024\",\"crop\":\"all\",\"farm\":\"all\",\"zone\":\"W1\",\"op\":\"c\",\"example\":\"D024\"}",
+      "pass": true
+    },
+    {
+      "label": "minimal/filtered {\"page\":\"01\",\"year\":2024,\"field\":\"all\",\"crop\":\"MZE\",\"farm\":\"all\",\"zone\":\"W2\",\"soil\":\"pH\",\"layer\":\"slope\"}",
+      "pass": true
+    },
+    {
+      "label": "minimal/filtered {\"page\":\"02\",\"year\":2025,\"field\":\"all\",\"crop\":\"MZE\",\"farm\":\"all\",\"zone\":\"W3\",\"dry\":10,\"hot\":32,\"rain\":30,\"map2\":\"rain\",\"op\":\"f\",\"example\":\"auto\"}",
+      "pass": true
+    },
+    {
+      "label": "minimal/filtered {\"page\":\"02\",\"year\":2026,\"field\":\"all\",\"crop\":\"unknown\",\"farm\":\"all\",\"zone\":\"W1\",\"example\":\"auto\"}",
+      "pass": true
+    },
+    {
+      "label": "minimal field drawer D004",
+      "pass": true
+    },
+    {
+      "label": "minimal field drawer D024",
+      "pass": true
+    },
+    {
+      "label": "minimal exposure drawer MZE|2",
+      "pass": true
+    },
+    {
+      "label": "minimal exposure drawer WHT|4",
+      "pass": true
+    },
+    {
+      "label": "minimal exposure drawer PEA|1",
+      "pass": true
+    }
+  ]
+}
