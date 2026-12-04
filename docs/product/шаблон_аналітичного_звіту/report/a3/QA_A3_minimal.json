@@ -1,0 +1,2615 @@
+{
+  "status": "PASS",
+  "mode": "minimal",
+  "chromium": "144.0.7559.96",
+  "git_blob": "8a7b206ed2e071d6ecd69daaffe0a8437afb14e7",
+  "sha256": "236ddd856fd508f3d563259e87dbb6284abf1f0ad7730f8ef27ddc7b0c5f1a05",
+  "checks": 430,
+  "pass": 430,
+  "results": [
+    {
+      "label": "minimal/desktop/default chapter 04",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/approved style",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/whole farm",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/all 10 exact IDs",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/12/8/4 grid",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/default local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/sowing and care coverage match payload",
+      "pass": true,
+      "detail": [
+        "100",
+        "0/100",
+        "0/100",
+        "0/100"
+      ]
+    },
+    {
+      "label": "minimal/desktop/inventory all sections",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/all 4 local selects inventoried",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s041 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s041 no section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s041 disclosure Значення та підказки візуалізації · 35",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s041 disclosure Без контуру: 65 полів · 3 211 га",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s041 disclosure Повні послідовності культур на полях",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s041 disclosure 14 адрес · 718 га",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s041 address exact passport D026-2026",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s041 address full evidence",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s041 address focus contained",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s041 address Escape closes",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s041 address restore focus",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s042 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s042 no section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s043 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s043 no section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s043 disclosure Первинні параметри сівби",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s044 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s044 no section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s044 disclosure Значення та підказки візуалізації · 179",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s044 disclosure Дати й погодні записи по полях",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s045 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s045 no section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s045 disclosure Час внесень і відомий N за операціями",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s045 disclosure Факти живлення по полях",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s046 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s046 no section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s046 disclosure Операції догляду та суміші",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s046 address exact passport D026-2026",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s046 address full evidence",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s046 address focus contained",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s046 address Escape closes",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s046 address restore focus",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s047 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s047 no section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s047 disclosure Журнал обробітку по полях",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s048 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s048 no section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s048 disclosure Значення та підказки візуалізації · 179",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s048 disclosure Записи комбайнів, дат і урожаю",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s049 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s049 no section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s049 disclosure Деталі витрат та пропусків",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s049 address exact passport D001-2026",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s049 address full evidence",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s049 address focus contained",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s049 address Escape closes",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s049 address restore focus",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s0410 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s0410 no section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s0410 address exact passport D001-2026",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s0410 address full evidence",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s0410 address focus contained",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s0410 address Escape closes",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s0410 address restore focus",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/rotation map exact passport D001-2026",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/rotation map full evidence",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/rotation map focus contained",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/rotation map Escape closes",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/rotation map restore focus",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/seeding semantic guard",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/liming guard",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/protection unknown guard",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/tillage unknown guard",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/harvest guard",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/cost boundary",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/coverage not quality score",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/year 2021",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/2021 local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/crop exact",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/crop local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/farm exact subset",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/field exact subset",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/field local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/reset",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/nutrient N",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/nutrient N focus restored",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/nutrient N local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/nutrient P2O5",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/nutrient P2O5 focus restored",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/nutrient P2O5 local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/nutrient K2O",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/nutrient K2O focus restored",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/nutrient K2O local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/nutrient MgO",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/nutrient MgO focus restored",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/nutrient MgO local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/nutrient S",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/nutrient S focus restored",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/nutrient S local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/exact spatial record",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/mapKind34 yield_observed",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/mapKind34 yield_observed local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/mapKind34 yield_model",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/mapKind34 yield_model local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/mapKind34 sowing_actual",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/mapKind34 sowing_actual local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/mapKind34 fertilizer_actual",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/mapKind34 fertilizer_actual local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/mapKind34 tillage_actual",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/mapKind34 tillage_actual local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/mapKind34 sowing_plan",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/mapKind34 sowing_plan local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/mapOther34 yield_observed",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/mapOther34 yield_observed local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/mapOther34 yield_model",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/mapOther34 yield_model local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/mapOther34 sowing_actual",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/mapOther34 sowing_actual local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/mapOther34 fertilizer_actual",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/mapOther34 fertilizer_actual local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/mapOther34 tillage_actual",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/mapOther34 tillage_actual local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/mapOther34 sowing_plan",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/mapOther34 sowing_plan local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/independent plan/actual",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/all nine lab links",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/laboratory previous|texture",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/laboratory genotype|texture",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/laboratory fao|date",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/laboratory rate|genotype",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/laboratory date|weather",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/laboratory Nrate|K",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/laboratory care|threat",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/laboratory tillage|texture",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/laboratory harvest|weather",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/passport → exact field technology",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/2026/all complete DOM semantic parity A2",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/2021/all complete DOM semantic parity A2",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/2026/MZE complete DOM semantic parity A2",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/next chapter remains unmigrated",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/return A3",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/return local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/no page errors",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/offline no requests",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/default chapter 04",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/approved style",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/whole farm",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/all 10 exact IDs",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/12/8/4 grid",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/default local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/sowing and care coverage match payload",
+      "pass": true,
+      "detail": [
+        "100",
+        "0/100",
+        "0/100",
+        "0/100"
+      ]
+    },
+    {
+      "label": "minimal/tablet/inventory all sections",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/all 4 local selects inventoried",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s041 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s041 no section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s041 disclosure Значення та підказки візуалізації · 35",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s041 disclosure Без контуру: 65 полів · 3 211 га",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s041 disclosure Повні послідовності культур на полях",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s041 disclosure 14 адрес · 718 га",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s041 address exact passport D026-2026",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s041 address full evidence",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s041 address focus contained",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s041 address Escape closes",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s041 address restore focus",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s042 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s042 no section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s043 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s043 no section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s043 disclosure Первинні параметри сівби",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s044 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s044 no section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s044 disclosure Значення та підказки візуалізації · 179",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s044 disclosure Дати й погодні записи по полях",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s045 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s045 no section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s045 disclosure Час внесень і відомий N за операціями",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s045 disclosure Факти живлення по полях",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s046 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s046 no section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s046 disclosure Операції догляду та суміші",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s046 address exact passport D026-2026",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s046 address full evidence",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s046 address focus contained",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s046 address Escape closes",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s046 address restore focus",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s047 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s047 no section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s047 disclosure Журнал обробітку по полях",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s048 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s048 no section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s048 disclosure Значення та підказки візуалізації · 179",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s048 disclosure Записи комбайнів, дат і урожаю",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s049 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s049 no section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s049 disclosure Деталі витрат та пропусків",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s049 address exact passport D001-2026",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s049 address full evidence",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s049 address focus contained",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s049 address Escape closes",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s049 address restore focus",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s0410 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s0410 no section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s0410 address exact passport D001-2026",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s0410 address full evidence",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s0410 address focus contained",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s0410 address Escape closes",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s0410 address restore focus",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/rotation map exact passport D001-2026",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/rotation map full evidence",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/rotation map focus contained",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/rotation map Escape closes",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/rotation map restore focus",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/seeding semantic guard",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/liming guard",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/protection unknown guard",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/tillage unknown guard",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/harvest guard",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/cost boundary",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/coverage not quality score",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/year 2021",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/2021 local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/crop exact",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/crop local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/farm exact subset",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/field exact subset",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/field local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/reset",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/nutrient N",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/nutrient N focus restored",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/nutrient N local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/nutrient P2O5",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/nutrient P2O5 focus restored",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/nutrient P2O5 local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/nutrient K2O",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/nutrient K2O focus restored",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/nutrient K2O local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/nutrient MgO",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/nutrient MgO focus restored",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/nutrient MgO local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/nutrient S",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/nutrient S focus restored",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/nutrient S local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/exact spatial record",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/mapKind34 yield_observed",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/mapKind34 yield_observed local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/mapKind34 yield_model",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/mapKind34 yield_model local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/mapKind34 sowing_actual",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/mapKind34 sowing_actual local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/mapKind34 fertilizer_actual",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/mapKind34 fertilizer_actual local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/mapKind34 tillage_actual",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/mapKind34 tillage_actual local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/mapKind34 sowing_plan",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/mapKind34 sowing_plan local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/mapOther34 yield_observed",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/mapOther34 yield_observed local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/mapOther34 yield_model",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/mapOther34 yield_model local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/mapOther34 sowing_actual",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/mapOther34 sowing_actual local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/mapOther34 fertilizer_actual",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/mapOther34 fertilizer_actual local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/mapOther34 tillage_actual",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/mapOther34 tillage_actual local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/mapOther34 sowing_plan",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/mapOther34 sowing_plan local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/independent plan/actual",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/all nine lab links",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/laboratory previous|texture",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/laboratory genotype|texture",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/laboratory fao|date",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/laboratory rate|genotype",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/laboratory date|weather",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/laboratory Nrate|K",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/laboratory care|threat",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/laboratory tillage|texture",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/laboratory harvest|weather",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/passport → exact field technology",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/2026/all complete DOM semantic parity A2",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/2021/all complete DOM semantic parity A2",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/2026/MZE complete DOM semantic parity A2",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/next chapter remains unmigrated",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/return A3",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/return local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/no page errors",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/offline no requests",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/default chapter 04",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/approved style",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/whole farm",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/all 10 exact IDs",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/12/8/4 grid",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/default local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/sowing and care coverage match payload",
+      "pass": true,
+      "detail": [
+        "100",
+        "0/100",
+        "0/100",
+        "0/100"
+      ]
+    },
+    {
+      "label": "minimal/mobile/inventory all sections",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/all 4 local selects inventoried",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s041 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s041 no section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s041 disclosure Значення та підказки візуалізації · 35",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s041 disclosure Без контуру: 65 полів · 3 211 га",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s041 disclosure Повні послідовності культур на полях",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s041 disclosure 14 адрес · 718 га",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s041 address exact passport D026-2026",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s041 address full evidence",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s041 address focus contained",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s041 address Escape closes",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s041 address restore focus",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s042 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s042 no section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s043 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s043 no section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s043 disclosure Первинні параметри сівби",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s044 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s044 no section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s044 disclosure Значення та підказки візуалізації · 179",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s044 disclosure Дати й погодні записи по полях",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s045 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s045 no section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s045 disclosure Час внесень і відомий N за операціями",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s045 disclosure Факти живлення по полях",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s046 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s046 no section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s046 disclosure Операції догляду та суміші",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s046 address exact passport D026-2026",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s046 address full evidence",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s046 address focus contained",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s046 address Escape closes",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s046 address restore focus",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s047 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s047 no section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s047 disclosure Журнал обробітку по полях",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s048 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s048 no section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s048 disclosure Значення та підказки візуалізації · 179",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s048 disclosure Записи комбайнів, дат і урожаю",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s049 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s049 no section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s049 disclosure Деталі витрат та пропусків",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s049 address exact passport D001-2026",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s049 address full evidence",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s049 address focus contained",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s049 address Escape closes",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s049 address restore focus",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s0410 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s0410 no section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s0410 address exact passport D001-2026",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s0410 address full evidence",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s0410 address focus contained",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s0410 address Escape closes",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s0410 address restore focus",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/rotation map exact passport D001-2026",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/rotation map full evidence",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/rotation map focus contained",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/rotation map Escape closes",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/rotation map restore focus",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/seeding semantic guard",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/liming guard",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/protection unknown guard",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/tillage unknown guard",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/harvest guard",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/cost boundary",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/coverage not quality score",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/year 2021",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/2021 local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/crop exact",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/crop local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/farm exact subset",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/field exact subset",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/field local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/reset",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/mobile subsection focus",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/nutrient N",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/nutrient N focus restored",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/nutrient N local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/nutrient P2O5",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/nutrient P2O5 focus restored",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/nutrient P2O5 local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/nutrient K2O",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/nutrient K2O focus restored",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/nutrient K2O local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/nutrient MgO",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/nutrient MgO focus restored",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/nutrient MgO local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/nutrient S",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/nutrient S focus restored",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/nutrient S local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/exact spatial record",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/mapKind34 yield_observed",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/mapKind34 yield_observed local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/mapKind34 yield_model",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/mapKind34 yield_model local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/mapKind34 sowing_actual",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/mapKind34 sowing_actual local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/mapKind34 fertilizer_actual",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/mapKind34 fertilizer_actual local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/mapKind34 tillage_actual",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/mapKind34 tillage_actual local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/mapKind34 sowing_plan",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/mapKind34 sowing_plan local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/mapOther34 yield_observed",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/mapOther34 yield_observed local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/mapOther34 yield_model",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/mapOther34 yield_model local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/mapOther34 sowing_actual",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/mapOther34 sowing_actual local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/mapOther34 fertilizer_actual",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/mapOther34 fertilizer_actual local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/mapOther34 tillage_actual",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/mapOther34 tillage_actual local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/mapOther34 sowing_plan",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/mapOther34 sowing_plan local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/independent plan/actual",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/all nine lab links",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/laboratory previous|texture",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/laboratory genotype|texture",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/laboratory fao|date",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/laboratory rate|genotype",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/laboratory date|weather",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/laboratory Nrate|K",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/laboratory care|threat",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/laboratory tillage|texture",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/laboratory harvest|weather",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/passport → exact field technology",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/2026/all complete DOM semantic parity A2",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/2021/all complete DOM semantic parity A2",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/2026/MZE complete DOM semantic parity A2",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/next chapter remains unmigrated",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/return A3",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/return local overflow only",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/no page errors",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/offline no requests",
+      "pass": true
+    }
+  ],
+  "inventory": {
+    "desktop": [
+      {
+        "id": "s041",
+        "title": "04.1Ротація і розміщення",
+        "panels": 4,
+        "charts": 1,
+        "tables": 4,
+        "details": [
+          "Без контуру: 65 полів · 3 211 га",
+          "Повні послідовності культур на полях",
+          "14 адрес · 718 га"
+        ],
+        "selects": [],
+        "actions": [
+          "data-field",
+          "data-go-lab34",
+          "data-season34"
+        ]
+      },
+      {
+        "id": "s042",
+        "title": "04.2Генетика",
+        "panels": 4,
+        "charts": 0,
+        "tables": 0,
+        "details": [],
+        "selects": [],
+        "actions": [
+          "data-go-lab34"
+        ]
+      },
+      {
+        "id": "s043",
+        "title": "04.3Норма та розміщення насіння",
+        "panels": 2,
+        "charts": 0,
+        "tables": 0,
+        "details": [
+          "Первинні параметри сівби"
+        ],
+        "selects": [],
+        "actions": [
+          "data-go-lab34"
+        ]
+      },
+      {
+        "id": "s044",
+        "title": "04.4Строки сівби",
+        "panels": 3,
+        "charts": 1,
+        "tables": 2,
+        "details": [
+          "Дати й погодні записи по полях"
+        ],
+        "selects": [],
+        "actions": [
+          "data-go-lab34",
+          "data-season34"
+        ]
+      },
+      {
+        "id": "s045",
+        "title": "04.5Живлення та меліорація",
+        "panels": 7,
+        "charts": 0,
+        "tables": 2,
+        "details": [
+          "Час внесень і відомий N за операціями",
+          "Факти живлення по полях"
+        ],
+        "selects": [
+          {
+            "id": "nut34",
+            "options": [
+              "N",
+              "P2O5",
+              "K2O",
+              "MgO",
+              "S"
+            ]
+          }
+        ],
+        "actions": [
+          "data-go-lab34",
+          "data-season34"
+        ]
+      },
+      {
+        "id": "s046",
+        "title": "04.6Захист, регуляція і догляд",
+        "panels": 6,
+        "charts": 0,
+        "tables": 3,
+        "details": [
+          "Операції догляду та суміші"
+        ],
+        "selects": [],
+        "actions": [
+          "data-go-lab34",
+          "data-season34"
+        ]
+      },
+      {
+        "id": "s047",
+        "title": "04.7Обробіток і система",
+        "panels": 4,
+        "charts": 0,
+        "tables": 2,
+        "details": [
+          "Журнал обробітку по полях"
+        ],
+        "selects": [],
+        "actions": [
+          "data-go-lab34",
+          "data-season34"
+        ]
+      },
+      {
+        "id": "s048",
+        "title": "04.8Збирання",
+        "panels": 2,
+        "charts": 1,
+        "tables": 2,
+        "details": [
+          "Записи комбайнів, дат і урожаю"
+        ],
+        "selects": [],
+        "actions": [
+          "data-go-lab34",
+          "data-season34"
+        ]
+      },
+      {
+        "id": "s049",
+        "title": "04.9Виконання та ресурси",
+        "panels": 7,
+        "charts": 0,
+        "tables": 4,
+        "details": [
+          "Деталі витрат та пропусків"
+        ],
+        "selects": [
+          {
+            "id": "spatial34",
+            "options": [
+              "auto",
+              "D001-2026",
+              "D002-2026",
+              "D003-2026",
+              "D004-2026",
+              "D005-2026",
+              "D006-2026",
+              "D007-2026",
+              "D008-2026",
+              "D009-2026",
+              "D010-2026",
+              "D011-2026",
+              "D012-2026",
+              "D013-2026",
+              "D014-2026",
+              "D015-2026",
+              "D016-2026",
+              "D017-2026",
+              "D018-2026",
+              "D019-2026",
+              "D020-2026",
+              "D021-2026",
+              "D022-2026",
+              "D023-2026",
+              "D024-2026",
+              "D025-2026",
+              "D026-2026",
+              "D027-2026",
+              "D028-2026",
+              "D029-2026",
+              "D030-2026",
+              "D031-2026",
+              "D032-2026",
+              "D033-2026",
+              "D034-2026",
+              "D035-2026",
+              "D036-2026",
+              "D037-2026",
+              "D038-2026",
+              "D039-2026",
+              "D040-2026",
+              "D041-2026",
+              "D042-2026",
+              "D043-2026",
+              "D044-2026",
+              "D045-2026",
+              "D046-2026",
+              "D047-2026",
+              "D048-2026",
+              "D049-2026",
+              "D050-2026",
+              "D051-2026",
+              "D052-2026",
+              "D053-2026",
+              "D054-2026",
+              "D055-2026",
+              "D056-2026",
+              "D057-2026",
+              "D058-2026",
+              "D059-2026",
+              "D060-2026",
+              "D061-2026",
+              "D062-2026",
+              "D063-2026",
+              "D064-2026",
+              "D065-2026",
+              "D066-2026",
+              "D067-2026",
+              "D068-2026",
+              "D069-2026",
+              "D070-2026",
+              "D071-2026",
+              "D072-2026",
+              "D073-2026",
+              "D074-2026",
+              "D075-2026",
+              "D076-2026",
+              "D077-2026",
+              "D078-2026",
+              "D079-2026",
+              "D080-2026",
+              "D081-2026",
+              "D082-2026",
+              "D083-2026",
+              "D084-2026",
+              "D085-2026",
+              "D086-2026",
+              "D087-2026",
+              "D088-2026",
+              "D089-2026",
+              "D090-2026",
+              "D091-2026",
+              "D092-2026",
+              "D093-2026",
+              "D094-2026",
+              "D095-2026",
+              "D096-2026",
+              "D097-2026",
+              "D098-2026",
+              "D099-2026",
+              "D100-2026"
+            ]
+          },
+          {
+            "id": "mapKind34",
+            "options": [
+              "yield_observed",
+              "yield_model",
+              "sowing_actual",
+              "fertilizer_actual",
+              "tillage_actual",
+              "sowing_plan"
+            ]
+          },
+          {
+            "id": "mapOther34",
+            "options": [
+              "yield_observed",
+              "yield_model",
+              "sowing_actual",
+              "fertilizer_actual",
+              "tillage_actual",
+              "sowing_plan"
+            ]
+          }
+        ],
+        "actions": [
+          "data-season34"
+        ]
+      },
+      {
+        "id": "s0410",
+        "title": "04.10Підсумок управління",
+        "panels": 5,
+        "charts": 0,
+        "tables": 4,
+        "details": [],
+        "selects": [],
+        "actions": [
+          "data-season34"
+        ]
+      }
+    ],
+    "tablet": [
+      {
+        "id": "s041",
+        "title": "04.1Ротація і розміщення",
+        "panels": 4,
+        "charts": 1,
+        "tables": 4,
+        "details": [
+          "Без контуру: 65 полів · 3 211 га",
+          "Повні послідовності культур на полях",
+          "14 адрес · 718 га"
+        ],
+        "selects": [],
+        "actions": [
+          "data-field",
+          "data-go-lab34",
+          "data-season34"
+        ]
+      },
+      {
+        "id": "s042",
+        "title": "04.2Генетика",
+        "panels": 4,
+        "charts": 0,
+        "tables": 0,
+        "details": [],
+        "selects": [],
+        "actions": [
+          "data-go-lab34"
+        ]
+      },
+      {
+        "id": "s043",
+        "title": "04.3Норма та розміщення насіння",
+        "panels": 2,
+        "charts": 0,
+        "tables": 0,
+        "details": [
+          "Первинні параметри сівби"
+        ],
+        "selects": [],
+        "actions": [
+          "data-go-lab34"
+        ]
+      },
+      {
+        "id": "s044",
+        "title": "04.4Строки сівби",
+        "panels": 3,
+        "charts": 1,
+        "tables": 2,
+        "details": [
+          "Дати й погодні записи по полях"
+        ],
+        "selects": [],
+        "actions": [
+          "data-go-lab34",
+          "data-season34"
+        ]
+      },
+      {
+        "id": "s045",
+        "title": "04.5Живлення та меліорація",
+        "panels": 7,
+        "charts": 0,
+        "tables": 2,
+        "details": [
+          "Час внесень і відомий N за операціями",
+          "Факти живлення по полях"
+        ],
+        "selects": [
+          {
+            "id": "nut34",
+            "options": [
+              "N",
+              "P2O5",
+              "K2O",
+              "MgO",
+              "S"
+            ]
+          }
+        ],
+        "actions": [
+          "data-go-lab34",
+          "data-season34"
+        ]
+      },
+      {
+        "id": "s046",
+        "title": "04.6Захист, регуляція і догляд",
+        "panels": 6,
+        "charts": 0,
+        "tables": 3,
+        "details": [
+          "Операції догляду та суміші"
+        ],
+        "selects": [],
+        "actions": [
+          "data-go-lab34",
+          "data-season34"
+        ]
+      },
+      {
+        "id": "s047",
+        "title": "04.7Обробіток і система",
+        "panels": 4,
+        "charts": 0,
+        "tables": 2,
+        "details": [
+          "Журнал обробітку по полях"
+        ],
+        "selects": [],
+        "actions": [
+          "data-go-lab34",
+          "data-season34"
+        ]
+      },
+      {
+        "id": "s048",
+        "title": "04.8Збирання",
+        "panels": 2,
+        "charts": 1,
+        "tables": 2,
+        "details": [
+          "Записи комбайнів, дат і урожаю"
+        ],
+        "selects": [],
+        "actions": [
+          "data-go-lab34",
+          "data-season34"
+        ]
+      },
+      {
+        "id": "s049",
+        "title": "04.9Виконання та ресурси",
+        "panels": 7,
+        "charts": 0,
+        "tables": 4,
+        "details": [
+          "Деталі витрат та пропусків"
+        ],
+        "selects": [
+          {
+            "id": "spatial34",
+            "options": [
+              "auto",
+              "D001-2026",
+              "D002-2026",
+              "D003-2026",
+              "D004-2026",
+              "D005-2026",
+              "D006-2026",
+              "D007-2026",
+              "D008-2026",
+              "D009-2026",
+              "D010-2026",
+              "D011-2026",
+              "D012-2026",
+              "D013-2026",
+              "D014-2026",
+              "D015-2026",
+              "D016-2026",
+              "D017-2026",
+              "D018-2026",
+              "D019-2026",
+              "D020-2026",
+              "D021-2026",
+              "D022-2026",
+              "D023-2026",
+              "D024-2026",
+              "D025-2026",
+              "D026-2026",
+              "D027-2026",
+              "D028-2026",
+              "D029-2026",
+              "D030-2026",
+              "D031-2026",
+              "D032-2026",
+              "D033-2026",
+              "D034-2026",
+              "D035-2026",
+              "D036-2026",
+              "D037-2026",
+              "D038-2026",
+              "D039-2026",
+              "D040-2026",
+              "D041-2026",
+              "D042-2026",
+              "D043-2026",
+              "D044-2026",
+              "D045-2026",
+              "D046-2026",
+              "D047-2026",
+              "D048-2026",
+              "D049-2026",
+              "D050-2026",
+              "D051-2026",
+              "D052-2026",
+              "D053-2026",
+              "D054-2026",
+              "D055-2026",
+              "D056-2026",
+              "D057-2026",
+              "D058-2026",
+              "D059-2026",
+              "D060-2026",
+              "D061-2026",
+              "D062-2026",
+              "D063-2026",
+              "D064-2026",
+              "D065-2026",
+              "D066-2026",
+              "D067-2026",
+              "D068-2026",
+              "D069-2026",
+              "D070-2026",
+              "D071-2026",
+              "D072-2026",
+              "D073-2026",
+              "D074-2026",
+              "D075-2026",
+              "D076-2026",
+              "D077-2026",
+              "D078-2026",
+              "D079-2026",
+              "D080-2026",
+              "D081-2026",
+              "D082-2026",
+              "D083-2026",
+              "D084-2026",
+              "D085-2026",
+              "D086-2026",
+              "D087-2026",
+              "D088-2026",
+              "D089-2026",
+              "D090-2026",
+              "D091-2026",
+              "D092-2026",
+              "D093-2026",
+              "D094-2026",
+              "D095-2026",
+              "D096-2026",
+              "D097-2026",
+              "D098-2026",
+              "D099-2026",
+              "D100-2026"
+            ]
+          },
+          {
+            "id": "mapKind34",
+            "options": [
+              "yield_observed",
+              "yield_model",
+              "sowing_actual",
+              "fertilizer_actual",
+              "tillage_actual",
+              "sowing_plan"
+            ]
+          },
+          {
+            "id": "mapOther34",
+            "options": [
+              "yield_observed",
+              "yield_model",
+              "sowing_actual",
+              "fertilizer_actual",
+              "tillage_actual",
+              "sowing_plan"
+            ]
+          }
+        ],
+        "actions": [
+          "data-season34"
+        ]
+      },
+      {
+        "id": "s0410",
+        "title": "04.10Підсумок управління",
+        "panels": 5,
+        "charts": 0,
+        "tables": 4,
+        "details": [],
+        "selects": [],
+        "actions": [
+          "data-season34"
+        ]
+      }
+    ],
+    "mobile": [
+      {
+        "id": "s041",
+        "title": "04.1Ротація і розміщення",
+        "panels": 4,
+        "charts": 1,
+        "tables": 4,
+        "details": [
+          "Без контуру: 65 полів · 3 211 га",
+          "Повні послідовності культур на полях",
+          "14 адрес · 718 га"
+        ],
+        "selects": [],
+        "actions": [
+          "data-field",
+          "data-go-lab34",
+          "data-season34"
+        ]
+      },
+      {
+        "id": "s042",
+        "title": "04.2Генетика",
+        "panels": 4,
+        "charts": 0,
+        "tables": 0,
+        "details": [],
+        "selects": [],
+        "actions": [
+          "data-go-lab34"
+        ]
+      },
+      {
+        "id": "s043",
+        "title": "04.3Норма та розміщення насіння",
+        "panels": 2,
+        "charts": 0,
+        "tables": 0,
+        "details": [
+          "Первинні параметри сівби"
+        ],
+        "selects": [],
+        "actions": [
+          "data-go-lab34"
+        ]
+      },
+      {
+        "id": "s044",
+        "title": "04.4Строки сівби",
+        "panels": 3,
+        "charts": 1,
+        "tables": 2,
+        "details": [
+          "Дати й погодні записи по полях"
+        ],
+        "selects": [],
+        "actions": [
+          "data-go-lab34",
+          "data-season34"
+        ]
+      },
+      {
+        "id": "s045",
+        "title": "04.5Живлення та меліорація",
+        "panels": 7,
+        "charts": 0,
+        "tables": 2,
+        "details": [
+          "Час внесень і відомий N за операціями",
+          "Факти живлення по полях"
+        ],
+        "selects": [
+          {
+            "id": "nut34",
+            "options": [
+              "N",
+              "P2O5",
+              "K2O",
+              "MgO",
+              "S"
+            ]
+          }
+        ],
+        "actions": [
+          "data-go-lab34",
+          "data-season34"
+        ]
+      },
+      {
+        "id": "s046",
+        "title": "04.6Захист, регуляція і догляд",
+        "panels": 6,
+        "charts": 0,
+        "tables": 3,
+        "details": [
+          "Операції догляду та суміші"
+        ],
+        "selects": [],
+        "actions": [
+          "data-go-lab34",
+          "data-season34"
+        ]
+      },
+      {
+        "id": "s047",
+        "title": "04.7Обробіток і система",
+        "panels": 4,
+        "charts": 0,
+        "tables": 2,
+        "details": [
+          "Журнал обробітку по полях"
+        ],
+        "selects": [],
+        "actions": [
+          "data-go-lab34",
+          "data-season34"
+        ]
+      },
+      {
+        "id": "s048",
+        "title": "04.8Збирання",
+        "panels": 2,
+        "charts": 1,
+        "tables": 2,
+        "details": [
+          "Записи комбайнів, дат і урожаю"
+        ],
+        "selects": [],
+        "actions": [
+          "data-go-lab34",
+          "data-season34"
+        ]
+      },
+      {
+        "id": "s049",
+        "title": "04.9Виконання та ресурси",
+        "panels": 7,
+        "charts": 0,
+        "tables": 4,
+        "details": [
+          "Деталі витрат та пропусків"
+        ],
+        "selects": [
+          {
+            "id": "spatial34",
+            "options": [
+              "auto",
+              "D001-2026",
+              "D002-2026",
+              "D003-2026",
+              "D004-2026",
+              "D005-2026",
+              "D006-2026",
+              "D007-2026",
+              "D008-2026",
+              "D009-2026",
+              "D010-2026",
+              "D011-2026",
+              "D012-2026",
+              "D013-2026",
+              "D014-2026",
+              "D015-2026",
+              "D016-2026",
+              "D017-2026",
+              "D018-2026",
+              "D019-2026",
+              "D020-2026",
+              "D021-2026",
+              "D022-2026",
+              "D023-2026",
+              "D024-2026",
+              "D025-2026",
+              "D026-2026",
+              "D027-2026",
+              "D028-2026",
+              "D029-2026",
+              "D030-2026",
+              "D031-2026",
+              "D032-2026",
+              "D033-2026",
+              "D034-2026",
+              "D035-2026",
+              "D036-2026",
+              "D037-2026",
+              "D038-2026",
+              "D039-2026",
+              "D040-2026",
+              "D041-2026",
+              "D042-2026",
+              "D043-2026",
+              "D044-2026",
+              "D045-2026",
+              "D046-2026",
+              "D047-2026",
+              "D048-2026",
+              "D049-2026",
+              "D050-2026",
+              "D051-2026",
+              "D052-2026",
+              "D053-2026",
+              "D054-2026",
+              "D055-2026",
+              "D056-2026",
+              "D057-2026",
+              "D058-2026",
+              "D059-2026",
+              "D060-2026",
+              "D061-2026",
+              "D062-2026",
+              "D063-2026",
+              "D064-2026",
+              "D065-2026",
+              "D066-2026",
+              "D067-2026",
+              "D068-2026",
+              "D069-2026",
+              "D070-2026",
+              "D071-2026",
+              "D072-2026",
+              "D073-2026",
+              "D074-2026",
+              "D075-2026",
+              "D076-2026",
+              "D077-2026",
+              "D078-2026",
+              "D079-2026",
+              "D080-2026",
+              "D081-2026",
+              "D082-2026",
+              "D083-2026",
+              "D084-2026",
+              "D085-2026",
+              "D086-2026",
+              "D087-2026",
+              "D088-2026",
+              "D089-2026",
+              "D090-2026",
+              "D091-2026",
+              "D092-2026",
+              "D093-2026",
+              "D094-2026",
+              "D095-2026",
+              "D096-2026",
+              "D097-2026",
+              "D098-2026",
+              "D099-2026",
+              "D100-2026"
+            ]
+          },
+          {
+            "id": "mapKind34",
+            "options": [
+              "yield_observed",
+              "yield_model",
+              "sowing_actual",
+              "fertilizer_actual",
+              "tillage_actual",
+              "sowing_plan"
+            ]
+          },
+          {
+            "id": "mapOther34",
+            "options": [
+              "yield_observed",
+              "yield_model",
+              "sowing_actual",
+              "fertilizer_actual",
+              "tillage_actual",
+              "sowing_plan"
+            ]
+          }
+        ],
+        "actions": [
+          "data-season34"
+        ]
+      },
+      {
+        "id": "s0410",
+        "title": "04.10Підсумок управління",
+        "panels": 5,
+        "charts": 0,
+        "tables": 4,
+        "details": [],
+        "selects": [],
+        "actions": [
+          "data-season34"
+        ]
+      }
+    ]
+  }
+}

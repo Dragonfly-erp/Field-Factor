@@ -3,7 +3,7 @@
 (function(global){
 'use strict';
 const chapters=['Головне для власника','Умови виробництва','Особливості сезону','Аналітика врожайності','Аналіз технологій','Причини, обмеження та втрати','Фактор поля','Зональне управління','Пріоритети та можливості','Стратегія бюджету та планування'];
-const migrated=new Set(['01','02','03']);
+const migrated=new Set(['01','02','03','04']);
 const code=i=>String(i).padStart(2,'0');
 const el=(doc,name,cls,text)=>{const n=doc.createElement(name);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
 const focusables='button:not([disabled]),select:not([disabled]),input:not([disabled]),a[href],summary,[tabindex="0"]';
@@ -15,7 +15,7 @@ function init(doc){
  const skip=el(doc,'a','ff-skip','Перейти до аналітики');skip.href='#report';doc.body.prepend(skip);
  const head=el(doc,'header','ff-head');const brand=el(doc,'div','ff-brand');
  brand.innerHTML='<span class="ff-brandmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4zM4 15l5-5 4 3 7-7M10 19v-5m5 5v-8"/></svg></span><span>FieldFactor</span>';
- const meta=el(doc,'div','ff-head-meta');meta.innerHTML='<span class="ff-head-demo">DEMO_ONLY</span><span>Еталонний звіт · <strong>R4.3</strong> · A2</span>';
+ const meta=el(doc,'div','ff-head-meta');meta.innerHTML='<span class="ff-head-demo">DEMO_ONLY</span><span>Еталонний звіт · <strong>R4.3</strong> · A3</span>';
  const mobile=el(doc,'select','ff-mobile-page');mobile.setAttribute('aria-label','Розділ аналітичного звіту');
  chapters.forEach((t,i)=>{const o=el(doc,'option','',`${code(i)} · ${t}`);o.value=code(i);mobile.append(o)});
  mobile.addEventListener('change',()=>doc.querySelector(`.rail button[data-page="${mobile.value}"]`)?.click());
@@ -25,10 +25,10 @@ function init(doc){
  jump.addEventListener('change',()=>{if(!jump.value)return;const target=doc.getElementById(jump.value);target?.scrollIntoView({behavior:global.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});target?.querySelector('h2')?.focus({preventScroll:true})});
  doc.getElementById('context')?.after(jump);
  const r=doc.getElementById('report');r?.setAttribute('tabindex','-1');
- doc.addEventListener('change',e=>{if(lastPage==='03'&&e.target.closest?.('#report')&&e.target.id)restoreControl=e.target.id},true);
+ doc.addEventListener('change',e=>{if(['03','04'].includes(lastPage)&&e.target.closest?.('#report')&&e.target.id)restoreControl=e.target.id},true);
  doc.addEventListener('pointerdown',e=>{const target=e.target.closest?.('[data-field],[data-expo],[data-season34],[data-op89],[data-field89],[data-gap05],[data-finding05],[data-action05]');if(target)returnFocus=target},true);
  doc.addEventListener('keydown',e=>{
-  if(e.key==='Enter'||e.key===' '){const target=e.target.closest?.(lastPage==='03'?'[data-field],[data-expo],[data-season34]':'[data-field],[data-expo]');if(target&&target.closest('.shell'))returnFocus=target;}
+  if(e.key==='Enter'||e.key===' '){const target=e.target.closest?.(['03','04'].includes(lastPage)?'[data-field],[data-expo],[data-season34]':'[data-field],[data-expo]');if(target&&target.closest('.shell'))returnFocus=target;}
   const drawer=doc.getElementById('drawer');if(e.key!=='Tab'||!drawer?.classList.contains('open'))return;
   const fs=[...drawer.querySelectorAll(focusables)].filter(x=>x.getClientRects().length>0);if(!fs.length){e.preventDefault();drawer.focus();return}
   if(e.shiftKey&&(doc.activeElement===fs[0]||doc.activeElement===drawer)){e.preventDefault();fs.at(-1).focus()}else if(!e.shiftKey&&(doc.activeElement===fs.at(-1)||!drawer.contains(doc.activeElement))){e.preventDefault();fs[0].focus()}
@@ -59,10 +59,10 @@ function enhance(root,doc){
  for(const svg of root.querySelectorAll('svg.chart')){
   if(svg.dataset.ffEnhanced)continue;svg.dataset.ffEnhanced='1';
   const panel=svg.closest('.panel'),title=panel?.querySelector('h3')?.textContent??'Графік або карта';
-  const old=svg.getAttribute('aria-label'),marks=root.dataset.ffPage==='03'?'[data-field],[data-season34]':'[data-field]';svg.setAttribute('role',svg.querySelector(marks)?'group':'img');svg.setAttribute('aria-label',title+(old?' · '+old:''));
+  const old=svg.getAttribute('aria-label'),marks=['03','04'].includes(root.dataset.ffPage)?'[data-field],[data-season34]':'[data-field]';svg.setAttribute('role',svg.querySelector(marks)?'group':'img');svg.setAttribute('aria-label',title+(old?' · '+old:''));
   for(const mark of svg.querySelectorAll(marks)){mark.setAttribute('role','button');mark.setAttribute('tabindex','0');const tip=mark.querySelector('title')?.textContent;if(tip)mark.setAttribute('aria-label',tip)}
   const vb=(svg.getAttribute('viewBox')??'').split(/\s+/).map(Number);const wide=vb[2]||650;
-  const scroll=el(doc,'div','ff-chart-scroll');scroll.setAttribute('role','region');scroll.setAttribute('aria-label',title+' · прокручувана візуалізація');scroll.tabIndex=0;scroll.style.setProperty('--ff-chart-min',`${root.dataset.ffPage==='03'?(wide<=350?Math.min(wide,320):wide>=800?wide:Math.max(510,Math.round(wide*.9))):wide>=800?700:svg.classList.contains('map')?510:460}px`);
+  const scroll=el(doc,'div','ff-chart-scroll');scroll.setAttribute('role','region');scroll.setAttribute('aria-label',title+' · прокручувана візуалізація');scroll.tabIndex=0;scroll.style.setProperty('--ff-chart-min',`${['03','04'].includes(root.dataset.ffPage)?(wide<=350?Math.min(wide,320):wide>=800?wide:Math.max(510,Math.round(wide*.9))):wide>=800?700:svg.classList.contains('map')?510:460}px`);
   const hint=el(doc,'p','ff-chart-hint','На вузькому екрані прокрутіть графік або карту горизонтально, щоб прочитати підписи.');
   svg.before(scroll);scroll.append(svg);scroll.after(hint);
   const tips=[...svg.querySelectorAll('title')].map(t=>t.textContent).filter(Boolean);
@@ -112,18 +112,32 @@ function enhanceResearch(root,doc){
  }
  for(const grid of root.querySelectorAll('#s037 .grid'))for(const card of grid.querySelectorAll(':scope > .panel'))card.dataset.ffSize='AUTO-M';
 }
+/* A3 — preserve technology tables, timelines and action payloads. */
+function enhanceTechnology(root,doc){
+ for(const label of root.querySelectorAll('.lab-control')){const input=label.querySelector('select'),name=label.querySelector('span')?.textContent;if(input&&name)input.setAttribute('aria-label',name)}
+ for(const mark of root.querySelectorAll('[data-season34]')){
+  if(mark.tagName.toLowerCase()!=='button'){mark.setAttribute('role','button');mark.setAttribute('tabindex','0')}
+  const tip=mark.querySelector('title')?.textContent;if(tip)mark.setAttribute('aria-label',tip);else if(mark.classList.contains('matrix-btn'))mark.setAttribute('aria-label',mark.dataset.season34+' · '+mark.textContent.trim());
+ }
+ for(const svg of root.querySelectorAll('svg.chart')){const w=Number(svg.getAttribute('viewBox')?.split(/\s+/)[2]);if(w>0&&w<=350)svg.closest('.ff-chart-scroll')?.classList.add('ff-compact-chart')}
+ for(const grid of root.querySelectorAll('.grid')){
+  const cards=[...grid.children].filter(c=>c.classList.contains('panel'));
+  if(cards.length===2&&!cards.some(c=>c.querySelector('svg.map'))&&cards.some(c=>c.querySelector('table th:nth-child(6)'))){cards.forEach(c=>c.dataset.ffSize='AUTO')}
+ }
+ for(const grid of root.querySelectorAll('#s049 .grid'))for(const card of grid.querySelectorAll(':scope > .panel'))if(card.querySelector('.ff-compact-chart'))card.dataset.ffSize='AUTO-M';
+}
 function render(doc,page){
  init(doc);const report=doc.getElementById('report');if(!report)return;
  const ready=migrated.has(page);report.toggleAttribute('data-ff-a1',ready);report.dataset.ffPage=page;
  const m=doc.querySelector('.ff-mobile-page');if(m)m.value=page;
  for(const b of doc.querySelectorAll('.rail button[data-page]'))b.setAttribute('aria-current',b.dataset.page===page?'page':'false');
  const jump=doc.getElementById('ff-mobile-section');if(jump){jump.replaceChildren();const p=el(doc,'option','','Підрозділи цієї глави');p.value='';jump.append(p);for(const sec of report.querySelectorAll('section[id]')){const o=el(doc,'option','',sec.querySelector('h2')?.textContent?.trim()??sec.id);o.value=sec.id;jump.append(o)}jump.style.display='';}
- const stateNote=doc.querySelector('.ff-stage-note')??el(doc,'span','ff-stage-note');stateNote.textContent=ready?(page==='03'?'A2 · аналітика врожайності на погодженій основі A0; синтетичні DEMO_ONLY дані.':'A1 · оформлення 01–02 на погодженій основі A0; синтетичні DEMO_ONLY дані.'):'Базова глава R4 · оформлення ще не фіналізоване в поточному пакеті A2.';doc.getElementById('context')?.append(stateNote);
+ const stateNote=doc.querySelector('.ff-stage-note')??el(doc,'span','ff-stage-note');stateNote.textContent=ready?(page==='04'?'A3 · аналіз технологій на погодженій основі A0; синтетичні DEMO_ONLY дані.':page==='03'?'A2 · аналітика врожайності на погодженій основі A0; синтетичні DEMO_ONLY дані.':'A1 · оформлення 01–02 на погодженій основі A0; синтетичні DEMO_ONLY дані.'):'Базова глава R4 · оформлення ще не фіналізоване в поточному пакеті A3.';doc.getElementById('context')?.append(stateNote);
  if(ready)enhance(report,doc);
- if(page==='03'){enhanceResearch(report,doc);if(restoreControl){doc.getElementById(restoreControl)?.focus({preventScroll:true});restoreControl=null;}}else restoreControl=null;
+ if(page==='03')enhanceResearch(report,doc);if(page==='04')enhanceTechnology(report,doc);if(['03','04'].includes(page)){if(restoreControl){doc.getElementById(restoreControl)?.focus({preventScroll:true});restoreControl=null;}}else restoreControl=null;
  lastPage=page;
 }
-function drawer(doc){const d=doc.getElementById('drawer');if(!d)return;d.setAttribute('aria-modal','true');d.setAttribute('aria-hidden','false');d.toggleAttribute('data-ff-a1',migrated.has(lastPage));d.dataset.ffPage=lastPage??'';if(migrated.has(lastPage))enhance(d,doc);if(lastPage==='03')enhanceResearch(d,doc);}
+function drawer(doc){const d=doc.getElementById('drawer');if(!d)return;d.setAttribute('aria-modal','true');d.setAttribute('aria-hidden','false');d.toggleAttribute('data-ff-a1',migrated.has(lastPage));d.dataset.ffPage=lastPage??'';if(migrated.has(lastPage))enhance(d,doc);if(lastPage==='03')enhanceResearch(d,doc);if(lastPage==='04')enhanceTechnology(d,doc);}
 function close(doc){const d=doc.getElementById('drawer');if(d)d.setAttribute('aria-hidden','true');if(returnFocus?.isConnected&&returnFocus.getClientRects().length){returnFocus.focus({preventScroll:true});}returnFocus=null;}
 global.FFReportA0={render,drawer,close};
 })(window);

@@ -1,0 +1,1492 @@
+{
+  "status": "PASS",
+  "mode": "rich",
+  "chromium": "144.0.7559.96",
+  "scope": "A2 regression on exact A3 HTML, offline Chromium; exact A2 semantic comparison on desktop",
+  "git_blob": "a2edb33251e6686bf72f481c00bc9fd2c8188215",
+  "sha256": "8595fca97f891ff1d34a0e5dd8461314a808be2ccabe70585b806d12dc5c52f3",
+  "checks": 367,
+  "pass": 367,
+  "results": [
+    {
+      "label": "rich/desktop/initial chapter 04",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/migrated style",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/whole farm denominator",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/8 exact section IDs",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/default local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/12/8/4 grid",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/yield coverage matches payload",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/33 primary axes exact",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/34 context choices exact",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis family grouping",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/four modes exact",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/11 presets",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/selected mode accessibility",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/mixed crops force index",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s031 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s032 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s033 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s034 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s035 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s036 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s037 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s038 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/2026/00 section count",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/2026/01 section count",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/2026/01 semantic parity against A1",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/2026/02 section count",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/2026/02 semantic parity against A1",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/2026/03 section count",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/2026/03 semantic parity against A1",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/2026/04 section count",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/2026/05 section count",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/2026/06 section count",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/2026/07 section count",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/2026/08 section count",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/2026/09 section count",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/2021/00 section count",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/2021/01 section count",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/2021/01 semantic parity against A1",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/2021/02 section count",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/2021/02 semantic parity against A1",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/2021/03 section count",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/2021/03 semantic parity against A1",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/2021/04 section count",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/2021/05 section count",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/2021/06 section count",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/2021/07 section count",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/2021/08 section count",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/2021/09 section count",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/crop selection exact count",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/single crop physical metric",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/physical metric selected",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis crop rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis crop local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis genotype rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis genotype local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis fao rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis fao local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis rate rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis rate local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis date rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis date local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis window rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis window local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis spacing rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis spacing local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis depth rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis depth local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis previous rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis previous local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis rotation rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis rotation local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis type rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis type local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis texture rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis texture local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis pH rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis pH local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis P rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis P local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis K rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis K local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis Mg rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis Mg local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis S rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis S local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis OM rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis OM local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis CEC rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis CEC local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis Nrate rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis Nrate local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis Prate rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis Prate local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis Krate rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis Krate local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis care rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis care local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis threat rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis threat local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis tillage rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis tillage local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis tillpasses rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis tillpasses local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis irrigated rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis irrigated local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis harvest rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis harvest local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis zone rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis zone local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis rain rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis rain local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis weather rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis weather local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis year rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis year local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis farm rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/axis farm local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/context none rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/context crop rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/context genotype rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/context fao rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/context rate rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/context date rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/context window rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/context spacing rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/context depth rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/context previous rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/context rotation rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/context type rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/context texture rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/context pH rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/context P rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/context K rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/context Mg rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/context S rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/context OM rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/context CEC rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/context Nrate rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/context Prate rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/context Krate rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/context care rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/context threat rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/context tillage rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/context tillpasses rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/context irrigated rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/context harvest rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/context zone rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/context rain rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/context weather rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/context year rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/context farm rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/mode describe",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/mode describe local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/mode compare",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/mode compare local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/mode context",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/mode context local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/mode cause",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/mode cause local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/cause guarded and link 05",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/preset genotype|texture",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/preset rate|genotype",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/preset rate|weather",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/preset date|fao",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/preset previous|texture",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/preset Nrate|K",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/preset Krate|weather",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/preset care|threat",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/preset tillage|texture",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/preset crop|type",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/preset harvest|weather",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/600 field-seasons historical period",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/historical spatial choices",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/period through 2021",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/min n filter",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/two cohorts available",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/A/B selections persist",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/contrast labeled",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/CSV exact eligible season IDs",
+      "pass": true,
+      "detail": {
+        "actual": 100,
+        "expected": 100
+      }
+    },
+    {
+      "label": "rich/desktop/CSV exact values and provenance",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/keyboard chart point exact record",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/drawer focus trap",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/drawer closes and focus returns",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/matrix opens historical season D093-2021",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/historical drilldown carries year and field",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/return preserves field selection",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/six distinct spatial source kinds",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/spatial source exact yield_observed",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/spatial source exact yield_model",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/spatial source exact sowing_actual",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/spatial source exact fertilizer_actual",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/spatial source exact tillage_actual",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/spatial source exact sowing_plan",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/spatial pair local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/map B independently selectable",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/spatial passport",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/05 not marked migrated",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/return A2 style",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/accepted 01 remains migrated",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/accepted 01 local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/accepted 02 remains migrated",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/accepted 02 local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/reset restores scope",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/no page errors",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/offline no requests",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/initial chapter 04",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/migrated style",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/whole farm denominator",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/8 exact section IDs",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/default local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/12/8/4 grid",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/yield coverage matches payload",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/33 primary axes exact",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/34 context choices exact",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/axis family grouping",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/four modes exact",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/11 presets",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/selected mode accessibility",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/mixed crops force index",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s031 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s032 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s033 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s034 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s035 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s036 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s037 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s038 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/crop selection exact count",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/single crop physical metric",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/physical metric selected",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/axis genotype rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/axis genotype local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/axis rate rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/axis rate local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/axis pH rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/axis pH local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/axis rain rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/axis rain local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/axis previous rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/axis previous local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/mode describe",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/mode describe local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/mode compare",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/mode compare local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/mode context",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/mode context local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/mode cause",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/mode cause local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/cause guarded and link 05",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/preset genotype|texture",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/preset rate|weather",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/preset Nrate|K",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/600 field-seasons historical period",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/historical spatial choices",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/period through 2021",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/min n filter",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/two cohorts available",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/A/B selections persist",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/contrast labeled",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/CSV exact eligible season IDs",
+      "pass": true,
+      "detail": {
+        "actual": 100,
+        "expected": 100
+      }
+    },
+    {
+      "label": "rich/tablet/CSV exact values and provenance",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/keyboard chart point exact record",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/drawer focus trap",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/drawer closes and focus returns",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/matrix opens historical season D093-2021",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/historical drilldown carries year and field",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/return preserves field selection",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/six distinct spatial source kinds",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/spatial source exact yield_observed",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/spatial source exact yield_model",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/spatial source exact sowing_actual",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/spatial source exact fertilizer_actual",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/spatial source exact tillage_actual",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/spatial source exact sowing_plan",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/spatial pair local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/map B independently selectable",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/spatial passport",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/05 not marked migrated",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/return A2 style",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/accepted 01 remains migrated",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/accepted 01 local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/accepted 02 remains migrated",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/accepted 02 local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/reset restores scope",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/no page errors",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/offline no requests",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/initial chapter 04",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/migrated style",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/whole farm denominator",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/8 exact section IDs",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/default local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/12/8/4 grid",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/yield coverage matches payload",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/33 primary axes exact",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/34 context choices exact",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/axis family grouping",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/four modes exact",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/11 presets",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/selected mode accessibility",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/mixed crops force index",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s031 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s032 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s033 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s034 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s035 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s036 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s037 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s038 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/crop selection exact count",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/single crop physical metric",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/physical metric selected",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/axis genotype rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/axis genotype local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/axis rate rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/axis rate local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/axis pH rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/axis pH local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/axis rain rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/axis rain local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/axis previous rendered",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/axis previous local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/mode describe",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/mode describe local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/mode compare",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/mode compare local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/mode context",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/mode context local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/mode cause",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/mode cause local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/cause guarded and link 05",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/preset genotype|texture",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/preset rate|weather",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/preset Nrate|K",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/600 field-seasons historical period",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/historical spatial choices",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/period through 2021",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/min n filter",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/two cohorts available",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/A/B selections persist",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/contrast labeled",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/CSV exact eligible season IDs",
+      "pass": true,
+      "detail": {
+        "actual": 100,
+        "expected": 100
+      }
+    },
+    {
+      "label": "rich/mobile/CSV exact values and provenance",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/keyboard chart point exact record",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/drawer focus trap",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/drawer closes and focus returns",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/matrix opens historical season D093-2021",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/historical drilldown carries year and field",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/return preserves field selection",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/six distinct spatial source kinds",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/spatial source exact yield_observed",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/spatial source exact yield_model",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/spatial source exact sowing_actual",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/spatial source exact fertilizer_actual",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/spatial source exact tillage_actual",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/spatial source exact sowing_plan",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/spatial pair local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/map B independently selectable",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/spatial passport",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/05 not marked migrated",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/return A2 style",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/accepted 01 remains migrated",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/accepted 01 local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/accepted 02 remains migrated",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/accepted 02 local overflow only",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/reset restores scope",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/no page errors",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/offline no requests",
+      "pass": true
+    }
+  ]
+}

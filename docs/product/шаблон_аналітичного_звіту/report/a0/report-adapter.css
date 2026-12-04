@@ -152,3 +152,23 @@ select{padding:7px 9px;font-size:12px;max-width:100%}.context{margin:9px 1px 17p
 #report[data-ff-page="03"] #s037 .panel .subtext{overflow-wrap:anywhere}
 @media(max-width:1150px){#report[data-ff-page="03"] .lab-filters{grid-template-columns:repeat(2,minmax(0,1fr))}#report[data-ff-page="03"] .lab-filters>.lab-control,#report[data-ff-page="03"] .lab-filters>.lab-control:has(#axis34),#report[data-ff-page="03"] .lab-filters>.lab-control:has(#context34),#report[data-ff-page="03"] .lab-filters.pair34>.lab-control{grid-column:span 1}}
 @media(max-width:780px){#report[data-ff-page="03"] .lab-switch{grid-template-columns:repeat(2,minmax(0,1fr))}#report[data-ff-page="03"] .lab-filters{gap:9px;padding:10px}#report[data-ff-page="03"] .lab-filters>.lab-control:has(#axis34),#report[data-ff-page="03"] .lab-filters>.lab-control:has(#context34),#report[data-ff-page="03"] .lab-filters>.lab-control:has(#metric34),#report[data-ff-page="03"] .lab-filters.pair34>.lab-control{grid-column:1/-1}#report[data-ff-page="03"] .ff-research-workspace{padding:12px}#report[data-ff-page="03"] .ff-research-workspace>.panel{padding:12px}#report[data-ff-page="03"] .preset34 .btn{font-size:11px;white-space:normal}#report[data-ff-page="03"] .controls>.lab-control{flex-basis:100%}}
+
+/* A3 — technology presentation, common design tokens, scoped to chapter 04. */
+:is(#report,#drawer)[data-ff-page="04"] .cell34{border-radius:7px;min-width:64px;padding:6px 8px;font-size:12px;color:var(--text);line-height:1.3}
+:is(#report,#drawer)[data-ff-page="04"] .cell34 small{font-size:10px;color:var(--text);font-weight:550}
+:is(#report,#drawer)[data-ff-page="04"] .matrix-btn:hover{outline:2px solid var(--accent);border-radius:7px}
+#report[data-ff-page="04"] .panel[data-ff-size="XL"]{min-height:0}
+#report[data-ff-page="04"] .ff-chart-scroll .chart{min-width:var(--ff-chart-min)}
+#report[data-ff-page="04"] .ff-compact-chart{max-width:440px;margin:0 auto}
+#report[data-ff-page="04"] .ff-compact-chart .chart{min-width:min(100%,var(--ff-chart-min))}
+#report[data-ff-page="04"] .ff-compact-chart+.ff-chart-hint{display:none}
+#report[data-ff-page="04"] .controls{gap:9px;align-items:end}
+#report[data-ff-page="04"] .controls:has(.lab-control){padding:12px;border:1px solid var(--line);background:var(--surface2);border-radius:var(--r2)}
+#report[data-ff-page="04"] .controls>.lab-control{flex:1 1 180px;min-width:0;max-width:100%}
+#report[data-ff-page="04"] .lab-control>span{font-size:11px;font-weight:650;color:var(--muted);text-transform:none;letter-spacing:0}
+#report[data-ff-page="04"] .lab-control select{width:100%;min-width:0;text-overflow:ellipsis}
+#report[data-ff-page="04"] [data-go-lab34]{margin:4px 4px 12px 0;color:var(--accent);white-space:normal;text-align:left}
+#report[data-ff-page="04"] .tablewrap td:first-child{min-width:102px}
+#report[data-ff-page="04"] #s049 .grid{align-items:start}
+#report[data-ff-page="04"] .tablewrap .matrix-btn{white-space:normal}
+@media(max-width:780px){#report[data-ff-page="04"] .controls>.lab-control{flex-basis:100%}#report[data-ff-page="04"] .panel .kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,112px),1fr))}}
