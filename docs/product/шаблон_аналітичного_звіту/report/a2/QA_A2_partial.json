@@ -1,0 +1,1492 @@
+{
+  "status": "PASS",
+  "mode": "partial",
+  "chromium": "144.0.7559.96",
+  "scope": "Full exact A2 HTML, offline Chromium; exact A1 semantic comparison on desktop",
+  "git_blob": "7c3faa6f26e43107a4996e0968a5e5d13e91a736",
+  "sha256": "cd3daae41a6984e2f25d6172ae5b10a470921b09dd37505ba289673e4ba16991",
+  "checks": 367,
+  "pass": 367,
+  "results": [
+    {
+      "label": "partial/desktop/initial chapter 03",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/migrated style",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/whole farm denominator",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/8 exact section IDs",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/default local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/12/8/4 grid",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/yield coverage matches payload",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/33 primary axes exact",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/34 context choices exact",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis family grouping",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/four modes exact",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/11 presets",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/selected mode accessibility",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/mixed crops force index",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s031 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s032 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s033 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s034 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s035 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s036 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s037 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s038 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/2026/00 section count",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/2026/01 section count",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/2026/01 semantic parity against A1",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/2026/02 section count",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/2026/02 semantic parity against A1",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/2026/03 section count",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/2026/03 semantic parity against A1",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/2026/04 section count",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/2026/05 section count",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/2026/06 section count",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/2026/07 section count",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/2026/08 section count",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/2026/09 section count",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/2021/00 section count",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/2021/01 section count",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/2021/01 semantic parity against A1",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/2021/02 section count",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/2021/02 semantic parity against A1",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/2021/03 section count",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/2021/03 semantic parity against A1",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/2021/04 section count",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/2021/05 section count",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/2021/06 section count",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/2021/07 section count",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/2021/08 section count",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/2021/09 section count",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/crop selection exact count",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/single crop physical metric",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/physical metric selected",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis crop rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis crop local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis genotype rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis genotype local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis fao rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis fao local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis rate rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis rate local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis date rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis date local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis window rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis window local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis spacing rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis spacing local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis depth rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis depth local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis previous rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis previous local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis rotation rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis rotation local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis type rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis type local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis texture rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis texture local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis pH rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis pH local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis P rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis P local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis K rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis K local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis Mg rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis Mg local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis S rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis S local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis OM rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis OM local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis CEC rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis CEC local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis Nrate rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis Nrate local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis Prate rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis Prate local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis Krate rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis Krate local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis care rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis care local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis threat rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis threat local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis tillage rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis tillage local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis tillpasses rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis tillpasses local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis irrigated rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis irrigated local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis harvest rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis harvest local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis zone rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis zone local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis rain rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis rain local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis weather rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis weather local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis year rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis year local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis farm rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/axis farm local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/context none rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/context crop rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/context genotype rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/context fao rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/context rate rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/context date rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/context window rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/context spacing rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/context depth rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/context previous rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/context rotation rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/context type rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/context texture rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/context pH rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/context P rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/context K rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/context Mg rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/context S rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/context OM rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/context CEC rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/context Nrate rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/context Prate rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/context Krate rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/context care rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/context threat rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/context tillage rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/context tillpasses rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/context irrigated rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/context harvest rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/context zone rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/context rain rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/context weather rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/context year rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/context farm rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/mode describe",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/mode describe local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/mode compare",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/mode compare local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/mode context",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/mode context local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/mode cause",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/mode cause local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/cause guarded and link 05",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/preset genotype|texture",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/preset rate|genotype",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/preset rate|weather",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/preset date|fao",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/preset previous|texture",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/preset Nrate|K",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/preset Krate|weather",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/preset care|threat",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/preset tillage|texture",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/preset crop|type",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/preset harvest|weather",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/600 field-seasons historical period",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/historical spatial choices",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/period through 2021",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/min n filter",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/two cohorts available",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/A/B selections persist",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/contrast labeled",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/CSV exact eligible season IDs",
+      "pass": true,
+      "detail": {
+        "actual": 90,
+        "expected": 90
+      }
+    },
+    {
+      "label": "partial/desktop/CSV exact values and provenance",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/keyboard chart point exact record",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/drawer focus trap",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/drawer closes and focus returns",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/matrix opens historical season D077-2021",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/historical drilldown carries year and field",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/return preserves field selection",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/six distinct spatial source kinds",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/spatial source exact yield_observed",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/spatial source exact yield_model",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/spatial source exact sowing_actual",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/spatial source exact fertilizer_actual",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/spatial source exact tillage_actual",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/spatial source exact sowing_plan",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/spatial pair local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/map B independently selectable",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/spatial passport",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/04 not marked migrated",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/return A2 style",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/accepted 01 remains migrated",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/accepted 01 local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/accepted 02 remains migrated",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/accepted 02 local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/reset restores scope",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/no page errors",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/offline no requests",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/initial chapter 03",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/migrated style",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/whole farm denominator",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/8 exact section IDs",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/default local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/12/8/4 grid",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/yield coverage matches payload",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/33 primary axes exact",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/34 context choices exact",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/axis family grouping",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/four modes exact",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/11 presets",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/selected mode accessibility",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/mixed crops force index",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s031 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s032 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s033 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s034 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s035 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s036 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s037 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s038 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/crop selection exact count",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/single crop physical metric",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/physical metric selected",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/axis genotype rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/axis genotype local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/axis rate rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/axis rate local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/axis pH rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/axis pH local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/axis rain rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/axis rain local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/axis previous rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/axis previous local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/mode describe",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/mode describe local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/mode compare",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/mode compare local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/mode context",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/mode context local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/mode cause",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/mode cause local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/cause guarded and link 05",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/preset genotype|texture",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/preset rate|weather",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/preset Nrate|K",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/600 field-seasons historical period",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/historical spatial choices",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/period through 2021",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/min n filter",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/two cohorts available",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/A/B selections persist",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/contrast labeled",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/CSV exact eligible season IDs",
+      "pass": true,
+      "detail": {
+        "actual": 90,
+        "expected": 90
+      }
+    },
+    {
+      "label": "partial/tablet/CSV exact values and provenance",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/keyboard chart point exact record",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/drawer focus trap",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/drawer closes and focus returns",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/matrix opens historical season D077-2021",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/historical drilldown carries year and field",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/return preserves field selection",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/six distinct spatial source kinds",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/spatial source exact yield_observed",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/spatial source exact yield_model",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/spatial source exact sowing_actual",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/spatial source exact fertilizer_actual",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/spatial source exact tillage_actual",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/spatial source exact sowing_plan",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/spatial pair local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/map B independently selectable",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/spatial passport",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/04 not marked migrated",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/return A2 style",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/accepted 01 remains migrated",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/accepted 01 local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/accepted 02 remains migrated",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/accepted 02 local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/reset restores scope",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/no page errors",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/offline no requests",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/initial chapter 03",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/migrated style",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/whole farm denominator",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/8 exact section IDs",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/default local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/12/8/4 grid",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/yield coverage matches payload",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/33 primary axes exact",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/34 context choices exact",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/axis family grouping",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/four modes exact",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/11 presets",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/selected mode accessibility",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/mixed crops force index",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s031 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s032 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s033 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s034 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s035 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s036 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s037 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s038 nonempty visible",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/crop selection exact count",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/single crop physical metric",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/physical metric selected",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/axis genotype rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/axis genotype local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/axis rate rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/axis rate local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/axis pH rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/axis pH local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/axis rain rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/axis rain local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/axis previous rendered",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/axis previous local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/mode describe",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/mode describe local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/mode compare",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/mode compare local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/mode context",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/mode context local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/mode cause",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/mode cause local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/cause guarded and link 05",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/preset genotype|texture",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/preset rate|weather",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/preset Nrate|K",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/600 field-seasons historical period",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/historical spatial choices",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/period through 2021",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/min n filter",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/two cohorts available",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/A/B selections persist",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/contrast labeled",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/CSV exact eligible season IDs",
+      "pass": true,
+      "detail": {
+        "actual": 90,
+        "expected": 90
+      }
+    },
+    {
+      "label": "partial/mobile/CSV exact values and provenance",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/keyboard chart point exact record",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/drawer focus trap",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/drawer closes and focus returns",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/matrix opens historical season D077-2021",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/historical drilldown carries year and field",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/return preserves field selection",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/six distinct spatial source kinds",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/spatial source exact yield_observed",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/spatial source exact yield_model",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/spatial source exact sowing_actual",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/spatial source exact fertilizer_actual",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/spatial source exact tillage_actual",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/spatial source exact sowing_plan",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/spatial pair local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/map B independently selectable",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/spatial passport",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/04 not marked migrated",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/return A2 style",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/accepted 01 remains migrated",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/accepted 01 local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/accepted 02 remains migrated",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/accepted 02 local overflow only",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/reset restores scope",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/no page errors",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/offline no requests",
+      "pass": true
+    }
+  ]
+}

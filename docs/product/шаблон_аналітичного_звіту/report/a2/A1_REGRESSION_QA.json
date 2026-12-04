@@ -1,0 +1,2575 @@
+{
+  "status": "PASS",
+  "git_blob": {
+    "partial": "7c3faa6f26e43107a4996e0968a5e5d13e91a736",
+    "rich": "b877aaf7345189a79c943409d967c9678cee5d17",
+    "minimal": "0d531b8613a9e5881ce88d2ddc4c72185f503453"
+  },
+  "scope": "A1 regression on exact full A2 HTMLs in real Chromium, offline set_content; screenshots omitted, assertions preserved",
+  "chromium": "144.0.7559.96",
+  "files": {
+    "partial": "cd3daae41a6984e2f25d6172ae5b10a470921b09dd37505ba289673e4ba16991",
+    "rich": "5c96e6426c194a6f3fea2accd306e56c42d09530ecfec07b6f4f447789ad427d",
+    "minimal": "8c5c9c21742b55a80b6bd89863658e88e29ca7731959bcd909b8e160d96e11a7"
+  },
+  "checks": 639,
+  "pass": 639,
+  "results": [
+    {
+      "label": "partial/desktop/01 seven blocks",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/01 exact IDs",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/01 no overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/01 grid",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/01 all fields / ha",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s011 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s011 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s012 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s012 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s013 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s013 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s014 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s014 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s015 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s015 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s016 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s016 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s017 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s017 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/01 year filter",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/01 crop filter",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/01 crop changes cohort",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/01 farm changes cohort",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/01 field changes cohort",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/01 reset restores full cohort",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop layer change",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop soil filter",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop field drawer",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop drawer exact field",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop drawer keyboard focus",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop drawer closes",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop focus returns to map trigger",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/02 seven blocks",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/02 exact IDs",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/02 no overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/02 grid",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/02 all fields / ha",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s021 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s021 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s022 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s022 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s023 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s023 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s024 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s024 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s025 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s025 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s026 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s026 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s027 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/s027 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/02 year filter",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/02 crop filter",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/02 crop changes cohort",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/02 farm changes cohort",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/02 field changes cohort",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop/02 reset restores full cohort",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop exposure layer",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop exposure threshold",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop field example",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop CSV all unique fields",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop CSV exact area",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop CSV yield coverage",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop CSV year and provenance",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop CSV exact filtered field",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop navigation preserves field context",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop exposure detail",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop future chapter not marked migrated",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop return to A1",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop no page errors",
+      "pass": true
+    },
+    {
+      "label": "partial/desktop offline no requests",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/01 seven blocks",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/01 exact IDs",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/01 no overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/01 grid",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/01 all fields / ha",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s011 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s011 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s012 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s012 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s013 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s013 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s014 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s014 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s015 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s015 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s016 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s016 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s017 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s017 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/01 year filter",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/01 crop filter",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/01 crop changes cohort",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/01 farm changes cohort",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/01 field changes cohort",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/01 reset restores full cohort",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet layer change",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet soil filter",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet field drawer",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet drawer exact field",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet drawer keyboard focus",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet drawer closes",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet focus returns to map trigger",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/02 seven blocks",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/02 exact IDs",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/02 no overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/02 grid",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/02 all fields / ha",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s021 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s021 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s022 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s022 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s023 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s023 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s024 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s024 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s025 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s025 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s026 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s026 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s027 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/s027 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/02 year filter",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/02 crop filter",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/02 crop changes cohort",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/02 farm changes cohort",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/02 field changes cohort",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet/02 reset restores full cohort",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet exposure layer",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet exposure threshold",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet field example",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet CSV all unique fields",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet CSV exact area",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet CSV yield coverage",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet CSV year and provenance",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet CSV exact filtered field",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet navigation preserves field context",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet exposure detail",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet future chapter not marked migrated",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet return to A1",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet no page errors",
+      "pass": true
+    },
+    {
+      "label": "partial/tablet offline no requests",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/01 seven blocks",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/01 exact IDs",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/01 no overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/01 grid",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/01 all fields / ha",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s011 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s011 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s012 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s012 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s013 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s013 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s014 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s014 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s015 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s015 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s016 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s016 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s017 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s017 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/01 year filter",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/01 crop filter",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/01 crop changes cohort",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/01 farm changes cohort",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/01 field changes cohort",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/01 reset restores full cohort",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile layer change",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile soil filter",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile field drawer",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile drawer exact field",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile drawer keyboard focus",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile drawer closes",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile focus returns to map trigger",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/02 seven blocks",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/02 exact IDs",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/02 no overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/02 grid",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/02 all fields / ha",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s021 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s021 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s022 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s022 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s023 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s023 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s024 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s024 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s025 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s025 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s026 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s026 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s027 visible content",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/s027 section overflow",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/02 year filter",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/02 crop filter",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/02 crop changes cohort",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/02 farm changes cohort",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/02 field changes cohort",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile/02 reset restores full cohort",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile exposure layer",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile exposure threshold",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile field example",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile CSV all unique fields",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile CSV exact area",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile CSV yield coverage",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile CSV year and provenance",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile CSV exact filtered field",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile navigation preserves field context",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile exposure detail",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile future chapter not marked migrated",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile return to A1",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile no page errors",
+      "pass": true
+    },
+    {
+      "label": "partial/mobile offline no requests",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/01 seven blocks",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/01 exact IDs",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/01 no overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/01 grid",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/01 all fields / ha",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s011 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s011 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s012 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s012 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s013 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s013 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s014 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s014 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s015 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s015 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s016 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s016 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s017 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s017 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/01 year filter",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/01 crop filter",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/01 crop changes cohort",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/01 farm changes cohort",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/01 field changes cohort",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/01 reset restores full cohort",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop layer change",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop soil filter",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop field drawer",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop drawer exact field",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop drawer keyboard focus",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop drawer closes",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop focus returns to map trigger",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/02 seven blocks",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/02 exact IDs",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/02 no overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/02 grid",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/02 all fields / ha",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s021 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s021 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s022 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s022 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s023 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s023 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s024 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s024 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s025 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s025 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s026 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s026 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s027 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/s027 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/02 year filter",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/02 crop filter",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/02 crop changes cohort",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/02 farm changes cohort",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/02 field changes cohort",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop/02 reset restores full cohort",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop exposure layer",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop exposure threshold",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop field example",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop CSV all unique fields",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop CSV exact area",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop CSV yield coverage",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop CSV year and provenance",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop CSV exact filtered field",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop navigation preserves field context",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop exposure detail",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop future chapter not marked migrated",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop return to A1",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop no page errors",
+      "pass": true
+    },
+    {
+      "label": "rich/desktop offline no requests",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/01 seven blocks",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/01 exact IDs",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/01 no overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/01 grid",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/01 all fields / ha",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s011 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s011 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s012 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s012 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s013 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s013 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s014 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s014 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s015 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s015 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s016 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s016 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s017 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s017 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/01 year filter",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/01 crop filter",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/01 crop changes cohort",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/01 farm changes cohort",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/01 field changes cohort",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/01 reset restores full cohort",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet layer change",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet soil filter",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet field drawer",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet drawer exact field",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet drawer keyboard focus",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet drawer closes",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet focus returns to map trigger",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/02 seven blocks",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/02 exact IDs",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/02 no overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/02 grid",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/02 all fields / ha",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s021 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s021 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s022 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s022 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s023 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s023 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s024 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s024 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s025 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s025 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s026 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s026 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s027 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/s027 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/02 year filter",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/02 crop filter",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/02 crop changes cohort",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/02 farm changes cohort",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/02 field changes cohort",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet/02 reset restores full cohort",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet exposure layer",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet exposure threshold",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet field example",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet CSV all unique fields",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet CSV exact area",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet CSV yield coverage",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet CSV year and provenance",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet CSV exact filtered field",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet navigation preserves field context",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet exposure detail",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet future chapter not marked migrated",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet return to A1",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet no page errors",
+      "pass": true
+    },
+    {
+      "label": "rich/tablet offline no requests",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/01 seven blocks",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/01 exact IDs",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/01 no overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/01 grid",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/01 all fields / ha",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s011 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s011 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s012 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s012 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s013 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s013 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s014 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s014 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s015 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s015 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s016 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s016 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s017 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s017 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/01 year filter",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/01 crop filter",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/01 crop changes cohort",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/01 farm changes cohort",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/01 field changes cohort",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/01 reset restores full cohort",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile layer change",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile soil filter",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile field drawer",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile drawer exact field",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile drawer keyboard focus",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile drawer closes",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile focus returns to map trigger",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/02 seven blocks",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/02 exact IDs",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/02 no overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/02 grid",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/02 all fields / ha",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s021 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s021 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s022 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s022 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s023 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s023 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s024 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s024 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s025 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s025 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s026 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s026 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s027 visible content",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/s027 section overflow",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/02 year filter",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/02 crop filter",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/02 crop changes cohort",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/02 farm changes cohort",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/02 field changes cohort",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile/02 reset restores full cohort",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile exposure layer",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile exposure threshold",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile field example",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile CSV all unique fields",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile CSV exact area",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile CSV yield coverage",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile CSV year and provenance",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile CSV exact filtered field",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile navigation preserves field context",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile exposure detail",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile future chapter not marked migrated",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile return to A1",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile no page errors",
+      "pass": true
+    },
+    {
+      "label": "rich/mobile offline no requests",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/01 seven blocks",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/01 exact IDs",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/01 no overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/01 grid",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/01 all fields / ha",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s011 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s011 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s012 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s012 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s013 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s013 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s014 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s014 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s015 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s015 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s016 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s016 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s017 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s017 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/01 year filter",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/01 crop filter",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/01 crop changes cohort",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/01 farm changes cohort",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/01 field changes cohort",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/01 reset restores full cohort",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop layer change",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop soil filter",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop field drawer",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop drawer exact field",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop drawer keyboard focus",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop drawer closes",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop focus returns to map trigger",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/02 seven blocks",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/02 exact IDs",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/02 no overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/02 grid",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/02 all fields / ha",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s021 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s021 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s022 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s022 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s023 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s023 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s024 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s024 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s025 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s025 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s026 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s026 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s027 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/s027 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/02 year filter",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/02 crop filter",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/02 crop changes cohort",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/02 farm changes cohort",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/02 field changes cohort",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop/02 reset restores full cohort",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop exposure layer",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop exposure threshold",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop field example",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop CSV all unique fields",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop CSV exact area",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop CSV yield coverage",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop CSV year and provenance",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop CSV exact filtered field",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop navigation preserves field context",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop exposure detail",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop future chapter not marked migrated",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop return to A1",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop no page errors",
+      "pass": true
+    },
+    {
+      "label": "minimal/desktop offline no requests",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/01 seven blocks",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/01 exact IDs",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/01 no overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/01 grid",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/01 all fields / ha",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s011 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s011 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s012 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s012 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s013 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s013 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s014 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s014 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s015 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s015 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s016 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s016 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s017 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s017 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/01 year filter",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/01 crop filter",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/01 crop changes cohort",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/01 farm changes cohort",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/01 field changes cohort",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/01 reset restores full cohort",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet layer change",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet soil filter",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet field drawer",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet drawer exact field",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet drawer keyboard focus",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet drawer closes",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet focus returns to map trigger",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/02 seven blocks",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/02 exact IDs",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/02 no overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/02 grid",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/02 all fields / ha",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s021 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s021 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s022 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s022 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s023 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s023 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s024 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s024 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s025 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s025 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s026 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s026 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s027 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/s027 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/02 year filter",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/02 crop filter",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/02 crop changes cohort",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/02 farm changes cohort",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/02 field changes cohort",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet/02 reset restores full cohort",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet exposure layer",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet exposure threshold",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet field example",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet CSV all unique fields",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet CSV exact area",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet CSV yield coverage",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet CSV year and provenance",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet CSV exact filtered field",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet navigation preserves field context",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet exposure detail",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet future chapter not marked migrated",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet return to A1",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet no page errors",
+      "pass": true
+    },
+    {
+      "label": "minimal/tablet offline no requests",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/01 seven blocks",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/01 exact IDs",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/01 no overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/01 grid",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/01 all fields / ha",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s011 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s011 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s012 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s012 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s013 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s013 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s014 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s014 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s015 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s015 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s016 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s016 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s017 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s017 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/01 year filter",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/01 crop filter",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/01 crop changes cohort",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/01 farm changes cohort",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/01 field changes cohort",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/01 reset restores full cohort",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile layer change",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile soil filter",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile field drawer",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile drawer exact field",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile drawer keyboard focus",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile drawer closes",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile focus returns to map trigger",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/02 seven blocks",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/02 exact IDs",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/02 no overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/02 grid",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/02 all fields / ha",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s021 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s021 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s022 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s022 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s023 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s023 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s024 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s024 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s025 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s025 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s026 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s026 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s027 visible content",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/s027 section overflow",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/02 year filter",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/02 crop filter",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/02 crop changes cohort",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/02 farm changes cohort",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/02 field changes cohort",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile/02 reset restores full cohort",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile exposure layer",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile exposure threshold",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile field example",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile CSV all unique fields",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile CSV exact area",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile CSV yield coverage",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile CSV year and provenance",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile CSV exact filtered field",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile navigation preserves field context",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile exposure detail",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile future chapter not marked migrated",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile return to A1",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile no page errors",
+      "pass": true
+    },
+    {
+      "label": "minimal/mobile offline no requests",
+      "pass": true
+    }
+  ]
+}
