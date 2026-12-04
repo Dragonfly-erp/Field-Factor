@@ -32,6 +32,20 @@ def _source(source: Any, *, unit: str | None = None, method: str | None = None) 
     return dict(source)
 
 
+def _revision_source(source: Any) -> Any:
+    """У revision входить адреса й точний запис, а SHA всього файла лишається provenance."""
+    if isinstance(source, Mapping):
+        if source.get("source_id") == "практика_господарства/повний_вибір":
+            return {"source_id": source["source_id"],
+                    "рядок_або_json_path": source.get("рядок_або_json_path"),
+                    "revision_selector": source.get("revision_selector")}
+        return {k: _revision_source(v) for k, v in source.items()
+                if k not in ("файл_sha256", "sha256", "когорта")}
+    if isinstance(source, list):
+        return [_revision_source(v) for v in source]
+    return source
+
+
 def _fact(господарство: str, поле: str, code: str, subject: str, value: Any,
           unit: str | None, source: Mapping[str, Any], producer: Mapping[str, Any], *,
           season: str | None = None, zone: str | None = None, crop: str | None = None,
@@ -50,7 +64,8 @@ def _fact(господарство: str, поле: str, code: str, subject: str,
     if normalization is not None:
         claim["нормалізація"] = dict(normalization)
     identifier = В.ід(господарство, поле, code, subject)
-    revision_input = {"твердження": claim, "область": area, "джерело": source}
+    revision_input = {"твердження": _revision_source(claim), "область": area,
+                      "джерело": _revision_source(source)}
     return В._запис("факт", identifier, claim, area, {"сезон": season},
                    [dict(source)], {"статус": origin}, {"факти": []}, dict(producer), revision_input)
 
@@ -59,6 +74,7 @@ def створити_первинні_р2(
     господарство: str, поле: str, *,
     проби: Sequence[Mapping[str, Any]], сезони: Sequence[Mapping[str, Any]],
     критичні: Sequence[Mapping[str, Any]], норми_виносу: Sequence[Mapping[str, Any]],
+    верхні_межі: Sequence[Mapping[str, Any]] = (),
     виробник_sha256: str, нормалізація_sha256: str,
 ) -> dict[str, Any]:
     """Повернути факти, маніфести та структуру входу для `підстави_р2`.
@@ -80,6 +96,7 @@ def створити_первинні_р2(
     critical_refs: list[str] = []
     balance_rows: list[dict[str, Any]] = []
     rate_refs: dict[str, str] = {}
+    upper_refs: dict[str, str] = {}
     for row in критичні:
         crop, value, source = row.get("культура"), row.get("мг_кг"), _source(row.get("джерело"), unit="мг/кг")
         if not crop or not _number(value, positive=True) or not source:
@@ -112,12 +129,28 @@ def створити_первинні_р2(
             gaps.append(f"зона {zone or '?'}: використаний Р2 Bray не відтворено з первинного виміру й правила округлення; метод={method or 'невідомо'}")
         if normalized is not None and (not _number(actual) or "Olsen" in method or not source):
             gaps.append(f"зона {zone or '?'}: P_Bray_норм є перерахунком/проксі; бракує версійованого коефіцієнта Olsen→Bray")
+    for row in верхні_межі:
+        year, crop, value = str(row.get("сезон") or ""), row.get("культура"), row.get("макс_P_кг_га")
+        sources = row.get("джерела") or []
+        if (not year or not crop or not _number(value) or not sources or
+                any(_source(s) is None for s in sources) or year in upper_refs):
+            gaps.append(f"сезон {year or '?'}: немає повної версійованої верхньої межі внесення P")
+            continue
+        cohort = row.get("когорта") or []
+        source = {"source_id": "практика_господарства/повний_вибір", "файл_sha256": виробник_sha256,
+                  "рядок_або_json_path": f"верхні_межі[{year}]", "складові": [dict(s) for s in sources],
+                  "когорта": cohort, "когорта_sha256": В.sha256(cohort),
+                  "revision_selector": row.get("revision_selector")}
+        fact = _fact(господарство, поле, "метод.P2O5_макс_практики", year, value,
+                     "кг P₂O₅/га", source, producer, season=year, crop=crop,
+                     origin="умовна_верхня_межа")
+        facts.append(fact); upper_refs[year] = В.посилання(fact)
     for row in сезони:
         year, crop = str(row.get("сезон") or ""), row.get("культура")
         if not year or not crop or crop == "Чорний пар":
             continue
         refs: dict[str, Any] = {"сезон": year, "crop_ref": None, "yield_ref": None, "applied_ref": None,
-                                "removal_ref": rate_refs.get(crop)}
+                                "removal_ref": rate_refs.get(crop), "upper_ref": upper_refs.get(year)}
         for key, code, value, unit, source_key in (
             ("crop_ref", "історія.культура", crop, None, "джерело_культури"),
             ("yield_ref", "історія.урожай", row.get("урожай_т_га"), "т/га", "джерело_урожаю"),
@@ -126,6 +159,8 @@ def створити_первинні_р2(
             source = _source(row.get(source_key), unit=unit)
             good = bool(value) if key == "crop_ref" else _number(value, positive=key == "yield_ref")
             if not good or not source:
+                if key == "applied_ref" and value is None and refs["upper_ref"]:
+                    continue  # невідоме внесення збережено як невідоме; окремий факт описує лише верхню межу
                 gaps.append(f"сезон {year}: немає первинного {code} з точним джерелом")
                 continue
             fact = _fact(господарство, поле, code, year, value, unit, source, producer, season=year)

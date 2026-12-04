@@ -19,6 +19,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from math import isfinite
 from typing import Any
+from app.core.аналітика_поля import висновки as В
 
 
 СХЕМА = "fieldfactor.r2-grounds/v1"
@@ -81,7 +82,7 @@ def _branch_bray(bray: Mapping[str, Any] | None, index: Mapping[str, Mapping[str
         return result
     thresholds, method_refs, seen_crops = [], [], set()
     for ref in critical:
-        fact = _get(index, ref, "метод.P_Bray_критичний")
+        fact = _get(index, ref, "метод.P_Bray_критичний", field)
         claim = (fact or {}).get("твердження") or {}
         crop = ((fact or {}).get("область") or {}).get("культура")
         if not fact or not crop or crop in seen_crops or claim.get("одиниця") != "мг/кг" or not _number(claim.get("значення"), positive=True):
@@ -110,34 +111,79 @@ def _branch_balance(balance: Mapping[str, Any] | None, index: Mapping[str, Mappi
     if not manifest or not rows or (manifest.get("твердження") or {}).get("значення") != years or len(set(years)) != len(years):
         result["причина"] = "немає повного версійованого переліку сезонів P"
         return result
-    applied, removed = 0.0, 0.0
+    applied, upper_applied, removed, unknown = 0.0, 0.0, 0.0, 0
     refs, method_refs = [balance["manifest_ref"]], []
     for row in rows:
         year = row["сезон"]
         crop = _get(index, row.get("crop_ref"), "історія.культура", field)
         yield_fact = _get(index, row.get("yield_ref"), "історія.урожай", field)
         app = _get(index, row.get("applied_ref"), "історія.P2O5_внесено", field)
-        rate = _get(index, row.get("removal_ref"), "метод.P2O5_винос_осн")
-        if not crop or not yield_fact or not app or not rate:
-            result["причина"] = f"сезон {year}: бракує культури, урожаю, внесення P₂O₅ або норми виносу з id@revision"
+        rate = _get(index, row.get("removal_ref"), "метод.P2O5_винос_осн", field)
+        upper = _get(index, row.get("upper_ref"), "метод.P2O5_макс_практики", field)
+        if not crop or not yield_fact or not rate or (not app and not upper):
+            result["причина"] = f"сезон {year}: бракує культури, урожаю, внесення P₂O₅/верхньої межі або норми виносу з id@revision"
             return result
-        if any((fact.get("область") or {}).get("сезон") != year for fact in (crop, yield_fact, app)) or (rate.get("область") or {}).get("культура") != (crop.get("твердження") or {}).get("значення"):
+        if any((fact.get("область") or {}).get("сезон") != year for fact in (crop, yield_fact, app or upper)) or (rate.get("область") or {}).get("культура") != (crop.get("твердження") or {}).get("значення"):
             result["причина"] = f"сезон {year}: факти або норма належать іншому сезону/культурі"
             return result
         y, a, r = ((yield_fact.get("твердження") or {}).get("значення"),
-                   (app.get("твердження") or {}).get("значення"),
+                   (app.get("твердження") or {}).get("значення") if app else None,
                    (rate.get("твердження") or {}).get("значення"))
-        if not (_number(y, positive=True) and _number(a) and _number(r)) or (yield_fact["твердження"].get("одиниця"), app["твердження"].get("одиниця"), rate["твердження"].get("одиниця")) != ("т/га", "кг P₂O₅/га", "кг P₂O₅/т"):
+        if not (_number(y, positive=True) and (app is None or _number(a)) and _number(r)) or (yield_fact["твердження"].get("одиниця"), rate["твердження"].get("одиниця")) != ("т/га", "кг P₂O₅/т") or (app and app["твердження"].get("одиниця") != "кг P₂O₅/га"):
             result["причина"] = f"сезон {year}: значення або одиниці балансу P несумісні"
             return result
-        applied += a; removed += y * r
-        refs.extend((row["crop_ref"], row["yield_ref"], row["applied_ref"]))
+        if app:
+            applied += a
+            refs.extend((row["crop_ref"], row["yield_ref"], row["applied_ref"]))
+        else:
+            claim = upper["твердження"]
+            upper_source = (upper.get("джерела") or [{}])[0]
+            sources = upper_source.get("складові") or []
+            cohort = upper_source.get("когорта") or []
+            selected = [r["P2O5_кг_га"] for r in cohort
+                        if isinstance(r.get("P2O5_кг_га"), (int, float)) and not isinstance(r["P2O5_кг_га"], bool)
+                        and r.get("культура") == (crop.get("твердження") or {}).get("значення")]
+            criterion = "той_самий_рік_і_культура" if selected else "той_самий_рік"
+            if not selected:
+                selected = [r["P2O5_кг_га"] for r in cohort
+                            if isinstance(r.get("P2O5_кг_га"), (int, float)) and not isinstance(r["P2O5_кг_га"], bool)]
+            maximum = max(selected) if selected else None
+            winners = [{"поле_id": r["поле_id"], "P2O5_кг_га": maximum,
+                        "P_підзначення_sha256": r.get("P_підзначення_sha256")}
+                       for r in cohort if r.get("P2O5_кг_га") == maximum and
+                       (criterion == "той_самий_рік" or r.get("культура") == (crop.get("твердження") or {}).get("значення"))]
+            selector = {"сезон": year, "культура": (crop.get("твердження") or {}).get("значення"),
+                        "критерій": criterion,
+                        "поля_sha256": В.sha256(sorted(r.get("поле_id") for r in cohort)),
+                        "максимум": maximum, "рядки_максимуму": winners}
+            if (claim.get("походження") != "умовна_верхня_межа" or
+                    claim.get("одиниця") != "кг P₂O₅/га" or not _number(claim.get("значення")) or
+                    (upper.get("область") or {}).get("культура") != (crop.get("твердження") or {}).get("значення") or
+                    not sources or any(not all(s.get(k) for k in ("source_id", "файл_sha256", "рядок_або_json_path", "підзначення_sha256")) for s in sources) or
+                    not cohort or len({r.get("поле_id") for r in cohort}) != len(cohort) or
+                    any(r.get("сезон") != year for r in cohort) or
+                    upper_source.get("когорта_sha256") != В.sha256(cohort) or
+                    upper_source.get("revision_selector") != selector or
+                    not selected or maximum != claim.get("значення")):
+                result["причина"] = f"сезон {year}: верхня межа не має повного джерела практики господарства"
+                return result
+            upper_applied += claim["значення"]; unknown += 1
+            refs.extend((row["crop_ref"], row["yield_ref"], row["upper_ref"]))
+        removed += y * r
         method_refs.append(row["removal_ref"])
-    negative = applied - removed < 0
+    if unknown * 2 > len(rows):
+        result["причина"] = "внесення P невідоме за більшість сезонів — чинний рушій лишає знак невідомим"
+        return result
+    if unknown and applied + upper_applied - removed >= 0:
+        result["причина"] = "верхня межа практики не доводить від'ємний знак; чинний рушій лишає знак невідомим"
+        return result
+    negative = applied + upper_applied - removed < 0 if unknown else applied - removed < 0
     result.update({"стан": "перевірено", "спрацювала": negative, "причина": (
+        "баланс від'ємний навіть за найбільшого внесення з практики господарства в невідомі роки" if negative and unknown else
         "відоме внесення P₂O₅ менше виносу основною продукцією" if negative else
         "баланс P₂O₅ за основною продукцією невід'ємний"),
-        "внесено_кг_P2O5_га": applied, "винос_кг_P2O5_га": removed,
+        "внесено_кг_P2O5_га": applied, "верхня_межа_невідомого_кг_P2O5_га": upper_applied,
+        "винос_кг_P2O5_га": removed,
         "первинні_факти": refs, "методичні_факти": list(dict.fromkeys(method_refs))})
     return result
 

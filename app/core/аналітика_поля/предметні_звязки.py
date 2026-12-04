@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 from app.core.аналітика_поля import р1_докази as Р1_ДОКАЗИ
+from app.core.аналітика_поля import підстави_р2 as Р2_ПІДСТАВИ
 
 
 ПРОВЕНАНС = {
@@ -122,7 +123,21 @@ def перевірити_предметні_звязки(findings, trace=None, *
             if checked.get("слід_книги"):
                 entry["слід_книги"] = checked["слід_книги"]
         elif rule == "Р2":
-            entry["чого_бракує"] = "окремі finding/v1 Bray і балансу P та явна гілка OR, яка запустила Р2"
+            selected = action.get("предметний_розклад") or {}
+            if not selected.get("bray") or not selected.get("balance"):
+                entry["чого_бракує"] = "потрібна явна гілка OR з активними версійованими підставами Bray і балансу P"
+            else:
+                checked = Р2_ПІДСТАВИ.розкласти_р2(
+                    action, findings.get("факти") or [],
+                    bray=selected["bray"], balance=selected["balance"])
+                entry["гілки_OR"] = checked["гілки"]
+                entry["активні_гілки"] = checked["спрацювали"]
+                if checked["стан"] == "простежено":
+                    entry["первинні_факти"] = checked["залежності_id_revision"]
+                    entry["стан"] = "простежено_до_первинних_фактів_і_правила"
+                    entry["чого_бракує"] = None
+                else:
+                    entry["чого_бракує"] = checked["чого_бракує"]
         else:
             facts, intermediate, error = _facts_of_potassium(action, index, _scope(action))
             if error:
