@@ -1,0 +1,145 @@
+{
+  "stage": "A8",
+  "status": "PASS_WITH_SCOPE",
+  "owner_acceptance": "PENDING",
+  "source_head": "6b515c60af09f6fb9ef9a4732dd5d40b80b94653",
+  "method": "Exact source HTML via offline page.set_content (file:// and HTTP navigation blocked by browser policy); independent payload checks, DOM events and native keyboard tests.",
+  "static_unique": 18,
+  "passed": 1755,
+  "total": 1755,
+  "matrix": {
+    "partial_desktop": 199,
+    "partial_tablet": 199,
+    "partial_mobile": 199,
+    "rich_desktop": 191,
+    "rich_tablet": 191,
+    "rich_mobile": 191,
+    "minimal_desktop": 189,
+    "minimal_tablet": 189,
+    "minimal_mobile": 189
+  },
+  "regression": "01–09 × 2 slices × 9 configurations × ID/text/control/SVG; exact A7 equality.",
+  "inventory": "80 block IDs, 33 axes plus one optional no-split selector value",
+  "screenshots": [
+    {
+      "path": "qa/partial_desktop_top.jpg",
+      "sha256": "e709cec2eb2c0d06d0cb4174d102c39dfbcd7f4fcc06fd0f4899cafe524e5759"
+    },
+    {
+      "path": "qa/partial_desktop_section5.jpg",
+      "sha256": "a85cf479203e0ec27018f2e23ac3810f3b36333f0b20361d4e9a756caa60987c"
+    },
+    {
+      "path": "qa/partial_desktop_section6.jpg",
+      "sha256": "6881b0bd352cb25b96f08b815f1bd7c33910ee2e32d16931505177981bc92fce"
+    },
+    {
+      "path": "qa/partial_tablet_top.jpg",
+      "sha256": "2a91cad6968b8ba8e8cc7113ee895e145df99b5903a2cb43c1147fa0a09d214c"
+    },
+    {
+      "path": "qa/partial_desktop_section4.jpg",
+      "sha256": "2ebe07b2f266b1fe64b371f0085c90d67312d4bf4b5437e3518fb4dbc8b00c1b"
+    },
+    {
+      "path": "qa/partial_desktop_section8.jpg",
+      "sha256": "a60dfcba4f866b2acc53a6dba0fa794a433a26e4d83eb287de9e154f0a27fb90"
+    },
+    {
+      "path": "qa/partial_mobile_top.jpg",
+      "sha256": "8d95cd2554190a0c8303735a5c85c002ba955b014e3c26d1dcfbe349454caffd"
+    },
+    {
+      "path": "qa/partial_desktop_section2.jpg",
+      "sha256": "e54c43aebc957d18a53f3ddbd068b7d62b31a8f33480d8dfe3afbdebe07b870b"
+    },
+    {
+      "path": "qa/partial_desktop_section7.jpg",
+      "sha256": "85edeb5ba176f0042303619e8f43e8dd9067c2db3d31a7e26e1fcea514c697ad"
+    },
+    {
+      "path": "qa/rich_desktop_top.jpg",
+      "sha256": "2771fae725237e0b90abc42b8d1a624521c83aa48062cb269c14b9118a80bee7"
+    },
+    {
+      "path": "qa/rich_desktop_section8.jpg",
+      "sha256": "82d99fc96aa7f2f71dffb39b5132efed74da7f81b2a77990149d122428176405"
+    },
+    {
+      "path": "qa/rich_tablet_top.jpg",
+      "sha256": "a76d3638ab068bed1136073d360bc437da0755674c0e0832598620e64efde8b6"
+    },
+    {
+      "path": "qa/rich_desktop_section2.jpg",
+      "sha256": "1c3b7ea23ff4ac8ed0d2054703aacdb88bf0c2504bf61cf8f6d80744cc50d81b"
+    },
+    {
+      "path": "qa/rich_desktop_section7.jpg",
+      "sha256": "bd1d5beb2c3b3ec1f0fb88106be24b708096d4313c64da4299d0d6fc08190a50"
+    },
+    {
+      "path": "qa/rich_desktop_section6.jpg",
+      "sha256": "bb73a4ebf5d333959090bd04811efcb7eb0a52204c87228e0cb652dda3dea10d"
+    },
+    {
+      "path": "qa/rich_desktop_section4.jpg",
+      "sha256": "2ad822bd372e06a7fdbf697a45c3cd357af20a169b69c6ca65a42559ab65ceb4"
+    },
+    {
+      "path": "qa/rich_mobile_top.jpg",
+      "sha256": "8a7f776e3e48b79791fd96c9fff239d3dd803f02f925cdadf159c496bb4743f8"
+    },
+    {
+      "path": "qa/rich_desktop_section5.jpg",
+      "sha256": "e41e89a5c2a0e282b186f3cfeb1f149f18213f39b7bcdd1ca38270994359f5a2"
+    },
+    {
+      "path": "qa/minimal_desktop_section5.jpg",
+      "sha256": "5edcc05bf303652fc5a80c2abd0e975b630fc23b91a0ccc3558d1ce5036138d9"
+    },
+    {
+      "path": "qa/minimal_desktop_section2.jpg",
+      "sha256": "6e17345d73e57905b536ddcfe5a4722719458f41f9d4d43072eab353f2fea803"
+    },
+    {
+      "path": "qa/minimal_mobile_top.jpg",
+      "sha256": "8ee0f59a2509a0a431c2b5fec87d5904d04df9f72f89c566d83e7d36ff8fabab"
+    },
+    {
+      "path": "qa/minimal_desktop_section8.jpg",
+      "sha256": "a629d3b1492c04bb7ae8d220b329594322e2029685982746074d12700748b77a"
+    },
+    {
+      "path": "qa/minimal_desktop_top.jpg",
+      "sha256": "d5510ddf1195a26de8d98d7953c7f8388a1723798a6871d69b86346f9d1837cf"
+    },
+    {
+      "path": "qa/minimal_tablet_top.jpg",
+      "sha256": "8464c3bef0cee1e30c4fbfb61afcd694b2fc745be27644afe2940422bc55ee32"
+    },
+    {
+      "path": "qa/minimal_desktop_section4.jpg",
+      "sha256": "14ed6bb6efcbd67d15ef9ec2ceea188ec5aac6ccccfc152d8355e798a7b7fe41"
+    },
+    {
+      "path": "qa/minimal_desktop_section7.jpg",
+      "sha256": "b8fd407f42543615d881b4112da14a9b842621d13f7f1e82a70ee1deecfe5b23"
+    },
+    {
+      "path": "qa/minimal_desktop_section6.jpg",
+      "sha256": "d7da33581f7663df2f4661db67f95f4b9f5a53ac67f709a628ce4f50f8484395"
+    }
+  ],
+  "not_run": [
+    "A9 full historic harness and all combinations",
+    "Firefox/WebKit, physical mobile devices, screen reader and complete WCAG",
+    "PDF and print acceptance",
+    "production data/SkyCore validation",
+    "full CSV regression (export unchanged)"
+  ],
+  "known_inherited_risks": [
+    "A4 null/1000 where price missing outside the demo cases; pH/K mg/kg label; not modified in A8."
+  ],
+  "browser_version": "Chromium 144.0.7559.96",
+  "browser_assertions": 1737
+}

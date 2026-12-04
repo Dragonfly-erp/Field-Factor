@@ -1,0 +1,27 @@
+{
+  "stage": "A8",
+  "status": "DEMO_ONLY",
+  "modes": {
+    "partial": {
+      "name": "FieldFactor_Report_A8.html",
+      "source_sha256": "284985eb3f88a066d30b828ac5501e8f18f2192b9f518326e95af3e0c27eef6f",
+      "sha256": "f0f11a39baa9f455f8d7d48994f40775c24f3bbbae1fc23421b092b176c11a68",
+      "blob": "4fe73db6c297c1c7ab80361fc626d5942664e399",
+      "bytes": 1352598
+    },
+    "rich": {
+      "name": "FieldFactor_Report_A8_rich.html",
+      "source_sha256": "d9c12d71b39260e20b0ad40dabae0d53de99860250e6172c5a4258d7140a6652",
+      "sha256": "d39e125dbe40d76d6718596b8a5191c364b0be658f61be920f542b88897a6b44",
+      "blob": "ccac971c1436b12eba7efb474c019092ee0533fb",
+      "bytes": 1488925
+    },
+    "minimal": {
+      "name": "FieldFactor_Report_A8_minimal.html",
+      "source_sha256": "724151437ded8ffa9191b595d518d6c9ffba55cc76bb3aa0c244107072794fe0",
+      "sha256": "f558fd1ff8c8bb6e556716b82e1887cb56e1c548495c7e2833e21438e27fa2d4",
+      "blob": "f70d36f0e18096c12c7b088903be3ac68cab8695",
+      "bytes": 785933
+    }
+  }
+}
