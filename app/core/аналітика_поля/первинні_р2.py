@@ -35,7 +35,8 @@ def _source(source: Any, *, unit: str | None = None, method: str | None = None) 
 def _fact(господарство: str, поле: str, code: str, subject: str, value: Any,
           unit: str | None, source: Mapping[str, Any], producer: Mapping[str, Any], *,
           season: str | None = None, zone: str | None = None, crop: str | None = None,
-          method: str | None = None, origin: str = "виміряно") -> dict[str, Any]:
+          method: str | None = None, origin: str = "виміряно",
+          normalization: Mapping[str, Any] | None = None) -> dict[str, Any]:
     area = {"господарство_id": господарство, "поле_id": поле}
     if season is not None:
         area["сезон"] = season
@@ -46,6 +47,8 @@ def _fact(господарство: str, поле: str, code: str, subject: str,
     claim = {"код": code, "значення": value, "одиниця": unit, "походження": origin}
     if method is not None:
         claim["метод"] = method
+    if normalization is not None:
+        claim["нормалізація"] = dict(normalization)
     identifier = В.ід(господарство, поле, code, subject)
     revision_input = {"твердження": claim, "область": area, "джерело": source}
     return В._запис("факт", identifier, claim, area, {"сезон": season},
@@ -56,20 +59,20 @@ def створити_первинні_р2(
     господарство: str, поле: str, *,
     проби: Sequence[Mapping[str, Any]], сезони: Sequence[Mapping[str, Any]],
     критичні: Sequence[Mapping[str, Any]], норми_виносу: Sequence[Mapping[str, Any]],
-    виробник_sha256: str,
+    виробник_sha256: str, нормалізація_sha256: str,
 ) -> dict[str, Any]:
     """Повернути факти, маніфести та структуру входу для `підстави_р2`.
 
     `проби`: zone_id, sample_id, P_Bray, P_Bray_норм, P_method,
-    джерело_Bray, джерело_норм (коли є перерахунок).
+    джерело_Bray, джерело_норм (джерело прийнятого значення після округлення).
     `сезони`: сезон, культура, урожай_т_га, P2O5_внесено_кг_га,
     джерело_культури, джерело_урожаю, джерело_P.
     `критичні`: культура, мг_кг, джерело; `норми_виносу`: культура,
     кг_P2O5_т, джерело. Усі списки передаються з повного вибору даних;
     сам виробник не стверджує, що викликач не пропустив зону або сезон.
     """
-    if not господарство or not поле or not виробник_sha256:
-        raise ValueError("потрібні господарство, поле і sha коду виробника")
+    if not господарство or not поле or not виробник_sha256 or not нормалізація_sha256:
+        raise ValueError("потрібні господарство, поле, sha виробника і коду нормалізації")
     producer = {"модуль": "аналітика_поля/первинні_р2.py", "код_sha256": виробник_sha256}
     facts: list[dict[str, Any]] = []
     gaps: list[str] = []
@@ -95,12 +98,18 @@ def створити_первинні_р2(
         zone, sample = row.get("zone_id"), row.get("sample_id")
         actual, normalized, method = row.get("P_Bray"), row.get("P_Bray_норм"), str(row.get("P_method") or "")
         source = _source(row.get("джерело_Bray"), unit="мг/кг", method="Bray")
-        if zone and sample and _number(actual) and normalized == actual and source and "Bray" in method and "Olsen" not in method:
+        normalized_source = _source(row.get("джерело_норм"), unit="мг/кг")
+        if (zone and sample and _number(actual) and _number(normalized) and
+                round(actual, 2) == normalized and source and normalized_source and
+                method == "Bray"):
             fact = _fact(господарство, поле, "ґрунт.P_Bray", str(sample), actual, "мг/кг", source, producer,
-                         zone=str(zone), method="Bray", origin="виміряно")
+                         zone=str(zone), method="Bray", origin="виміряно",
+                         normalization={"правило": "round(P_Bray, 2)", "значення_для_Р2": normalized,
+                                        "код_sha256": нормалізація_sha256,
+                                        "джерело": normalized_source})
             facts.append(fact); zone_refs.append(В.посилання(fact))
         else:
-            gaps.append(f"зона {zone or '?'}: використаний Р2 Bray не збігається з підтвердженим первинним виміром; метод={method or 'невідомо'}")
+            gaps.append(f"зона {zone or '?'}: використаний Р2 Bray не відтворено з первинного виміру й правила округлення; метод={method or 'невідомо'}")
         if normalized is not None and (not _number(actual) or "Olsen" in method or not source):
             gaps.append(f"зона {zone or '?'}: P_Bray_норм є перерахунком/проксі; бракує версійованого коефіцієнта Olsen→Bray")
     for row in сезони:

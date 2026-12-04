@@ -65,10 +65,17 @@ def _branch_bray(bray: Mapping[str, Any] | None, index: Mapping[str, Mapping[str
         fact = _get(index, ref, "ґрунт.P_Bray", field)
         claim = (fact or {}).get("твердження") or {}
         zone = ((fact or {}).get("область") or {}).get("zone_id")
-        if not fact or not zone or zone in seen_zones or claim.get("метод") != "Bray" or claim.get("походження") != "виміряно" or claim.get("одиниця") != "мг/кг" or not _number(claim.get("значення")):
+        norm = claim.get("нормалізація") or {}
+        normalized = norm.get("значення_для_Р2")
+        if (not fact or not zone or zone in seen_zones or claim.get("метод") != "Bray" or
+                claim.get("походження") != "виміряно" or claim.get("одиниця") != "мг/кг" or
+                not _number(claim.get("значення")) or not _number(normalized) or
+                norm.get("правило") != "round(P_Bray, 2)" or not norm.get("код_sha256") or
+                not (norm.get("джерело") or {}).get("файл_sha256") or
+                round(claim["значення"], 2) != normalized):
             result["причина"] = "Bray зони не є простеженим первинним виміром; Olsen-еквівалент потребує іншої методики"
             return result
-        seen_zones.add(zone); values.append(float(claim["значення"])); refs.append(ref)
+        seen_zones.add(zone); values.append(float(normalized)); refs.append(ref)
     if seen_zones != set(expected_zones):
         result["причина"] = "не всі актуальні зони мають простежений первинний Bray"
         return result

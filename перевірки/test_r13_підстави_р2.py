@@ -19,17 +19,19 @@ def src(path, unit=None, method=None):
 
 def pack(*, bray=15, normalized=None, method="Bray", applied=30, yield_=2):
     if normalized is None and bray is not None:
-        normalized = bray
+        normalized = round(bray, 2)
     return створити_первинні_р2(
         "synthetic-farm", "synthetic-field",
         проби=[{"zone_id": "Z1", "sample_id": "S1", "P_Bray": bray,
-                "P_Bray_норм": normalized, "P_method": method, "джерело_Bray": src("soil/Z1/P_Bray", "мг/кг", "Bray-1")}],
+                "P_Bray_норм": normalized, "P_method": method,
+                "джерело_Bray": src("soil/Z1/P_Bray", "мг/кг", "Bray-1"),
+                "джерело_норм": src("soil/Z1/P_Bray_норм", "мг/кг")}],
         сезони=[{"сезон": "2024", "культура": "Соя", "урожай_т_га": yield_,
                  "P2O5_внесено_кг_га": applied, "джерело_культури": src("history/2024/crop"),
                  "джерело_урожаю": src("history/2024/yield", "т/га"), "джерело_P": src("nutrition/2024/P", "кг P₂O₅/га")}],
         критичні=[{"культура": "Соя", "мг_кг": 20, "джерело": src("book/p_tbl/soy", "мг/кг")}],
         норми_виносу=[{"культура": "Соя", "кг_P2O5_т": 8, "джерело": src("method/removal/soy", "кг P₂O₅/т")}],
-        виробник_sha256="synthetic-code-sha")
+        виробник_sha256="synthetic-code-sha", нормалізація_sha256="synthetic-intake-sha")
 
 
 def action(links=()):
@@ -43,6 +45,14 @@ def evaluate(package, links=()):
 
 
 class ПідставиР2Test(unittest.TestCase):
+    def test_існуюче_округлення_bray_до_двох_знаків_простежується(self):
+        p = pack(bray=15.004, normalized=15.0)
+        branch = evaluate(p)["гілки"][0]
+        self.assertEqual(branch["стан"], "перевірено")
+        self.assertEqual(branch["гірша_зона_мг_кг"], 15.0)
+        bad = pack(bray=15.004, normalized=15.01)
+        self.assertEqual(evaluate(bad)["гілки"][0]["стан"], "невідомо")
+
     def test_bray_лише_нижче_критичного(self):
         p = pack(bray=15, applied=30)
         initial = evaluate(p)
