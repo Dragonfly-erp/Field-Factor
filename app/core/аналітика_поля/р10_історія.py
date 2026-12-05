@@ -117,12 +117,38 @@ def _повязана_дія(запис: Mapping[str, Any], висновки: Se
                          and (by_ref[ref].get("область") or {}).get("господарство_id") == господарство
                          and (by_ref[ref].get("область") or {}).get("поле_id") == поле
                          for ref in refs))
-        addressed = (bool(resolved) and len(resolved) == len(refs) == len(set(refs))
-                     and sorted(resolved) == sorted(refs) and canonical
-                     and str((finding.get("залежності") or {}).get("розкладено_на_факти") or "").startswith(
-                         "частково: первинні роки і рядок Р10"))
+        status = str((finding.get("залежності") or {}).get("розкладено_на_факти") or "")
+        exact_refs = (bool(resolved) and len(resolved) == len(refs) == len(set(refs))
+                      and sorted(resolved) == sorted(refs) and canonical)
+        addressed = (exact_refs and (status.startswith("частково: первинні роки і рядок Р10")
+                                      or status == "так"))
+        facts_by_code = defaultdict(list)
+        if exact_refs:
+            for ref in refs:
+                fact = by_ref[ref]
+                facts_by_code[(fact.get("твердження") or {}).get("код")].append(fact)
+        indexed = {int(s["рік"]): s["індекс"] for s in
+                   (запис.get("історичний_ряд") or {}).get("сезони") or []
+                   if s.get("культура") == crop and _рік(s.get("рік")) in роки
+                   and s.get("індекс") is not None}
+        year_facts = facts_by_code["історія.культура_року"]
+        index_facts = facts_by_code["історія.індекс_когорти"]
+        table_facts = facts_by_code["довідник.Р10.інтервал"]
+        full = (addressed and status == "так"
+                and len(year_facts) == len(роки)
+                and {_рік((f.get("область") or {}).get("сезон")) for f in year_facts} == set(роки)
+                and all((f.get("твердження") or {}).get("значення") == crop for f in year_facts)
+                and len(table_facts) == 1
+                and (table_facts[0].get("твердження") or {}).get("значення") == мін
+                and len(index_facts) == len(indexed)
+                and {_рік((f.get("область") or {}).get("сезон")) for f in index_facts} == set(indexed)
+                and all((f.get("твердження") or {}).get("значення") ==
+                        indexed[_рік((f.get("область") or {}).get("сезон"))]
+                        for f in index_facts)
+                and len(refs) == len(роки) + 1 + len(indexed))
         matches.append({"finding_id": action["finding_id"], "revision": action["revision"],
-                        "адресні_роки_й_довідник": addressed})
+                        "адресні_роки_й_довідник": addressed,
+                        "повний_розклад": full})
     return matches[0] if len(matches) == 1 else None
 
 
@@ -191,8 +217,12 @@ def зібрати(запис: Mapping[str, Any], висновки: Sequence[Map
                          "джерело_довідника": джерело_довідника["шлях"],
                          "первинні_підзначення": [первинні_sha.get(y) for y in years],
                          "стан_первинного": стан_первинного,
-                         "дія": linked_refs,
+                         # Ранг/подання дії може змінити її revision без зміни
+                         # спостережного інтервалу. Точний ref лишається в
+                         # джерелах; семантика фактора залежить від сталої id.
+                         "дія": [linked["finding_id"]] if linked else [],
                          "адресні_роки_й_довідник": linked["адресні_роки_й_довідник"] if linked else False,
+                         "повний_розклад": linked["повний_розклад"] if linked else False,
                          "виробник": виробник_sha256})
         result.append({
             "factor_id": "ротація.інтервал_повернення." + _sha(crop)[:16],
@@ -205,7 +235,9 @@ def зібрати(запис: Mapping[str, Any], висновки: Sequence[Map
             "керованість": "історичний контекст; вибір майбутньої ротації належить солверу",
             "напрями_рішень": ["ротація"],
             "пов'язані_дії": [linked["finding_id"]] if linked else [],
-            "тип_звязку": (("частковий: первинні роки і рядок Р10 адресно пов'язані з дією; "
+            "тип_звязку": (("повний: роки, попередній рядок довідника та індекси когорт адресно пов'язані з дією"
+                             if linked["повний_розклад"] else
+                             "частковий: первинні роки і рядок Р10 адресно пов'язані з дією; "
                              "індекси врожайності потребують когортних фактів Р5"
                              if linked["адресні_роки_й_довідник"] else
                              "частковий: збігаються історичний інтервал, поріг, правило і дія Р10; "

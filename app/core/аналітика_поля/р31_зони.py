@@ -35,7 +35,9 @@ def перевірити(поле, сезон, факти, книга, рядк�
     проби = defaultdict(list)
     for факт in факти:
         область = факт.get("область") or {}
-        if область.get("поле_id") != поле or not str((факт.get("твердження") or {}).get("код", "")).startswith("ґрунт."):
+        твердження = факт.get("твердження") or {}
+        показник = str(твердження.get("код") or "").removeprefix("ґрунт.")
+        if область.get("поле_id") != поле or показник not in ("K", "Zn", "B", "Cu", "S"):
             continue
         for зона in область.get("зони") or []:
             zid = str(зона.get("zone_id") or "")
@@ -43,10 +45,17 @@ def перевірити(поле, сезон, факти, книга, рядк�
             sid = set(зона.get("sample_ids") or [])
             джерела = [д for д in факт.get("джерела") or []
                        if д.get("проба_id") in sid and str(д.get("зона_id") or "") == zid
-                       and д.get("рядок_або_json_path") and (д.get("підполе_sha256") or д.get("запис_sha256"))]
+                       and д.get("рядок_або_json_path") and (д.get("підполе_sha256") or д.get("запис_sha256"))
+                       and (показник == "K" or
+                            (твердження.get("придатність") == "придатний_для_простеження"
+                             and д.get("метод") and д.get("одиниця") == "мг/кг"
+                             and д.get("підполе_sha256") and д.get("source_id")))]
             if книжна_зона and джерела:
                 проби[книжна_зона].append({"finding": f"{факт['id']}@{факт['revision']}",
-                                   "sample_id": джерела[0]["проба_id"], "source_id": джерела[0].get("source_id")})
+                                   "показник": показник, "sample_id": джерела[0]["проба_id"],
+                                   "source_id": джерела[0].get("source_id"),
+                                   "підполе_sha256": джерела[0].get("підполе_sha256"),
+                                   "метод": джерела[0].get("метод"), "одиниця": джерела[0].get("одиниця")})
 
     виходи = []
     for культура, блок in книга.items():
@@ -58,9 +67,8 @@ def перевірити(поле, сезон, факти, книга, рядк�
         проєкції = {str(п.get("zone_id")): п for п in блок.get("висновки_зон") or []
                     if isinstance(п, dict) and п.get("zone_id")}
         for елемент, величини in (блок.get("зони") or {}).items():
-            # Лише для K2O книга прямо передає id@revision первинного K-факту.
-            # Аналогічне покриття P/Mg/etc. не виводимо з самого збігу zone_id.
-            if елемент != "K2O":
+            показник = "K" if елемент == "K2O" else елемент
+            if показник not in ("K", "Zn", "B", "Cu", "S"):
                 continue
             if not isinstance(величини, list) or len(величини) != len(зони):
                 continue
@@ -74,7 +82,9 @@ def перевірити(поле, сезон, факти, книга, рядк�
                 п = проєкції.get(f"{поле}_Z{z}")
                 if not п:
                     break
-                збіг = next((д for д in проби[z] if д["finding"] == п.get("факт_K")
+                ref = (п.get("факт_K") if показник == "K" else
+                       (п.get("факти_елементів") or {}).get(показник))
+                збіг = next((д for д in проби[z] if д["показник"] == показник and д["finding"] == ref
                              and д["sample_id"] == п.get("sample_id")), None)
                 if not збіг:
                     break

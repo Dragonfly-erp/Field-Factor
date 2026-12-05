@@ -24,6 +24,7 @@ class R8FactorTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         root = Path(self.tmp.name)
         journal, catalogue = root / "захист.json", root / "звірені_препарати.json"
+        self.journal, self.catalogue = journal, catalogue
         event = {"event_id": "e1", "product_id": "A", "препарат": "A", "клас": "гербіцид", "moa_code": "HRAC 2"}
         years = {"2025": {"_події": [event]}}
         journal.write_text(json.dumps({"роки": years}, ensure_ascii=False), "utf8")
@@ -31,6 +32,7 @@ class R8FactorTests(unittest.TestCase):
                                                      "др": [{"назва": "гліфосат"}]}]}, ensure_ascii=False), "utf8")
         discrepancy = {"рік": "2025", "препарат": "A", "що": "група HRAC", "у_даних": "HRAC 2",
                        "за_каталогом": "HRAC 9", "діючі": ["гліфосат"]}
+        self.years, self.discrepancy = years, discrepancy
         self.evidence = Р8.підготувати("synthetic", "field", years, journal, catalogue, SOURCE,
                                       MAP, [discrepancy], {"код_sha256": "a" * 64})
         self.assertTrue(self.evidence["готове_до_приєднання"])
@@ -69,6 +71,37 @@ class R8FactorTests(unittest.TestCase):
         findings[-1]["залежності"]["факти"] = list(self.evidence["залежності_id_revision"])
         findings[-1]["залежності"]["розкладено_на_факти"] = "частково"
         self.assertEqual(self.build(findings=findings)["пов'язані_дії"], [])
+
+    def test_rank_only_action_revision_updates_provenance_not_factor_revision(self):
+        before = self.build()
+        record = copy.deepcopy(self.record)
+        findings = copy.deepcopy(self.evidence["факти"] + [self.action])
+        record["дії"][0]["revision"] = "rank-only-rev"
+        findings[-1]["revision"] = "rank-only-rev"
+        after = self.build(record=record, findings=findings)
+        self.assertEqual(before["значення_поля"], after["значення_поля"])
+        self.assertEqual(before["revision"], after["revision"])
+        self.assertEqual(after["джерела"][0]["пов'язана_дія"], "action@rank-only-rev")
+        self.assertNotEqual(before["джерела"], after["джерела"])
+
+    def test_changed_primary_event_changes_factor_revision(self):
+        before = self.build()
+        years = copy.deepcopy(self.years)
+        years["2025"]["_події"][0]["event_id"] = "e2"
+        self.journal.write_text(json.dumps({"роки": years}, ensure_ascii=False), "utf8")
+        evidence = Р8.підготувати("synthetic", "field", years, self.journal, self.catalogue,
+                                  SOURCE, MAP, [self.discrepancy], {"код_sha256": "a" * 64})
+        self.assertTrue(evidence["готове_до_приєднання"])
+        record = copy.deepcopy(self.record)
+        record["докази_Р8"] = evidence
+        record["дії"][0]["revision"] = "evidence-change-rev"
+        action = copy.deepcopy(self.action)
+        action["revision"] = "evidence-change-rev"
+        action["залежності"]["факти"] = list(evidence["залежності_id_revision"])
+        after = self.build(record=record, findings=evidence["факти"] + [action])
+        self.assertEqual(after["пов'язані_дії"], ["action"])
+        self.assertEqual(before["значення_поля"], after["значення_поля"])
+        self.assertNotEqual(before["revision"], after["revision"])
 
     def test_missing_or_tampered_primary_fact_unlinks(self):
         self.assertEqual(self.build(findings=[self.action])["пов'язані_дії"], [])

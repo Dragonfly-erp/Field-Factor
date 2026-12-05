@@ -2,8 +2,9 @@
 """Спостережне просторове покриття Р31; не модель ефекту урожаю.
 
 Вхід ``просторове_покриття_Р31`` походить від ``р31_зони.перевірити``.
-Лише K2O має адресний слід первинна проба → вихід книги. Пов'язана дія
-Р31 лишається частково підтвердженою: жоден її повний граф тут не змінюється.
+Адресний слід первинна проба → вихід книги можливий для K2O, Zn, B, Cu, S.
+Пов'язана дія Р31 лишається частково підтвердженою: точність зональної
+карти врожаю та історичний ефект не доведені.
 """
 from __future__ import annotations
 
@@ -20,6 +21,9 @@ ACTION_BASIS = ("зони різні за книгою; чинне правил�
                 "підключений модельований розподіл, якщо він є, не є виміром урожаю по зонах")
 ACTION_INSIGHT = "Зони поля різні — потрібна перевірка джерела зонального врожаю"
 POTASSIUM_TARGET = "Вносити калій за книгою"
+TARGET_ELEMENTS = {POTASSIUM_TARGET: "K2O", "Вносити цинк за книгою": "Zn",
+                   "Вносити бор за книгою": "B", "Вносити мідь за книгою": "Cu",
+                   "Вносити сірку за книгою": "S"}
 
 
 def _sha(value: Any) -> str:
@@ -46,8 +50,9 @@ def _книга(покриття: Mapping[str, Any]) -> list[dict[str, Any]]:
     """Відсікти неповний або підмінений вихід просторового адаптера."""
     result = []
     for row in покриття.get("зональні_виходи_книги") or []:
-        if not isinstance(row, Mapping) or row.get("елемент") != "K2O":
+        if not isinstance(row, Mapping) or row.get("елемент") not in TARGET_ELEMENTS.values():
             continue
+        element = row["елемент"]
         zones, values, samples = row.get("зони"), row.get("значення"), row.get("проби")
         if (not isinstance(zones, list) or len(zones) < 2 or len(set(map(str, zones))) != len(zones)
                 or not isinstance(values, list) or len(values) != len(zones)
@@ -56,7 +61,7 @@ def _книга(покриття: Mapping[str, Any]) -> list[dict[str, Any]]:
         if any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or v < 0
                for v in values) or len(set(values)) < 2:
             continue
-        if row.get("book_output_sha256") != _sha({"культура": row.get("культура"), "елемент": "K2O",
+        if row.get("book_output_sha256") != _sha({"культура": row.get("культура"), "елемент": element,
                                                  "зони": zones, "значення": values}):
             continue
         probes = {}
@@ -64,13 +69,19 @@ def _книга(покриття: Mapping[str, Any]) -> list[dict[str, Any]]:
             evidence = samples.get(str(zone))
             if (not isinstance(evidence, Mapping) or not isinstance(evidence.get("finding"), str)
                     or "@" not in evidence["finding"] or not evidence.get("sample_id")
-                    or not evidence.get("source_id")):
+                    or not evidence.get("source_id")
+                    or (element != "K2O" and
+                        (not evidence.get("підполе_sha256") or not evidence.get("метод")
+                         or evidence.get("одиниця") != "мг/кг"))):
                 break
             probes[str(zone)] = {"finding": evidence["finding"], "sample_id": evidence["sample_id"],
-                                 "source_id": evidence["source_id"]}
+                                 "source_id": evidence["source_id"],
+                                 **({"підполе_sha256": evidence["підполе_sha256"],
+                                     "метод": evidence["метод"], "одиниця": evidence["одиниця"]}
+                                    if element != "K2O" else {})}
         if len(probes) != len(zones):
             continue
-        result.append({"культура": row.get("культура"), "елемент": "K2O", "зони": list(zones),
+        result.append({"культура": row.get("культура"), "елемент": element, "зони": list(zones),
                        "значення": list(values), "проби": probes,
                        "book_output_sha256": row["book_output_sha256"]})
     return result
@@ -82,10 +93,28 @@ def _зональна_ціль(повна_дія: Mapping[str, Any], дії: Seq
     if not isinstance(targets, list) or not targets:
         return False
     zonal = {d.get("що") for d in дії if isinstance(d, Mapping)
-             and d.get("правило") == "Р3" and d.get("що") == POTASSIUM_TARGET
+             and d.get("правило") == "Р3" and d.get("що") in TARGET_ELEMENTS
              and (str(d.get("режим") or "").startswith("зонально")
                   or "різна по зонах" in str(d.get("режим") or ""))}
     return bool(zonal.intersection(targets))
+
+
+def _потрібні_елементи(повна_дія: Mapping[str, Any], дії: Sequence[Mapping[str, Any]]) -> set[str]:
+    targets = set(повна_дія.get("цілі") or [])
+    return {TARGET_ELEMENTS[d.get("що")] for d in дії if isinstance(d, Mapping)
+            and d.get("правило") == "Р3" and d.get("що") in targets
+            and d.get("що") in TARGET_ELEMENTS
+            and (str(d.get("режим") or "").startswith("зонально")
+                 or "різна по зонах" in str(d.get("режим") or ""))}
+
+
+def _непідтримані_цілі(повна_дія: Mapping[str, Any], дії: Sequence[Mapping[str, Any]]) -> set[str]:
+    targets = set(повна_дія.get("цілі") or [])
+    return {str(d.get("що")) for d in дії if isinstance(d, Mapping)
+            and d.get("правило") == "Р3" and d.get("що") in targets
+            and d.get("що") not in TARGET_ELEMENTS
+            and (str(d.get("режим") or "").startswith("зонально")
+                 or "різна по зонах" in str(d.get("режим") or ""))}
 
 
 def _причина_цілі(повна_дія: Mapping[str, Any], дії: Sequence[Mapping[str, Any]]) -> str:
@@ -140,9 +169,13 @@ def _дія(запис: Mapping[str, Any], висновки: Sequence[Mapping[st
     if len(matches) != 1:
         return None, "канонічний висновок Р31 цього поля-сезону і точної ревізії не підтверджено"
     presented = (matches[0].get("подання") or {}).get("запис") or {}
+    unsupported = _непідтримані_цілі(presented, запис.get("дії") or [])
+    if unsupported:
+        return None, "для зональної цілі Р31 немає адресного методу: " + ", ".join(sorted(unsupported))
     if not _зональна_ціль(presented, запис.get("дії") or []):
         return None, _причина_цілі(presented, запис.get("дії") or [])
-    return {"finding_id": action["finding_id"], "revision": action["revision"]}, ""
+    return {"finding_id": action["finding_id"], "revision": action["revision"],
+            "елементи": sorted(_потрібні_елементи(presented, запис.get("дії") or []))}, ""
 
 
 def зібрати(запис: Mapping[str, Any], висновки: Sequence[Mapping[str, Any]], *,
@@ -168,33 +201,45 @@ def зібрати(запис: Mapping[str, Any], висновки: Sequence[Map
     link, reason = _дія(запис, висновки, господарство, поле, сезон)
     if not own_coverage:
         reason = "просторове покриття іншого поля-сезону або не має чинної схеми"
+    elif link is not None:
+        missing = sorted(set(link["елементи"]) - {r["елемент"] for r in book})
+        if missing:
+            reason = "немає адресних виходів книги та первинних проб для зональних цілей " + "/".join(missing)
     elif not book and not reason.startswith("зональна ціль Р31 не K"):
-        reason = "немає адресного K2O виходу книги з різними зонами та первинними пробами"
-    linked = own_coverage and bool(book) and link is not None
+        reason = "немає адресного виходу книги з різними зонами та первинними пробами"
+    linked = own_coverage and bool(book) and link is not None and not reason
     if not linked:
         link = None
-    state = "частково_простежено_K2O_книгу" if book else "зональне_K2O_не_простежено"
-    value = {"K2O_книга": state, "модельована_карта": map_state,
+    state = ("частково_простежено_K2O_книгу" if {r["елемент"] for r in book} == {"K2O"} else
+             "частково_простежено_зональні_виходи_книги" if book else "зональну_книгу_не_простежено")
+    value = {"K2O_книга": "частково_простежено_K2O_книгу" if any(r["елемент"] == "K2O" for r in book)
+             else "зональне_K2O_не_простежено", "модельована_карта": map_state,
+             "елементи_книги": sorted({r["елемент"] for r in book}),
              "точність_модельованої_карти": "не_доведена",
              "наявність_комбайнової_карти": "не_встановлена"}
     semantic = {"поле": поле, "сезон": сезон, "значення": value,
-                "K2O": book, "карта": map_sources, "дія": link, "причина_без_дії": None if linked else reason,
+                "зональні_виходи": book, "карта": map_sources,
+                "дія": {"finding_id": link["finding_id"], "елементи": link["елементи"]} if linked else None,
+                "причина_без_дії": None if linked else reason,
                 "виробник": виробник_sha256}
     return {"factor_id": FACTOR_ID, "назва": "Просторове покриття доказів Р31",
             "стан": state, "значення_поля": value, "напрям_впливу": "невідомо",
-            "механізм": ("Первинні проби K простежено до різних зональних виходів K2O книги; "
+            "механізм": ("Первинні проби простежено до різних зональних виходів книги; "
                          "це доказ покриття даних, а не причинний ефект або точність карти врожаю."
-                         if book else "Просторові підстави K2O не простежено до первинних проб і книги."),
+                         if book else "Просторові підстави не простежено до первинних проб і книги."),
             "керованість": "перевірити походження та точність фактичного зонального врожаю",
             # Р31 є наскрізною дією управління знаннями. Точне управління
             # потребує окремої перевірки карти; цей фактор не відкриває його.
             "напрями_рішень": [],
             "пов'язані_дії": [link["finding_id"]] if linked else [],
-            "тип_звязку": ("частковий: K2O проба → книга й точна чинна дія Р31; повний граф дії, карта врожаю та ефект не доведені"
+            "тип_звязку": ("частковий: проби зональних цілей → книга й точна чинна дія Р31; повний граф дії, карта врожаю та ефект не доведені"
                             if linked else "дію Р31 предметно не пов'язано"),
             "причина_без_дії": None if linked else reason,
-            "бракує": reason if not linked and reason.startswith("зональна ціль Р31 не K") else None,
-            "джерела": [{"K2O_виходи_книги": book, "модельована_карта": {"стан": map_state,
+            "бракує": reason if not linked and (reason.startswith("зональна ціль Р31 не K") or
+                                               reason.startswith("немає адресних виходів") or
+                                               reason.startswith("для зональної цілі")) else None,
+            "джерела": [{"K2O_виходи_книги": [r for r in book if r["елемент"] == "K2O"],
+                         "зональні_виходи_книги": book, "модельована_карта": {"стан": map_state,
                          "рядки": map_sources, "точність": "не_доведена"},
                          "пов'язана_дія": f"{link['finding_id']}@{link['revision']}" if linked else None,
                          "межа": "наявність комбайнової карти й історичний вплив не встановлено"}],

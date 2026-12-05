@@ -82,6 +82,28 @@ class ЗональнийКалій(unittest.TestCase):
         self.assertNotIn("K", zones[0]["значення"])
         self.assertFalse(state["передано"])
 
+    def test_optional_Zn_without_method_does_not_change_K_or_book_numbers(self):
+        from app.core.живлення_поля_книги import живлення_поля
+        дані = {"ключ": "Поле", "площа_га": 20, "площа_з": "контур",
+                "сезони": [{"культура": "Пшениця озима", "урожай_т_га": 5}]}
+        self.rows["a"]["Zn"] = 0.8
+        self.rows["a"]["_джерело"]["показники"]["Zn"] = {"метод": None, "одиниця": "мг/кг"}
+        self.write_soil()
+        before_zones, before_state = self.read()
+        before_book = живлення_поля(str(self.root), "Ферма", 2027, "Поле", "Пшениця озима",
+                                   дані, добрива_=[], дата_рішення="2026-12-03")
+        self.assertNotIn("Zn", before_zones[0]["висновок"].get("факти_елементів", {}))
+        self.rows["a"]["_джерело"]["показники"]["Zn"]["метод"] = "DTPA"
+        self.write_soil()
+        after_zones, after_state = self.read()
+        after_book = живлення_поля(str(self.root), "Ферма", 2027, "Поле", "Пшениця озима",
+                                  дані, добрива_=[], дата_рішення="2026-12-03")
+        self.assertEqual(before_zones[0]["значення"]["K"], after_zones[0]["значення"]["K"])
+        self.assertEqual(before_state["паспорт"]["посилання"], after_state["паспорт"]["посилання"])
+        self.assertIn("Zn", after_zones[0]["висновок"].get("факти_елементів", {}))
+        self.assertEqual([z["д.р."] for z in before_book["зони"]],
+                         [z["д.р."] for z in after_book["зони"]])
+
     def test_без_методу_за_межами_пілота(self):
         self.rows["a"]["_джерело"]["показники"]["K"]["метод"] = ""
         self.write_soil()

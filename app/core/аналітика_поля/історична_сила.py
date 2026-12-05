@@ -111,7 +111,8 @@ def зібрати(запис: Mapping[str, Any], висновки: Sequence[Map
             graph = subject
     # Повний SHA файла перевіряє походження, але не є змістом цього фактора:
     # зміна іншого ключа у фактах прогону не повинна міняти його revision.
-    revision = _sha({"факт": _ref(finding), "значення": значення, "дії": linked,
+    revision = _sha({"факт": _ref(finding), "значення": значення,
+                    "дії": [{"finding_id": x["finding_id"], "правило": x["правило"]} for x in linked],
                     "первинний_граф_revision": graph["revision"] if graph else None,
                     "адреса": джерело_фактів["шлях"] + "#Фактор_поля",
                     "виробник": виробник_sha256})

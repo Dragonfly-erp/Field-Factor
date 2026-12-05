@@ -84,6 +84,29 @@ class RotationHistoryTest(unittest.TestCase):
         self.assertIn("когортних фактів Р5", factor["тип_звязку"])
         self.assertNotEqual(factor["revision"], original_revision)
 
+    def test_full_action_requires_exact_year_row_and_cohort_refs(self):
+        data = sample()
+        finding = data[1][0]
+        rows = [("y2020", "історія.культура_року", 2020, "Соя"),
+                ("y2022", "історія.культура_року", 2022, "Соя"),
+                ("table", "довідник.Р10.інтервал", None, 4),
+                ("i2020", "історія.індекс_когорти", 2020, 1.0),
+                ("i2022", "історія.індекс_когорти", 2022, 1.0)]
+        refs = [f"{id_}@r1" for id_, _, _, _ in rows]
+        finding["залежності"].update({"факти": refs, "розкладено_на_факти": "так"})
+        finding["предметний_розклад"] = {"джерела_id_revision": refs}
+        data[1].extend({"id": id_, "revision": "r1", "тип": "факт",
+                        "твердження": {"код": code, "значення": value},
+                        "область": {"господарство_id": "TEST", "поле_id": "TEST_FIELD",
+                                    "сезон": year}}
+                       for id_, code, year, value in rows)
+        full = run(data)[0]
+        self.assertIn("повний", full["тип_звязку"])
+        data[1][-1]["revision"] = "r2"
+        stale = run(data)[0]
+        self.assertNotIn("повний", stale["тип_звязку"])
+        self.assertNotEqual(full["revision"], stale["revision"])
+
     def test_stale_primary_revision_does_not_count_as_addressed(self):
         data = sample()
         finding = data[1][0]
@@ -104,6 +127,20 @@ class RotationHistoryTest(unittest.TestCase):
         data = sample()
         data[1][0]["revision"] = "e" * 64
         self.assertEqual(run(data)[0]["пов'язані_дії"], [])
+
+    def test_rank_only_action_revision_keeps_factor_revision_and_updates_provenance(self):
+        data = sample()
+        before = run(data)[0]
+        new_revision = "e" * 64
+        data[0]["дії"][0]["revision"] = new_revision
+        data[1][0]["revision"] = new_revision
+        after = run(data)[0]
+        self.assertEqual(after["revision"], before["revision"])
+        self.assertEqual(after["пов'язані_дії"], before["пов'язані_дії"])
+        self.assertNotEqual(after["джерела"][0]["пов'язані_дії"],
+                            before["джерела"][0]["пов'язані_дії"])
+        self.assertEqual(after["джерела"][0]["пов'язані_дії"],
+                         ["action.10@" + new_revision])
 
     def test_wrong_crop_text_does_not_link(self):
         data = sample()

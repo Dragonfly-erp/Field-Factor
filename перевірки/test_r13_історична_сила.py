@@ -11,7 +11,7 @@ from app.core.аналітика_поля.історична_сила import з�
 
 
 def sample(*, value=1.06, field="field-a", action_rev="action-rev", action_code="дія.Р5",
-           fact_rev="fact-rev", source_sha="file-sha"):
+           fact_rev="fact-rev", source_sha="file-sha", canonical_action_rev="action-rev"):
     source = {"шлях": "дані/факти_field-a.json", "файл_sha256": source_sha}
     factor_finding = {
         "id": "factor-finding", "revision": fact_rev,
@@ -23,7 +23,7 @@ def sample(*, value=1.06, field="field-a", action_rev="action-rev", action_code=
                          sort_keys=True, default=str).encode("utf-8")).hexdigest()}],
     }
     action_finding = {
-        "id": "action-r5", "revision": "action-rev",
+        "id": "action-r5", "revision": canonical_action_rev,
         "твердження": {"код": action_code},
         "область": {"господарство_id": "farm-a", "поле_id": field},
         "залежності": {"правила": [{"правило_id": "Р5"}], "факти": [],
@@ -61,6 +61,14 @@ class ІсторичнаСилаTest(unittest.TestCase):
     def test_unrelated_file_change_does_not_change_revision(self):
         self.assertEqual(sample(source_sha="first-file")["revision"],
                          sample(source_sha="same-factor-other-file-content")["revision"])
+
+    def test_rank_only_action_revision_updates_provenance_not_factor_revision(self):
+        before = sample()
+        after = sample(action_rev="rank-only-rev", canonical_action_rev="rank-only-rev")
+        self.assertEqual(before["значення_поля"], after["значення_поля"])
+        self.assertEqual(before["revision"], after["revision"])
+        self.assertEqual(after["джерела"][0]["пов'язані_дії"], ["action-r5@rank-only-rev"])
+        self.assertNotEqual(before["джерела"], after["джерела"])
 
 
 if __name__ == "__main__":

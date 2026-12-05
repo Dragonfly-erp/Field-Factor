@@ -86,6 +86,16 @@ class TestР31Фактор(unittest.TestCase):
         self.assertEqual(factor["пов'язані_дії"], [])
         self.assertIn("канонічний", factor["причина_без_дії"])
 
+    def test_rank_only_action_revision_keeps_factor_revision(self):
+        record, findings = _input()
+        before = _factor(record, findings)
+        record["дії"][1]["revision"] = "new-rank-revision"
+        findings[0]["revision"] = "new-rank-revision"
+        after = _factor(record, findings)
+        self.assertEqual(after["revision"], before["revision"])
+        self.assertEqual(after["джерела"][0]["пов'язана_дія"],
+                         "action31@new-rank-revision")
+
     def test_other_field_or_season_unlinks(self):
         for key, other in (("поле_id", "other"), ("сезон", 2025)):
             with self.subTest(key=key):
@@ -111,7 +121,7 @@ class TestР31Фактор(unittest.TestCase):
         factor = _factor(record, findings)
         self.assertEqual(factor["пов'язані_дії"], [])
         self.assertEqual(factor["причина_без_дії"],
-                         "зональна ціль Р31 не K; адресний первинний граф Zn/B/Cu не підключено")
+                         "немає адресних виходів книги та первинних проб для зональних цілей B/Cu/Zn")
         self.assertEqual(factor["бракує"], factor["причина_без_дії"])
         self.assertEqual(factor["стан"], "частково_простежено_K2O_книгу")
         matrix = релевантність.побудувати_матрицю([factor], [], record["дії"])
