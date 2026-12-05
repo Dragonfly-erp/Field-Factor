@@ -84,10 +84,42 @@ class СівбаПогодаTest(unittest.TestCase):
     def test_missing_input_and_crop_season_mismatch_fail_closed(self):
         self.data["рядки"][0][СП.УМОВА] = None
         self.write()
-        self.assertEqual(self.result()["factor"]["стан"], "не_оцінено")
-        self.assertIsNone(self.result()["factor"]["значення_поля"])
+        self.assertEqual(self.result()["factor"]["стан"], "частковий_спостережний_контекст_поля")
+        self.assertIsNone(self.result()["factor"]["значення_поля"].get(СП.УМОВА))
         self.assertIsNone(self.result(season=2025)["factor"]["значення_поля"])
         self.assertIsNone(self.result(crop="пшениця")["factor"]["значення_поля"])
+
+    def test_observation_without_yield_or_cohort_median_survives(self):
+        self.data["рядки"] = []
+        self.data["поєднання"] = []
+        self.data["контекстні_рядки"] = [{
+            "поле": "синтетичне_поле_1", "рік": "2024", "культура": "соняшник",
+            "посів": "2024-04-15", "строк_днів": None,
+            "волога_крит_мм_відхилення": -12.0}]
+        self.write()
+        packet = self.result()
+        factor = packet["factor"]
+        self.assertEqual(packet["sources"][0]["json_pointer"], "/контекстні_рядки/0")
+        self.assertEqual(factor["стан"], "частковий_спостережний_контекст_поля")
+        self.assertEqual(factor["значення_поля"]["посів"], "2024-04-15")
+        self.assertEqual(factor["значення_поля"][СП.УМОВА], -12.0)
+        self.assertIsNone(factor["значення_поля"].get(СП.ЧИННИК))
+        self.assertEqual(packet["method"]["field_applicability"], "контекст_частково_спостережено")
+        self.assertIsNone(packet["method"]["cohort_conclusion"])
+        self.assertIsNone(factor["історичний_вплив_т_га"])
+        self.assertIsNone(factor["майбутній_ефект_грн"])
+        matrix = РЕЛ.побудувати_матрицю([factor])
+        self.assertEqual(matrix["фактори"][0]["стан"], "частковий_спостережний_контекст_поля")
+
+    def test_planned_sowing_does_not_become_observation(self):
+        self.data["рядки"] = []
+        self.data["контекстні_рядки"] = [{"поле": "синтетичне_поле_1", "рік": "2024",
+                                         "культура": "соняшник", "рід": "план",
+                                         "посів": "2024-04-15", "волога_крит_мм_відхилення": -12}]
+        self.write()
+        packet = self.result()
+        self.assertIsNone(packet["factor"]["значення_поля"])
+        self.assertEqual(packet["method"]["field_applicability"], "не_підтверджено")
 
     def test_unrelated_row_does_not_change_revision(self):
         before = self.result()

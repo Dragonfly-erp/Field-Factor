@@ -86,9 +86,16 @@ def зібрати(
 
     matches = [(i, row) for i, row in enumerate(data["рядки"])
                if isinstance(row, dict) and row.get("поле") == поле
-               and _рік(row.get("рік")) == сезон and row.get("культура") == культура]
+               and _рік(row.get("рік")) == сезон and row.get("культура") == культура
+               and row.get("рід") != "план"]
     if len(matches) > 1:
         raise ValueError("фактори.json: неоднозначний рядок поле-сезону")
+    context_matches = [(i, row) for i, row in enumerate(data.get("контекстні_рядки") or [])
+                       if isinstance(row, dict) and row.get("поле") == поле
+                       and _рік(row.get("рік")) == сезон and row.get("культура") == культура
+                       and row.get("рід") != "план"]
+    if len(context_matches) > 1:
+        raise ValueError("фактори.json: неоднозначний контекст поле-сезону")
     pair = [(i, test) for i, test in enumerate(data["поєднання"])
             if isinstance(test, dict) and test.get("культура") == культура
             and test.get("поєднання") == НАЗВА and test.get("чинник") == ЧИННИК
@@ -97,12 +104,17 @@ def зібрати(
         raise ValueError("фактори.json: неоднозначний тест поєднання")
 
     row_index, row = matches[0] if matches else (None, None)
+    row_kind, row_pointer = "рядок_поле_сезону", "/рядки"
+    if row is None and context_matches:
+        row_index, row = context_matches[0]
+        row_kind, row_pointer = "рядок_спостережного_контексту", "/контекстні_рядки"
     test_index, test = pair[0] if pair else (None, None)
     measured = bool(row and _число(row.get(ЧИННИК)) and _число(row.get(УМОВА)))
+    has_observation = bool(row and (row.get("посів") or _число(row.get(ЧИННИК)) or _число(row.get(УМОВА))))
     source = []
     if row is not None:
-        fields = ("поле", "рік", "культура", "посів", ЧИННИК, УМОВА)
-        source.append(_джерело("рядок_поле_сезону", f"/рядки/{row_index}",
+        fields = ("поле", "рік", "культура", "рід", "посів", ЧИННИК, УМОВА)
+        source.append(_джерело(row_kind, f"{row_pointer}/{row_index}",
                                _hash({k: row.get(k) for k in fields}), file_sha,
                                поля=list(fields)))
     if test is not None:
@@ -114,12 +126,14 @@ def зібрати(
     if row is None:
         reason = "немає точного рядка цього поля, сезону й культури; когортний тест не переноситься на поле"
     elif not measured:
-        reason = "для цього поля-сезону немає обох придатних значень строку сівби й погоди"
+        reason = ("посів або погода спостерігаються, але немає обох придатних відхилень для поєднання"
+                  if has_observation else "для цього поля-сезону немає спостережень строку сівби й погоди")
     elif test is None:
         reason = "немає описового когортного тесту саме для цієї культури й поєднання"
     else:
         reason = "когортний описовий тест не доводить індивідуальний вплив на поле; потрібна перевірка умов посіву"
-    state = "спостережний_контекст_поля" if measured and test is not None else "не_оцінено"
+    state = ("спостережний_контекст_поля" if measured else
+             "частковий_спостережний_контекст_поля" if has_observation else "не_оцінено")
     finding_id = hashlib.sha1(f"{господарство}|{поле}|{сезон}|{ФАКТОР}".encode("utf-8")).hexdigest()[:16]
     dependencies = {
         "поле_сезон": source[0]["підзапис_sha256"] if row is not None else None,
@@ -138,9 +152,12 @@ def зібрати(
             "сівба": {"стан": "потрібні_дані", "чому": reason, "джерело": source},
             "водний_режим": {"стан": "потрібні_дані", "чому": reason, "джерело": source},
         },
-        "значення_поля": ({ЧИННИК: row[ЧИННИК], УМОВА: row[УМОВА]} if measured else None),
-        "для_поля": None if measured else reason,
-        "висновок": (test.get("висновок") if test else "неможливо"),
+        "значення_поля": ({k: row.get(k) for k in ("посів", ЧИННИК, УМОВА) if row.get(k) is not None}
+                           if has_observation else None),
+        "для_поля": None if has_observation else reason,
+        "висновок": (test.get("висновок") if test and test.get("висновок") != "неможливо" else
+                     None if has_observation else "неможливо"),
+        "когортний_висновок": test.get("висновок") if test else None,
         "полів": (test.get("полів") if test else None),
         "поле_сезонів": (test.get("рядків") if test else None),
         "первинні_джерела": source,
@@ -153,7 +170,8 @@ def зібрати(
         "method": {"method_id": МЕТОД, "route": "фактори.py:тест_поєднання",
                    "status": "описовий_когортний_тест_без_числового_допуску",
                    "cohort_conclusion": test.get("висновок") if test else None,
-                   "field_applicability": "контекст_виміряно" if measured else "не_підтверджено",
+                   "field_applicability": ("контекст_виміряно" if measured else
+                                           "контекст_частково_спостережено" if has_observation else "не_підтверджено"),
                    "historical_effect_admitted": False,
                    "reason": "описове поєднання не обчислює т/га й не входить до числового відбору A1.1"},
         "sources": source,
