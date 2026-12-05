@@ -23,7 +23,7 @@ def _action(years, threshold=90, revision="r1"):
          "підстава": basis,
          "finding_id": "action-r6", "revision": revision}
     f = {"id": "action-r6", "revision": revision,
-         "область": {"господарство_id": "farm", "поле_id": "field"},
+         "область": {"господарство_id": "farm", "поле_id": "field", "сезон": 2024},
          "твердження": {"код": "дія.Р6", "людською": a["що"]},
          "подання": {"запис": {"підстава": basis, "інсайт": "Азот на пшениці вище межі Власника"}},
          "залежності": {"правила": [{"правило_id": "Р6"}]}}
@@ -68,6 +68,41 @@ class Р6ІсторіяTests(unittest.TestCase):
                            виробник_sha256="a" * 64, рушій_path=self.rule,
                            дата_знань=cutoff)
 
+    def money_case(self, money_price=20, action_price=20, stale_arithmetic=False):
+        action, finding = _action([(2021, 80), (2024, 120)])
+        action["грн"] = 30 * action_price
+        finding["твердження"]["значення"] = {"грн": action["грн"]}
+        finding["подання"]["запис"]["грн"] = action["грн"]
+        total = 30 * 10 * money_price
+        name = "азот понад межу Власника (120 кг/га д. р. при межі 90)"
+        money_row = {"питання": "витрати", "що": name, "грн": total,
+                     "finding_id": "money-r6", "revision": "money-rev"}
+        money_finding = {
+            "id": "money-r6", "revision": "money-rev",
+            "область": {"господарство_id": "farm", "поле_id": "field", "сезон": 2024},
+            "твердження": {"код": "гроші.витрати", "людською": name,
+                            "значення": {"грн": total}},
+            "економіка": {"оцінки": [{"тип": "потенціал_економії",
+                                       "статус": "окремо: гроші витрат, не урожаю",
+                                       "арифметика_з_первинних": {
+                                           "відтворено": not stale_arithmetic,
+                                           "грн_з_первинних": total}}]},
+            "джерела": [
+                {"роль": "норма азоту сезону", "рядок_або_json_path": "роки/2024/N",
+                 "значення": 120, "source_id": "farm/field/історія/живлення.json#роки/2024/N"},
+                {"роль": "межа", "значення": 90, "source_id": "ПРАВИЛА/03#N"},
+                {"роль": "площа поля", "значення": 10, "source_id": "field/поле.json#площа_га"},
+                {"роль": "ціна азоту (карбамід)", "ціна_N_грн_кг": money_price,
+                 "source_id": "ціни_добрив.json#карбамід_грн_т"}]}
+        for source in money_finding["джерела"]:
+            source["підполе_sha256"] = "s" * 64
+        record = {"історичний_ряд": {"сезони": [
+            {"рік": y, "культура": r["культура"]} for y, r in sorted(self.general.items())]},
+                  "дії": [action], "гроші": [money_row]}
+        return Р6.зібрати(record, [finding, money_finding], self.root,
+                           господарство="farm", поле="field", сезон=2024,
+                           виробник_sha256="a" * 64, рушій_path=self.rule)
+
     def test_primary_years_threshold_and_canonical_action(self):
         f = self.run_factor()
         self.assertEqual(f["значення_поля"]["N_кг_га"], 120)
@@ -81,12 +116,42 @@ class Р6ІсторіяTests(unittest.TestCase):
                     "майбутній_ефект_т_га", "майбутній_ефект_грн"):
             self.assertIsNone(f[key])
 
+    def test_exact_money_line_links_conditional_cost_only(self):
+        factor = self.money_case()
+        link = factor["грошовий_звязок"]
+        self.assertEqual(link["стан"], "частково_числовий_збіг")
+        self.assertEqual(link["оцінка_id_revision"], "money-r6@money-rev")
+        self.assertEqual(link["грн_га_дії"], link["грн_га_оцінки"])
+        self.assertIn("не історична втрата врожаю", link["межа_висновку"])
+        self.assertIn("джерело ціни дії", factor["тип_звязку"])
+
+    def test_different_prices_keep_partial_link_and_two_amounts(self):
+        link = self.money_case(money_price=25)["грошовий_звязок"]
+        self.assertEqual(link["стан"], "частково_різні_грошові_бази")
+        self.assertNotEqual(link["грн_га_дії"], link["грн_га_оцінки"])
+
+    def test_unverified_primary_money_arithmetic_fails_closed(self):
+        link = self.money_case(stale_arithmetic=True)["грошовий_звязок"]
+        self.assertEqual(link["стан"], "не_повязано")
+        self.assertNotIn("оцінка_id_revision", link)
+
     def test_changed_N_cannot_keep_old_action_link(self):
         self.nutrition["2024"]["N"] = 130
         self.write()
         f = self.run_factor()
         self.assertEqual(f["значення_поля"]["N_кг_га"], 130)
         self.assertEqual(f["пов'язані_дії"], [])
+
+    def test_action_from_other_season_cannot_link(self):
+        action, finding = _action([(2021, 80), (2024, 120)])
+        finding["область"]["сезон"] = 2023
+        record = {"історичний_ряд": {"сезони": [
+            {"рік": y, "культура": r["культура"]} for y, r in sorted(self.general.items())]},
+            "дії": [action]}
+        factor = Р6.зібрати(record, [finding], self.root,
+                            господарство="farm", поле="field", сезон=2024,
+                            виробник_sha256="a" * 64, рушій_path=self.rule)
+        self.assertEqual(factor["пов'язані_дії"], [])
 
     def test_unrelated_nutrient_and_action_price_revision_do_not_revise_observation(self):
         before = self.run_factor()

@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from copy import deepcopy
 from typing import Any
 
 from app.core.аналітика_поля import контекст_чинників as КОНТЕКСТ_ЧИННИКІВ
@@ -203,6 +204,8 @@ def побудувати_матрицю(
         if fid in by_id:
             row = by_id[fid]
             row["походження"].append(_посилання(запис))
+            if "грошовий_звязок" in запис and "грошовий_звязок" not in row:
+                row["грошовий_звязок"] = deepcopy(запис["грошовий_звязок"])
             new_direction = (запис.get("напрям_впливу") or
                              (запис.get("питання") if запис.get("питання") in ("обмеження", "перевага") else None))
             if new_direction:
@@ -229,6 +232,8 @@ def побудувати_матрицю(
                "стани_рішень": _стани_рішень(запис),
                "пов'язані_дії": [x for x in (_текст(v) for v in _список(запис.get("пов'язані_дії"))) if x],
                "походження": [_посилання(запис)]}
+        if "грошовий_звязок" in запис:
+            row["грошовий_звязок"] = deepcopy(запис["грошовий_звязок"])
         rows.append(row)
         by_id[fid] = row
 

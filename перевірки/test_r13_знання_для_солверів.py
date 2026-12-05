@@ -12,6 +12,27 @@ from app.core.аналітика_поля import релевантність, з�
 
 
 class KnowledgeHandoffTests(unittest.TestCase):
+    def test_partial_cost_link_survives_matrix_passport_and_handoff(self):
+        link = {"стан": "частково_різні_грошові_бази",
+                "оцінка_id_revision": "money-r6@money-rev",
+                "грн_га_дії": 600, "грн_га_оцінки": 750,
+                "межа_висновку": "умовні витрати; не історична втрата врожаю"}
+        factor = {"factor_id": "історія_пшениця_N_понад_межу", "revision": "factor-rev",
+                  "стан": "оцінено_порядково", "напрями_рішень": ["живлення"],
+                  "грошовий_звязок": link}
+        matrix = релевантність.побудувати_матрицю([factor])
+        row = matrix["фактори"][0]
+        self.assertEqual(row["грошовий_звязок"], link)
+        package = знання_для_солверів.зібрати(matrix)
+        record = package["записи"][0]
+        self.assertEqual(record["грошовий_звязок"], link)
+        self.assertEqual(record["джерельні_revision"], ["factor-rev"])
+        self.assertTrue(all(x["майбутній_ефект_грн"] is None for x in record["напрями"]))
+        passport = комплексний_паспорт.зібрати({
+            "релевантність_до_рішень": matrix, "канонічні_знання": package})["розділи"]
+        self.assertEqual(passport["фактори_впливу"]["дані"][0]["запис"]["грошовий_звязок"], link)
+        self.assertEqual(passport["знання_для_солверів"]["дані"]["записи"][0]["грошовий_звязок"], link)
+
     def test_explicit_link_and_unknown_do_not_become_solver_prescription(self):
         matrix = релевантність.побудувати_матрицю(
             [{"factor_id": "f", "назва": "синтетичний ризик", "стан": "оцінено_порядково",

@@ -79,6 +79,8 @@ def зібрати(матриця: Mapping[str, Any], оцінки: Sequence[Map
                 and x.get("питання") in ("обмеження", "перевага")],
             "напрями": decisions,
         }
+        if "грошовий_звязок" in factor:
+            record["грошовий_звязок"] = deepcopy(factor["грошовий_звязок"])
         record["джерельні_revision"] = sorted({str(p["revision"]) for p in record["походження"]
                                                 if isinstance(p, Mapping) and p.get("revision")})
         record["revision"] = _revision(record)
