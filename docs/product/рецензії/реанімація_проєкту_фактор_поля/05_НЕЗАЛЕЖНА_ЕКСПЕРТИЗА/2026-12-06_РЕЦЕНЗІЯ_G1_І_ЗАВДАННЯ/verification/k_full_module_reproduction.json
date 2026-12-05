@@ -1,0 +1,57 @@
+{
+  "source_commit": "c07420e4467fd2f3f14e16106ad0be7dc5f16c4c",
+  "scope": "Exact complete modules and existing synthetic test helper; no AST extraction, stubs, or source changes; not a real-field result.",
+  "finding": "Same-year intervening harvest is missed by sample.year < harvest_year < sow.year; scenario incorrectly retained.",
+  "cases": [
+    {
+      "case": "no_known_intervening_harvest",
+      "sample": "2025-04-01",
+      "sowing": "2025-10-01",
+      "intervening_seasons": [],
+      "refusal_reasons": [],
+      "percent": [
+        7,
+        7
+      ],
+      "effect_t_ha": 0.35000000000000003,
+      "money": 17500.000000000004
+    },
+    {
+      "case": "intervening_harvest_same_calendar_year_as_sample_and_sowing",
+      "sample": "2025-04-01",
+      "sowing": "2025-10-01",
+      "intervening_seasons": [
+        {
+          "рік": 2025,
+          "урожай": 5,
+          "збирання": "2025-07-20"
+        }
+      ],
+      "refusal_reasons": [],
+      "percent": [
+        7,
+        7
+      ],
+      "effect_t_ha": 0.35000000000000003,
+      "money": 17500.000000000004
+    },
+    {
+      "case": "intervening_harvest_separate_calendar_year",
+      "sample": "2023-04-01",
+      "sowing": "2025-10-01",
+      "intervening_seasons": [
+        {
+          "рік": 2024,
+          "урожай": 5,
+          "збирання": "2024-07-20"
+        }
+      ],
+      "refusal_reasons": [
+        "Між відбором і сівбою є інший завершений урожай; зміна запасу K не визначена."
+      ],
+      "percent": null,
+      "effect_t_ha": null,
+      "money": null
+    }
+  ]
+}

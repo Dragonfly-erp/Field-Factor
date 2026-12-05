@@ -1,0 +1,48 @@
+{
+  "status": "Synthetic arithmetic controls; no approved agronomic coefficients or market tariffs",
+  "water": {
+    "theta_fc": 0.3,
+    "theta_wp": 0.15,
+    "theta0": 0.24,
+    "root_m": 1,
+    "TAW_mm": 150,
+    "Dr0_mm": 60,
+    "infiltration_mm": 12,
+    "ETa_mm": 3,
+    "Dr1_mm": 51,
+    "SWE0_mm": 20,
+    "snowfall_mm": 5,
+    "melt_mm": 8,
+    "sublimation_mm": 2,
+    "SWE1_mm": 15
+  },
+  "k_interaction": {
+    "Y00": 3.0,
+    "Y10": 3.3,
+    "Y01": 4.0,
+    "Y11": 4.8,
+    "K_at_W0": 0.3,
+    "W_at_K0": 1.0,
+    "interaction": 0.5,
+    "joint": 1.8,
+    "incorrect_double_count": 2.3
+  },
+  "drying": {
+    "input_mass_t": 100,
+    "input_moisture_pct": 20,
+    "target_moisture_pct": 14,
+    "dry_matter_t": 80,
+    "base_mass_t": 93.02325581395348,
+    "removed_water_t": 6.976744186046512,
+    "tariff_wet_t_point": 50,
+    "cost_wet_basis_uah": 30000,
+    "cost_base_mass_basis_uah": 27906.976744186046,
+    "tariff_removed_water_t": 4000,
+    "cost_water_uah": 27906.976744186046,
+    "price_uah_t": 6000,
+    "net_drying_wet_basis_uah": 528139.5348837209,
+    "net_drying_water_uah": 530232.5581395349,
+    "alternative_inclusive_discount_pct": 10,
+    "alternative_net_uah": 540000
+  }
+}

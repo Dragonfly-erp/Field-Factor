@@ -1,0 +1,57 @@
+[
+  {
+    "path": "Codex_next_step_2026-12-06.md",
+    "size": 11271,
+    "sha256": "77cd52e052868f4d945705253f8a36c4fb759eecefe9c423b2ad700bcba6fad2"
+  },
+  {
+    "path": "FieldFactor_G1_review_2026-12-06.md",
+    "size": 29616,
+    "sha256": "de3274e1a6349a83d926ee19b46d22a4e4257e5d33a119a59c8841cf066b4f56"
+  },
+  {
+    "path": "FieldFactor_methods_for_Codex_2026-12-06.md",
+    "size": 36592,
+    "sha256": "ecc825170d40204cf1ef889f975469e1de66c2f8855bfcfde1ce453e1f04187d"
+  },
+  {
+    "path": "README.md",
+    "size": 5488,
+    "sha256": "aaa5c380a12102c54aa8d50be77fa52a7fc887a30ae4e5fa060946f384f505b1"
+  },
+  {
+    "path": "verification/README.md",
+    "size": 1990,
+    "sha256": "67230de4a195e173d18383916b8d6cb1b3e085c370f36099427f96be5d867fe7"
+  },
+  {
+    "path": "verification/k_full_module_reproduction.json",
+    "size": 1669,
+    "sha256": "6b02e87c25aceffbcd27f11ddb76241aeea5a45efbd2c815942e89f1bbe8ab15"
+  },
+  {
+    "path": "verification/method_numeric_controls.json",
+    "size": 1211,
+    "sha256": "6c43ab448810fecf0f744c4f68decc30b1cf3e6db123544c782d7d94d6a2af91"
+  },
+  {
+    "path": "verification/r13_independent.log",
+    "size": 714,
+    "sha256": "0b5f88d36600223a3d15a9eb7123c8415a91a7f97ae0e854e31afc4b77599fe6"
+  },
+  {
+    "path": "verification/r13_independent_result.json",
+    "size": 31430,
+    "sha256": "896ac41754cd9c0e428dbde33f16bcbb2a6a765193b49de41b426d75e69a9a81"
+  },
+  {
+    "path": "verification/reproduce_k.py",
+    "size": 2718,
+    "sha256": "6d71165ec9ab7b1f030ef3c3daf41452a29e3e537bcc019744bf23fc23a8b59c"
+  },
+  {
+    "path": "verification/reproduce_relevance_handoff.py",
+    "size": 2836,
+    "sha256": "0d812470bc0b2f8e5029c9c1235a06c9c0ccfdfbfc89353b8ce1e92a03dd780c"
+  }
+]
