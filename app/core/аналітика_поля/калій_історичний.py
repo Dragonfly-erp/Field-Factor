@@ -30,6 +30,52 @@ def _дата(x):
         return None
 
 
+def _календар_жнив(metadata, sample, sow):
+    """Перевірити історію між найранішою придатною пробою та сівбою в усіх зонах."""
+    reasons, sources = [], {}
+    seasons = metadata.get("сезони") or []
+    for year in range(sample.year, sow.year + 1):
+        indexed = [s for s in seasons if isinstance(s, dict) and str(s.get("рік")) == str(year)]
+        detail = metadata.get(str(year))
+        # У старому агрегаті рядок сезону міг містити лише врожай; повний
+        # запис за ключем року тоді додає фактичну дату або ознаку плану.
+        entries = [(f"/сезони[рік={year}]", r, "урожай") for r in indexed]
+        if isinstance(detail, dict) and detail:
+            entries.append((f"/{year}", detail, "урожай_т_га"))
+        dated, kinds, has_yield = set(), set(), False
+        for path, row, yield_key in entries:
+            raw_date, kind = row.get("збирання"), row.get("рід")
+            if kind:
+                kinds.add(kind)
+            actual_yield = _число(row.get(yield_key)) and row[yield_key] > 0
+            sources.setdefault(path, []).append({"збирання": raw_date, "рід": kind,
+                                                 "є_запис_урожаю": actual_yield})
+            if kind != "план":
+                has_yield = has_yield or actual_yield
+                if raw_date:
+                    dated.add(raw_date)
+        if not entries:
+            sources[f"/сезони[рік={year}]"] = []
+        # Точність до дня не дозволяє встановити чергу робіт у той самий день.
+        day = _дата(next(iter(dated))) if len(dated) == 1 else None
+        if "план" in kinds or len(dated) > 1 or (dated and (not day or day.year != year)):
+            reason = f"За {year} рік немає узгодженого фактичного календаря жнив; проміжний урожай не виключено."
+        elif day and sample < day < sow:
+            reason = f"Між відбором і сівбою є інший завершений урожай ({day.isoformat()}); зміна запасу K не визначена."
+        elif day in (sample, sow):
+            reason = f"Жнива {day.isoformat()} збігаються датою з відбором або сівбою; порядок подій протягом доби невідомий."
+        elif day:
+            continue
+        elif has_yield and sample.year < year < sow.year:
+            reason = f"Урожай {year} року припадає між відбором і сівбою; зміна запасу K не визначена."
+        elif has_yield:
+            reason = f"Є врожай {year} року без дати жнив; його порядок щодо відбору і сівби невідомий."
+        else:
+            reason = f"Історія {year} року не підтверджує час жнив; проміжний урожай не виключено."
+        reasons.append(reason)
+    return reasons, sources
+
+
 def _зона(row, facts):
     """Посилання перевіряються разом із ключем показника, пробою, датою та одиницею."""
     refs = [row.get("факт_K"), row.get("факт_ЄКО")]
@@ -83,6 +129,7 @@ def оцінити(поле, сезон, факти, висновки, *, вир
     if any(str(nutrition.get(key, "")).lower() in unconfirmed for key in ("рід", "статус", "повнота")):
         applied = None
     reasons = []
+    harvest_sources = {}
     if not addressed or len(addressed) != len(rows) or len({r["зона"] for r in rows}) != len(rows):
         reasons.append("Не всі зони мають однозначний придатний клас K.")
     if not crop or general.get("рід") == "план" or not sow or not harvest or sow > harvest or harvest.year != сезон:
@@ -91,13 +138,10 @@ def оцінити(поле, сезон, факти, висновки, *, вир
         late = any(_дата(r["дата"]) and _дата(r["дата"]) > harvest for r in addressed)
         reasons.append("Проба після збирання; доступність K до сівби не встановлена." if late else
                        "Проба без дати або пізніша за сівбу; стартову забезпеченість K не підтверджено.")
-    else:
-        # Остання сумісна проба є робочою до наступної. Вік сам по собі не має
-        # нового числового порогу; проміжний фактичний сезон може змінити запас K.
-        years = {int(str(s["рік"])) for s in metadata.get("сезони", [])
-                 if isinstance(s, dict) and str(s.get("рік", "")).isdecimal() and _число(s.get("урожай"))}
-        if any(_дата(r["дата"]).year < year < sow.year for year in years for r in addressed):
-            reasons.append("Між відбором і сівбою є інший завершений урожай; зміна запасу K не визначена.")
+    elif addressed:
+        dates = [_дата(r["дата"]) for r in addressed]
+        calendar_reasons, harvest_sources = _календар_жнив(metadata, min(dates), sow)
+        reasons.extend(calendar_reasons)
     if crop and crop not in {"Кукурудза на зерно", "Соя", "Пшениця озима", "Пшениця яра"}:
         reasons.append("Культура поза зерновою кукурудзою, пшеницею та соєю, перевіреними у джерелі.")
     asof = _дата(k_finding.get("час", {}).get("оцінка_станом_на"))
@@ -130,8 +174,7 @@ def оцінити(поле, сезон, факти, висновки, *, вир
     if traced:
         paths = {f"/{сезон}/{key}": general.get(key) for key in ("посів", "збирання", "культура", "рід", "урожай_т_га")}
         paths.update({f"/живлення/{сезон}/{key}": nutrition.get(key) for key in ("K", "статус", "рід", "повнота")})
-        paths["/сезони (роки фактичних урожаїв)"] = sorted({str(s["рік"]) for s in metadata.get("сезони", [])
-                if isinstance(s, dict) and str(s.get("рік", "")).isdecimal() and _число(s.get("урожай"))})
+        paths.update(harvest_sources)
         sources.append({**джерело_сезону, "підполя": list(paths), "значення": paths,
                         "підзначення_sha256": В.sha256(paths)})
     if price_ok:
