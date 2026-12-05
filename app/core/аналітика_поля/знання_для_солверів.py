@@ -57,11 +57,13 @@ def зібрати(матриця: Mapping[str, Any], оцінки: Sequence[Map
             cell = by_pair[(fid, direction)]
             decisions.append({
                 "напрям": direction, "стан": cell.get("статус"),
-                "для_розгляду_солвером": cell.get("статус") in СТАНИ_ДО_РОЗГЛЯДУ,
+                "для_розгляду_солвером": (cell.get("статус") in СТАНИ_ДО_РОЗГЛЯДУ or
+                                         (cell.get("пріоритет") or {}).get("стан") == "зберегти_і_спостерігати"),
                 "роль": cell.get("роль"), "умова_або_причина": cell.get("чому"),
                 "доказ_зв'язку": deepcopy(cell.get("доказ_зв'язку") or []),
                 "дії_id": deepcopy(cell.get("дії_id") or []),
                 "клас_інструмента": cell.get("клас_інструмента"),
+                **{k: deepcopy(cell[k]) for k in ("чутливість", "доказовість", "масштаб", "пріоритет") if k in cell},
                 "майбутній_ефект_т_га": None, "майбутній_ефект_грн": None,
             })
         record = {
@@ -79,6 +81,12 @@ def зібрати(матриця: Mapping[str, Any], оцінки: Sequence[Map
                 and x.get("питання") in ("обмеження", "перевага")],
             "напрями": decisions,
         }
+        for слід in record["походження"]:
+            if слід.get("method_id") == "A1.8" and слід.get("значення_поля") is not None:
+                record["історичні_оцінки"].append({
+                    "запис": {**deepcopy(слід["значення_поля"]), "method_id": "A1.8",
+                              "finding_id": слід["finding_id"], "revision": слід["revision"]},
+                    "тлумачення": "умовний історичний контраст групи; власна база, окремий облік"})
         if "грошовий_звязок" in factor:
             record["грошовий_звязок"] = deepcopy(factor["грошовий_звязок"])
         record["джерельні_revision"] = sorted({str(p["revision"]) for p in record["походження"]

@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.core.аналітика_поля.предметні_звязки import перевірити_предметні_звязки
-from test_r13_р2_адаптер import example
+from перевірки.test_r13_р2_адаптер import example
 
 
 def findings():

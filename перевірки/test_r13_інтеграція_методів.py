@@ -62,7 +62,7 @@ def selected(*, limitation=None, advantage=None, weather=None, price=10000.0):
             "частки": [{"чинник": "limitation", "т_га": 1.2, "грн": 120000.0},
                        {"чинник": "advantage", "т_га": -0.4, "грн": -40000.0}],
             "методичний_відбір": {"methods": methods},
-            "погода_року": {"т_га": 0.7, "грн": 70000.0}}
+            "погода_року": {"т_га": 0.7, "грн_га": 7000.0, "грн": 70000.0}}
 
 
 class R13MethodSelectionIntegration(unittest.TestCase):
