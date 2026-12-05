@@ -73,6 +73,16 @@ class Р5ДоказиTest(unittest.TestCase):
         with self.assertRaises(НеповнийГраф):
             self.graph()
 
+    def test_broken_primary_json_is_a_specific_gap(self):
+        (self.root / "farm" / "b" / "історія" / "загальне.json").write_text("{bad", "utf-8")
+        with self.assertRaisesRegex(НеповнийГраф, "пошкоджене або неповне джерело"):
+            self.graph()
+
+    def test_wrong_primary_shape_is_a_specific_gap(self):
+        (self.root / "farm" / "b" / "історія" / "загальне.json").write_text("[]", "utf-8")
+        with self.assertRaisesRegex(НеповнийГраф, "пошкоджене або неповне джерело"):
+            self.graph()
+
     def test_stability_branch_uses_exact_i1_but_rounded_cv(self):
         self.history("a", {str(year): {"культура": "Пшениця", "урожай_т_га": 10.2}
                            for year in (2023, 2024, 2025)})

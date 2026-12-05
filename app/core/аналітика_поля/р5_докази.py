@@ -52,9 +52,9 @@ def _require(condition: bool, reason: str) -> None:
         raise НеповнийГраф(reason)
 
 
-def відтворити(знімок: Path, господарство: str, поле: str, рік: int,
-              факти: Mapping[str, Any], дії: Sequence[Mapping[str, Any]],
-              *, код_фактів_sha256: str, код_рушія_sha256: str) -> dict[str, Any]:
+def _відтворити(знімок: Path, господарство: str, поле: str, рік: int,
+               факти: Mapping[str, Any], дії: Sequence[Mapping[str, Any]],
+               *, код_фактів_sha256: str, код_рушія_sha256: str) -> dict[str, Any]:
     """Повернути версійований доказ гілки; fail closed при неповній когорті.
 
     `знімок` — корінь знімка, який використовував прогін; у кожному каталозі
@@ -180,6 +180,24 @@ def відтворити(знімок: Path, господарство: str, по
     # Помітити зміну знімка під час читання; file sha — тільки provenance, не revision.
     _require(all(_file_sha(p) == h for p, h in source_files.values()), "джерело змінилося під час читання")
     return graph
+
+
+def відтворити(знімок: Path, господарство: str, поле: str, рік: int,
+              факти: Mapping[str, Any], дії: Sequence[Mapping[str, Any]],
+              *, код_фактів_sha256: str, код_рушія_sha256: str) -> dict[str, Any]:
+    """Пошкоджене джерело робить граф неповним, а не зупиняє решту поля."""
+    try:
+        return _відтворити(
+            знімок, господарство, поле, рік, факти, дії,
+            код_фактів_sha256=код_фактів_sha256,
+            код_рушія_sha256=код_рушія_sha256)
+    except НеповнийГраф:
+        raise
+    except (OSError, UnicodeError, ValueError, KeyError, TypeError,
+            AttributeError, IndexError, ZeroDivisionError, OverflowError) as exc:
+        raise НеповнийГраф(
+            "первинний граф Р5 не відтворено: пошкоджене або неповне джерело "
+            f"({type(exc).__name__})") from exc
 
 
 def перевірити_прогін(тека: Path, код: Path) -> dict[str, Any]:

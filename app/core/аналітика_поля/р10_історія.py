@@ -11,6 +11,7 @@ import hashlib
 import json
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
+from pathlib import Path
 from typing import Any
 
 
@@ -38,6 +39,16 @@ def _рік(value: Any) -> int | None:
     except (TypeError, ValueError):
         return None
     return result if str(value) == str(result) and 1900 <= result <= 2200 else None
+
+
+def прочитати_первинні_роки(path: Path) -> dict[str, Any]:
+    """Пошкоджений первинний блок не зупиняє аналіз інших чинників."""
+    try:
+        документ = json.loads(Path(path).read_text("utf-8-sig"))
+    except (OSError, UnicodeError, ValueError):
+        return {}
+    роки = документ.get("роки") if isinstance(документ, Mapping) else None
+    return роки if isinstance(роки, dict) else {}
 
 
 def _назва_для_довідника(crop: str) -> str:
@@ -99,7 +110,19 @@ def _повязана_дія(запис: Mapping[str, Any], висновки: Se
                 or not any(rule.get("правило_id") == "Р10" for rule in
                            (finding.get("залежності") or {}).get("правила") or [])):
             continue
-        matches.append({"finding_id": action["finding_id"], "revision": action["revision"]})
+        resolved = (finding.get("предметний_розклад") or {}).get("джерела_id_revision") or []
+        refs = (finding.get("залежності") or {}).get("факти") or []
+        canonical = (all(isinstance(ref, str) and ref in by_ref
+                         and by_ref[ref].get("тип") == "факт"
+                         and (by_ref[ref].get("область") or {}).get("господарство_id") == господарство
+                         and (by_ref[ref].get("область") or {}).get("поле_id") == поле
+                         for ref in refs))
+        addressed = (bool(resolved) and len(resolved) == len(refs) == len(set(refs))
+                     and sorted(resolved) == sorted(refs) and canonical
+                     and str((finding.get("залежності") or {}).get("розкладено_на_факти") or "").startswith(
+                         "частково: первинні роки і рядок Р10"))
+        matches.append({"finding_id": action["finding_id"], "revision": action["revision"],
+                        "адресні_роки_й_довідник": addressed})
     return matches[0] if len(matches) == 1 else None
 
 
@@ -168,7 +191,9 @@ def зібрати(запис: Mapping[str, Any], висновки: Sequence[Map
                          "джерело_довідника": джерело_довідника["шлях"],
                          "первинні_підзначення": [первинні_sha.get(y) for y in years],
                          "стан_первинного": стан_первинного,
-                         "дія": linked_refs, "виробник": виробник_sha256})
+                         "дія": linked_refs,
+                         "адресні_роки_й_довідник": linked["адресні_роки_й_довідник"] if linked else False,
+                         "виробник": виробник_sha256})
         result.append({
             "factor_id": "ротація.інтервал_повернення." + _sha(crop)[:16],
             "назва": f"Історичний інтервал повернення: {crop}",
@@ -180,8 +205,11 @@ def зібрати(запис: Mapping[str, Any], висновки: Sequence[Map
             "керованість": "історичний контекст; вибір майбутньої ротації належить солверу",
             "напрями_рішень": ["ротація"],
             "пов'язані_дії": [linked["finding_id"]] if linked else [],
-            "тип_звязку": ("частковий: збігаються історичний інтервал, поріг, правило і дія Р10; "
-                            "залежності дії від фактів сезону та рядка довідника ще не розкладено"
+            "тип_звязку": (("частковий: первинні роки і рядок Р10 адресно пов'язані з дією; "
+                             "індекси врожайності потребують когортних фактів Р5"
+                             if linked["адресні_роки_й_довідник"] else
+                             "частковий: збігаються історичний інтервал, поріг, правило і дія Р10; "
+                             "залежності дії від фактів сезону та рядка довідника ще не розкладено")
                             if linked else "не підключено: " + стан_первинного
                             if стан_первинного != "підтверджено" else "немає підтвердженої дії Р10"),
             "джерела": [{"історія": {**джерело_фактів, "json_path": "сезони"},

@@ -2,6 +2,7 @@
 """Синтетичні перевірки спостережного фактора Р10; даних господарств тут немає."""
 import importlib.util
 import pathlib
+import tempfile
 import unittest
 
 
@@ -44,6 +45,17 @@ def run(sample_data):
 
 
 class RotationHistoryTest(unittest.TestCase):
+    def test_broken_primary_block_is_an_empty_unconfirmed_source(self):
+        with tempfile.TemporaryDirectory(prefix="ff-r10-primary-") as tmp:
+            path = pathlib.Path(tmp) / "загальне.json"
+            self.assertEqual(MOD.прочитати_первинні_роки(path), {})
+            path.write_bytes(b"\xff\xfeinvalid")
+            self.assertEqual(MOD.прочитати_первинні_роки(path), {})
+            path.write_text("[]", encoding="utf-8")
+            self.assertEqual(MOD.прочитати_первинні_роки(path), {})
+            path.write_text('{"роки":{"2020":{"культура":"Соя"}}}', encoding="utf-8")
+            self.assertIn("2020", MOD.прочитати_первинні_роки(path))
+
     def test_observed_interval_and_partial_action(self):
         factors = run(sample())
         self.assertEqual(len(factors), 1)
@@ -55,6 +67,33 @@ class RotationHistoryTest(unittest.TestCase):
         for key in ("історичний_вплив_т_га", "історичний_вплив_грн",
                     "майбутній_ефект_т_га", "майбутній_ефект_грн"):
             self.assertIsNone(factor[key])
+
+    def test_addressed_partial_action_names_remaining_cohort_gap(self):
+        data = sample()
+        original_revision = run(data)[0]["revision"]
+        finding = data[1][0]
+        finding["залежності"]["факти"] = ["a@1", "b@2", "c@3"]
+        finding["залежності"]["розкладено_на_факти"] = "частково: первинні роки і рядок Р10"
+        finding["предметний_розклад"] = {"джерела": ["a", "b", "c"],
+                                         "джерела_id_revision": ["a@1", "b@2", "c@3"]}
+        data[1].extend({"id": id_, "revision": rev, "тип": "факт",
+                        "область": {"господарство_id": "TEST", "поле_id": "TEST_FIELD"}}
+                       for id_, rev in (("a", "1"), ("b", "2"), ("c", "3")))
+        factor = run(data)[0]
+        self.assertIn("адресно пов'язані", factor["тип_звязку"])
+        self.assertIn("когортних фактів Р5", factor["тип_звязку"])
+        self.assertNotEqual(factor["revision"], original_revision)
+
+    def test_stale_primary_revision_does_not_count_as_addressed(self):
+        data = sample()
+        finding = data[1][0]
+        finding["залежності"]["факти"] = ["a@old"]
+        finding["залежності"]["розкладено_на_факти"] = "частково: первинні роки і рядок Р10"
+        finding["предметний_розклад"] = {"джерела": ["a"],
+                                         "джерела_id_revision": ["a@old"]}
+        data[1].append({"id": "a", "revision": "new", "тип": "факт",
+                        "область": {"господарство_id": "TEST", "поле_id": "TEST_FIELD"}})
+        self.assertNotIn("адресно пов'язані", run(data)[0]["тип_звязку"])
 
     def test_no_action_when_not_shorter(self):
         factors = run(sample(years=(2020, 2024)))
