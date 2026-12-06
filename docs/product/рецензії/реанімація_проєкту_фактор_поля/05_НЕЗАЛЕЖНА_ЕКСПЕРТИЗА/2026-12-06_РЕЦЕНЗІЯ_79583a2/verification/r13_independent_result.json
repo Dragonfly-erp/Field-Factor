@@ -1,0 +1,27 @@
+{
+  "commit": "79583a2bd1e936babc1a4402554a686b9c374b68",
+  "python": "3.12.16",
+  "started_utc": "2026-12-06T10:12:12.412135+00:00",
+  "finished_utc": "2026-12-06T10:12:14.681250+00:00",
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "перевірки",
+    "-p",
+    "test_r13*.py"
+  ],
+  "cwd": "/workspace/scratch/2da5481d8d12/candidate_79583a2",
+  "tests": 234,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "exit_code": 0,
+  "verified_git_files": 210,
+  "log_sha256": "d572a100e748b56a5f4136738acd55d28e0150876c063c5e34352df3716913c2",
+  "private_sqlite_present": false,
+  "scope": "Exact retrieved Git files; stock fallback constants. Not the private 4914-test suite or real-field A/B/C."
+}

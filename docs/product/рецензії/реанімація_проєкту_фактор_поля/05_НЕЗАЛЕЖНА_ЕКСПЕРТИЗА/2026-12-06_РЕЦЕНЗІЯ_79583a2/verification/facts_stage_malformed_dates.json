@@ -1,0 +1,95 @@
+{
+  "commit": "79583a2bd1e936babc1a4402554a686b9c374b68",
+  "scope": "Normal facts producer from primary synthetic history JSON then public K evaluator with existing canonical-soil fixture; not full private kernel launch.",
+  "cases": [
+    {
+      "raw_harvest": "2025-07-20",
+      "previous_crop": "Ячмінь",
+      "facts_stage_exit": 0,
+      "canonical_season_row": {
+        "рік": "2025",
+        "культура": "Ячмінь",
+        "урожай": null,
+        "збирання": "2025-07-20",
+        "рід": "факт",
+        "медіана": null,
+        "полів": 0,
+        "індекс": null,
+        "чому_немає": "урожаю немає"
+      },
+      "K_scenario": null,
+      "refusal_reasons": [
+        "Між відбором і сівбою є інший завершений урожай (2025-07-20); зміна запасу K не визначена."
+      ]
+    },
+    {
+      "raw_harvest": [
+        "2025-07-20"
+      ],
+      "previous_crop": "Ячмінь",
+      "facts_stage_exit": 0,
+      "canonical_season_row": {
+        "рік": "2025",
+        "культура": "Ячмінь",
+        "урожай": null,
+        "збирання": [
+          "2025-07-20"
+        ],
+        "рід": "факт",
+        "медіана": null,
+        "полів": 0,
+        "індекс": null,
+        "чому_немає": "урожаю немає"
+      },
+      "K_scenario": null,
+      "refusal_reasons": [
+        "За 2025 рік немає узгодженого фактичного календаря жнив через непридатний тип або формат дати; проміжний урожай не виключено."
+      ]
+    },
+    {
+      "raw_harvest": {
+        "date": "2025-07-20"
+      },
+      "previous_crop": "Ячмінь",
+      "facts_stage_exit": 0,
+      "canonical_season_row": {
+        "рік": "2025",
+        "культура": "Ячмінь",
+        "урожай": null,
+        "збирання": {
+          "date": "2025-07-20"
+        },
+        "рід": "факт",
+        "медіана": null,
+        "полів": 0,
+        "індекс": null,
+        "чому_немає": "урожаю немає"
+      },
+      "K_scenario": null,
+      "refusal_reasons": [
+        "За 2025 рік немає узгодженого фактичного календаря жнив через непридатний тип або формат дати; проміжний урожай не виключено."
+      ]
+    },
+    {
+      "raw_harvest": null,
+      "previous_crop": "Чорний пар",
+      "facts_stage_exit": 0,
+      "canonical_season_row": {
+        "рік": "2025",
+        "культура": "Чорний пар",
+        "урожай": null,
+        "збирання": null,
+        "рід": "факт",
+        "медіана": null,
+        "полів": 0,
+        "індекс": null,
+        "чому_немає": "урожаю немає"
+      },
+      "K_scenario": [
+        7,
+        7
+      ],
+      "refusal_reasons": []
+    }
+  ]
+}

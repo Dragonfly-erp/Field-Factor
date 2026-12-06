@@ -1,0 +1,127 @@
+{
+  "source_commit": "79583a2bd1e936babc1a4402554a686b9c374b68",
+  "bridge_git_blob_sha": "0a97d0f35a9144d38302a5e4a229a50f4ad61e06",
+  "executed_real_functions": [
+    "сценарії_поля",
+    "_у_плані",
+    "програми_сценарію"
+  ],
+  "spy_boundary": "планування_атлас.програми_поля",
+  "cases": {
+    "canonical_baseline": {
+      "conditions_forwarded": {
+        "толерантність_цілі": [
+          {
+            "обʼєкт": "падалиця ріпаку Clearfield",
+            "лат": "Brassica napus",
+            "група": "HRAC 2",
+            "умова": "якщо падалиця ріпаку з'явиться в посіві",
+            "тип_доказу": "ІІІ",
+            "підстава": "ознака гібрида Clearfield за історією поля; ціль — альтернативний механізм дії (BASF)",
+            "finding_id": "aaaaaaaaaaaaaaaa",
+            "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "джерело": "аналітичне ядро · synthetic"
+          }
+        ]
+      },
+      "scenario_metadata_in_output": true,
+      "scenario_basis_in_output": [
+        "None — історія поля, сезон 2025"
+      ],
+      "input_unchanged": true
+    },
+    "same_reference_changed_basis": {
+      "conditions_forwarded": {
+        "толерантність_цілі": [
+          {
+            "обʼєкт": "падалиця ріпаку Clearfield",
+            "лат": "Brassica napus",
+            "група": "HRAC 2",
+            "умова": "якщо падалиця ріпаку з'явиться в посіві",
+            "тип_доказу": "ІІІ",
+            "підстава": "ознака гібрида Clearfield за історією поля; ціль — альтернативний механізм дії (BASF)",
+            "finding_id": "aaaaaaaaaaaaaaaa",
+            "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "джерело": "аналітичне ядро · synthetic"
+          }
+        ]
+      },
+      "scenario_metadata_in_output": true,
+      "scenario_basis_in_output": [
+        "Підтверджена резистентність популяції бур’янів цього поля до HRAC 2"
+      ],
+      "input_unchanged": true
+    },
+    "same_reference_changed_group": {
+      "conditions_forwarded": null,
+      "scenario_metadata_in_output": false,
+      "scenario_basis_in_output": [],
+      "input_unchanged": true
+    },
+    "same_reference_changed_species_and_group": {
+      "conditions_forwarded": null,
+      "scenario_metadata_in_output": false,
+      "scenario_basis_in_output": [],
+      "input_unchanged": true
+    },
+    "wrong_revision_negative_control": {
+      "conditions_forwarded": null,
+      "scenario_metadata_in_output": false,
+      "scenario_basis_in_output": [],
+      "input_unchanged": true
+    },
+    "addressed_scenario_without_canonical_bundle": {
+      "conditions_forwarded": null,
+      "scenario_metadata_in_output": false,
+      "scenario_basis_in_output": [],
+      "input_unchanged": true
+    },
+    "legacy_scenario_with_canonical_bundle": {
+      "conditions_forwarded": {
+        "толерантність_цілі": [
+          {
+            "обʼєкт": "падалиця ріпаку Clearfield",
+            "лат": "Brassica napus",
+            "група": "HRAC 2",
+            "умова": "якщо падалиця ріпаку з'явиться в посіві",
+            "тип_доказу": "ІІІ",
+            "підстава": "ознака гібрида Clearfield за історією поля; ціль — альтернативний механізм дії (BASF)",
+            "джерело": "аналітичне ядро · synthetic"
+          }
+        ]
+      },
+      "scenario_metadata_in_output": true,
+      "scenario_basis_in_output": [
+        "None — історія поля, сезон 2025"
+      ],
+      "input_unchanged": true
+    },
+    "legacy_scenario_without_canonical_bundle": {
+      "conditions_forwarded": {
+        "толерантність_цілі": [
+          {
+            "обʼєкт": "падалиця ріпаку Clearfield",
+            "лат": "Brassica napus",
+            "група": "HRAC 2",
+            "умова": "якщо падалиця ріпаку з'явиться в посіві",
+            "тип_доказу": "ІІІ",
+            "підстава": "ознака гібрида Clearfield за історією поля; ціль — альтернативний механізм дії (BASF)",
+            "джерело": "аналітичне ядро · synthetic"
+          }
+        ]
+      },
+      "scenario_metadata_in_output": true,
+      "scenario_basis_in_output": [
+        "None — історія поля, сезон 2025"
+      ],
+      "input_unchanged": true
+    },
+    "removed_scenario_ablation": {
+      "conditions_forwarded": null,
+      "scenario_metadata_in_output": false,
+      "scenario_basis_in_output": [],
+      "input_unchanged": true
+    }
+  },
+  "scope": "Synthetic input-contract reproduction. Current producer generates the correct Brassica napus / HRAC 2 condition. The changed payload is deliberately introduced after generation. No real-field treatment change or private-data regression is claimed. Legacy compatibility is intentionally supported by the repository test."
+}

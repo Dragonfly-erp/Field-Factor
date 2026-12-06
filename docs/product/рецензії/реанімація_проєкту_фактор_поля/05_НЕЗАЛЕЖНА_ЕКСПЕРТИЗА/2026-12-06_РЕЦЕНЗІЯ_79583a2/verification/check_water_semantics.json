@@ -1,0 +1,183 @@
+{
+  "commit": "79583a2bd1e936babc1a4402554a686b9c374b68",
+  "scope": "Synthetic algorithm and display checks; no real-field -132.5 mm verification.",
+  "cases": [
+    {
+      "case": "six_contiguous_phases",
+      "passed": true,
+      "state": "оцінено",
+      "full_coverage": true,
+      "sequence": {
+        "фаз": 6,
+        "діб": 12,
+        "з": "2024-05-01",
+        "по": "2024-05-12",
+        "сума_фазових_відхилень_мм": -24.0,
+        "база": "сума відхилень від окремих календарних медіан фаз; не медіана сезону"
+      },
+      "reasons": []
+    },
+    {
+      "case": "neutral_hybrid_name",
+      "passed": true,
+      "state": "оцінено",
+      "full_coverage": true,
+      "sequence": {
+        "фаз": 6,
+        "діб": 12,
+        "з": "2024-05-01",
+        "по": "2024-05-12",
+        "сума_фазових_відхилень_мм": -24.0,
+        "база": "сума відхилень від окремих календарних медіан фаз; не медіана сезону"
+      },
+      "reasons": []
+    },
+    {
+      "case": "all_phase_balances_equal_reference",
+      "passed": true,
+      "state": "оцінено",
+      "full_coverage": true,
+      "sequence": null,
+      "reasons": []
+    },
+    {
+      "case": "positive_phase_breaks_negative_run",
+      "passed": true,
+      "state": "оцінено",
+      "full_coverage": true,
+      "sequence": {
+        "фаз": 3,
+        "діб": 6,
+        "з": "2024-05-07",
+        "по": "2024-05-12",
+        "сума_фазових_відхилень_мм": -12.0,
+        "база": "сума відхилень від окремих календарних медіан фаз; не медіана сезону"
+      },
+      "reasons": []
+    },
+    {
+      "case": "reordered_windows",
+      "passed": true,
+      "state": "частково",
+      "full_coverage": false,
+      "sequence": null,
+      "reasons": [
+        {
+          "фаза": "calendar-5",
+          "чому": "немає придатного вікна цього сезону"
+        },
+        {
+          "фаза": "calendar-4",
+          "чому": "немає придатного вікна цього сезону"
+        },
+        {
+          "фаза": "calendar-3",
+          "чому": "немає придатного вікна цього сезону"
+        },
+        {
+          "фаза": "calendar-2",
+          "чому": "немає придатного вікна цього сезону"
+        },
+        {
+          "фаза": "calendar-1",
+          "чому": "немає придатного вікна цього сезону"
+        }
+      ]
+    },
+    {
+      "case": "missing_calendar_window",
+      "passed": true,
+      "state": "оцінено",
+      "full_coverage": false,
+      "sequence": null,
+      "reasons": []
+    },
+    {
+      "case": "overlapping_window",
+      "passed": true,
+      "state": "частково",
+      "full_coverage": true,
+      "sequence": null,
+      "reasons": [
+        {
+          "фаза": "calendar-1",
+          "чому": "немає придатного вікна цього сезону"
+        }
+      ]
+    },
+    {
+      "case": "missing_reference",
+      "passed": true,
+      "state": "частково",
+      "full_coverage": true,
+      "sequence": null,
+      "reasons": [
+        {
+          "фаза": "calendar-1",
+          "чому": "медіана чи число повних календарних аналогів не підтвердилися"
+        }
+      ]
+    },
+    {
+      "case": "forged_reference_median",
+      "passed": true,
+      "state": "частково",
+      "full_coverage": true,
+      "sequence": null,
+      "reasons": [
+        {
+          "фаза": "calendar-1",
+          "чому": "медіана чи число повних календарних аналогів не підтвердилися"
+        }
+      ]
+    },
+    {
+      "case": "missing_current_weather_day",
+      "passed": true,
+      "state": "частково",
+      "full_coverage": false,
+      "sequence": null,
+      "reasons": [
+        {
+          "фаза": "calendar-2",
+          "чому": "добові ET0, опади або суми у вікні не підтверджені"
+        }
+      ]
+    },
+    {
+      "case": "duplicate_current_weather_day",
+      "passed": true,
+      "state": "частково",
+      "full_coverage": false,
+      "sequence": null,
+      "reasons": [
+        {
+          "фаза": "calendar-2",
+          "чому": "добові ET0, опади або суми у вікні не підтверджені"
+        }
+      ]
+    },
+    {
+      "case": "sum_phase_medians_differs_from_season_median",
+      "passed": true,
+      "state": "оцінено",
+      "full_coverage": true,
+      "sequence": {
+        "фаз": 3,
+        "діб": 6,
+        "з": "2024-05-01",
+        "по": "2024-05-06",
+        "сума_фазових_відхилень_мм": -36.0,
+        "база": "сума відхилень від окремих календарних медіан фаз; не медіана сезону"
+      },
+      "reasons": [],
+      "independently_computed_season_anomaly": -6,
+      "conclusion": "The program correctly labels -36 as a sum of phase anomalies, not the -6 seasonal anomaly."
+    },
+    {
+      "case": "automatic_passport_preserves_atmospheric_scope",
+      "passed": true
+    }
+  ],
+  "passed": 13
+}

@@ -1,0 +1,101 @@
+{
+  "reviewed_commit": "79583a2bd1e936babc1a4402554a686b9c374b68",
+  "excludes": "MANIFEST.json itself",
+  "files": [
+    {
+      "path": "docs/product/рецензії/реанімація_проєкту_фактор_поля/02_ПОТОЧНИЙ_СТАН.md",
+      "sha256": "12c2b0674344222816ce9ea97f1569c21c435a7bfbf48abf2a8c5226c1253787",
+      "size": 9692
+    },
+    {
+      "path": "docs/product/рецензії/реанімація_проєкту_фактор_поля/04_ЖУРНАЛ_РІШЕНЬ.md",
+      "sha256": "5d5f3dd16a9fcd5d3973caf86665e0a2554cd1fcf935ed2dd84a1c2c7d05e2bd",
+      "size": 14460
+    },
+    {
+      "path": "docs/product/рецензії/реанімація_проєкту_фактор_поля/05_НЕЗАЛЕЖНА_ЕКСПЕРТИЗА/2026-12-06_ПОТОЧНА_ЗАДАЧА_R13_12b586b.md",
+      "sha256": "2314c3bdf650912a5318ea3f0894d663c752e2024aa0e38f57ac3788b2e7e801",
+      "size": 11042
+    },
+    {
+      "path": "docs/product/рецензії/реанімація_проєкту_фактор_поля/05_НЕЗАЛЕЖНА_ЕКСПЕРТИЗА/2026-12-06_РЕЦЕНЗІЯ_79583a2/REVIEW.md",
+      "sha256": "7f2a3c4aea480f8757575bc65c84232992ab241506e9e7e7de409b0500766ccb",
+      "size": 33054
+    },
+    {
+      "path": "docs/product/рецензії/реанімація_проєкту_фактор_поля/05_НЕЗАЛЕЖНА_ЕКСПЕРТИЗА/2026-12-06_РЕЦЕНЗІЯ_79583a2/verification/README.md",
+      "sha256": "d973547255370495a0ac26b04897a30b672f35d79aa1c72e9c62d7947f25796d",
+      "size": 3776
+    },
+    {
+      "path": "docs/product/рецензії/реанімація_проєкту_фактор_поля/05_НЕЗАЛЕЖНА_ЕКСПЕРТИЗА/2026-12-06_РЕЦЕНЗІЯ_79583a2/verification/boundaries_result.json",
+      "sha256": "2472dc8584d31a2977ed8f4d02c26a8520228ffc23801508a21dfa3df7df1c1e",
+      "size": 20008
+    },
+    {
+      "path": "docs/product/рецензії/реанімація_проєкту_фактор_поля/05_НЕЗАЛЕЖНА_ЕКСПЕРТИЗА/2026-12-06_РЕЦЕНЗІЯ_79583a2/verification/check_boundaries.py",
+      "sha256": "d710589907e1a81bf8be48eb63a121a84076274f45264b0b4c1a242281fd7615",
+      "size": 4562
+    },
+    {
+      "path": "docs/product/рецензії/реанімація_проєкту_фактор_поля/05_НЕЗАЛЕЖНА_ЕКСПЕРТИЗА/2026-12-06_РЕЦЕНЗІЯ_79583a2/verification/check_facts_input.py",
+      "sha256": "53788e008e30ae14a43624d511005a70079b9bcc4eb7b6a432bfd02dcaf329ab",
+      "size": 2930
+    },
+    {
+      "path": "docs/product/рецензії/реанімація_проєкту_фактор_поля/05_НЕЗАЛЕЖНА_ЕКСПЕРТИЗА/2026-12-06_РЕЦЕНЗІЯ_79583a2/verification/check_water_semantics.json",
+      "sha256": "7c650a295b21d04035e85d4f4c81e999466ff7622cb8b2a4851c842d07791f73",
+      "size": 5617
+    },
+    {
+      "path": "docs/product/рецензії/реанімація_проєкту_фактор_поля/05_НЕЗАЛЕЖНА_ЕКСПЕРТИЗА/2026-12-06_РЕЦЕНЗІЯ_79583a2/verification/check_water_semantics.py",
+      "sha256": "9b7f8b320975ce271e64c83cec9b0c8bceff7c1dd097a229e07fc4bfe5c9e149",
+      "size": 7141
+    },
+    {
+      "path": "docs/product/рецензії/реанімація_проєкту_фактор_поля/05_НЕЗАЛЕЖНА_ЕКСПЕРТИЗА/2026-12-06_РЕЦЕНЗІЯ_79583a2/verification/facts_stage_malformed_dates.json",
+      "sha256": "343f08b7453ff027c6952190f4ee194b745e5a5a417c0f48ee8ac7963f903c33",
+      "size": 3129
+    },
+    {
+      "path": "docs/product/рецензії/реанімація_проєкту_фактор_поля/05_НЕЗАЛЕЖНА_ЕКСПЕРТИЗА/2026-12-06_РЕЦЕНЗІЯ_79583a2/verification/r13_independent.log",
+      "sha256": "d572a100e748b56a5f4136738acd55d28e0150876c063c5e34352df3716913c2",
+      "size": 6264
+    },
+    {
+      "path": "docs/product/рецензії/реанімація_проєкту_фактор_поля/05_НЕЗАЛЕЖНА_ЕКСПЕРТИЗА/2026-12-06_РЕЦЕНЗІЯ_79583a2/verification/r13_independent_result.json",
+      "sha256": "bebc8975724c9379b72debfed7d43a867b1a9d1e6f7f2a475b5ce43f7b659fe5",
+      "size": 815
+    },
+    {
+      "path": "docs/product/рецензії/реанімація_проєкту_фактор_поля/05_НЕЗАЛЕЖНА_ЕКСПЕРТИЗА/2026-12-06_РЕЦЕНЗІЯ_79583a2/verification/r22_boundary_reproduction.json",
+      "sha256": "a674c736040a973e87f11663274838b7db54009120e4a3841efc3931f3244d3e",
+      "size": 5632
+    },
+    {
+      "path": "docs/product/рецензії/реанімація_проєкту_фактор_поля/05_НЕЗАЛЕЖНА_ЕКСПЕРТИЗА/2026-12-06_РЕЦЕНЗІЯ_79583a2/verification/r22_boundary_reproduction.py",
+      "sha256": "58908c9248670891f8951cd0f5d5a48a47a9686d06d1f45b2ce6a0f013236c65",
+      "size": 5995
+    },
+    {
+      "path": "docs/product/рецензії/реанімація_проєкту_фактор_поля/05_НЕЗАЛЕЖНА_ЕКСПЕРТИЗА/2026-12-06_РЕЦЕНЗІЯ_79583a2/verification/run_r13.py",
+      "sha256": "61b34db6ef49b0b233705803a58b7f2bfa7ed25bb9550b79e90aa24de08b2198",
+      "size": 1927
+    },
+    {
+      "path": "docs/product/рецензії/реанімація_проєкту_фактор_поля/05_НЕЗАЛЕЖНА_ЕКСПЕРТИЗА/2026-12-06_РЕЦЕНЗІЯ_79583a2/verification/source_documents.json",
+      "sha256": "e248e1af95ece9dd2d7d52cee135c6e1529768f7931ca4d2dadfedaa062ee7af",
+      "size": 3277
+    },
+    {
+      "path": "docs/product/рецензії/реанімація_проєкту_фактор_поля/05_НЕЗАЛЕЖНА_ЕКСПЕРТИЗА/2026-12-06_РЕЦЕНЗІЯ_79583a2/verification/verified_files.json",
+      "sha256": "3505ea7b24e27fffaf856781799330a5e4a79b0680f7b89e05dfa0bf362934e2",
+      "size": 51609
+    },
+    {
+      "path": "docs/product/рецензії/реанімація_проєкту_фактор_поля/05_НЕЗАЛЕЖНА_ЕКСПЕРТИЗА/README.md",
+      "sha256": "b775ae83321abaa015c799a2413275ae9f358c047b434512bad3cb99023b3c6a",
+      "size": 6119
+    }
+  ]
+}

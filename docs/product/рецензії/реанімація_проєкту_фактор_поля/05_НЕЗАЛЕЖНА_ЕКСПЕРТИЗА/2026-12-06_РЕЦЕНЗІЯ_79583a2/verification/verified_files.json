@@ -1,0 +1,1265 @@
+{
+  "commit": "79583a2bd1e936babc1a4402554a686b9c374b68",
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "git_blob": "53ad58238ef43ee50783b8d195e5aecbab0e34be",
+      "sha256": "33a80aed43d4652523984db45d3020291d1ae92668ff927ce18de59fbfa106a7",
+      "size": 4902
+    },
+    {
+      "path": "app/__init__.py",
+      "git_blob": "d2393c0e7fe4bb04a8f06eb952bf44bbfab972a4",
+      "sha256": "f8fdb09bc6cecd322dd3095cd817ff9f75c25e74971351af2aa389322b4d06df",
+      "size": 132
+    },
+    {
+      "path": "app/core/__init__.py",
+      "git_blob": "5ec6e35e722c03390722ea9196367fa87f516a53",
+      "sha256": "593b9e4dbc8a4615877079d7c471b7e8af1f883218fff3eaa379d5d611afc497",
+      "size": 138
+    },
+    {
+      "path": "app/core/catalog.py",
+      "git_blob": "2f4f578463418a7bd5e030746599b23b12f69a95",
+      "sha256": "c82b2a618f3323db6bb10d57085438eaa369efc2c3d247ff8245193867049b8c",
+      "size": 49156
+    },
+    {
+      "path": "app/core/evidence_runtime.py",
+      "git_blob": "109918464b723a6e77ce077734877a19b43a10e9",
+      "sha256": "ad0ded0afe856446d6e7390e8c01138782d63f6f13d5495a56ff11e58dbaf6ed",
+      "size": 40099
+    },
+    {
+      "path": "app/core/history.py",
+      "git_blob": "077e75a5139211c99d36c6468a92c2b572574fcc",
+      "sha256": "867077bef17d93b4676667ea33cf61ce717a7a38beab1a066bc4865a4f85b514",
+      "size": 20603
+    },
+    {
+      "path": "app/core/installation.py",
+      "git_blob": "873331cfa83827fa0ecf038364975c0c6e5995f3",
+      "sha256": "5df27b15045bb88704fcd2425001f5635b0c54089e07a49279a7ebc22af52464",
+      "size": 6101
+    },
+    {
+      "path": "app/core/moisture.py",
+      "git_blob": "6aec21313f3ba1e5ce96125a0b724d79129e74e5",
+      "sha256": "301e4a0b653655276bbc0c3eeabb7df2d751e684f96a22d94034267f7bb57184",
+      "size": 22737
+    },
+    {
+      "path": "app/core/money.py",
+      "git_blob": "132cbdd94ca1c7ea5cf8fef8b0eb1f25ac01c7a1",
+      "sha256": "1dbc5093c66ba86d3ae7883159f61383de13f932776c08772fe9e2e12d60fa64",
+      "size": 70208
+    },
+    {
+      "path": "app/core/norms.py",
+      "git_blob": "ecb21d17c9c8736024c4d0284159e3f381f372a2",
+      "sha256": "d9b116504c6d5d8f3905c392eb514314a3d93b87a48276b4430f7d3a4be464f8",
+      "size": 38213
+    },
+    {
+      "path": "app/core/parameter_authority.py",
+      "git_blob": "97faae74699b31b834dffcba20d6a2f7e610ea29",
+      "sha256": "c1d6aa372f6aa7a9f8b95b375b27fbd9acb38fa91c131d95222a3280571d35a8",
+      "size": 24557
+    },
+    {
+      "path": "app/core/reading.py",
+      "git_blob": "9fd5bf017b6dc0a8f9e7e9665391bec47dcc7cfb",
+      "sha256": "6772ebe68c8a9c5534aa1a506abe5ff115d0dc189129666a0dfc566ba9b2b14e",
+      "size": 22351
+    },
+    {
+      "path": "app/core/settings.py",
+      "git_blob": "5aa98e3eaecab6d5e62295277c38f66fe1a88905",
+      "sha256": "e467d92d70d05ed282db64e6ed27fc774b1117297897c3d318d41f93f8cbfad3",
+      "size": 16717
+    },
+    {
+      "path": "app/core/state.py",
+      "git_blob": "73a82c8009e5ecff562fed69abbea40d06523d20",
+      "sha256": "02949ee745137700e206a00dd49d6382a589d8e5729681d98d5aae5a4c06e83c",
+      "size": 4914
+    },
+    {
+      "path": "app/core/thinning.py",
+      "git_blob": "c0a23ff7c6f39de47c6ce1c43014743f0893009f",
+      "sha256": "9201d318e23b1cdc4f27a76570a40d640ac76d09f72330825c78cb13b4f92d7c",
+      "size": 15317
+    },
+    {
+      "path": "app/core/util.py",
+      "git_blob": "748700eebadc32fd565075f696a0337d8a8f8f74",
+      "sha256": "2be7cf8c4a10749037fa413a02984f4ce1078987dd308454d7d8067718c47654",
+      "size": 12173
+    },
+    {
+      "path": "app/core/zones_kml.py",
+      "git_blob": "a99bfc372a771393b9902fbed5f48f6df051cd9f",
+      "sha256": "edf581837b5ab38aefd8ce826413fba69fb163224a1a93e1776ba0c0c49020b6",
+      "size": 8782
+    },
+    {
+      "path": "app/core/аналітика_поля/висновки.py",
+      "git_blob": "282f6c445dbf68a8f604362bf1755ec2d5405ee5",
+      "sha256": "b773faa2ce283d71f1d5774334fc0765222371bfee4c884a3f7c675d780b7c12",
+      "size": 42533
+    },
+    {
+      "path": "app/core/аналітика_поля/водний_механізм.py",
+      "git_blob": "86b4319bf5ee3a651cc3d947b1278775756a23ea",
+      "sha256": "878d8a05bae2635ca78fe5b647cc1d72ed379a602ecc28aa69c38a4f75b5e631",
+      "size": 37685
+    },
+    {
+      "path": "app/core/аналітика_поля/вхід_солверів.py",
+      "git_blob": "0a97d0f35a9144d38302a5e4a229a50f4ad61e06",
+      "sha256": "281282deb6c2fcb0610bf1feeab207dc76fc044a0ad304c86ea8e5b0f4230aef",
+      "size": 45361
+    },
+    {
+      "path": "app/core/аналітика_поля/гроші.py",
+      "git_blob": "353fe0dac0fb61cd8ce96f3b457bb8728b671032",
+      "sha256": "013a64f973c5b6ff03da2448c932ea874f851a22d179049102d5ebfedd971100",
+      "size": 56107
+    },
+    {
+      "path": "app/core/аналітика_поля/гроші_первинні.py",
+      "git_blob": "536673cc3b2dcc5a2c9d0636817a8193c57fcba2",
+      "sha256": "b8bb6d5d2ef142d4fa46e6ddb304ef54205a857b8df915c57f1dbcbffe22ee10",
+      "size": 57469
+    },
+    {
+      "path": "app/core/аналітика_поля/досвід_сезону.py",
+      "git_blob": "c688bee7d86f9a64a528de63586e4138352644b5",
+      "sha256": "159ae74c7467c673300aadb6a6c2689a77be24cf9511fc62a7f36e71a7365697",
+      "size": 2592
+    },
+    {
+      "path": "app/core/аналітика_поля/збирання_факт.py",
+      "git_blob": "216de83cd5e2ff0fd32ee6ae749e2f817bdec718",
+      "sha256": "22ab10c0721c2ac591b530438ef2f730d5bf9ce11055b821207793074f86b02c",
+      "size": 7804
+    },
+    {
+      "path": "app/core/аналітика_поля/знання_для_солверів.py",
+      "git_blob": "c2fde8e2149c4bd23c7b19f84c4ae9ca95968da8",
+      "sha256": "9a865ff4d87a9fc54e334977aced45a5639818a9e5405bf8d50ae5a943d74733",
+      "size": 8445
+    },
+    {
+      "path": "app/core/аналітика_поля/зони.py",
+      "git_blob": "ead3ef11c1c3d5951ff99f146d59a5335ca83d97",
+      "sha256": "c1b813b0e19de908efd4e9ea71a31ee3086efe2d628de1bc2eb31f416f7c260c",
+      "size": 11436
+    },
+    {
+      "path": "app/core/аналітика_поля/калій_історичний.py",
+      "git_blob": "09ddf416f6e29f610ed8837a3e7b782beb876524",
+      "sha256": "5e3156cc964c823996dfee248e381e6911a2b6cfd65984bdeecf1e573da3c9f0",
+      "size": 19285
+    },
+    {
+      "path": "app/core/аналітика_поля/книги_полів.py",
+      "git_blob": "120d561b6882f5225e8363568667c276daa5cd40",
+      "sha256": "02820b569b02f9b820770204ad90afe3a18d9617b41d546f41185caa3f33bff6",
+      "size": 2079
+    },
+    {
+      "path": "app/core/аналітика_поля/комплексний_паспорт.py",
+      "git_blob": "490b316572652f20579225cf9b5763f3cbbf81c8",
+      "sha256": "16f056e2d10c8ab984365215f32aac538a041952e641f55c3e728f481874aab8",
+      "size": 42643
+    },
+    {
+      "path": "app/core/аналітика_поля/контекст_чинників.py",
+      "git_blob": "de7339339a3b37959ca7df129549c48f21fcc158",
+      "sha256": "c11eee9b5ff0992a03cb4d481b665dcc347d5612839b347d566b19a214cda641",
+      "size": 13282
+    },
+    {
+      "path": "app/core/аналітика_поля/методи.py",
+      "git_blob": "a851778e912daa5503c340fd489c8ecb3744cddf",
+      "sha256": "dae02577800757e4a676857269cabe987345800d24982ea7f731a77eda781db3",
+      "size": 28977
+    },
+    {
+      "path": "app/core/аналітика_поля/обробіток_факт.py",
+      "git_blob": "bab96b0b8ba3b3ff2e3a451d8f9a509c3342ab2a",
+      "sha256": "ccb65b88ad87d21de84223a9a9aca78a7f3654dc37040afeefa03cc824d261f1",
+      "size": 12740
+    },
+    {
+      "path": "app/core/аналітика_поля/обґрунтування.py",
+      "git_blob": "9019ab11743b6cb0d39bfbcf44dc9a3929609cec",
+      "sha256": "692a424d875ee5d8ac7dcfb7a62acb52e79cb71bf49b32bd92bddaea85c56ed9",
+      "size": 44923
+    },
+    {
+      "path": "app/core/аналітика_поля/паспорт_з_висновків.py",
+      "git_blob": "e4348a23239123d31893fe0211bd24bde783e5ba",
+      "sha256": "f855ec87fbea08947ba89a55ce2e9b9b863b8dd8d2c3d9aa2121646181734d23",
+      "size": 8221
+    },
+    {
+      "path": "app/core/аналітика_поля/первинні_р2.py",
+      "git_blob": "0ef984dfc0d9df457c0db6ea935b838c6a059387",
+      "sha256": "87f3d82cc1ccdb2fce8ca8e06311087e54e590bc7e7ff2611c414b91a659061a",
+      "size": 13506
+    },
+    {
+      "path": "app/core/аналітика_поля/перевірки_гіпотез.py",
+      "git_blob": "0c9fc6096c3018f501070797081ee47fc1c67cbb",
+      "sha256": "d08c459900a97bbb08bf4480c595240d64dd01edd5fe4d6435263a284da1aaa3",
+      "size": 8128
+    },
+    {
+      "path": "app/core/аналітика_поля/перекриття.py",
+      "git_blob": "8645cdb918c4534de72792900473d4aa8e68cd13",
+      "sha256": "b3e7713fc704cb659c9c6cd0b40b0738fc1c79e7a5224f4ffbb7d3d9392fa0d5",
+      "size": 12042
+    },
+    {
+      "path": "app/core/аналітика_поля/пороги_фосфору.py",
+      "git_blob": "0f4d79e92e672cede8e8fcb4c92d6bf50849b23c",
+      "sha256": "fe00459069d801588884f6d244adddf03473d524855d746305b8b4202ad1093f",
+      "size": 7513
+    },
+    {
+      "path": "app/core/аналітика_поля/предметні_звязки.py",
+      "git_blob": "e00174b41486af077097a8c0675d87d5cbb5c7cc",
+      "sha256": "e6b2df761722154ec2c8ae3f84a9262b69a532f0c77b5c6a83f40cbf5e6a109c",
+      "size": 10694
+    },
+    {
+      "path": "app/core/аналітика_поля/профіль_v2.py",
+      "git_blob": "e15c62fe6e2c5039cdf144f31586bcdeeac9785b",
+      "sha256": "6f97d0dc3e34ad8f4a14fdb00f3e63983fb1becbfb814b5eb6a6f1aea6600db5",
+      "size": 22971
+    },
+    {
+      "path": "app/core/аналітика_поля/підстави_р2.py",
+      "git_blob": "9410574cd4033210f080cc7322612272efc5b5aa",
+      "sha256": "67a98e00d330a042218f5e3cd2e54c8f2af9dfec4f09e4b4387f3ff81510474a",
+      "size": 17213
+    },
+    {
+      "path": "app/core/аналітика_поля/р10_когорти.py",
+      "git_blob": "e3d2abf68af0ff7dc7a05f3e402679a58526500a",
+      "sha256": "adf28820186ba3fcd44f84a6b8f016710f8ea7c7b0aeabec619758a97f55ce9f",
+      "size": 13628
+    },
+    {
+      "path": "app/core/аналітика_поля/р10_підключення.py",
+      "git_blob": "34c8f5c458bff020e862ce8d9958522edf4f5a47",
+      "sha256": "1c6212d5d3458bdeba894e926932fdddfedbd33ef9fb4ec6e66e5588f9f884cc",
+      "size": 16465
+    },
+    {
+      "path": "app/core/аналітика_поля/р10_історія.py",
+      "git_blob": "9728230165d415a750d6c06395dc9a3c9c02a2a0",
+      "sha256": "de0635901e7b5b19f34d61cda2dd92f1a698407b4ec492dff232a642b08b1947",
+      "size": 18670
+    },
+    {
+      "path": "app/core/аналітика_поля/р1_докази.py",
+      "git_blob": "840ff529fdda61a6c54cf8c3f1027ae77a0decd8",
+      "sha256": "943ee6995a8063d133389b4d38b49ac508f126389360461cf362046433da92be",
+      "size": 18038
+    },
+    {
+      "path": "app/core/аналітика_поля/р2_адаптер.py",
+      "git_blob": "40be6881a5ccf7af7d65ecaad756def9eca6142c",
+      "sha256": "c3b947e930c967082e94d30f6e85c45c3de82697e0712d8fb25761375b7fb366",
+      "size": 18950
+    },
+    {
+      "path": "app/core/аналітика_поля/р2_підключення.py",
+      "git_blob": "cca195aa7ceb434762a6cb764604ca67dc7a9723",
+      "sha256": "34ea6b77a726569d31646a1491db9d78dbce1f77c4ad35f98e2464b604f182f1",
+      "size": 8334
+    },
+    {
+      "path": "app/core/аналітика_поля/р31_зони.py",
+      "git_blob": "e591834c91e533a457e953ca721b6ed40e7d2c94",
+      "sha256": "7f2a6424713c14a05c6327db3ebfc951bbc1addd199f7f269e8a2b4ffcf81677",
+      "size": 8177
+    },
+    {
+      "path": "app/core/аналітика_поля/р31_фактор.py",
+      "git_blob": "94224e567ad0fa5231604b99274744230b4e5915",
+      "sha256": "f3101d0464ffa7c347c79b5e23009cbde82bafc79545f469b84ddf54055e564f",
+      "size": 18443
+    },
+    {
+      "path": "app/core/аналітика_поля/р3_цинк_доказ.py",
+      "git_blob": "d353c73a9b70efabcd4b98d63a124675a3937db3",
+      "sha256": "264a0aa010421365143820fb7b14e44fd07aedbfef18022c1f6b300491fa2882",
+      "size": 5705
+    },
+    {
+      "path": "app/core/аналітика_поля/р5_докази.py",
+      "git_blob": "99a9a3e8a611f0fddb01e5a89130f0f84acd0570",
+      "sha256": "b38ea2601101e4826a9f1a6cd769b12a4a6a633d0c85ee9c71b55dbf5089dfb3",
+      "size": 17487
+    },
+    {
+      "path": "app/core/аналітика_поля/р6_історія.py",
+      "git_blob": "aff4e12677a00e521e245cf7561ea6c536771f76",
+      "sha256": "bd0e586f9fb6ba3d3dd4adb52cf859a6c9f76f4e0388181467272bb750c9eed0",
+      "size": 22540
+    },
+    {
+      "path": "app/core/аналітика_поля/р7_захист.py",
+      "git_blob": "85e8feeb99afbe48bbc8cbeb8202d81b8a1764b7",
+      "sha256": "6e665620b0c1397be518a802b6c1489f56254705b417eba07e6d5e84c8adc630",
+      "size": 13536
+    },
+    {
+      "path": "app/core/аналітика_поля/р7_фактор.py",
+      "git_blob": "419f18799b697dc75b20737c80478df30ad40f68",
+      "sha256": "9e3ca61d822ebd6ca1f914a3e5b403a297985e52c10ecf8aabec667755bfece2",
+      "size": 8278
+    },
+    {
+      "path": "app/core/аналітика_поля/р8_докази.py",
+      "git_blob": "b68d08af607ebc907ed9e1ca2c1b7ae68274fb77",
+      "sha256": "c26ae7ed41a0cbc00731fe28cf37c07a1a863a8a4567f341363b26c92c72466e",
+      "size": 16294
+    },
+    {
+      "path": "app/core/аналітика_поля/р8_фактор.py",
+      "git_blob": "9770f927e1ba9115f09e8e2c8e37af7137e4f097",
+      "sha256": "e451511859b9557281974733b836597ecc65cdd53dfa900461110ba356ccc779",
+      "size": 15805
+    },
+    {
+      "path": "app/core/аналітика_поля/релевантність.py",
+      "git_blob": "1e9a92c8661d9d02b65e5559ffc33fb0adc6ece1",
+      "sha256": "0059a128690938ababefc57043e3887eca93dfb4ff414735ad5e31a96ecb98fa",
+      "size": 67700
+    },
+    {
+      "path": "app/core/аналітика_поля/реєстр_полів.py",
+      "git_blob": "0d14ad5994193a361af9238ec29045b3c8044a61",
+      "sha256": "4cc7dd2be16fda454e85e9771d1ba6467dd28b48735af53dd176fec88c870b62",
+      "size": 43699
+    },
+    {
+      "path": "app/core/аналітика_поля/ротація_соя_кандидат.py",
+      "git_blob": "e9198ca4f2f36d4f6641cba85f022a47684a66a3",
+      "sha256": "1d792c7fecceadc75f147cfc5fdbfcdbbbcf1757e53fee5aa0eac28094701a08",
+      "size": 7498
+    },
+    {
+      "path": "app/core/аналітика_поля/рушій.py",
+      "git_blob": "f164324dcbede6c94eee9580ffdadd9b347a5846",
+      "sha256": "84d11185ceefb0b91ea66cb9e9e28d677aff852e3a970cf17efa5966b68b49bc",
+      "size": 140523
+    },
+    {
+      "path": "app/core/аналітика_поля/середовище.py",
+      "git_blob": "a3af6eed54257940ec78f618fe75d9c2e1b802f6",
+      "sha256": "86355847df4de250a59365128da62d5faf71ef65cc884e0f2eff17011dc1646f",
+      "size": 6381
+    },
+    {
+      "path": "app/core/аналітика_поля/сівба_погода.py",
+      "git_blob": "329704338a04f38d710eb6e9a8a8f2ed3adecbf9",
+      "sha256": "10b3c48dc3e8d80e20b3f48f2909c9612e56510428a15fa8f745223cfe7db2f4",
+      "size": 11561
+    },
+    {
+      "path": "app/core/аналітика_поля/факти.py",
+      "git_blob": "0d4f217a2d39c8d52f0744363268b8207e17d6d0",
+      "sha256": "75e7f3f2daff5258d95f66dd143dbb85b911d824136ddf9b32f451e92376b77a",
+      "size": 40579
+    },
+    {
+      "path": "app/core/аналітика_поля/фактори.py",
+      "git_blob": "004c27a10448072a068861a6deb9cc054c8a1556",
+      "sha256": "ac3185fdd9e1737bf0f868ff49e60b7406b335b5d9d43e65a0bfbf9d150855fe",
+      "size": 59251
+    },
+    {
+      "path": "app/core/аналітика_поля/черговість.py",
+      "git_blob": "dcf6de4f234ec31381661498df9c0aaa81b4e4d5",
+      "sha256": "7561e4faf6d077db79c08c557b4ec866a2350f65492fcd276189a42b06b9cbf1",
+      "size": 23043
+    },
+    {
+      "path": "app/core/аналітика_поля/ядро.py",
+      "git_blob": "ed49f39ae98b8bd0a9d7d21f9d130c8d442df5f6",
+      "sha256": "6aa0a2b6ad3b473ffab6a3a1f2dcb0942357765f340f7d0b3f31a487c879ddd6",
+      "size": 222021
+    },
+    {
+      "path": "app/core/аналітика_поля/історична_відповідність_культур.py",
+      "git_blob": "fb5accbb8d5beb99008d5f66f6c4382df14593a7",
+      "sha256": "d24f2ef636724abec986fdf61bb864038846c2159a376b3e80c0b53d0cbb3fc1",
+      "size": 7651
+    },
+    {
+      "path": "app/core/аналітика_поля/історична_сила.py",
+      "git_blob": "07bfd913cb10ecd6d5f0d58d84f900715ff756dc",
+      "sha256": "9d2c8fa19ffba25b8d109b3a3b8f2c7312a5bfdc71fd1b9725624c448c30ae46",
+      "size": 10354
+    },
+    {
+      "path": "app/core/аналітика_поля/ґрунт_зон.py",
+      "git_blob": "b4afcf5f013308e08f03afc87145901ef492b37c",
+      "sha256": "4f6bcde618ab3e9cb58e36361c1fad1f8436ac386086fbfe5692b1c47083ce5d",
+      "size": 10048
+    },
+    {
+      "path": "app/core/атоми/__init__.py",
+      "git_blob": "57e2aafabc924f795ad986c3f9081bf6ed6ddc70",
+      "sha256": "ce7f4554dec4ee46a6aa073fb1d5ffecd52aee67ab8baf6bfc2dfe0e9a5f8557",
+      "size": 1556
+    },
+    {
+      "path": "app/core/атоми/взаємодія.py",
+      "git_blob": "6d69be656ee365a45a44fdfa4d05c210511475fc",
+      "sha256": "5e35f1e7018ca6efca22041cbb3ff393781d358cf1991a1352087830954b6363",
+      "size": 11335
+    },
+    {
+      "path": "app/core/атоми/контракт.py",
+      "git_blob": "93568b749879f6ec7ce456b97916d76311d52390",
+      "sha256": "16abc7769508930dcac73cbd69efe240e8b32128a8eeff47afa51b17eb2349ab",
+      "size": 20853
+    },
+    {
+      "path": "app/core/атоми/кошик.py",
+      "git_blob": "906beb6a69ec4e47d37e65a1d06f545105fa3ae3",
+      "sha256": "7687d3b628c806d7f5f3201b0912742de762e7dc1de3ece1e27fe787c8b26c01",
+      "size": 41969
+    },
+    {
+      "path": "app/core/атоми/механізми_виконання.py",
+      "git_blob": "b41ee31c8563fa2f4db2ca89ab347d467e899ebf",
+      "sha256": "5c1746a904222c530b951f6265ab9543ddb6adff95f323539467fb49c0c692b0",
+      "size": 6513
+    },
+    {
+      "path": "app/core/атоми/перерахунок.py",
+      "git_blob": "7f0c40923b6e16ba7e43b6328010731f8c690241",
+      "sha256": "f6b7372d98084b79afe9e59e551e90193412855a0d02fb83d487d28da530c20e",
+      "size": 25586
+    },
+    {
+      "path": "app/core/атоми/статистика.py",
+      "git_blob": "43fb3b0e06f69dd311c230e13f883551194a09f7",
+      "sha256": "eec54e0d42e6ccc29e55fe983232e7cca1ea4651e58bd23ceb8740ceed445fe0",
+      "size": 3396
+    },
+    {
+      "path": "app/core/база_господарства.py",
+      "git_blob": "7b5bc8036881ea06f561e0c4e588198a3cdc2cbc",
+      "sha256": "4927b5578824ff174f7c0e7c482860160db0dd0a2e2aeb842a00ae2f4684e66b",
+      "size": 7029
+    },
+    {
+      "path": "app/core/база_з_історії.py",
+      "git_blob": "2e772c4528a9e9e8328fb2836c93284378b23bf6",
+      "sha256": "8cf918b9e185574ec43775f608d4590aa16b688146ae2f6dbccaaaad176c594e",
+      "size": 29278
+    },
+    {
+      "path": "app/core/бюджет_сервер.py",
+      "git_blob": "149adba48f5f49791640c9bf4987c61868b55a1b",
+      "sha256": "d0180bd0fec1ad0afb94ec60d42e649b410f20b4e3b922e4c6ce17020040b252",
+      "size": 181363
+    },
+    {
+      "path": "app/core/вегетація_зон.py",
+      "git_blob": "03c111935eea0fcd090d0604c656cfeb603bac07",
+      "sha256": "ca693f2afd453d13412d318d1ba4b45607d05825b2405f4c55587cbdd5452c00",
+      "size": 32117
+    },
+    {
+      "path": "app/core/вибір_захисту.py",
+      "git_blob": "a5cedddd8d3f7086dbdeeedfa1c144fb73da97b4",
+      "sha256": "2b1adb7898e3496313035f8d634789e87cd30208463c91f360fbd785b1f908a3",
+      "size": 32112
+    },
+    {
+      "path": "app/core/висновки.py",
+      "git_blob": "a3a295981d14710ea97b9b51a2a611e23e3d8abd",
+      "sha256": "aa2b4de88e7a5fa570bef4e54c1be8203f9ff269a0ef1b96e73262aa5dda6851",
+      "size": 14274
+    },
+    {
+      "path": "app/core/водний_баланс.py",
+      "git_blob": "23bcc68a439955cd92063e6d3f7184c2362edd54",
+      "sha256": "4afe5bb3f519f3b10bc8a7f8a84b184506402689d9523209d15a1e220c019477",
+      "size": 17253
+    },
+    {
+      "path": "app/core/відбитки_господарства.py",
+      "git_blob": "53918edbb2c1b5b9f99bbbc14e95badfd6f430ea",
+      "sha256": "f66b252ccbf77628fd40dee1223af3de6f48e0a5d5c273b1be4b302967f58051",
+      "size": 6781
+    },
+    {
+      "path": "app/core/відгук_ґрунту.py",
+      "git_blob": "32e38aa98f62c3dd9f8c20938b29fa59bc2d1ddb",
+      "sha256": "ac1abfe33ebb14731c033f5a722b4e8c510ed091f8df1f45f192cb5ef6b0d3f1",
+      "size": 36745
+    },
+    {
+      "path": "app/core/джерела_поля.py",
+      "git_blob": "8853c56133367d376b48fb2317ae82924b4b9d92",
+      "sha256": "76dd9f425acf7327ca321572320d74ed2506a6a20f793dd838fb2dbf3496d342",
+      "size": 7091
+    },
+    {
+      "path": "app/core/довідники/__init__.py",
+      "git_blob": "f5dec6cc1efa01f53a38ddc8e36121464c21410d",
+      "sha256": "6961f3361f6352387deabbb9b88304aad800e9e3baacaedd1f1d2a99e8232917",
+      "size": 169
+    },
+    {
+      "path": "app/core/довідники/звірені_препарати.json",
+      "git_blob": "3d702c4dd01a70aad22848aedb1a354ea8755b94",
+      "sha256": "796db0c7f87ad125037c3f59eb5a072453b5a3b5e5f08fe314d06238c71664f7",
+      "size": 232690
+    },
+    {
+      "path": "app/core/довідники/кухня_як_є.py",
+      "git_blob": "2c9652f4e080ba8acbc3905dbf6d56b90bc057fa",
+      "sha256": "a536b3846bc69f7281ee75262e4cfae373473607ac208df5bcbadbf2f186649f",
+      "size": 30204
+    },
+    {
+      "path": "app/core/довідники/пакети/__init__.py",
+      "git_blob": "c8d5e9311c50e8fb74269706c4803bd19ac3d488",
+      "sha256": "3c0901f7d4847c61b21dbdcd4f85b8cf43e3e64d51aedea3d67115d8f7554bb4",
+      "size": 1098
+    },
+    {
+      "path": "app/core/довідники/пакети/спільне.py",
+      "git_blob": "a2ec0eb398aa140ff8e89ce18e283e62702f0c83",
+      "sha256": "19ddbc84798684a60b464a3227501bce2efcef87228f26dc441811ffab9773ea",
+      "size": 16585
+    },
+    {
+      "path": "app/core/довідники/післядія_гербіцидів.json",
+      "git_blob": "78392944be0f4866e775981977d4c5805ab7b208",
+      "sha256": "f63e13c3b6686a9670eceb1cc3d66280c3a5aadb0e7fff41d1393cc58f25f9de",
+      "size": 56066
+    },
+    {
+      "path": "app/core/довідники/сховище.py",
+      "git_blob": "bfcd1dba17d457ad66bfeda251bd98214915c09f",
+      "sha256": "66e933c6ffb9ce078a8d1bc9d4001863a45606f046a2a36e0b83d2c95dfb619d",
+      "size": 84803
+    },
+    {
+      "path": "app/core/живлення_зон.py",
+      "git_blob": "42df4d274f2bdf4f897d94e5346f1bb569e5d901",
+      "sha256": "9f9e6fa30630fc0dd99e3635334b3bc40865eb5aa23ddfd26bad1f4861f96242",
+      "size": 64012
+    },
+    {
+      "path": "app/core/живлення_книги.py",
+      "git_blob": "6c751591a547bc5184ca5564604c012114689502",
+      "sha256": "04398f9df3be527153dc3d7d6d9d577fa2beaee46e017c2211b14329a8a05d55",
+      "size": 21646
+    },
+    {
+      "path": "app/core/живлення_плану.py",
+      "git_blob": "c7f0d2be57e8e316b319c2e4d84509eb4c831d11",
+      "sha256": "7a1370c7500bdbcbecad169dc955c30285e33a9d0062f7b8cef778d405b02114",
+      "size": 254199
+    },
+    {
+      "path": "app/core/живлення_поля_книги.py",
+      "git_blob": "ba2ca09794a1af78075d3f443de9a8d777db3ebf",
+      "sha256": "b87db32eb453dc8ee995a2919766c4bc577e44829358eb01582ff54b5027a443",
+      "size": 31279
+    },
+    {
+      "path": "app/core/захист_з_історії.py",
+      "git_blob": "102da6774186c3b89f4b79a335d34417ab016643",
+      "sha256": "9e81329a15aafdde0d1a3ad57ef1d9a769d822f101f266f0e438944dc82658c4",
+      "size": 17806
+    },
+    {
+      "path": "app/core/захист_поля.py",
+      "git_blob": "c06472c19ceea528b57d0c44db9c381976af1fd4",
+      "sha256": "1ee2e622eff317596d0a4431888f0535d21fda3b17dacce817e0e883016e1c11",
+      "size": 16286
+    },
+    {
+      "path": "app/core/ззр.py",
+      "git_blob": "a1748d53fe0dc602b68cd185d0feada29797e811",
+      "sha256": "0d9b9d6c3c8e8590d1be838ca05f79cac110bdf2e721230a7869dadf3491dc16",
+      "size": 113420
+    },
+    {
+      "path": "app/core/зміни_даних.py",
+      "git_blob": "66d8acc80ad48ddcd256ba1189b733d3591c1b8f",
+      "sha256": "e58c5ad5260381a7cd1ce8bfeb71bdddd70dbebe297fbaa03836dc00092574a8",
+      "size": 54350
+    },
+    {
+      "path": "app/core/знання_живлення.py",
+      "git_blob": "0cfe19b94ba6eea237f5ba0745c9fd40557926e2",
+      "sha256": "ec6960f3ad86a57c1245f36e0a68e09e55323776e6bc8009632002a6234418fd",
+      "size": 22455
+    },
+    {
+      "path": "app/core/кабінет.py",
+      "git_blob": "192d73ad78ca1a07d93f9be1a64496918ebd1a19",
+      "sha256": "704842dc4e9ae1dc3fed06f44702218a957333b9fb5669694ced64820081bb34",
+      "size": 58049
+    },
+    {
+      "path": "app/core/картка_поля.py",
+      "git_blob": "301ab86613bd03e777fb2ff139ecf59807d6162d",
+      "sha256": "2965c216c063fae4dfe380374dd2b11618b2ef6f8c5804f700b7ce71a1f262c0",
+      "size": 20664
+    },
+    {
+      "path": "app/core/комплект_плану.py",
+      "git_blob": "8e30d89f7b86782196d588acd6b8f3765bda0221",
+      "sha256": "3a7dbb5136eb57c299c724d3c82ed9bac28619ceb6dfbaf6846c3ccd712ee38c",
+      "size": 64082
+    },
+    {
+      "path": "app/core/контракт_планування.py",
+      "git_blob": "3aab8d288db8564fdde7b38a8c8df81e79bf84b8",
+      "sha256": "d5a57e6471a0c18f6b39a2b0a7941a4cde381570740be806c1e1ef4850d1bbf5",
+      "size": 10310
+    },
+    {
+      "path": "app/core/контракт_розвязувача.py",
+      "git_blob": "d36043ca2913f12dc9edf8c7b06752166f2bc14d",
+      "sha256": "29079a31dd430f235175f8c9d6e6a5b17ee71a91b10b9c3a8de4a033987caa2b",
+      "size": 17401
+    },
+    {
+      "path": "app/core/культури_господарства.py",
+      "git_blob": "cd8bcab714223121919042ee2ad6ec2b5c780ee5",
+      "sha256": "47b78704cd39be6e6666a8d476e31b49e4b7a07b588d340ea9f5d84ec898f75b",
+      "size": 20310
+    },
+    {
+      "path": "app/core/кухня/__init__.py",
+      "git_blob": "4d519448baa4ef458230fe24a2c482948c9e8c61",
+      "sha256": "217fb50f06bb3d39e811a06c28aefff1f8d331d8b9b555978168d9aaf2156212",
+      "size": 1297
+    },
+    {
+      "path": "app/core/кухня/адаптер.py",
+      "git_blob": "ea5ad74e7f1488c56359f4fb1048c9222c8d756f",
+      "sha256": "169341476821e645f23a6ad22cd89b45d82764eee15f499bc6cb7999d2991383",
+      "size": 10001
+    },
+    {
+      "path": "app/core/кухня/бал_ризику.py",
+      "git_blob": "ffe706c661945761efd850481dfeab52bba0e6b0",
+      "sha256": "e01273066ca3d791a690a989b338452275b299d8c3aae46780710d42f6ca8892",
+      "size": 20257
+    },
+    {
+      "path": "app/core/кухня/логіка.py",
+      "git_blob": "dbadf381c5dbd4c2fe289e6927c0f3fe721a9d9b",
+      "sha256": "1e8f3050df61ed03a4419850b92c55611ac61b0d0f1b9438789c01bfced2ede8",
+      "size": 13818
+    },
+    {
+      "path": "app/core/кухня/оператори.py",
+      "git_blob": "395ed3a3114bf27fb8fd4f9cc8753df38b94e882",
+      "sha256": "da16ad7aee381c199cc70dd4e9ad50d720acaa6dbe7e2616a7849039eca38ac2",
+      "size": 68247
+    },
+    {
+      "path": "app/core/кухня/помилки.py",
+      "git_blob": "dbd16eeb51ccb23f29afb53780c6d442e07292bb",
+      "sha256": "15cc85377fe3130de6d31f826318e12c0b5cf255dd8ddb2eaec1d4e3de44c637",
+      "size": 3543
+    },
+    {
+      "path": "app/core/кухня/читач.py",
+      "git_blob": "25fad3a71fb28de6777f6dc2ee5a74adc0550f9d",
+      "sha256": "f6b0548960e7f883e604cd704d15bcea7e7871eb2ae8d8a29329aa802cb316b2",
+      "size": 16920
+    },
+    {
+      "path": "app/core/кухня_захисту.py",
+      "git_blob": "eb4baa575b903a4ab20114e2613bfb36440da8e9",
+      "sha256": "75ef271404df8b76f384404aa0a95b27e16d10d35073f5e993a16025890cb698",
+      "size": 15764
+    },
+    {
+      "path": "app/core/кухня_ротації.py",
+      "git_blob": "e7f27efd450816c1bb5db13063e1dcdec4c8549b",
+      "sha256": "52c60dbfc1ad70822dcbb2c1643920383c0fc46da042708621f4faa7eff94934",
+      "size": 25656
+    },
+    {
+      "path": "app/core/маска_поля.py",
+      "git_blob": "103d3bcf3631a343c2d3bce5f0b36749a0b5a442",
+      "sha256": "a72506dcf352e885cd4ccb9947ed2b93dce8253085610cb0df00e3ac05b48f32",
+      "size": 8509
+    },
+    {
+      "path": "app/core/матриця_ефективності.py",
+      "git_blob": "8fedb91d87741d4d17974d90e0847f84cfec5233",
+      "sha256": "3b2491d34a4da2e36ee7826a6e7bccfc6caa67147333b9f16d33f3181b99dc9e",
+      "size": 60815
+    },
+    {
+      "path": "app/core/модель_поля.py",
+      "git_blob": "acdb4f7c1d5ca1c0295de2309f4bab6c3268034e",
+      "sha256": "08bffd0c2f62bd20efcbbcd18d3a43716f22652fa7699a487697d817be15b13d",
+      "size": 4460
+    },
+    {
+      "path": "app/core/напрями/__init__.py",
+      "git_blob": "7220257c4eea7ee8519f915040bdd543c91f361d",
+      "sha256": "ec62469c6a80ba926048665928feafa6d14b56f0272b317a1a6a0df4a9587648",
+      "size": 12379
+    },
+    {
+      "path": "app/core/напрями/api.py",
+      "git_blob": "ee8c339e032a6d7b721fca51348bd62775753dcb",
+      "sha256": "abcb3e81afca562f5cff4917228aa42bcc6ed705f200ba03e68fe58f5f432808",
+      "size": 194290
+    },
+    {
+      "path": "app/core/напрями/генотип.py",
+      "git_blob": "eef76a525d6507b793abe4bff610a7f2f5c23b10",
+      "sha256": "2a623d03e6a1b4cab9fdfdda71554007d322ba2d07fa2ec6e5e1b42face0bd32",
+      "size": 21593
+    },
+    {
+      "path": "app/core/напрями/гроші.py",
+      "git_blob": "ad62d7bd0ecd2b0609a107525468d2aa93e1956e",
+      "sha256": "4865da22a7b02606cf32529a21f0117aca6efb8fe06e660d71978cc337cbcbb4",
+      "size": 69185
+    },
+    {
+      "path": "app/core/обʼєкти_поля.py",
+      "git_blob": "9536d7a1012516571610fe4f70474859b7822c64",
+      "sha256": "e82a4db25b2be5f24eeb99b44982d4a9c27b4d154cb099d8a8f552e943fbc026",
+      "size": 17571
+    },
+    {
+      "path": "app/core/пакети_знань.py",
+      "git_blob": "254a4e58215c3a2be19ba8a4e3b65c25f53f5f8d",
+      "sha256": "cc1ed5aeb76a719b747461f61630a541c839a6d403e024cf4a79ab699d8e9119",
+      "size": 19680
+    },
+    {
+      "path": "app/core/планування_атлас.py",
+      "git_blob": "020454c30d8c60d7cc3075ada4b730e4a89bdd43",
+      "sha256": "b4fc5e2cd905257cd550360d49e12906ec9bf064ebd66a9723f61b7b8423af4b",
+      "size": 144743
+    },
+    {
+      "path": "app/core/погода_прийом.py",
+      "git_blob": "1215327fe783fe0bd6bb10e1c07e8ed8cc28549c",
+      "sha256": "1a7b0910b2eaa35713bef90e644c878ae0a2f59a98433e1bee0a47e9ee5a228b",
+      "size": 32628
+    },
+    {
+      "path": "app/core/поля_господарства.py",
+      "git_blob": "a06bbcf6ce53f85205f5a302dab32815e804196c",
+      "sha256": "8006faa7f5fb0941bc261027337913f9142affc529ef6a613b1fe104b2617316",
+      "size": 6290
+    },
+    {
+      "path": "app/core/потреби_захисту.py",
+      "git_blob": "cdc25979ce768cc9e693e679fe101ad6e4ff38f1",
+      "sha256": "ea389dd8a952f056b7cfafca10eeb45c4bd8c37772c0ddf8bdc6af7194754f72",
+      "size": 39071
+    },
+    {
+      "path": "app/core/похідне/__init__.py",
+      "git_blob": "3471e41643891ff24547a399b027f92a5e1ba788",
+      "sha256": "a7e4daf76315d60914262b9693016292aea7516c1ca3ba6321a11cfb58244f13",
+      "size": 3992
+    },
+    {
+      "path": "app/core/похідне/блюдо.py",
+      "git_blob": "34232e6ff25e9846b03ecffc7d020e34f97fa968",
+      "sha256": "8edb07bfa97519e5dfa42be6e2e264be9d0933923909476d5b12adad6c7fc274",
+      "size": 18056
+    },
+    {
+      "path": "app/core/похідне/вода.py",
+      "git_blob": "464a828371777307b87c9c609929acce4ffe8667",
+      "sha256": "ba634b5bb08bfff75e7bfad2139e843a7527997db78a12ba1d98241fed810366",
+      "size": 7032
+    },
+    {
+      "path": "app/core/похідне/дані.py",
+      "git_blob": "1ba4b9f49f60231c1bde4dd9bb0ff135610a1b1f",
+      "sha256": "9e72906c3bcc13053ffcd099d3d6457b6489d006d62148fa880497883d152538",
+      "size": 12399
+    },
+    {
+      "path": "app/core/похідне/кеш.py",
+      "git_blob": "13c4cc8d70af9f8e18a3c9ac9e0c02dda5a271d2",
+      "sha256": "ff16a1f8cc75ed3d7dd8e728f5a2dedfdebc4daf00e44bd73889dd2b2ca75924",
+      "size": 4433
+    },
+    {
+      "path": "app/core/похідне/основа_урожаю.py",
+      "git_blob": "d1250104b66c63040dc647a754e72f167b6febb0",
+      "sha256": "be015c03c0b81d09d8db4fb4ed10a4fcf909a335fd8efee11f481da08c562a35",
+      "size": 21220
+    },
+    {
+      "path": "app/core/похідне/ряд.py",
+      "git_blob": "d4c199eff93f1aba811a08f244ccc3d6b1c359e2",
+      "sha256": "52712ac38ed1609654d7a8cc3810553c42b6777bd85425e36f25543f5b2bf3b2",
+      "size": 5258
+    },
+    {
+      "path": "app/core/похідне/сівба.py",
+      "git_blob": "a93b6afc071b4574fc94a803168f4a7c837e8e4f",
+      "sha256": "f5e83bc3122d6cb5d3154fec8408fe2bc289471debbe5df104511514fe7e523b",
+      "size": 15911
+    },
+    {
+      "path": "app/core/похідне/тип_року.py",
+      "git_blob": "fc74dfce53b11e91dfef91ffcefeb0fb84912b69",
+      "sha256": "cb2e2c3f8d4eb179a1ba54729fec5f7ee6c00247925335e6d073f9d86635f82b",
+      "size": 18424
+    },
+    {
+      "path": "app/core/похідне/урожай_типу.py",
+      "git_blob": "6c744e0a960829356e16f25e13ea551c83ae3b61",
+      "sha256": "d6c7ef7f7ac84cd662163bab9f94450454b9ee457a07d6df865bf7dd1c1bedc9",
+      "size": 6998
+    },
+    {
+      "path": "app/core/похідне/числа.py",
+      "git_blob": "4b3bdaff07f723deec26c3860c0f18b70ace46b7",
+      "sha256": "08643db39803a3c4812cab80a5ca15741add1abfc3e3624f4df8e6fbcafcf16e",
+      "size": 10719
+    },
+    {
+      "path": "app/core/прийом_даних.py",
+      "git_blob": "48c66a14ec4e73df8d8dc9310b18f11f298c2f5d",
+      "sha256": "bccc658c0b95d89052911f2ca5d61a758d2ab38a559adf26f609d39bb02ddf3e",
+      "size": 27308
+    },
+    {
+      "path": "app/core/прийом_ґрунту.py",
+      "git_blob": "cf8ffda6a4d0ec42369c00e9e6b30e7aedc4df11",
+      "sha256": "dee445763196867129ef3d07431325988352c9d9218ebd15fa9d5e2a5939e7e4",
+      "size": 60564
+    },
+    {
+      "path": "app/core/причинність/__init__.py",
+      "git_blob": "9d96b34e73faf3e12f516722d7b031d8d5d6e732",
+      "sha256": "244c7b5fcd915750a6a2ca1d23fc66699290069aa2ab8d6e7a455e4dbd139242",
+      "size": 3010
+    },
+    {
+      "path": "app/core/причинність/зовнішнє.py",
+      "git_blob": "ad5c4bd674e7cd403c246221bdd44d0ae73c8d9d",
+      "sha256": "fed84a102e36a8aeae8be0f8a9f0f3a3791cd03e0b6114e7e571eb8ad9a2c7bb",
+      "size": 25685
+    },
+    {
+      "path": "app/core/проблеми_полів.py",
+      "git_blob": "2652223ba74cfe53c57d406fa957b67e1ed5ead3",
+      "sha256": "1a814e03a2a07aa62333f400682c7fd075440acc6c8812c0f03ffd328ff5bdf6",
+      "size": 86228
+    },
+    {
+      "path": "app/core/продукти_постачальника.py",
+      "git_blob": "595ae766776e9cfc1e51d15d2ffdd183885a142a",
+      "sha256": "61df6e9514b41b86536052e414db5b0e691e3330004a338d6a9a577777e7e227",
+      "size": 5206
+    },
+    {
+      "path": "app/core/післядія.py",
+      "git_blob": "15817b2c21d4eaa6a2ed95393e7f795d665d11bf",
+      "sha256": "c0c4b843b03ac57b51acd1d410c53e6915388b5e51567f89578472927d118c7b",
+      "size": 5912
+    },
+    {
+      "path": "app/core/реєстр_полів.py",
+      "git_blob": "ee30eb2322c0af4af1e439f946aeed893cf622ba",
+      "sha256": "2a6c86217e48732f899b042eae07ce771a790ac471642b916ea7982ef80700f0",
+      "size": 8902
+    },
+    {
+      "path": "app/core/ротація_поля.py",
+      "git_blob": "773a600de62d5ba03fceec51d60175ddbd4ba7ff",
+      "sha256": "efe070a98c62669c11e68f2155463335d76844e790f5ad9bd9fca490f83081a4",
+      "size": 18160
+    },
+    {
+      "path": "app/core/рушій/__init__.py",
+      "git_blob": "f6a19a465e3d62c232b61670d8dcf804ea21f338",
+      "sha256": "b71a3bfb308abc5fa7146d6ae10f8d52dd1a914f1c7446dcb2f1056213e163be",
+      "size": 216
+    },
+    {
+      "path": "app/core/системи_захисту.py",
+      "git_blob": "41918df701bc4b08278fd129011b309938be9bd3",
+      "sha256": "add5ffc3996ef76c0d90a8a0b53581ed71e052dd555dc3ccae1c7b93e382f5ab",
+      "size": 274432
+    },
+    {
+      "path": "app/core/стан_сезону.py",
+      "git_blob": "e6c4a4fe59684486475e74ed92eef1f77e45cf1c",
+      "sha256": "204e8cdcce4fd456796f7624c5b63c3bad6d566c2301c7dce4a53c0abed1ee3b",
+      "size": 16935
+    },
+    {
+      "path": "app/core/сівба_плану.py",
+      "git_blob": "02ca87bc5a252b6f99402e8bb6334992c09653ab",
+      "sha256": "11da1e4024971f62a65f1274966313d3f6e87211f0453372d63c6900bfe6bb76",
+      "size": 239873
+    },
+    {
+      "path": "app/core/файлові_шляхи.py",
+      "git_blob": "bee83dbce64bf8a47334d56e94976f8ca474b34e",
+      "sha256": "b9c3c039d13fa9472f742272727cd0caf7eac5498b1a8e202ce49a284b32757b",
+      "size": 703
+    },
+    {
+      "path": "app/core/фактор_поля/__init__.py",
+      "git_blob": "93b81c2d92810da09a1bec5b6d313e8947f96cdb",
+      "sha256": "729091bd2c58b5a7e5b0853dad13d8897f8e0b1a12b39bcc37b54bbea3c8b458",
+      "size": 1938
+    },
+    {
+      "path": "app/core/фактор_поля/params/стеля_врожаю.json",
+      "git_blob": "19e481ea43900cd53b9ebcc5ce66f84f0c37566f",
+      "sha256": "25a2ae8b7f96600d70a093ff5e55e8a58f964a2f0e05f053cac12734d1aa6eb2",
+      "size": 13820
+    },
+    {
+      "path": "app/core/фактор_поля/середовище.py",
+      "git_blob": "2fac21e075231d2bf00a44a89a17b56c2129a989",
+      "sha256": "6feadb4eb18864caeaa4ee8c0331f1143d7993d50c7c1eed193993c2afccbd65",
+      "size": 7476
+    },
+    {
+      "path": "app/core/фактор_поля/шкали.py",
+      "git_blob": "3c13c9e6de524e8cd62c03c2d258455b420d59bd",
+      "sha256": "627d2dff1a667cc531591c3fbed010015926344023096d8d7b4e0eb743eae8f3",
+      "size": 8240
+    },
+    {
+      "path": "app/core/ціни_база.py",
+      "git_blob": "971e2f8abb0c077d78f947556b8af063660f31b8",
+      "sha256": "73bd2e4c9766a1d179e4e0b28d41a219576f17f546c73198f7c8622a55866bb3",
+      "size": 9014
+    },
+    {
+      "path": "app/core/індекс_урожаю.py",
+      "git_blob": "5161f2003c105239d931a4916da057bd60e49912",
+      "sha256": "cea3e8c164d63d83d0b38fec7245a900fc06e55c252a7ae8fa3a9f383f4b9092",
+      "size": 6052
+    },
+    {
+      "path": "app/core/ґрунт_як_є.py",
+      "git_blob": "7567a0fa1d87523f0e8a8b6e88534eea03b697fb",
+      "sha256": "6ccbb28bd5a0119ede6e3f93fb896683bf6e396561529d878e596549e2a694fa",
+      "size": 22809
+    },
+    {
+      "path": "docs/product/рецензії/реанімація_проєкту_фактор_поля/05_НЕЗАЛЕЖНА_ЕКСПЕРТИЗА/2026-12-04_ПОГОДЖЕНА_МЕТОДИКА_І_МАНДАТ_ЯДРА.md",
+      "git_blob": "a309c2360eb64af5dff5a608cdd136cdfcbb8f33",
+      "sha256": "c1d4bc593da71b82d180b0942f8da51750a9c9009b235ed59410be2cd58096cf",
+      "size": 37664
+    },
+    {
+      "path": "docs/product/рецензії/реанімація_проєкту_фактор_поля/05_НЕЗАЛЕЖНА_ЕКСПЕРТИЗА/2026-12-04_СПІЛЬНИЙ_КОНТЕКСТ_І_РОБОТА_CODEX.md",
+      "git_blob": "d42c2bb36d0afcae6e542754ab26a9f914b41337",
+      "sha256": "2a905922b0a27eb8966ad3efe8f768364470d2a34434a67d08ad607f91011dd3",
+      "size": 39597
+    },
+    {
+      "path": "requirements.txt",
+      "git_blob": "bfba506cb1b324963ec66f2df59a55b087c8e666",
+      "sha256": "e4ba7a02d77ccb373721fa9cb2568fc1b0337390a944939173098185b2c13925",
+      "size": 1192
+    },
+    {
+      "path": "ЗАРАЗ.md",
+      "git_blob": "eafa327cd532a2179957cd2fe29ac77890a18a56",
+      "sha256": "b9776aebe56b3f4ac81fbe5dad6664cfd5bc1267750a64875614c4028082d979",
+      "size": 5170
+    },
+    {
+      "path": "ПРАВИЛА/01_ЩО_МИ_БУДУЄМО.md",
+      "git_blob": "26e8fc9e17f08844ba3c276e1eba8d4f040cade9",
+      "sha256": "3d952ccbfa67805913197c94b296b42a2fccfc4398265d02fc6e2706ea2883d8",
+      "size": 7457
+    },
+    {
+      "path": "ПРАВИЛА/02_ПРАВИЛА.md",
+      "git_blob": "b8b2ede8ca3972c36ae7bd4633ecf680337eed44",
+      "sha256": "382f7cc6419bd41750698acd14c445a93dc1e5befc20d9e77a9f41c1515736b4",
+      "size": 32944
+    },
+    {
+      "path": "ПРАВИЛА/03_ЩО_ДІЄ_ЗАРАЗ.md",
+      "git_blob": "11c752e5f4fd0d7d770426b9174638c88735973d",
+      "sha256": "99eb13ea1c4c9a6f87fd7257d8ead6350a40bf4b04cd82160b2dce5f77351156",
+      "size": 346610
+    },
+    {
+      "path": "ПРАВИЛА/06_ПЛАН.md",
+      "git_blob": "872d344a2c3d197c2382028206af7f1e957467b4",
+      "sha256": "7a8d151c8a3295244efc9fdc08aff434b8bd2975897e72adf70c0fd5ce08caa3",
+      "size": 51871
+    },
+    {
+      "path": "ПРАВИЛА/08_АНАЛІТИКА_ПОЛЯ.md",
+      "git_blob": "3cf336b3c5bc7cf9aeb3a92d14fcd35c7ea8dfee",
+      "sha256": "7b17b10b75d27b01e183a57030ffc52ae164c6148260dfa0756bb4c68fa30f86",
+      "size": 38543
+    },
+    {
+      "path": "ПРАВИЛА/СПІЛЬНИЙ_ВИСНОВОК.md",
+      "git_blob": "e5819e82fbf47b6d43eb6d37d141f309762d83ba",
+      "sha256": "d1ea1b5e88aa80a0ddaa59a19eb39b624c8142697bf9a40bc274e9a41025ec97",
+      "size": 28811
+    },
+    {
+      "path": "перевірки/test_r13_a18_контраст.py",
+      "git_blob": "c4465db1a6fca475c114d506a694fdb92db411d9",
+      "sha256": "3359a2deca7913cb6f37f4f4dc28a2e8af2287b15e4a1278a585d214e6784bef",
+      "size": 12872
+    },
+    {
+      "path": "перевірки/test_r13_a18_передача.py",
+      "git_blob": "edc573312730ddf162f5d3de21b9517b0c413395",
+      "sha256": "bdc6822966b6c4659c9e1e7520c675f92da9da52cf8e0b1523538a35b70a9c0d",
+      "size": 6599
+    },
+    {
+      "path": "перевірки/test_r13_блок1_фізичні_впливи.py",
+      "git_blob": "359e1f67ee2fe9adcc5ba6fefadd35e9ae9ecdec",
+      "sha256": "11bb4e196b2e646f69e2cfcdf3c77fed4dab6acca4f34a18aca2cb1e218db7f7",
+      "size": 12061
+    },
+    {
+      "path": "перевірки/test_r13_водний_механізм.py",
+      "git_blob": "fdf86a471aafafb01c47000a1b88721a49198641",
+      "sha256": "b711217ec3d115d1e6e380d16247240917476c84391e581251327a97aaf0d56a",
+      "size": 20464
+    },
+    {
+      "path": "перевірки/test_r13_досвід_сезону.py",
+      "git_blob": "dfb8e8839441d894cf11e5257b9739f4d69af54a",
+      "sha256": "438764e251fa6bca23c435670d67270748e7873fcf77ac4f574e2a139b638fc4",
+      "size": 2360
+    },
+    {
+      "path": "перевірки/test_r13_збирання_факт.py",
+      "git_blob": "9d2f3786cccf07f2cdfe86959e7b50cf8ebfa6c4",
+      "sha256": "72ff5a7bb74be3b2d786292df4eaa3126fb218376e055ca906ba3ac5b6309214",
+      "size": 6791
+    },
+    {
+      "path": "перевірки/test_r13_знання_для_солверів.py",
+      "git_blob": "086c8fd64d83523a5ce349a1ce4ed17258c5cecb",
+      "sha256": "ff887872ce5260113a02fcdf61ecdd04e2f31c8fe417a13e152def5198e5683a",
+      "size": 8133
+    },
+    {
+      "path": "перевірки/test_r13_калій_історичний.py",
+      "git_blob": "6e313aba040add047950348c35d4fc5d14204e06",
+      "sha256": "fabcbea66dc7c94176d4a6b5d78a4e1709505a286fc0beabbb1796961ef3a8fb",
+      "size": 18820
+    },
+    {
+      "path": "перевірки/test_r13_комплексний_паспорт.py",
+      "git_blob": "85ebaf0ee45fe85d456867f21c3a8b8a350369b2",
+      "sha256": "7a532523781f5dc5a01364a66341b65be38015169dcd9ea3e15390a9c90c8875",
+      "size": 17584
+    },
+    {
+      "path": "перевірки/test_r13_контекст_чинників.py",
+      "git_blob": "5af869cb0b3fda9e5c40869893a00c23a8184f7e",
+      "sha256": "51ac13d1bedf68be70e6604f55bc9806d1e9cc966c0001efb9398128e1a8c286",
+      "size": 3654
+    },
+    {
+      "path": "перевірки/test_r13_методи.py",
+      "git_blob": "91b4616ba4a1175e2be2ed91638cebdc36d42599",
+      "sha256": "e8324558085eebc7d8d85a3d54d20472fba0abcb55b8db5221d40f8913c92064",
+      "size": 11081
+    },
+    {
+      "path": "перевірки/test_r13_можливість_механізму.py",
+      "git_blob": "9ddc894342f33bd2491b5d38e0b6225443a8ff59",
+      "sha256": "5983977220f82169500a4035e9bce03ae131e50ecc47e2dc4e0f3c184e8b1285",
+      "size": 3088
+    },
+    {
+      "path": "перевірки/test_r13_міжнапрямний_пріоритет.py",
+      "git_blob": "82cdf8e4edbc26aa1ac41affce52ac1d72447825",
+      "sha256": "16c89066d4b647232f13d8253e4eae8f65c1788714b78553718b70bb6b260f31",
+      "size": 17135
+    },
+    {
+      "path": "перевірки/test_r13_обробіток_факт.py",
+      "git_blob": "4275201ad69ef58d52089606dfe7eb86d1238312",
+      "sha256": "726146c436534ce89a66ed66fd09e8b11094c5091b065b237c4bb92709f103e3",
+      "size": 8267
+    },
+    {
+      "path": "перевірки/test_r13_перекриття.py",
+      "git_blob": "663e54d2615632eef44459c77447591edcd9d397",
+      "sha256": "c70670d4b3d29a20ea740f6cbdb9d8510a91438dceb46b95a586abbc2cac7553",
+      "size": 5715
+    },
+    {
+      "path": "перевірки/test_r13_предметні_звязки.py",
+      "git_blob": "439b6ade059847b90446035313f97a1e7b8f467f",
+      "sha256": "2de1361ff53e971b0ddcbf8dc1217493a60f3ca978b8efe7815aab641249cce9",
+      "size": 5428
+    },
+    {
+      "path": "перевірки/test_r13_профіль_v2.py",
+      "git_blob": "84975ae8b6f108d4ce210e6ded940d2ab3d43c00",
+      "sha256": "ebdbf7bec0ed4de4f14748488483e0ac1d6093961827e642c12945fb3f54c292",
+      "size": 11800
+    },
+    {
+      "path": "перевірки/test_r13_підстави_р2.py",
+      "git_blob": "556e390a2c0a3b56c215d61143aa185dc606e8a5",
+      "sha256": "c38db20fea56241b61e27017470fc7c9a49b7a6e7c72b0b3d26f3a7a6190479b",
+      "size": 6163
+    },
+    {
+      "path": "перевірки/test_r13_р1_докази.py",
+      "git_blob": "43f22d25075b5dddfd18102a8f5624b979ebe096",
+      "sha256": "f73437bd76a6b671dbb886a8562b44c3171ef8bb1afd37118b6b38d2ca60b556",
+      "size": 9409
+    },
+    {
+      "path": "перевірки/test_r13_р2_адаптер.py",
+      "git_blob": "62de0646d9df56ee2d7b58563a3abf66b8a78ef2",
+      "sha256": "ca1e1eec7512e76e5084d62a566cfeb4a75421b89f3380b6c26ba3a447a78989",
+      "size": 10366
+    },
+    {
+      "path": "перевірки/test_r13_р2_штатний_звязок.py",
+      "git_blob": "e345f5466ded43ea93b9b8858e263e919d8bb539",
+      "sha256": "c6d1623aa6135159d1231527324c862e902a7790df71b21b6082b4442281eb89",
+      "size": 3538
+    },
+    {
+      "path": "перевірки/test_r13_р3_цинк_доказ.py",
+      "git_blob": "4890503f10575ad4dd803dfd23eba7efbe3eb7b0",
+      "sha256": "f37a0bc7122200aa4bdb1d8d028d577e5d258a2ffd49a74bbccba054109483bc",
+      "size": 4847
+    },
+    {
+      "path": "перевірки/test_r13_р5_докази.py",
+      "git_blob": "1362811f387e3526da225f42549fc6f09e2b1745",
+      "sha256": "c06f385e4ad8fa00867d94a2a05fbd500b6f6e16242a710650da323b47494180",
+      "size": 7367
+    },
+    {
+      "path": "перевірки/test_r13_р5_канонічний_звязок.py",
+      "git_blob": "199de15d239d81bb765004b4823db8c5dcf35ffb",
+      "sha256": "b4ce56f132752a861a965276c1123bf30d2ef8a9f32b70c136130832ddab4e41",
+      "size": 6459
+    },
+    {
+      "path": "перевірки/test_r13_р6_умовні_витрати.py",
+      "git_blob": "605ef8fb95d176c0aaefc92fc53c17074f732064",
+      "sha256": "a9570225f2bab45873754fba89a7d8f1dbaa710db412c7a65da96ebe65193951",
+      "size": 2232
+    },
+    {
+      "path": "перевірки/test_r13_релевантність.py",
+      "git_blob": "6746f9cfe588d787e35df2156a3be81ab502cc98",
+      "sha256": "46590aa676dc0ade90bb414da48a63081af6a841dd0e1e7160a21a410f3def91",
+      "size": 15168
+    },
+    {
+      "path": "перевірки/test_r13_ротація_соя_кандидат.py",
+      "git_blob": "0d61a425e410222fd3babc3d9ec8f161dbefb32d",
+      "sha256": "7cc8fd40a0ad87506661391049cd6b15dd5cbb31b182edddfa0a84cf43c4e61e",
+      "size": 4265
+    },
+    {
+      "path": "перевірки/test_r13_споживання_захисту.py",
+      "git_blob": "d5da7ce6f5cd77f89a6156d7aabb728194c0721d",
+      "sha256": "1efcffada98eb0f8091c3e018e0501918d1cbd2b58b0c0fa220ffc599a8346ac",
+      "size": 11980
+    },
+    {
+      "path": "перевірки/test_r13_сівба_погода.py",
+      "git_blob": "4c7c935b989fcc71f735f0d49c2ea4c40a16fe1f",
+      "sha256": "3490df07b91e6296eaaea1cd000f2309df861052608dc748ca22410efacad63a",
+      "size": 9149
+    },
+    {
+      "path": "перевірки/test_r13_інтеграція_методів.py",
+      "git_blob": "8d96c3d8e074e811a72ab94d1f312449d288750c",
+      "sha256": "8cfeaa9cca7380d153d2c908326ceef613e1a76b52d8580c560839ed8922fc22",
+      "size": 5644
+    },
+    {
+      "path": "перевірки/test_r13_історична_відповідність_культур.py",
+      "git_blob": "a5f218900378d743f8a49ef994e70b0526628e6f",
+      "sha256": "1a9f6b44feaca18440456e43ca205d1b008e5c64b104c12ae4b1d945d53ba3a8",
+      "size": 4678
+    },
+    {
+      "path": "перевірки/test_r13_історична_сила.py",
+      "git_blob": "b51d43e8b5e7df7de2f97f41f863ea5cd5abc008",
+      "sha256": "b41bcdb4a556893c34600dbab4ab10bce93276b71ce38dac6ee74dc8cb879dcb",
+      "size": 4256
+    },
+    {
+      "path": "перевірки/гроші.py",
+      "git_blob": "3df8b22930b5fd1a8c6bd86700f596bbe18c241a",
+      "sha256": "84f21d70962c3e21d7ce021cf2a9c89dde098627dc29872e4384a4e474beab3b",
+      "size": 21595
+    },
+    {
+      "path": "перевірки/докази_R13_c07420e.json",
+      "git_blob": "625f45bc1ecfbde0e5b18d92b966266d45f35c78",
+      "sha256": "e63703eb9fd65b2ca3bbdce117d118176cc1edbf6b0a34f1a459d43cdde09852",
+      "size": 5349
+    },
+    {
+      "path": "перевірки/звірити_R13_c07420e.py",
+      "git_blob": "0d129e11b9ad80772238c762f944942f956aa1d6",
+      "sha256": "29ccd73600d7fc30d7dfcf938e0eded8064eb7638b5d26d2f818309d5dbdad10",
+      "size": 11278
+    },
+    {
+      "path": "перевірки/протокол_R13_відповідь_12b586b.md",
+      "git_blob": "712cdf98ce38b91e7f757644027610175ed56a93",
+      "sha256": "04b69769260d578b1b54e2e3a7b4b04a369dead8551ed1411d368733c894b53d",
+      "size": 16693
+    },
+    {
+      "path": "перевірки/протокол_R13_звірка_c07420e.md",
+      "git_blob": "fabb6f7ebb8f6ae89ea0045123ae6121850f6ee7",
+      "sha256": "481de2f671aef58ca0ca8934542195efc78742eff067ecccc62efe72e830417c",
+      "size": 6884
+    },
+    {
+      "path": "перевірки/протокол_R13_пріоритет_і_споживання.md",
+      "git_blob": "914e67317c7c198c3c0a7705c5f59229bd4575c7",
+      "sha256": "4ec51fc884018263d65f6366dca8a68e85cb1acd94b6182ae8e763e9aada8c05",
+      "size": 17161
+    }
+  ]
+}
