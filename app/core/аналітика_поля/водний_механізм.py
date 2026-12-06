@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 from collections import Counter
+import csv
 from datetime import date, timedelta
 from hashlib import sha256
 import json
@@ -114,6 +115,77 @@ def _weather(field_dir, asof):
     except (IndexError, ValueError):
         return None, None, "CSV добової погоди має некоректну дату, заголовок або число"
     return point, series, None
+
+
+def _winter_readiness(field_dir, entry, asof):
+    """Перевірити наявні входи весняної альтернативи, не запускати її без Dr₀ і фаз."""
+    sow, harvest = _date(entry.get("посів")), _date(entry.get("збирання"))
+    point, series, weather_reason = _weather(field_dir, asof)
+    daily_ok = bool(sow and harvest and series and
+                    _daily(series, sow, harvest + timedelta(days=1)) is not None)
+    columns = {
+        "опади_ET0": daily_ok,
+        "вологість_0_7_см": False,
+        "температура_0_7_см": False,
+        "снігопад_см": False,
+        "SWE_мм": False,
+        "вологість_7_28_см": False,
+        "вологість_28_100_см": False,
+    }
+    names = {
+        "вологість_0_7_см": "soil_moisture_0_to_7cm_mean (m³/m³)",
+        "температура_0_7_см": "soil_temperature_0_to_7cm_mean (°C)",
+        "снігопад_см": "snowfall_sum (cm)",
+        "вологість_7_28_см": "soil_moisture_7_to_28cm_mean (m³/m³)",
+        "вологість_28_100_см": "soil_moisture_28_to_100cm_mean (m³/m³)",
+        "SWE_мм": "snow_water_equivalent (mm)",
+    }
+    if point and sow and harvest and harvest >= sow:
+        path = field_dir.parent / "_прийом_погоди" / (point + ".csv")
+        with path.open(encoding="utf-8-sig", newline="") as stream:
+            # CSV ERA5-Land містить три рядки метаданих перед заголовком діб.
+            for _ in range(3):
+                next(stream, None)
+            rows = csv.DictReader(stream)
+            seen = Counter()
+            valid = Counter()
+            available = {key: names[key] in (rows.fieldnames or ()) for key in names}
+            for row in rows:
+                day = _date(row.get("time"))
+                if day is None or not sow <= day <= harvest:
+                    continue
+                seen[day] += 1
+                for key, present in available.items():
+                    if not present:
+                        continue
+                    try:
+                        value = float(row[names[key]])
+                    except (TypeError, ValueError):
+                        continue
+                    if isfinite(value):
+                        valid[(key, day)] += 1
+            days = (harvest - sow).days + 1
+            unique = len(seen) == days and all(n == 1 for n in seen.values())
+            for key in names:
+                columns[key] = bool(unique and available[key] and
+                                    all(valid[(key, sow + timedelta(days=i))] == 1 for i in range(days)))
+    return {
+        "горизонт": "після відтавання → жнива; дату відтавання не підтверджено",
+        "погодні_входи": columns,
+        "погода_причина": weather_reason if weather_reason else (None if daily_ok else "немає повного добового P/ET0"),
+        "початковий_стан_кореня": "не підтверджено: 0–7 см не є всім ефективним кореневим шаром",
+        "фенологія_для_Kc": "не підтверджено: календарні вікна не є спостереженими фазами",
+        "альтернативи_ініціалізації": {
+            "близький_вимір": "немає канонічного входу профільної вологості й перенесення потоків",
+            "безперервний_стан": "чинний баланс не відтворює зимовий спокій і снігові потоки",
+            "ERA5_Land_шари": ("кандидат для звірки, але не польовий Dr₀" if
+                                columns["вологість_0_7_см"] and columns["вологість_7_28_см"] and
+                                columns["вологість_28_100_см"] else "немає повного кореневого профілю шарів"),
+            "сценарний_інтервал": "не визначено обґрунтованих меж початкового запасу",
+        },
+        "стан": "не_готово", "кореневий_баланс": None, "історичний_вплив_т_га": None,
+        "джерело": f"_прийом_погоди/{point}.csv" if point else None,
+    }
 
 
 def _daily(series, start, end):
@@ -245,8 +317,11 @@ def зібрати(тека_поля, *, сезон, дата_знань=None, �
                 value, sources, reason = _calculate(field_dir, year, entry, params, window, point,
                                                     series, soil, asof, режим)
         gap = "межа_реалізації_методу" if reason in (NO_WINTER, NO_CROP) else "умови_або_входи"
-        attempts.append({"метод": "A1.9", "сезон": year, "стан": "пропущено" if reason else "застосовано",
-                         "вид_прогалини": gap if reason else None, "чому": reason})
+        attempt = {"метод": "A1.9", "сезон": year, "стан": "пропущено" if reason else "застосовано",
+                   "вид_прогалини": gap if reason else None, "чому": reason}
+        if reason == NO_WINTER:
+            attempt["готовність_весняного_маршруту"] = _winter_readiness(field_dir, entry, asof)
+        attempts.append(attempt)
         if value:
             break
     if not attempts:
@@ -342,6 +417,26 @@ def експозиція_сезону(факти_сезону, сезон, *, т
                     "перезимівлю та внесок у врожай цей показник не визначає."}
 
     def finish():
+        out["послідовність_нижче_медіани"] = None
+        if (out["стан"] == "оцінено" and out["повне_покриття_сезону"] and
+                out["фази"] and all(row["контраст_мм"] is not None for row in out["фази"])):
+            runs, run = [], []
+            for row in out["фази"]:
+                if row["контраст_мм"] < 0:
+                    run.append(row)
+                elif run:
+                    runs.append(run)
+                    run = []
+            if run:
+                runs.append(run)
+            if runs:
+                chosen = max(runs, key=lambda r: (sum(x["діб"] for x in r), len(r)))
+                out["послідовність_нижче_медіани"] = {
+                    "фаз": len(chosen), "діб": sum(x["діб"] for x in chosen),
+                    "з": chosen[0]["з"], "по": chosen[-1]["по"],
+                    "сума_фазових_відхилень_мм": round(sum(x["контраст_мм"] for x in chosen), 1),
+                    "база": "сума відхилень від окремих календарних медіан фаз; не медіана сезону",
+                }
         contrasts = [row["контраст_мм"] for row in out["фази"] if row["контраст_мм"] is not None]
         if any(x != 0 for x in contrasts):
             state = "релевантно"

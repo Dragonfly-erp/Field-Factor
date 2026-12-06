@@ -42,29 +42,43 @@ def _календар_жнив(metadata, sample, sow):
         entries = [(f"/сезони[рік={year}]", r, "урожай") for r in indexed]
         if isinstance(detail, dict) and detail:
             entries.append((f"/{year}", detail, "урожай_т_га"))
-        dated, kinds, has_yield = set(), set(), False
+        dated, kinds, has_yield, invalid_date = set(), set(), False, False
         for path, row, yield_key in entries:
             raw_date, kind = row.get("збирання"), row.get("рід")
             if kind:
                 kinds.add(kind)
             actual_yield = _число(row.get(yield_key)) and row[yield_key] > 0
             sources.setdefault(path, []).append({"збирання": raw_date, "рід": kind,
+                                                 "культура": row.get("культура"),
                                                  "є_запис_урожаю": actual_yield})
             if kind != "план":
                 has_yield = has_yield or actual_yield
-                if raw_date:
-                    dated.add(raw_date)
+                if raw_date is not None and raw_date != "":
+                    parsed = _дата(raw_date)
+                    if parsed is None:
+                        invalid_date = True
+                    else:
+                        dated.add(parsed.isoformat())
         if not entries:
             sources[f"/сезони[рік={year}]"] = []
         # Точність до дня не дозволяє встановити чергу робіт у той самий день.
         day = _дата(next(iter(dated))) if len(dated) == 1 else None
-        if "план" in kinds or len(dated) > 1 or (dated and (not day or day.year != year)):
+        confirmed_fallow = bool(entries) and all(
+            row.get("культура") == "Чорний пар" and row.get("рід") == "факт"
+            and row.get("збирання") is None and not _число(row.get(yield_key))
+            for _, row, yield_key in entries)
+        if invalid_date:
+            reason = (f"За {year} рік немає узгодженого фактичного календаря жнив "
+                      "через непридатний тип або формат дати; проміжний урожай не виключено.")
+        elif "план" in kinds or len(dated) > 1 or (dated and (not day or day.year != year)):
             reason = f"За {year} рік немає узгодженого фактичного календаря жнив; проміжний урожай не виключено."
         elif day and sample < day < sow:
             reason = f"Між відбором і сівбою є інший завершений урожай ({day.isoformat()}); зміна запасу K не визначена."
         elif day in (sample, sow):
             reason = f"Жнива {day.isoformat()} збігаються датою з відбором або сівбою; порядок подій протягом доби невідомий."
         elif day:
+            continue
+        elif confirmed_fallow:
             continue
         elif has_yield and sample.year < year < sow.year:
             reason = f"Урожай {year} року припадає між відбором і сівбою; зміна запасу K не визначена."

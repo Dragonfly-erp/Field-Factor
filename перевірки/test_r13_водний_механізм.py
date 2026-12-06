@@ -240,6 +240,61 @@ class WaterHistoryTest(unittest.TestCase):
         self.assertIsNone(got["значення_поля"])
         self.assertEqual(got["перевірені_сезони"][0]["вид_прогалини"], "межа_реалізації_методу")
 
+    def test_winter_readiness_checks_actual_layers_without_inventing_root_water(self):
+        self.season.update(культура="Пшениця озима", посів="2023-12-30", збирання="2024-01-03")
+        self.write_season()
+        header = ("time,precipitation_sum (mm),et0_fao_evapotranspiration (mm),"
+                  "soil_moisture_0_to_7cm_mean (m³/m³),soil_temperature_0_to_7cm_mean (°C),snowfall_sum (cm)")
+        days = [(date(2023, 12, 30) + timedelta(days=i)).isoformat() for i in range(5)]
+        csv_file = self.weather / "meteo.csv"
+        csv_file.write_text("\n".join(["latitude,longitude", "49.0,29.0", "", header] +
+                                      [f"{day},1,2,0.24,2,1" for day in days]), encoding="utf-8")
+        result = self.calculate()
+        readiness = result["перевірені_сезони"][0]["готовність_весняного_маршруту"]
+        self.assertTrue(readiness["погодні_входи"]["опади_ET0"])
+        self.assertTrue(readiness["погодні_входи"]["вологість_0_7_см"])
+        self.assertTrue(readiness["погодні_входи"]["снігопад_см"])
+        self.assertFalse(readiness["погодні_входи"]["SWE_мм"])
+        self.assertFalse(readiness["погодні_входи"]["вологість_7_28_см"])
+        self.assertEqual(readiness["стан"], "не_готово")
+        self.assertIsNone(readiness["кореневий_баланс"])
+        self.assertIsNone(readiness["історичний_вплив_т_га"])
+        self.assertIsNone(result["значення_поля"])
+        self.season["гібрид"] = "нейтральна назва"
+        self.write_season()
+        self.assertEqual(self.calculate()["перевірені_сезони"][0]["готовність_весняного_маршруту"], readiness)
+        deep_header = header + ",soil_moisture_7_to_28cm_mean (m³/m³),soil_moisture_28_to_100cm_mean (m³/m³)"
+        csv_file.write_text(csv_file.read_text(encoding="utf-8").replace(header, deep_header)
+                            .replace(",0.24,2,1", ",0.24,2,1,0.23,0.22"), encoding="utf-8")
+        deep = self.calculate()["перевірені_сезони"][0]["готовність_весняного_маршруту"]
+        self.assertTrue(deep["погодні_входи"]["вологість_7_28_см"])
+        self.assertIn("кандидат", deep["альтернативи_ініціалізації"]["ERA5_Land_шари"])
+        self.assertEqual(deep["стан"], "не_готово")
+        csv_file.write_text(csv_file.read_text(encoding="utf-8").replace(f"{days[2]},1,2,0.24,2,1,0.23,0.22\n", ""), encoding="utf-8")
+        missing = self.calculate()["перевірені_сезони"][0]["готовність_весняного_маршруту"]
+        self.assertFalse(missing["погодні_входи"]["опади_ET0"])
+        self.assertFalse(missing["погодні_входи"]["вологість_0_7_см"])
+
+    def test_verified_consecutive_calendar_anomaly_has_own_phase_denominator(self):
+        facts = self.calendar_fixture()
+        self.season.update(посів="2024-05-01", збирання="2024-05-04")
+        self.write_season()
+        facts["2024"] = dict(self.season)
+        csv_file = self.weather / "meteo.csv"
+        with csv_file.open("a", encoding="utf-8") as stream:
+            stream.write("\n2023-05-03,1,3\n2023-05-04,1,3\n2024-05-03,0,6\n2024-05-04,0,7")
+        facts["погода_фаз"].append({"фаза": "наступне вікно", "вікно": ["2024-05-03", "2024-05-04"],
+                                     "2024": {"дні": 2, "опади_мм": 0.0, "ET0_мм": 13.0, "баланс_мм": -13.0},
+                                     "проти_35_сезонів": {"баланс_мм": {"сезонів": 1, "норма_медіана": -4.0}}})
+        result = експозиція_сезону(facts, 2024, тека_поля=self.field)
+        self.assertTrue(result["повне_покриття_сезону"])
+        sequence = result["послідовність_нижче_медіани"]
+        self.assertEqual((sequence["фаз"], sequence["діб"], sequence["сума_фазових_відхилень_мм"]), (2, 4, -14.0))
+        self.assertIn("не медіана сезону", sequence["база"])
+        facts["погода_фаз"][1].pop("проти_35_сезонів")
+        incomplete = експозиція_сезону(facts, 2024, тека_поля=self.field)
+        self.assertIsNone(incomplete["послідовність_нижче_медіани"])
+
     def test_sparse_context_records_attempt_even_without_stamp_or_source(self):
         self.write(self.history / "загальне.json", {"роки": {}})
         out = self.calculate()

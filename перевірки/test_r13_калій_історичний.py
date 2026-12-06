@@ -164,6 +164,45 @@ class КалійЗаСезоном(unittest.TestCase):
         self.assertIn("2025-07-20", " ".join(value["причини_відмови"]))
         self.assertIsNone(value["історичний_сценарій_грн"])
 
+    def test_primary_malformed_date_and_documented_fallow(self):
+        repo = Path(__file__).resolve().parents[1]
+        self.sample_date("2025-04-01")
+        cases = [(["2025-07-20"], "Ячмінь", "непридатний тип", False),
+                 ({"date": "2025-07-20"}, "Ячмінь", "непридатний тип", False),
+                 (None, "Чорний пар", None, True),
+                 (None, "Ячмінь", "не підтверджує час жнив", False)]
+        for harvest, crop, reason, admitted in cases:
+            with self.subTest(harvest=harvest, crop=crop), TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                field = root / "fixture" / "field"
+                journal = field / "історія"
+                journal.mkdir(parents=True)
+                (field / "поле.json").write_text(json.dumps({"назва": "field", "площа_га": 10}), encoding="utf8")
+                history = {"роки": {"2025": {"культура": crop, "збирання": harvest, "рід": "факт"},
+                                    "2026": self.season["2026"]}}
+                (journal / "загальне.json").write_text(json.dumps(history), encoding="utf8")
+                (journal / "живлення.json").write_text(
+                    json.dumps({"роки": self.season["живлення"]}), encoding="utf8")
+                params = root / "params.json"
+                params.write_text(json.dumps({"господарство": "fixture", "рік": 2026, "знімок": str(root),
+                                              "культури": [crop, "Пшениця озима"]}), encoding="utf8")
+                result = root / "out"
+                env = dict(os.environ, FF_CORE_APP=str(repo), FF_CORE_PARAMS=str(params), FF_CORE_OUT=str(result))
+                subprocess.run([sys.executable, "-B", "-X", "utf8", str(repo / "app/core/аналітика_поля/факти.py"),
+                                "--усі"], env=env, check=True, capture_output=True)
+                facts_file = result / "дані" / "факти_field.json"
+                self.season = json.loads(facts_file.read_text(encoding="utf8"))
+                self.source["файл_sha256"] = В.sha_файла(facts_file)
+                row = next(r for r in self.season["сезони"] if r["рік"] == "2025")
+                self.assertEqual(row["збирання"], harvest)
+                value = self.evaluate()["значення_поля"]
+                self.assertEqual(value["зони"][0]["клас"], "низько")
+                self.assertEqual(value["історичний_контраст_відс"] is not None, admitted)
+                if reason:
+                    self.assertIn(reason, " ".join(value["причини_відмови"]))
+                else:
+                    self.assertEqual(value["причини_відмови"], [])
+
     def test_crop_outside_original_trials(self):
         self.season["2026"]["культура"] = "Соняшник"
         result = self.evaluate()["значення_поля"]
