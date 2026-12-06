@@ -1,0 +1,2 @@
+# Python SDK release verified against official openai/openai-python releases on 06.12.2026.
+openai==3.65.0
