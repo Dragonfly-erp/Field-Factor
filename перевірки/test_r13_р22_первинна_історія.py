@@ -30,6 +30,8 @@ class ПервиннаІсторіяР22(unittest.TestCase):
             прийнятий = корінь / "прийнятий" / "господарство" / "поле" / "історія" / "загальне.json"
             прийнятий.write_text(json.dumps(для_запису, ensure_ascii=False), encoding="utf8")
             self.assertIsNone(первинний_факт_р22(*args, "ріпак 2025 — Тест CL; умовний ризик", producer))
+            прийнятий.write_text(json.dumps({"роки": []}, ensure_ascii=False), encoding="utf8")
+            self.assertIsNone(первинний_факт_р22(*args, "ріпак 2025 — Тест CL; умовний ризик", producer))
 
 
 if __name__ == "__main__":
