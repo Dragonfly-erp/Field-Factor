@@ -1,0 +1,1545 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fieldfactor:program_result:1.0.0",
+  "title": "program_result",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "result_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "moment": {
+      "enum": [
+        "intake",
+        "analysis",
+        "planning",
+        "budget",
+        "season",
+        "review"
+      ]
+    },
+    "form": {
+      "enum": [
+        "field_review",
+        "planning_help",
+        "season_review"
+      ]
+    },
+    "scope": {
+      "type": "object",
+      "properties": {
+        "farm_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "field_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "season": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "farm_id",
+        "field_ids",
+        "season"
+      ],
+      "additionalProperties": false
+    },
+    "snapshot_id": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "example_mode": {
+      "enum": [
+        "synthetic",
+        "operational"
+      ]
+    },
+    "created_on": {
+      "type": "string",
+      "format": "date"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      },
+      "minItems": 0
+    },
+    "read_evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidence"
+      },
+      "minItems": 0
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/claim"
+      },
+      "minItems": 1
+    },
+    "parent_results": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/dependency"
+      },
+      "minItems": 0
+    },
+    "handoffs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/handoff"
+      },
+      "minItems": 0
+    },
+    "payload": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema_version",
+    "result_id",
+    "revision",
+    "run_id",
+    "moment",
+    "form",
+    "scope",
+    "snapshot_id",
+    "example_mode",
+    "created_on",
+    "sources",
+    "read_evidence",
+    "claims",
+    "parent_results",
+    "handoffs",
+    "payload"
+  ],
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "properties": {
+        "moment": {
+          "const": "intake"
+        },
+        "form": {
+          "const": "field_review"
+        },
+        "payload": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/intake"
+            },
+            {
+              "$ref": "#/$defs/limited"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "moment": {
+          "const": "analysis"
+        },
+        "form": {
+          "const": "field_review"
+        },
+        "payload": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/analysis"
+            },
+            {
+              "$ref": "#/$defs/limited"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "moment": {
+          "const": "planning"
+        },
+        "form": {
+          "const": "planning_help"
+        },
+        "payload": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/planning"
+            },
+            {
+              "$ref": "#/$defs/limited"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "moment": {
+          "const": "budget"
+        },
+        "form": {
+          "const": "planning_help"
+        },
+        "payload": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/budget"
+            },
+            {
+              "$ref": "#/$defs/limited"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "moment": {
+          "const": "season"
+        },
+        "form": {
+          "const": "planning_help"
+        },
+        "payload": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/season"
+            },
+            {
+              "$ref": "#/$defs/limited"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "moment": {
+          "const": "review"
+        },
+        "form": {
+          "const": "season_review"
+        },
+        "payload": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/review"
+            },
+            {
+              "$ref": "#/$defs/limited"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "source": {
+      "type": "object",
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope_kind": {
+          "enum": [
+            "farm",
+            "shared"
+          ]
+        },
+        "farm_id": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "source_id",
+        "version",
+        "scope_kind",
+        "farm_id",
+        "locator"
+      ],
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "evidence_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "fact",
+            "calculation",
+            "assumption",
+            "association",
+            "causal_hypothesis",
+            "effect_estimate",
+            "recommendation",
+            "unknown"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "farm_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "field_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "zone": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observation_season": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observed_on": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "precision": {
+                  "const": "approximate"
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                }
+              },
+              "required": [
+                "precision",
+                "date"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "precision": {
+                  "const": "interval"
+                },
+                "start": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "end": {
+                  "type": "string",
+                  "format": "date"
+                }
+              },
+              "required": [
+                "precision",
+                "start",
+                "end"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "precision": {
+                  "const": "season"
+                },
+                "season": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "precision",
+                "season"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "known_at": {
+          "type": "string",
+          "format": "date"
+        },
+        "source_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "method": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "method_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "version": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "tool_readiness": {
+                  "enum": [
+                    "unverified",
+                    "direct_only",
+                    "verified",
+                    "unavailable",
+                    "mismatch"
+                  ]
+                }
+              },
+              "required": [
+                "method_id",
+                "version",
+                "tool_readiness"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "depends_on": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "measure": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "const": "observed"
+                },
+                "value": {
+                  "type": "number"
+                },
+                "unit": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "state",
+                "value",
+                "unit"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "const": "calculated"
+                },
+                "value": {
+                  "type": "number"
+                },
+                "unit": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "input_status": {
+                  "enum": [
+                    "recorded",
+                    "provisional"
+                  ]
+                }
+              },
+              "required": [
+                "state",
+                "value",
+                "unit"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "const": "fixed_assumption"
+                },
+                "value": {
+                  "type": "number"
+                },
+                "unit": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "premises": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                },
+                "applicability": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "selection_source_id": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "state",
+                "value",
+                "unit",
+                "premises",
+                "applicability",
+                "selection_source_id"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "const": "estimate"
+                },
+                "low": {
+                  "type": "number"
+                },
+                "high": {
+                  "type": "number"
+                },
+                "unit": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "premises": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                },
+                "applicability": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "state",
+                "low",
+                "high",
+                "unit",
+                "premises",
+                "applicability"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "const": "unknown"
+                },
+                "expected_unit": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "needed": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "state",
+                "expected_unit",
+                "reason",
+                "needed"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "const": "qualitative"
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "state",
+                "text"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "evidence_id",
+        "kind",
+        "label",
+        "farm_id",
+        "field_ids",
+        "zone",
+        "observation_season",
+        "observed_on",
+        "known_at",
+        "source_ids",
+        "method",
+        "depends_on",
+        "measure"
+      ],
+      "additionalProperties": false
+    },
+    "claim": {
+      "type": "object",
+      "properties": {
+        "claim_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "claim_id",
+        "statement",
+        "evidence_ids"
+      ],
+      "additionalProperties": false
+    },
+    "handoff": {
+      "type": "object",
+      "properties": {
+        "consumer": {
+          "enum": [
+            "intake",
+            "field_memory",
+            "analysis",
+            "rotation",
+            "sowing",
+            "nutrition",
+            "protection",
+            "tillage",
+            "harvest",
+            "planning",
+            "budget",
+            "season",
+            "review",
+            "owner_review"
+          ]
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1
+        },
+        "claim_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "solver_packet_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "consumer",
+        "purpose",
+        "claim_ids",
+        "evidence_ids"
+      ],
+      "additionalProperties": false
+    },
+    "dependency": {
+      "type": "object",
+      "properties": {
+        "result_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "snapshot_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "result_id",
+        "revision",
+        "snapshot_id"
+      ],
+      "additionalProperties": false
+    },
+    "limited": {
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "const": "limited"
+        },
+        "available_evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "prerequisite": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "tool_readiness": {
+                "oneOf": [
+                  {
+                    "enum": [
+                      "unverified",
+                      "direct_only",
+                      "verified",
+                      "unavailable",
+                      "mismatch"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "prerequisite",
+              "reason",
+              "tool_readiness"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "blocked_consumers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "next_action": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "outcome",
+        "available_evidence_ids",
+        "missing",
+        "blocked_consumers",
+        "next_action"
+      ],
+      "additionalProperties": false
+    },
+    "intake": {
+      "type": "object",
+      "properties": {
+        "available_source_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "missing_evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "next_request": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "available_source_ids",
+        "conflicts",
+        "missing_evidence_ids",
+        "next_request"
+      ],
+      "additionalProperties": false
+    },
+    "analysis": {
+      "type": "object",
+      "properties": {
+        "field_factor_evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "factors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "factor_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "field_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "dimensions": {
+                "type": "object",
+                "properties": {
+                  "severity": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "scale": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "decision_relevance": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "impact_strength": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "manageability": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "evidence_strength": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "action_cost": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "priority": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "direction": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "decision_sensitivity": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "severity",
+                  "scale",
+                  "decision_relevance",
+                  "impact_strength",
+                  "manageability",
+                  "evidence_strength",
+                  "action_cost",
+                  "priority",
+                  "direction",
+                  "decision_sensitivity"
+                ],
+                "additionalProperties": false
+              },
+              "evidence_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "competing_explanations": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "attribution_group": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "factor_id",
+              "field_ids",
+              "dimensions",
+              "evidence_ids",
+              "competing_explanations",
+              "attribution_group"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "unattributed_evidence_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "field_factor_evidence_ids",
+        "factors",
+        "unattributed_evidence_id"
+      ],
+      "additionalProperties": false
+    },
+    "planning": {
+      "type": "object",
+      "properties": {
+        "scenario_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "option_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "field_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "action": {
+                "type": "string",
+                "minLength": 1
+              },
+              "execution": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "const": "data_collection"
+                      },
+                      "sample_count_evidence_id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "design": {
+                        "enum": [
+                          "within_field_contrast",
+                          "across_fields_screen"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "sample_count_evidence_id",
+                      "design"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "const": "solver_packet"
+                      },
+                      "solver_packet_ids": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "minItems": 1,
+                        "uniqueItems": true
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "solver_packet_ids"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "feasibility": {
+                "enum": [
+                  "feasible",
+                  "conditional",
+                  "infeasible",
+                  "unknown"
+                ]
+              },
+              "blocking_constraints": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 0,
+                "uniqueItems": true
+              },
+              "unknown_constraints": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 0,
+                "uniqueItems": true
+              },
+              "horizon": {
+                "type": "string",
+                "minLength": 1
+              },
+              "resource_tradeoff": {
+                "type": "string",
+                "minLength": 1
+              },
+              "risk": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evidence_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "option_id",
+              "field_ids",
+              "action",
+              "execution",
+              "feasibility",
+              "blocking_constraints",
+              "unknown_constraints",
+              "horizon",
+              "resource_tradeoff",
+              "risk",
+              "evidence_ids"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "constraint_evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "selection_mode": {
+          "const": "human_action"
+        }
+      },
+      "required": [
+        "scenario_id",
+        "options",
+        "constraint_evidence_ids",
+        "selection_mode"
+      ],
+      "additionalProperties": false
+    },
+    "budget": {
+      "type": "object",
+      "properties": {
+        "scenario_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "selection_event_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "price_base_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "physical_operation_id": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "cost_kind": {
+                "enum": [
+                  "material",
+                  "service",
+                  "labor",
+                  "machine",
+                  "fuel",
+                  "transport",
+                  "other"
+                ]
+              },
+              "component_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "covered_components": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "unit_basis": {
+                "type": "object",
+                "properties": {
+                  "quantity_unit": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "price_unit": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "amount_unit": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "units_per_price_unit": {
+                    "type": "number"
+                  },
+                  "source_id": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "quantity_unit",
+                  "price_unit",
+                  "amount_unit",
+                  "units_per_price_unit",
+                  "source_id"
+                ],
+                "additionalProperties": false
+              },
+              "line_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "field_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "category": {
+                "enum": [
+                  "committed",
+                  "conditional"
+                ]
+              },
+              "quantity_evidence_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "price_evidence_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "amount_evidence_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "price_base_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "depends_on": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 0,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "physical_operation_id",
+              "cost_kind",
+              "component_id",
+              "covered_components",
+              "unit_basis",
+              "line_id",
+              "field_id",
+              "label",
+              "category",
+              "quantity_evidence_id",
+              "price_evidence_id",
+              "amount_evidence_id",
+              "price_base_id",
+              "depends_on"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "known_committed_evidence_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "known_conditional_evidence_id": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unknown_line_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "total_status": {
+          "enum": [
+            "complete",
+            "partial"
+          ]
+        },
+        "resource_constraint_evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "scenario_id",
+        "selection_event_id",
+        "price_base_id",
+        "currency",
+        "lines",
+        "known_committed_evidence_id",
+        "known_conditional_evidence_id",
+        "unknown_line_ids",
+        "total_status",
+        "resource_constraint_evidence_ids"
+      ],
+      "additionalProperties": false
+    },
+    "season": {
+      "type": "object",
+      "properties": {
+        "observation_evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "decision_under_review": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baseline_selection_event_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trigger": {
+          "type": "string",
+          "minLength": 1
+        },
+        "proposed_response": {
+          "type": "string",
+          "minLength": 1
+        },
+        "plan_change": {
+          "const": "requires_human_action"
+        }
+      },
+      "required": [
+        "observation_evidence_ids",
+        "decision_under_review",
+        "baseline_selection_event_id",
+        "trigger",
+        "proposed_response",
+        "plan_change"
+      ],
+      "additionalProperties": false
+    },
+    "review": {
+      "type": "object",
+      "properties": {
+        "planned_evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "actual_evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "local_learning": {
+          "type": "string",
+          "minLength": 1
+        },
+        "transfer_limits": {
+          "type": "string",
+          "minLength": 1
+        },
+        "knowledge_candidate": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "candidate_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "status": {
+                  "const": "candidate"
+                },
+                "hypothesis": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "evidence_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "candidate_id",
+                "status",
+                "hypothesis",
+                "evidence_ids"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "next_season_request": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "planned_evidence_ids",
+        "actual_evidence_ids",
+        "local_learning",
+        "transfer_limits",
+        "knowledge_candidate",
+        "next_season_request"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

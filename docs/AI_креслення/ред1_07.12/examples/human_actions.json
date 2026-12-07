@@ -1,0 +1,104 @@
+[
+  {
+    "schema_version": "1.0.0",
+    "event_id": "ES-01",
+    "actor_id": "demo-consultant",
+    "recorded_on": "2026-12-13",
+    "body": {
+      "action_type": "select_option",
+      "role": "consultant",
+      "farm_id": "demo-farm",
+      "target_result": {
+        "result_id": "DR-3",
+        "revision": 1,
+        "snapshot_id": "faf7fe36e89b6cb2d3e9ba0cfdfa237eb1d69d99b3c97ee9c713c2d7399aaca5"
+      },
+      "option_id": "A-two",
+      "acknowledged_unknown_ids": [
+        "EE"
+      ],
+      "reason": "А має задокументовану різницю врожайності й локальну пробу; пріоритет — уточнити просторовий масштаб."
+    }
+  },
+  {
+    "schema_version": "1.0.0",
+    "event_id": "EP-01",
+    "actor_id": "demo-farm-operator",
+    "recorded_on": "2026-12-14",
+    "body": {
+      "action_type": "accept_plan",
+      "role": "farm_operator",
+      "farm_id": "demo-farm",
+      "selection_event_id": "ES-01",
+      "target_result": {
+        "result_id": "DR-3",
+        "revision": 1,
+        "snapshot_id": "faf7fe36e89b6cb2d3e9ba0cfdfa237eb1d69d99b3c97ee9c713c2d7399aaca5"
+      }
+    }
+  },
+  {
+    "schema_version": "1.0.0",
+    "event_id": "EC-01",
+    "actor_id": "demo-consultant",
+    "recorded_on": "2026-12-14",
+    "body": {
+      "action_type": "local_correction",
+      "role": "consultant",
+      "farm_id": "demo-farm",
+      "scope_kind": "field",
+      "field_ids": [
+        "demo-A"
+      ],
+      "purchase_id": null,
+      "target_id": "price.demo.sample",
+      "base_version": 1,
+      "new_version": 2,
+      "field": "price",
+      "effective_from": "2026-12-14",
+      "effective_until": null,
+      "before": {
+        "value": 750,
+        "unit": "грн/пробу",
+        "currency": "UAH"
+      },
+      "after": {
+        "value": 800,
+        "unit": "грн/пробу",
+        "currency": "UAH"
+      },
+      "reason": "Отримано уточнення лабораторії для цієї ділянки.",
+      "source_id": "quote",
+      "invalidated_drafts": [
+        "DEMO-pricing-preview-v1"
+      ],
+      "frozen_decisions": [
+        "ES-01"
+      ],
+      "reverses_event_id": null
+    }
+  },
+  {
+    "schema_version": "1.0.0",
+    "event_id": "EX-01",
+    "actor_id": "demo-field-operator",
+    "recorded_on": "2027-02-20",
+    "body": {
+      "action_type": "record_execution",
+      "role": "farm_operator",
+      "farm_id": "demo-farm",
+      "field_ids": [
+        "demo-A"
+      ],
+      "selection_event_id": "ES-01",
+      "operation_id": "demo-sample-A",
+      "status": "completed",
+      "occurred_on": {
+        "precision": "interval",
+        "start": "2027-02-06",
+        "end": "2027-02-20"
+      },
+      "source_id": "close"
+    }
+  }
+]

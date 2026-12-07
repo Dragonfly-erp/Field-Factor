@@ -1,0 +1,737 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fieldfactor:human_action:1.0.0",
+  "title": "human_action",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "actor_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "recorded_on": {
+      "type": "string",
+      "format": "date"
+    },
+    "body": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "action_type": {
+              "const": "save_option"
+            },
+            "role": {
+              "enum": [
+                "consultant",
+                "farm_operator"
+              ]
+            },
+            "farm_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "target_result": {
+              "type": "object",
+              "properties": {
+                "result_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "snapshot_id": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result_id",
+                "revision",
+                "snapshot_id"
+              ],
+              "additionalProperties": false
+            },
+            "option_id": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "action_type",
+            "role",
+            "farm_id",
+            "target_result",
+            "option_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action_type": {
+              "const": "accept_plan"
+            },
+            "role": {
+              "enum": [
+                "consultant",
+                "farm_operator"
+              ]
+            },
+            "farm_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "selection_event_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "target_result": {
+              "type": "object",
+              "properties": {
+                "result_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "snapshot_id": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result_id",
+                "revision",
+                "snapshot_id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "action_type",
+            "role",
+            "farm_id",
+            "selection_event_id",
+            "target_result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action_type": {
+              "const": "accept_budget"
+            },
+            "role": {
+              "enum": [
+                "consultant",
+                "farm_operator"
+              ]
+            },
+            "farm_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "selection_event_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "target_result": {
+              "type": "object",
+              "properties": {
+                "result_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "snapshot_id": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result_id",
+                "revision",
+                "snapshot_id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "action_type",
+            "role",
+            "farm_id",
+            "selection_event_id",
+            "target_result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action_type": {
+              "const": "decline_option"
+            },
+            "role": {
+              "enum": [
+                "consultant",
+                "farm_operator"
+              ]
+            },
+            "farm_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "target_result": {
+              "type": "object",
+              "properties": {
+                "result_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "snapshot_id": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result_id",
+                "revision",
+                "snapshot_id"
+              ],
+              "additionalProperties": false
+            },
+            "option_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reason": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "action_type",
+            "role",
+            "farm_id",
+            "target_result",
+            "option_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action_type": {
+              "const": "select_option"
+            },
+            "role": {
+              "enum": [
+                "consultant",
+                "farm_operator"
+              ]
+            },
+            "farm_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "target_result": {
+              "type": "object",
+              "properties": {
+                "result_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "snapshot_id": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result_id",
+                "revision",
+                "snapshot_id"
+              ],
+              "additionalProperties": false
+            },
+            "option_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reason": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "acknowledged_unknown_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "action_type",
+            "role",
+            "farm_id",
+            "target_result",
+            "option_id",
+            "reason",
+            "acknowledged_unknown_ids"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action_type": {
+              "const": "local_correction"
+            },
+            "role": {
+              "enum": [
+                "consultant"
+              ]
+            },
+            "farm_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "scope_kind": {
+              "enum": [
+                "field",
+                "farm",
+                "purchase"
+              ]
+            },
+            "field_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            },
+            "purchase_id": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "target_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "base_version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "new_version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "field": {
+              "enum": [
+                "fact",
+                "price",
+                "rate",
+                "interpretation"
+              ]
+            },
+            "effective_from": {
+              "type": "string",
+              "format": "date"
+            },
+            "effective_until": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "before": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "number"
+                    },
+                    "unit": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "currency": {
+                      "oneOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "unit",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "text"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "after": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "number"
+                    },
+                    "unit": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "currency": {
+                      "oneOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "unit",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "text"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "invalidated_drafts": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            },
+            "frozen_decisions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            },
+            "reverses_event_id": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "action_type",
+            "role",
+            "farm_id",
+            "scope_kind",
+            "field_ids",
+            "purchase_id",
+            "target_id",
+            "base_version",
+            "new_version",
+            "field",
+            "effective_from",
+            "effective_until",
+            "before",
+            "after",
+            "reason",
+            "source_id",
+            "invalidated_drafts",
+            "frozen_decisions",
+            "reverses_event_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action_type": {
+              "const": "record_execution"
+            },
+            "role": {
+              "enum": [
+                "consultant",
+                "farm_operator"
+              ]
+            },
+            "farm_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "field_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "selection_event_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "operation_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "status": {
+              "const": "completed"
+            },
+            "occurred_on": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "precision": {
+                      "const": "approximate"
+                    },
+                    "date": {
+                      "type": "string",
+                      "format": "date"
+                    }
+                  },
+                  "required": [
+                    "precision",
+                    "date"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "precision": {
+                      "const": "interval"
+                    },
+                    "start": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "end": {
+                      "type": "string",
+                      "format": "date"
+                    }
+                  },
+                  "required": [
+                    "precision",
+                    "start",
+                    "end"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "precision": {
+                      "const": "season"
+                    },
+                    "season": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "precision",
+                    "season"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "source_id": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "action_type",
+            "role",
+            "farm_id",
+            "field_ids",
+            "selection_event_id",
+            "operation_id",
+            "status",
+            "occurred_on",
+            "source_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action_type": {
+              "const": "activate_shared_rule"
+            },
+            "role": {
+              "enum": [
+                "owner"
+              ]
+            },
+            "rule_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "candidate_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "from_version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "to_version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            },
+            "review_record": {
+              "type": "string",
+              "minLength": 1
+            },
+            "scope": {
+              "const": "shared"
+            }
+          },
+          "required": [
+            "action_type",
+            "role",
+            "rule_id",
+            "candidate_id",
+            "from_version",
+            "to_version",
+            "reason",
+            "review_record",
+            "scope"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "event_id",
+    "actor_id",
+    "recorded_on",
+    "body"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,211 @@
+{
+  "schema_version": "1.0.0",
+  "result_id": "DR-WORKING",
+  "revision": 1,
+  "run_id": "DEMO-WORKING",
+  "moment": "budget",
+  "form": "planning_help",
+  "scope": {
+    "farm_id": "demo-farm",
+    "field_ids": [
+      "demo-A",
+      "demo-B"
+    ],
+    "season": "2027"
+  },
+  "snapshot_id": "e061dbac3b97ce458e00102b0e8cebca9a8437c4c644a2811d2304ab48968440",
+  "example_mode": "synthetic",
+  "program_sha256": "4a43acff760eda8c397d7d12e875f159021784c5b8314c69b165e3a0090362dc",
+  "title": "Альтернативний приклад. Одна робоча ставка замість вилки",
+  "availability": "partial",
+  "sections": [
+    {
+      "heading": "Висновок і наступна дія",
+      "claim_ids": [
+        "CB"
+      ],
+      "paragraphs": [
+        "Для цього кошторису консультант зафіксував одну робочу ставку за пробу. Довідковий інтервал видно окремо. Ціна можливої доставки ще невідома."
+      ],
+      "evidence_ids": [
+        "EB",
+        "EN",
+        "EQ",
+        "EAM",
+        "EKS",
+        "EDEL",
+        "EUP",
+        "EUA",
+        "EE"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "evidence_id": "EB",
+      "label": "Ліміт першого етапу діагностики",
+      "kind": "fact",
+      "value_text": "2000 грн",
+      "source_ids": [
+        "constraint"
+      ],
+      "field_ids": [
+        "demo-A",
+        "demo-B"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2026-12-12",
+      "known_at": "2026-12-12",
+      "method": null
+    },
+    {
+      "evidence_id": "EN",
+      "label": "Проби в обраному варіанті",
+      "kind": "fact",
+      "value_text": "2 проба",
+      "source_ids": [
+        "scheme"
+      ],
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2026-12-14",
+      "known_at": "2026-12-14",
+      "method": null
+    },
+    {
+      "evidence_id": "EQ",
+      "label": "Зафіксована консультантом робоча ставка для цієї версії бюджету",
+      "kind": "assumption",
+      "value_text": "Орієнтовно · зафіксовано 750 грн/пробу. За умови: Консультант вибрав одну робочу ставку в локальній базі цін.. Дві проби поля А до отримання остаточного рахунку.",
+      "source_ids": [
+        "quote_prov",
+        "draft_price"
+      ],
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2026-12-14",
+      "known_at": "2026-12-14",
+      "method": null
+    },
+    {
+      "evidence_id": "EAM",
+      "label": "Вартість лабораторних аналізів",
+      "kind": "calculation",
+      "value_text": "1500 грн · Орієнтовно, за робочою базою",
+      "source_ids": [
+        "scheme",
+        "quote_prov"
+      ],
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2026-12-14",
+      "known_at": "2026-12-14",
+      "method": {
+        "method_id": "demo.line_amount",
+        "version": "demo-1",
+        "tool_readiness": "verified"
+      }
+    },
+    {
+      "evidence_id": "EDEL",
+      "label": "Можлива окрема доставка",
+      "kind": "fact",
+      "value_text": "1 поїздка",
+      "source_ids": [
+        "scheme"
+      ],
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2026-12-14",
+      "known_at": "2026-12-14",
+      "method": null
+    },
+    {
+      "evidence_id": "EUP",
+      "label": "Ціна доставки",
+      "kind": "unknown",
+      "value_text": "Невідомо (грн/поїздку). Причина: ціни немає у зафіксованій пропозиції. Потрібно: підтвердження вартості доставки.",
+      "source_ids": [
+        "quote_prov"
+      ],
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2026-12-14",
+      "known_at": "2026-12-14",
+      "method": null
+    },
+    {
+      "evidence_id": "EUA",
+      "label": "Умовні витрати на доставку",
+      "kind": "unknown",
+      "value_text": "Невідомо (грн). Причина: відома кількість, бракує ціни. Потрібно: ціна доставки у версії прайсу.",
+      "source_ids": [
+        "scheme",
+        "quote_prov"
+      ],
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2026-12-14",
+      "known_at": "2026-12-14",
+      "method": null
+    },
+    {
+      "evidence_id": "EKS",
+      "label": "Сума відомих замовлених рядків",
+      "kind": "calculation",
+      "value_text": "1500 грн · Орієнтовно, за робочою базою",
+      "source_ids": [
+        "scheme",
+        "quote_prov"
+      ],
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2026-12-14",
+      "known_at": "2026-12-14",
+      "method": {
+        "method_id": "demo.sum_committed",
+        "version": "demo-1",
+        "tool_readiness": "verified"
+      }
+    },
+    {
+      "evidence_id": "EE",
+      "label": "Попередня ціна без доставки",
+      "kind": "assumption",
+      "value_text": "Орієнтовно 700–800 грн/пробу. За умови: Дві проби та незмінна пропозиція лабораторії. Тільки для порівняння варіантів перед підтвердженням ціни.",
+      "source_ids": [
+        "draft_price"
+      ],
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2026-12-12",
+      "known_at": "2026-12-12",
+      "method": null
+    }
+  ]
+}

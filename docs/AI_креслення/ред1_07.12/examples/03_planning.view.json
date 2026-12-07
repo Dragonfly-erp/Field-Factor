@@ -1,0 +1,112 @@
+{
+  "schema_version": "1.0.0",
+  "result_id": "DR-3",
+  "revision": 1,
+  "run_id": "DEMO-RUN-3",
+  "moment": "planning",
+  "form": "planning_help",
+  "scope": {
+    "farm_id": "demo-farm",
+    "field_ids": [
+      "demo-A",
+      "demo-B"
+    ],
+    "season": "2027"
+  },
+  "snapshot_id": "faf7fe36e89b6cb2d3e9ba0cfdfa237eb1d69d99b3c97ee9c713c2d7399aaca5",
+  "example_mode": "synthetic",
+  "program_sha256": "4aa1293bd29a70d5f125f90edf89ceb439114d2ab40daf46e196df1a5b8bc928",
+  "title": "Як використати перший виїзд",
+  "availability": "partial",
+  "sections": [
+    {
+      "heading": "Висновок і наступна дія",
+      "claim_ids": [
+        "CP"
+      ],
+      "paragraphs": [
+        "Перший варіант уточнює різницю всередині поля А. Другий розширює обстеження на Б, але слабше відповідає на питання про просторову різницю на А."
+      ],
+      "evidence_ids": [
+        "ES",
+        "EB",
+        "EE",
+        "EPN"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "evidence_id": "EB",
+      "label": "Ліміт першого етапу діагностики",
+      "kind": "fact",
+      "value_text": "2000 грн",
+      "source_ids": [
+        "constraint"
+      ],
+      "field_ids": [
+        "demo-A",
+        "demo-B"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2026-12-12",
+      "known_at": "2026-12-12",
+      "method": null
+    },
+    {
+      "evidence_id": "EE",
+      "label": "Попередня ціна без доставки",
+      "kind": "assumption",
+      "value_text": "Орієнтовно 700–800 грн/пробу. За умови: Дві проби та незмінна пропозиція лабораторії. Тільки для порівняння варіантів перед підтвердженням ціни.",
+      "source_ids": [
+        "draft_price"
+      ],
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2026-12-12",
+      "known_at": "2026-12-12",
+      "method": null
+    },
+    {
+      "evidence_id": "ES",
+      "label": "Вибір місць відбору проб",
+      "kind": "recommendation",
+      "value_text": "Порівняти два місця на А або обстежити по одному місцю в кожному полі.",
+      "source_ids": [
+        "scheme",
+        "scope_note"
+      ],
+      "field_ids": [
+        "demo-A",
+        "demo-B"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2026-12-12",
+      "known_at": "2026-12-12",
+      "method": null
+    },
+    {
+      "evidence_id": "EPN",
+      "label": "Кількість проб, закладена для порівняння обох варіантів",
+      "kind": "fact",
+      "value_text": "2 проба",
+      "source_ids": [
+        "scheme"
+      ],
+      "field_ids": [
+        "demo-A",
+        "demo-B"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2026-12-12",
+      "known_at": "2026-12-12",
+      "method": null
+    }
+  ]
+}

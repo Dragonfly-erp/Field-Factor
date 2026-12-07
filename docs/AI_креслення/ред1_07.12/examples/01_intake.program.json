@@ -1,0 +1,181 @@
+{
+  "schema_version": "1.0.0",
+  "result_id": "DR-1",
+  "revision": 1,
+  "run_id": "DEMO-RUN-1",
+  "moment": "intake",
+  "form": "field_review",
+  "scope": {
+    "farm_id": "demo-farm",
+    "field_ids": [
+      "demo-A",
+      "demo-B"
+    ],
+    "season": "2027"
+  },
+  "snapshot_id": "816113d11ac6ed42ac805bfa191a7d416c26b139747d011373b2da5dc7a6bb9e",
+  "example_mode": "synthetic",
+  "created_on": "2026-12-09",
+  "sources": [
+    {
+      "source_id": "hist",
+      "version": "1",
+      "scope_kind": "farm",
+      "farm_id": "demo-farm",
+      "locator": "Історія поля А і порівнюваних полів, урожай 2026"
+    },
+    {
+      "source_id": "scope_note",
+      "version": "1",
+      "scope_kind": "farm",
+      "farm_id": "demo-farm",
+      "locator": "Опис покриття вихідних записів"
+    },
+    {
+      "source_id": "soil",
+      "version": "1",
+      "scope_kind": "farm",
+      "farm_id": "demo-farm",
+      "locator": "Протокол з однієї точки на полі А"
+    }
+  ],
+  "read_evidence": [
+    {
+      "evidence_id": "EA",
+      "kind": "fact",
+      "label": "Урожайність озимої пшениці на полі А",
+      "farm_id": "demo-farm",
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2026",
+      "observed_on": "2026-10-15",
+      "known_at": "2026-10-15",
+      "source_ids": [
+        "hist"
+      ],
+      "method": null,
+      "depends_on": [],
+      "measure": {
+        "state": "observed",
+        "value": 4,
+        "unit": "т/га"
+      }
+    },
+    {
+      "evidence_id": "EM",
+      "kind": "fact",
+      "label": "Медіана трьох зіставних полів з тією самою культурою і роком",
+      "farm_id": "demo-farm",
+      "field_ids": [
+        "demo-A",
+        "demo-B"
+      ],
+      "zone": null,
+      "observation_season": "2026",
+      "observed_on": "2026-10-15",
+      "known_at": "2026-10-15",
+      "source_ids": [
+        "hist"
+      ],
+      "method": null,
+      "depends_on": [],
+      "measure": {
+        "state": "observed",
+        "value": 5,
+        "unit": "т/га"
+      }
+    },
+    {
+      "evidence_id": "EP",
+      "kind": "fact",
+      "label": "Кислотність в одній точці поля А",
+      "farm_id": "demo-farm",
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": "західна ділянка, одна точка",
+      "observation_season": "2026",
+      "observed_on": "2026-10-15",
+      "known_at": "2026-10-15",
+      "source_ids": [
+        "soil"
+      ],
+      "method": null,
+      "depends_on": [],
+      "measure": {
+        "state": "observed",
+        "value": 4.8,
+        "unit": "pH KCl"
+      }
+    },
+    {
+      "evidence_id": "EG",
+      "kind": "unknown",
+      "label": "Однорідність поля та буферність",
+      "farm_id": "demo-farm",
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2026",
+      "observed_on": "2026-10-15",
+      "known_at": "2026-10-15",
+      "source_ids": [
+        "scope_note",
+        "soil"
+      ],
+      "method": null,
+      "depends_on": [],
+      "measure": {
+        "state": "unknown",
+        "expected_unit": "опис/лабораторний показник",
+        "reason": "одна точка без аналізу буферності",
+        "needed": [
+          "просторово прив’язані проби з методом аналізу"
+        ]
+      }
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "CI",
+      "statement": "На А є історія пшениці й один аналіз. Щоб оцінити площу обмеження, уточніть схему пробовідбору.",
+      "evidence_ids": [
+        "EA",
+        "EM",
+        "EP",
+        "EG"
+      ]
+    }
+  ],
+  "parent_results": [],
+  "handoffs": [
+    {
+      "consumer": "analysis",
+      "purpose": "Перевірити зіставність урожайності та масштаб кислотності.",
+      "claim_ids": [
+        "CI"
+      ],
+      "evidence_ids": [
+        "EA",
+        "EM",
+        "EP",
+        "EG"
+      ]
+    }
+  ],
+  "payload": {
+    "available_source_ids": [
+      "hist",
+      "soil",
+      "scope_note"
+    ],
+    "conflicts": [],
+    "missing_evidence_ids": [
+      "EG"
+    ],
+    "next_request": "Запросити просторову прив’язку проб і метод визначення буферності."
+  }
+}

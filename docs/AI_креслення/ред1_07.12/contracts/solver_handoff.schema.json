@@ -1,0 +1,3142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:fieldfactor:solver-handoff:1",
+  "title": "FieldFactor · адресна передача даних для P02–P07",
+  "type": "object",
+  "properties": {
+    "packet_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "producer_result_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "producer_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "scope": {
+      "$ref": "#/$defs/scope"
+    },
+    "context_evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "scenario_id": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "option_id": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "dispatch": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/P02"
+        },
+        {
+          "$ref": "#/$defs/P03"
+        },
+        {
+          "$ref": "#/$defs/P04"
+        },
+        {
+          "$ref": "#/$defs/P05"
+        },
+        {
+          "$ref": "#/$defs/P06"
+        },
+        {
+          "$ref": "#/$defs/P07"
+        }
+      ]
+    },
+    "readiness": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ready"
+        },
+        {
+          "$ref": "#/$defs/conditional"
+        },
+        {
+          "$ref": "#/$defs/insufficient"
+        }
+      ]
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/operation"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "packet_id",
+    "producer_result_id",
+    "producer_revision",
+    "scope",
+    "context_evidence_refs",
+    "scenario_id",
+    "option_id",
+    "dispatch",
+    "readiness",
+    "operations"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "identifier": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "known",
+                "estimated"
+              ]
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "checked_scope": {
+              "const": "producer_handoff_inputs"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "checked_scope"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "date": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "known",
+                "estimated"
+              ]
+            },
+            "value": {
+              "type": "string",
+              "format": "date"
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "checked_scope": {
+              "const": "producer_handoff_inputs"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "checked_scope"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "area": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "known",
+                "estimated"
+              ]
+            },
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "const": "ha"
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "evidence_ref",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "const": "ha"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "evidence_ref",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "checked_scope": {
+              "const": "producer_handoff_inputs"
+            },
+            "unit": {
+              "const": "ha"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "checked_scope",
+            "unit"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "seeds": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "known",
+                "estimated"
+              ]
+            },
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "const": "seeds/ha"
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "evidence_ref",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "const": "seeds/ha"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "evidence_ref",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "checked_scope": {
+              "const": "producer_handoff_inputs"
+            },
+            "unit": {
+              "const": "seeds/ha"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "checked_scope",
+            "unit"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "yield": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "known",
+                "estimated"
+              ]
+            },
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "const": "t/ha"
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "evidence_ref",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "const": "t/ha"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "evidence_ref",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "checked_scope": {
+              "const": "producer_handoff_inputs"
+            },
+            "unit": {
+              "const": "t/ha"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "checked_scope",
+            "unit"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "nutrient": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "known",
+                "estimated"
+              ]
+            },
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "const": "kg element/ha"
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "evidence_ref",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "const": "kg element/ha"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "evidence_ref",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "checked_scope": {
+              "const": "producer_handoff_inputs"
+            },
+            "unit": {
+              "const": "kg element/ha"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "checked_scope",
+            "unit"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ideal": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "known",
+                "estimated"
+              ]
+            },
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "const": "kg ideal lime/ha"
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "evidence_ref",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "const": "kg ideal lime/ha"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "evidence_ref",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "checked_scope": {
+              "const": "producer_handoff_inputs"
+            },
+            "unit": {
+              "const": "kg ideal lime/ha"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "checked_scope",
+            "unit"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "physical": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "known",
+                "estimated"
+              ]
+            },
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "const": "kg product/ha"
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "evidence_ref",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "const": "kg product/ha"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "evidence_ref",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "checked_scope": {
+              "const": "producer_handoff_inputs"
+            },
+            "unit": {
+              "const": "kg product/ha"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "checked_scope",
+            "unit"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "cm": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "known",
+                "estimated"
+              ]
+            },
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "const": "cm"
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "evidence_ref",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "const": "cm"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "evidence_ref",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "checked_scope": {
+              "const": "producer_handoff_inputs"
+            },
+            "unit": {
+              "const": "cm"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "checked_scope",
+            "unit"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "hours": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "known",
+                "estimated"
+              ]
+            },
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "const": "h"
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "evidence_ref",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "const": "h"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "evidence_ref",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "checked_scope": {
+              "const": "producer_handoff_inputs"
+            },
+            "unit": {
+              "const": "h"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "checked_scope",
+            "unit"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "capacity": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "known",
+                "estimated"
+              ]
+            },
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "const": "ha/h"
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "evidence_ref",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "const": "ha/h"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "evidence_ref",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "checked_scope": {
+              "const": "producer_handoff_inputs"
+            },
+            "unit": {
+              "const": "ha/h"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "checked_scope",
+            "unit"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "moisture": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "known",
+                "estimated"
+              ]
+            },
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "const": "%"
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "evidence_ref",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "const": "%"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "evidence_ref",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "checked_scope": {
+              "const": "producer_handoff_inputs"
+            },
+            "unit": {
+              "const": "%"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "checked_scope",
+            "unit"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "price": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "known",
+                "estimated"
+              ]
+            },
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "const": "UAH"
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "evidence_ref",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "const": "UAH"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "evidence_ref",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "checked_scope": {
+              "const": "producer_handoff_inputs"
+            },
+            "unit": {
+              "const": "UAH"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "checked_scope",
+            "unit"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "count": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "known",
+                "estimated"
+              ]
+            },
+            "value": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "const": "pass"
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "evidence_ref",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "const": "pass"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "evidence_ref",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "checked_scope": {
+              "const": "producer_handoff_inputs"
+            },
+            "unit": {
+              "const": "pass"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "checked_scope",
+            "unit"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "share": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "known",
+                "estimated"
+              ]
+            },
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "const": "%"
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "evidence_ref",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "const": "%"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "evidence_ref",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "checked_scope": {
+              "const": "producer_handoff_inputs"
+            },
+            "unit": {
+              "const": "%"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "checked_scope",
+            "unit"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "product_rate": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "known",
+                "estimated"
+              ]
+            },
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "kg/ha",
+                "L/ha",
+                "g/ha",
+                "mL/ha"
+              ]
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "evidence_ref",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "kg/ha",
+                "L/ha",
+                "g/ha",
+                "mL/ha"
+              ]
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "evidence_ref",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "checked_scope": {
+              "const": "producer_handoff_inputs"
+            },
+            "unit": {
+              "enum": [
+                "kg/ha",
+                "L/ha",
+                "g/ha",
+                "mL/ha"
+              ]
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "checked_scope",
+            "unit"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "threshold": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "known",
+                "estimated"
+              ]
+            },
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "count/m2",
+                "plants/m2",
+                "count/plant",
+                "% affected",
+                "count/trap"
+              ]
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "evidence_ref",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unit": {
+              "enum": [
+                "count/m2",
+                "plants/m2",
+                "count/plant",
+                "% affected",
+                "count/trap"
+              ]
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "evidence_ref",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "checked_scope": {
+              "const": "producer_handoff_inputs"
+            },
+            "unit": {
+              "enum": [
+                "count/m2",
+                "plants/m2",
+                "count/plant",
+                "% affected",
+                "count/trap"
+              ]
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "checked_scope",
+            "unit"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "plan_mode": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "known",
+                "estimated"
+              ]
+            },
+            "value": {
+              "enum": [
+                "fixed",
+                "open"
+              ]
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "checked_scope": {
+              "const": "producer_handoff_inputs"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "checked_scope"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "system": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "known",
+                "estimated"
+              ]
+            },
+            "value": {
+              "enum": [
+                "no_till",
+                "reduced",
+                "conventional",
+                "strip_till"
+              ]
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "checked_scope": {
+              "const": "producer_handoff_inputs"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "checked_scope"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "conditionality": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "known",
+                "estimated"
+              ]
+            },
+            "value": {
+              "enum": [
+                "base",
+                "conditional_reserve"
+              ]
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "checked_scope": {
+              "const": "producer_handoff_inputs"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "checked_scope"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "machine_source": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "known",
+                "estimated"
+              ]
+            },
+            "value": {
+              "enum": [
+                "owned",
+                "hired"
+              ]
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "checked_scope": {
+              "const": "producer_handoff_inputs"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "checked_scope"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "reservation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "known",
+                "estimated"
+              ]
+            },
+            "value": {
+              "enum": [
+                "held",
+                "requested",
+                "unavailable"
+              ]
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "checked_scope": {
+              "const": "producer_handoff_inputs"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "checked_scope"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "operator": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "known",
+                "estimated"
+              ]
+            },
+            "value": {
+              "enum": [
+                ">=",
+                ">",
+                "<=",
+                "<",
+                "="
+              ]
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "checked_scope": {
+              "const": "producer_handoff_inputs"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "checked_scope"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "operation": {
+      "type": "object",
+      "properties": {
+        "physical_operation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "purposes": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "seeding",
+              "apply_lime",
+              "incorporate_lime",
+              "supply_nutrient",
+              "residue_management",
+              "seedbed",
+              "protection",
+              "harvest",
+              "drying"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "resource_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "area": {
+          "$ref": "#/$defs/area"
+        },
+        "passes": {
+          "$ref": "#/$defs/count"
+        },
+        "window_start": {
+          "$ref": "#/$defs/date"
+        },
+        "window_end": {
+          "$ref": "#/$defs/date"
+        },
+        "evidence_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "physical_operation_id",
+        "purposes",
+        "resource_id",
+        "area",
+        "passes",
+        "window_start",
+        "window_end",
+        "evidence_ref"
+      ],
+      "additionalProperties": false
+    },
+    "guard": {
+      "type": "object",
+      "properties": {
+        "input_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_state": {
+          "type": "string",
+          "minLength": 1
+        },
+        "on_unmet": {
+          "enum": [
+            "hold_operation",
+            "hold_calculation",
+            "request_review"
+          ]
+        },
+        "evidence_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "input_key",
+        "expected_state",
+        "on_unmet",
+        "evidence_ref"
+      ],
+      "additionalProperties": false
+    },
+    "share_when_applicable": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/share"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "not_applicable"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "state",
+            "reason",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ideal_when_applicable": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ideal"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "not_applicable"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "state",
+            "reason",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "identifier_when_applicable": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/identifier"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "not_applicable"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "state",
+            "reason",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "physical_when_applicable": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/physical"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "not_applicable"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "state",
+            "reason",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "cm_when_applicable": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/cm"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "not_applicable"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "state",
+            "reason",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "applied_control": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "known",
+                "estimated"
+              ]
+            },
+            "value": {
+              "enum": [
+                "chemical",
+                "biological"
+              ]
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "checked_scope": {
+              "const": "producer_handoff_inputs"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "checked_scope"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "agronomic_control": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "known",
+                "estimated"
+              ]
+            },
+            "value": {
+              "enum": [
+                "agronomic",
+                "monitor_only"
+              ]
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "state",
+            "value",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "evidence_ref"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "const": "unknown"
+            },
+            "missing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "checked_scope": {
+              "const": "producer_handoff_inputs"
+            }
+          },
+          "required": [
+            "state",
+            "missing",
+            "checked_scope"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "protection_fields": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "crop": {
+              "$ref": "#/$defs/identifier"
+            },
+            "target_organism": {
+              "$ref": "#/$defs/identifier"
+            },
+            "active_substance": {
+              "$ref": "#/$defs/identifier"
+            },
+            "product": {
+              "$ref": "#/$defs/identifier"
+            },
+            "product_rate": {
+              "$ref": "#/$defs/product_rate"
+            },
+            "label_version": {
+              "$ref": "#/$defs/identifier"
+            },
+            "mode_of_action_group": {
+              "$ref": "#/$defs/identifier"
+            },
+            "window_start": {
+              "$ref": "#/$defs/date"
+            },
+            "window_end": {
+              "$ref": "#/$defs/date"
+            },
+            "budget_class": {
+              "$ref": "#/$defs/conditionality"
+            },
+            "trigger_type": {
+              "$ref": "#/$defs/threshold_kind"
+            },
+            "trigger_metric": {
+              "$ref": "#/$defs/identifier"
+            },
+            "trigger_operator": {
+              "$ref": "#/$defs/operator"
+            },
+            "trigger_threshold": {
+              "$ref": "#/$defs/threshold"
+            },
+            "reserve_amount": {
+              "$ref": "#/$defs/price"
+            },
+            "area": {
+              "$ref": "#/$defs/area"
+            },
+            "control_kind": {
+              "$ref": "#/$defs/applied_control"
+            }
+          },
+          "required": [
+            "crop",
+            "target_organism",
+            "active_substance",
+            "product",
+            "product_rate",
+            "label_version",
+            "mode_of_action_group",
+            "window_start",
+            "window_end",
+            "budget_class",
+            "trigger_type",
+            "trigger_metric",
+            "trigger_operator",
+            "trigger_threshold",
+            "reserve_amount",
+            "area",
+            "control_kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "crop": {
+              "$ref": "#/$defs/identifier"
+            },
+            "target_organism": {
+              "$ref": "#/$defs/identifier"
+            },
+            "active_substance": {
+              "$ref": "#/$defs/identifier"
+            },
+            "product": {
+              "$ref": "#/$defs/identifier"
+            },
+            "product_rate": {
+              "$ref": "#/$defs/product_rate"
+            },
+            "label_version": {
+              "$ref": "#/$defs/identifier"
+            },
+            "mode_of_action_group": {
+              "$ref": "#/$defs/identifier"
+            },
+            "window_start": {
+              "$ref": "#/$defs/date"
+            },
+            "window_end": {
+              "$ref": "#/$defs/date"
+            },
+            "budget_class": {
+              "$ref": "#/$defs/conditionality"
+            },
+            "trigger_type": {
+              "$ref": "#/$defs/confirm_kind"
+            },
+            "reserve_amount": {
+              "$ref": "#/$defs/price"
+            },
+            "area": {
+              "$ref": "#/$defs/area"
+            },
+            "control_kind": {
+              "$ref": "#/$defs/applied_control"
+            },
+            "trigger_observation_type": {
+              "$ref": "#/$defs/identifier"
+            }
+          },
+          "required": [
+            "crop",
+            "target_organism",
+            "active_substance",
+            "product",
+            "product_rate",
+            "label_version",
+            "mode_of_action_group",
+            "window_start",
+            "window_end",
+            "budget_class",
+            "trigger_type",
+            "reserve_amount",
+            "area",
+            "control_kind",
+            "trigger_observation_type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "crop": {
+              "$ref": "#/$defs/identifier"
+            },
+            "target_organism": {
+              "$ref": "#/$defs/identifier"
+            },
+            "active_substance": {
+              "$ref": "#/$defs/identifier"
+            },
+            "product": {
+              "$ref": "#/$defs/identifier"
+            },
+            "product_rate": {
+              "$ref": "#/$defs/product_rate"
+            },
+            "label_version": {
+              "$ref": "#/$defs/identifier"
+            },
+            "mode_of_action_group": {
+              "$ref": "#/$defs/identifier"
+            },
+            "window_start": {
+              "$ref": "#/$defs/date"
+            },
+            "window_end": {
+              "$ref": "#/$defs/date"
+            },
+            "budget_class": {
+              "$ref": "#/$defs/conditionality"
+            },
+            "trigger_type": {
+              "$ref": "#/$defs/none_kind"
+            },
+            "reserve_amount": {
+              "$ref": "#/$defs/price"
+            },
+            "area": {
+              "$ref": "#/$defs/area"
+            },
+            "control_kind": {
+              "$ref": "#/$defs/applied_control"
+            }
+          },
+          "required": [
+            "crop",
+            "target_organism",
+            "active_substance",
+            "product",
+            "product_rate",
+            "label_version",
+            "mode_of_action_group",
+            "window_start",
+            "window_end",
+            "budget_class",
+            "trigger_type",
+            "reserve_amount",
+            "area",
+            "control_kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "control_kind": {
+              "$ref": "#/$defs/agronomic_control"
+            },
+            "crop": {
+              "$ref": "#/$defs/identifier"
+            },
+            "target_organism": {
+              "$ref": "#/$defs/identifier"
+            },
+            "action_code": {
+              "$ref": "#/$defs/identifier"
+            },
+            "trigger_observation_type": {
+              "$ref": "#/$defs/identifier"
+            },
+            "follow_up_consumer": {
+              "enum": [
+                "rotation",
+                "sowing",
+                "tillage",
+                "season"
+              ]
+            },
+            "budget_class": {
+              "$ref": "#/$defs/conditionality"
+            },
+            "reserve_amount": {
+              "$ref": "#/$defs/price"
+            },
+            "area": {
+              "$ref": "#/$defs/area"
+            },
+            "window_start": {
+              "$ref": "#/$defs/date"
+            },
+            "window_end": {
+              "$ref": "#/$defs/date"
+            }
+          },
+          "required": [
+            "control_kind",
+            "crop",
+            "target_organism",
+            "action_code",
+            "trigger_observation_type",
+            "follow_up_consumer",
+            "budget_class",
+            "reserve_amount",
+            "area",
+            "window_start",
+            "window_end"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "threshold_kind": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "enum": [
+            "known",
+            "estimated"
+          ]
+        },
+        "value": {
+          "const": "threshold"
+        },
+        "evidence_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "state",
+        "value",
+        "evidence_ref"
+      ],
+      "additionalProperties": false
+    },
+    "confirm_kind": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "enum": [
+            "known",
+            "estimated"
+          ]
+        },
+        "value": {
+          "const": "field_confirmation"
+        },
+        "evidence_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "state",
+        "value",
+        "evidence_ref"
+      ],
+      "additionalProperties": false
+    },
+    "none_kind": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "enum": [
+            "known",
+            "estimated"
+          ]
+        },
+        "value": {
+          "const": "none"
+        },
+        "evidence_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "state",
+        "value",
+        "evidence_ref"
+      ],
+      "additionalProperties": false
+    },
+    "P02": {
+      "type": "object",
+      "properties": {
+        "passport": {
+          "const": "P02"
+        },
+        "consumer": {
+          "const": "rotation"
+        },
+        "fields": {
+          "type": "object",
+          "properties": {
+            "crop": {
+              "$ref": "#/$defs/identifier"
+            },
+            "predecessor": {
+              "$ref": "#/$defs/identifier"
+            },
+            "structure_mode": {
+              "$ref": "#/$defs/plan_mode"
+            },
+            "target_share": {
+              "$ref": "#/$defs/share_when_applicable"
+            },
+            "allocated_area": {
+              "$ref": "#/$defs/area"
+            },
+            "earliest_release": {
+              "$ref": "#/$defs/date"
+            },
+            "carryover_check": {
+              "$ref": "#/$defs/identifier"
+            }
+          },
+          "required": [
+            "crop",
+            "predecessor",
+            "structure_mode",
+            "target_share",
+            "allocated_area",
+            "earliest_release",
+            "carryover_check"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "passport",
+        "consumer",
+        "fields"
+      ],
+      "additionalProperties": false
+    },
+    "P03": {
+      "type": "object",
+      "properties": {
+        "passport": {
+          "const": "P03"
+        },
+        "consumer": {
+          "const": "sowing"
+        },
+        "fields": {
+          "type": "object",
+          "properties": {
+            "crop": {
+              "$ref": "#/$defs/identifier"
+            },
+            "variety_or_hybrid": {
+              "$ref": "#/$defs/identifier"
+            },
+            "seed_lot": {
+              "$ref": "#/$defs/identifier"
+            },
+            "sowing_rate": {
+              "$ref": "#/$defs/seeds"
+            },
+            "window_start": {
+              "$ref": "#/$defs/date"
+            },
+            "window_end": {
+              "$ref": "#/$defs/date"
+            },
+            "area": {
+              "$ref": "#/$defs/area"
+            },
+            "seeder": {
+              "$ref": "#/$defs/identifier"
+            }
+          },
+          "required": [
+            "crop",
+            "variety_or_hybrid",
+            "seed_lot",
+            "sowing_rate",
+            "window_start",
+            "window_end",
+            "area",
+            "seeder"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "passport",
+        "consumer",
+        "fields"
+      ],
+      "additionalProperties": false
+    },
+    "P04": {
+      "type": "object",
+      "properties": {
+        "passport": {
+          "const": "P04"
+        },
+        "consumer": {
+          "const": "nutrition"
+        },
+        "fields": {
+          "type": "object",
+          "properties": {
+            "crop": {
+              "$ref": "#/$defs/identifier"
+            },
+            "zone": {
+              "$ref": "#/$defs/identifier"
+            },
+            "manual_yield_target": {
+              "$ref": "#/$defs/yield"
+            },
+            "lab_method": {
+              "$ref": "#/$defs/identifier"
+            },
+            "swat_version": {
+              "$ref": "#/$defs/identifier"
+            },
+            "element": {
+              "$ref": "#/$defs/identifier"
+            },
+            "nutrient_requirement": {
+              "$ref": "#/$defs/nutrient"
+            },
+            "ideal_lime_requirement": {
+              "$ref": "#/$defs/ideal_when_applicable"
+            },
+            "material": {
+              "$ref": "#/$defs/identifier_when_applicable"
+            },
+            "physical_material_rate": {
+              "$ref": "#/$defs/physical_when_applicable"
+            },
+            "incorporation_depth": {
+              "$ref": "#/$defs/cm_when_applicable"
+            },
+            "area": {
+              "$ref": "#/$defs/area"
+            }
+          },
+          "required": [
+            "crop",
+            "zone",
+            "manual_yield_target",
+            "lab_method",
+            "swat_version",
+            "element",
+            "nutrient_requirement",
+            "ideal_lime_requirement",
+            "material",
+            "physical_material_rate",
+            "incorporation_depth",
+            "area"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "passport",
+        "consumer",
+        "fields"
+      ],
+      "additionalProperties": false
+    },
+    "P05": {
+      "type": "object",
+      "properties": {
+        "passport": {
+          "const": "P05"
+        },
+        "consumer": {
+          "const": "protection"
+        },
+        "fields": {
+          "$ref": "#/$defs/protection_fields"
+        }
+      },
+      "required": [
+        "passport",
+        "consumer",
+        "fields"
+      ],
+      "additionalProperties": false
+    },
+    "P06": {
+      "type": "object",
+      "properties": {
+        "passport": {
+          "const": "P06"
+        },
+        "consumer": {
+          "const": "tillage"
+        },
+        "fields": {
+          "type": "object",
+          "properties": {
+            "crop": {
+              "$ref": "#/$defs/identifier"
+            },
+            "system": {
+              "$ref": "#/$defs/system"
+            },
+            "implement": {
+              "$ref": "#/$defs/identifier_when_applicable"
+            },
+            "purpose": {
+              "$ref": "#/$defs/identifier"
+            },
+            "working_depth": {
+              "$ref": "#/$defs/cm_when_applicable"
+            },
+            "area": {
+              "$ref": "#/$defs/area"
+            },
+            "window_start": {
+              "$ref": "#/$defs/date"
+            },
+            "window_end": {
+              "$ref": "#/$defs/date"
+            }
+          },
+          "required": [
+            "crop",
+            "system",
+            "implement",
+            "purpose",
+            "working_depth",
+            "area",
+            "window_start",
+            "window_end"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "passport",
+        "consumer",
+        "fields"
+      ],
+      "additionalProperties": false
+    },
+    "P07": {
+      "type": "object",
+      "properties": {
+        "passport": {
+          "const": "P07"
+        },
+        "consumer": {
+          "const": "harvest"
+        },
+        "fields": {
+          "type": "object",
+          "properties": {
+            "crop": {
+              "$ref": "#/$defs/identifier"
+            },
+            "machine": {
+              "$ref": "#/$defs/identifier"
+            },
+            "machine_source": {
+              "$ref": "#/$defs/machine_source"
+            },
+            "booking_state": {
+              "$ref": "#/$defs/reservation"
+            },
+            "capacity": {
+              "$ref": "#/$defs/capacity"
+            },
+            "available_hours": {
+              "$ref": "#/$defs/hours"
+            },
+            "area": {
+              "$ref": "#/$defs/area"
+            },
+            "window_start": {
+              "$ref": "#/$defs/date"
+            },
+            "window_end": {
+              "$ref": "#/$defs/date"
+            },
+            "field_release": {
+              "$ref": "#/$defs/date"
+            },
+            "grain_moisture": {
+              "$ref": "#/$defs/moisture"
+            },
+            "target_moisture": {
+              "$ref": "#/$defs/moisture"
+            }
+          },
+          "required": [
+            "crop",
+            "machine",
+            "machine_source",
+            "booking_state",
+            "capacity",
+            "available_hours",
+            "area",
+            "window_start",
+            "window_end",
+            "field_release",
+            "grain_moisture",
+            "target_moisture"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "passport",
+        "consumer",
+        "fields"
+      ],
+      "additionalProperties": false
+    },
+    "scope": {
+      "type": "object",
+      "properties": {
+        "farm_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "field_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "season": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "farm_id",
+        "field_id",
+        "season"
+      ],
+      "additionalProperties": false
+    },
+    "ready": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "const": "ready"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    "conditional": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "const": "conditional"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "guards": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/guard"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "state",
+        "reason",
+        "guards"
+      ],
+      "additionalProperties": false
+    },
+    "insufficient": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "const": "insufficient"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "missing_arguments": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "state",
+        "reason",
+        "missing_arguments"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

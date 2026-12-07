@@ -1,0 +1,2108 @@
+{
+  "description": "Технічні синтетичні значення для перевірки типів. Числові пороги, матеріали й методики FX не застосовуються в агрономії. Перші шість пакетів використовують власний тестовий реєстр, а SP-AN-NUT адресований справжнім прикладом 02_analysis.program.json у цьому архіві.",
+  "fixture_source": {
+    "source_id": "FX-INPUT",
+    "origin": "synthetic_fixture",
+    "facts": [
+      {
+        "evidence_id": "FX-FX-pass-incorp-resource",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "FX-pass-incorp-resource",
+        "value": "FX-disk",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-FX-pass-incorp-area",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "FX-pass-incorp-area",
+        "value": 10,
+        "unit": "ha",
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-FX-pass-incorp-passes",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "FX-pass-incorp-passes",
+        "value": 1,
+        "unit": "pass",
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-FX-pass-incorp-start",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "FX-pass-incorp-start",
+        "value": "2027-04-05",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-FX-pass-incorp-end",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "FX-pass-incorp-end",
+        "value": "2027-04-05",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-FX-pass-incorp-id",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "FX-pass-incorp-id",
+        "value": "FX-pass-incorp",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-FX-pass-seed-resource",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "FX-pass-seed-resource",
+        "value": "FX-drill",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-FX-pass-seed-area",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "FX-pass-seed-area",
+        "value": 10,
+        "unit": "ha",
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-FX-pass-seed-passes",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "FX-pass-seed-passes",
+        "value": 1,
+        "unit": "pass",
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-FX-pass-seed-start",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "FX-pass-seed-start",
+        "value": "2027-04-10",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-FX-pass-seed-end",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "FX-pass-seed-end",
+        "value": "2027-04-18",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-FX-pass-seed-id",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "FX-pass-seed-id",
+        "value": "FX-pass-seed",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-FX-pass-protect-resource",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "FX-pass-protect-resource",
+        "value": "FX-sprayer",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-FX-pass-protect-area",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "FX-pass-protect-area",
+        "value": 10,
+        "unit": "ha",
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-FX-pass-protect-passes",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "FX-pass-protect-passes",
+        "value": 1,
+        "unit": "pass",
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-FX-pass-protect-start",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "FX-pass-protect-start",
+        "value": "2027-05-18",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-FX-pass-protect-end",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "FX-pass-protect-end",
+        "value": "2027-05-25",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-FX-pass-protect-id",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "FX-pass-protect-id",
+        "value": "FX-pass-protect",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-FX-pass-harvest-resource",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "FX-pass-harvest-resource",
+        "value": "FX-combine",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-FX-pass-harvest-area",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "FX-pass-harvest-area",
+        "value": 10,
+        "unit": "ha",
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-FX-pass-harvest-passes",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "FX-pass-harvest-passes",
+        "value": 1,
+        "unit": "pass",
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-FX-pass-harvest-start",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "FX-pass-harvest-start",
+        "value": "2027-08-10",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-FX-pass-harvest-end",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "FX-pass-harvest-end",
+        "value": "2027-08-15",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-FX-pass-harvest-id",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "FX-pass-harvest-id",
+        "value": "FX-pass-harvest",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P02-crop",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P02-crop",
+        "value": "FX-spring-crop",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P02-predecessor",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P02-predecessor",
+        "value": "FX-previous-crop",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P02-structure_mode",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P02-structure_mode",
+        "value": "fixed",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P02-target_share",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P02-target_share",
+        "value": 100,
+        "unit": "%",
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P02-allocated_area",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P02-allocated_area",
+        "value": 10,
+        "unit": "ha",
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P02-earliest_release",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P02-earliest_release",
+        "value": "2026-09-02",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P02-carryover_check",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P02-carryover_check",
+        "value": "FX-check-clear",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P03-crop",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P03-crop",
+        "value": "FX-spring-crop",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P03-variety_or_hybrid",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P03-variety_or_hybrid",
+        "value": "FX-V1",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P03-seed_lot",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P03-seed_lot",
+        "value": "FX-lot",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P03-sowing_rate",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P03-sowing_rate",
+        "value": 300000,
+        "unit": "seeds/ha",
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P03-window_start",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P03-window_start",
+        "value": "2027-04-10",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P03-window_end",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P03-window_end",
+        "value": "2027-04-18",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P03-area",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P03-area",
+        "value": 10,
+        "unit": "ha",
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P03-seeder",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P03-seeder",
+        "value": "FX-drill",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P04-crop",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P04-crop",
+        "value": "FX-spring-crop",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P04-zone",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P04-zone",
+        "value": "FX-Z1",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P04-manual_yield_target",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P04-manual_yield_target",
+        "value": 3,
+        "unit": "t/ha",
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P04-lab_method",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P04-lab_method",
+        "value": "FX-lab-test-method",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P04-swat_version",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P04-swat_version",
+        "value": "fixture-only",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P04-element",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P04-element",
+        "value": "K",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P04-nutrient_requirement",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P04-nutrient_requirement",
+        "value": 40,
+        "unit": "kg element/ha",
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P04-ideal_lime_requirement",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P04-ideal_lime_requirement",
+        "value": 600,
+        "unit": "kg ideal lime/ha",
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P04-material",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P04-material",
+        "value": "FX-material",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P04-physical_material_rate",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P04-physical_material_rate",
+        "value": 800,
+        "unit": "kg product/ha",
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P04-incorporation_depth",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P04-incorporation_depth",
+        "value": 12,
+        "unit": "cm",
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P04-area",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P04-area",
+        "value": 10,
+        "unit": "ha",
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P05-control_kind",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P05-control_kind",
+        "value": "chemical",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P05-crop",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P05-crop",
+        "value": "FX-spring-crop",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P05-target_organism",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P05-target_organism",
+        "value": "FX-object",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P05-active_substance",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P05-active_substance",
+        "value": "FX-active",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P05-product",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P05-product",
+        "value": "FX-product",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P05-product_rate",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P05-product_rate",
+        "value": 0.4,
+        "unit": "L/ha",
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P05-label_version",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P05-label_version",
+        "value": "fixture-only",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P05-mode_of_action_group",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P05-mode_of_action_group",
+        "value": "FX-group",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P05-window_start",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P05-window_start",
+        "value": "2027-05-18",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P05-window_end",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P05-window_end",
+        "value": "2027-05-25",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P05-budget_class",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P05-budget_class",
+        "value": "conditional_reserve",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P05-trigger_type",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P05-trigger_type",
+        "value": "threshold",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P05-trigger_metric",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P05-trigger_metric",
+        "value": "FX-observed-count",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P05-trigger_operator",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P05-trigger_operator",
+        "value": ">=",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P05-trigger_threshold",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P05-trigger_threshold",
+        "value": 4,
+        "unit": "count/m2",
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P05-reserve_amount",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P05-reserve_amount",
+        "value": 2500,
+        "unit": "UAH",
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P05-area",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P05-area",
+        "value": 10,
+        "unit": "ha",
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P06-crop",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P06-crop",
+        "value": "FX-spring-crop",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P06-system",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P06-system",
+        "value": "reduced",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P06-implement",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P06-implement",
+        "value": "FX-disk",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P06-purpose",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P06-purpose",
+        "value": "seedbed",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P06-working_depth",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P06-working_depth",
+        "value": 12,
+        "unit": "cm",
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P06-area",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P06-area",
+        "value": 10,
+        "unit": "ha",
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P06-window_start",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P06-window_start",
+        "value": "2027-04-05",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P06-window_end",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P06-window_end",
+        "value": "2027-04-05",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P07-crop",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P07-crop",
+        "value": "FX-spring-crop",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P07-machine",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P07-machine",
+        "value": "FX-combine",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P07-machine_source",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P07-machine_source",
+        "value": "hired",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P07-booking_state",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P07-booking_state",
+        "value": "held",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P07-capacity",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P07-capacity",
+        "value": 2,
+        "unit": "ha/h",
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P07-available_hours",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P07-available_hours",
+        "value": 8,
+        "unit": "h",
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P07-area",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P07-area",
+        "value": 10,
+        "unit": "ha",
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P07-window_start",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P07-window_start",
+        "value": "2027-08-10",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P07-window_end",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P07-window_end",
+        "value": "2027-08-15",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P07-field_release",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P07-field_release",
+        "value": "2027-08-16",
+        "unit": null,
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P07-grain_moisture",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P07-grain_moisture",
+        "value": 17,
+        "unit": "%",
+        "source_id": "FX-INPUT",
+        "state": "known"
+      },
+      {
+        "evidence_id": "FX-P07-target_moisture",
+        "farm_id": "fixture-solver-farm",
+        "field_ids": [
+          "fixture-west"
+        ],
+        "season": "fixture-2027",
+        "semantic_key": "P07-target_moisture",
+        "value": 14,
+        "unit": "%",
+        "source_id": "FX-INPUT",
+        "state": "known"
+      }
+    ]
+  },
+  "fixture_producer": {
+    "result_id": "FX-options",
+    "revision": 1,
+    "moment": "planning",
+    "scope": {
+      "farm_id": "fixture-solver-farm",
+      "field_ids": [
+        "fixture-west"
+      ],
+      "season": "fixture-2027"
+    },
+    "payload": {
+      "scenario_id": "FX-plan",
+      "options": [
+        {
+          "option_id": "FX-option",
+          "field_ids": [
+            "fixture-west"
+          ]
+        }
+      ]
+    },
+    "handoffs": [
+      {
+        "consumer": "rotation",
+        "solver_packet_ids": [
+          "SP-FX-P02"
+        ],
+        "evidence_ids": [
+          "FX-P02-allocated_area",
+          "FX-P02-carryover_check",
+          "FX-P02-crop",
+          "FX-P02-earliest_release",
+          "FX-P02-predecessor",
+          "FX-P02-structure_mode",
+          "FX-P02-target_share"
+        ]
+      },
+      {
+        "consumer": "sowing",
+        "solver_packet_ids": [
+          "SP-FX-P03"
+        ],
+        "evidence_ids": [
+          "FX-FX-pass-seed-area",
+          "FX-FX-pass-seed-end",
+          "FX-FX-pass-seed-id",
+          "FX-FX-pass-seed-passes",
+          "FX-FX-pass-seed-resource",
+          "FX-FX-pass-seed-start",
+          "FX-P03-area",
+          "FX-P03-crop",
+          "FX-P03-seed_lot",
+          "FX-P03-seeder",
+          "FX-P03-sowing_rate",
+          "FX-P03-variety_or_hybrid",
+          "FX-P03-window_end",
+          "FX-P03-window_start"
+        ]
+      },
+      {
+        "consumer": "nutrition",
+        "solver_packet_ids": [
+          "SP-FX-P04"
+        ],
+        "evidence_ids": [
+          "FX-FX-pass-incorp-area",
+          "FX-FX-pass-incorp-end",
+          "FX-FX-pass-incorp-id",
+          "FX-FX-pass-incorp-passes",
+          "FX-FX-pass-incorp-resource",
+          "FX-FX-pass-incorp-start",
+          "FX-P04-area",
+          "FX-P04-crop",
+          "FX-P04-element",
+          "FX-P04-ideal_lime_requirement",
+          "FX-P04-incorporation_depth",
+          "FX-P04-lab_method",
+          "FX-P04-manual_yield_target",
+          "FX-P04-material",
+          "FX-P04-nutrient_requirement",
+          "FX-P04-physical_material_rate",
+          "FX-P04-swat_version",
+          "FX-P04-zone"
+        ]
+      },
+      {
+        "consumer": "protection",
+        "solver_packet_ids": [
+          "SP-FX-P05"
+        ],
+        "evidence_ids": [
+          "FX-FX-pass-protect-area",
+          "FX-FX-pass-protect-end",
+          "FX-FX-pass-protect-id",
+          "FX-FX-pass-protect-passes",
+          "FX-FX-pass-protect-resource",
+          "FX-FX-pass-protect-start",
+          "FX-P05-active_substance",
+          "FX-P05-area",
+          "FX-P05-budget_class",
+          "FX-P05-control_kind",
+          "FX-P05-crop",
+          "FX-P05-label_version",
+          "FX-P05-mode_of_action_group",
+          "FX-P05-product",
+          "FX-P05-product_rate",
+          "FX-P05-reserve_amount",
+          "FX-P05-target_organism",
+          "FX-P05-trigger_metric",
+          "FX-P05-trigger_operator",
+          "FX-P05-trigger_threshold",
+          "FX-P05-trigger_type",
+          "FX-P05-window_end",
+          "FX-P05-window_start"
+        ]
+      },
+      {
+        "consumer": "tillage",
+        "solver_packet_ids": [
+          "SP-FX-P06"
+        ],
+        "evidence_ids": [
+          "FX-FX-pass-incorp-area",
+          "FX-FX-pass-incorp-end",
+          "FX-FX-pass-incorp-id",
+          "FX-FX-pass-incorp-passes",
+          "FX-FX-pass-incorp-resource",
+          "FX-FX-pass-incorp-start",
+          "FX-P06-area",
+          "FX-P06-crop",
+          "FX-P06-implement",
+          "FX-P06-purpose",
+          "FX-P06-system",
+          "FX-P06-window_end",
+          "FX-P06-window_start",
+          "FX-P06-working_depth"
+        ]
+      },
+      {
+        "consumer": "harvest",
+        "solver_packet_ids": [
+          "SP-FX-P07"
+        ],
+        "evidence_ids": [
+          "FX-FX-pass-harvest-area",
+          "FX-FX-pass-harvest-end",
+          "FX-FX-pass-harvest-id",
+          "FX-FX-pass-harvest-passes",
+          "FX-FX-pass-harvest-resource",
+          "FX-FX-pass-harvest-start",
+          "FX-P07-area",
+          "FX-P07-available_hours",
+          "FX-P07-booking_state",
+          "FX-P07-capacity",
+          "FX-P07-crop",
+          "FX-P07-field_release",
+          "FX-P07-grain_moisture",
+          "FX-P07-machine",
+          "FX-P07-machine_source",
+          "FX-P07-target_moisture",
+          "FX-P07-window_end",
+          "FX-P07-window_start"
+        ]
+      }
+    ]
+  },
+  "packets": [
+    {
+      "packet_id": "SP-FX-P02",
+      "producer_result_id": "FX-options",
+      "producer_revision": 1,
+      "scope": {
+        "farm_id": "fixture-solver-farm",
+        "field_id": "fixture-west",
+        "season": "fixture-2027"
+      },
+      "context_evidence_refs": [
+        "FX-P02-crop"
+      ],
+      "scenario_id": "FX-plan",
+      "option_id": "FX-option",
+      "dispatch": {
+        "passport": "P02",
+        "consumer": "rotation",
+        "fields": {
+          "crop": {
+            "state": "known",
+            "value": "FX-spring-crop",
+            "evidence_ref": "FX-P02-crop"
+          },
+          "predecessor": {
+            "state": "known",
+            "value": "FX-previous-crop",
+            "evidence_ref": "FX-P02-predecessor"
+          },
+          "structure_mode": {
+            "state": "known",
+            "value": "fixed",
+            "evidence_ref": "FX-P02-structure_mode"
+          },
+          "target_share": {
+            "state": "known",
+            "value": 100,
+            "evidence_ref": "FX-P02-target_share",
+            "unit": "%"
+          },
+          "allocated_area": {
+            "state": "known",
+            "value": 10,
+            "evidence_ref": "FX-P02-allocated_area",
+            "unit": "ha"
+          },
+          "earliest_release": {
+            "state": "known",
+            "value": "2026-09-02",
+            "evidence_ref": "FX-P02-earliest_release"
+          },
+          "carryover_check": {
+            "state": "known",
+            "value": "FX-check-clear",
+            "evidence_ref": "FX-P02-carryover_check"
+          }
+        }
+      },
+      "readiness": {
+        "state": "ready"
+      },
+      "operations": []
+    },
+    {
+      "packet_id": "SP-FX-P03",
+      "producer_result_id": "FX-options",
+      "producer_revision": 1,
+      "scope": {
+        "farm_id": "fixture-solver-farm",
+        "field_id": "fixture-west",
+        "season": "fixture-2027"
+      },
+      "context_evidence_refs": [
+        "FX-P03-crop"
+      ],
+      "scenario_id": "FX-plan",
+      "option_id": "FX-option",
+      "dispatch": {
+        "passport": "P03",
+        "consumer": "sowing",
+        "fields": {
+          "crop": {
+            "state": "known",
+            "value": "FX-spring-crop",
+            "evidence_ref": "FX-P03-crop"
+          },
+          "variety_or_hybrid": {
+            "state": "known",
+            "value": "FX-V1",
+            "evidence_ref": "FX-P03-variety_or_hybrid"
+          },
+          "seed_lot": {
+            "state": "known",
+            "value": "FX-lot",
+            "evidence_ref": "FX-P03-seed_lot"
+          },
+          "sowing_rate": {
+            "state": "known",
+            "value": 300000,
+            "evidence_ref": "FX-P03-sowing_rate",
+            "unit": "seeds/ha"
+          },
+          "window_start": {
+            "state": "known",
+            "value": "2027-04-10",
+            "evidence_ref": "FX-P03-window_start"
+          },
+          "window_end": {
+            "state": "known",
+            "value": "2027-04-18",
+            "evidence_ref": "FX-P03-window_end"
+          },
+          "area": {
+            "state": "known",
+            "value": 10,
+            "evidence_ref": "FX-P03-area",
+            "unit": "ha"
+          },
+          "seeder": {
+            "state": "known",
+            "value": "FX-drill",
+            "evidence_ref": "FX-P03-seeder"
+          }
+        }
+      },
+      "readiness": {
+        "state": "ready"
+      },
+      "operations": [
+        {
+          "physical_operation_id": "FX-pass-seed",
+          "purposes": [
+            "seeding"
+          ],
+          "resource_id": {
+            "state": "known",
+            "value": "FX-drill",
+            "evidence_ref": "FX-FX-pass-seed-resource"
+          },
+          "area": {
+            "state": "known",
+            "value": 10,
+            "evidence_ref": "FX-FX-pass-seed-area",
+            "unit": "ha"
+          },
+          "passes": {
+            "state": "known",
+            "value": 1,
+            "evidence_ref": "FX-FX-pass-seed-passes",
+            "unit": "pass"
+          },
+          "window_start": {
+            "state": "known",
+            "value": "2027-04-10",
+            "evidence_ref": "FX-FX-pass-seed-start"
+          },
+          "window_end": {
+            "state": "known",
+            "value": "2027-04-18",
+            "evidence_ref": "FX-FX-pass-seed-end"
+          },
+          "evidence_ref": "FX-FX-pass-seed-id"
+        }
+      ]
+    },
+    {
+      "packet_id": "SP-FX-P04",
+      "producer_result_id": "FX-options",
+      "producer_revision": 1,
+      "scope": {
+        "farm_id": "fixture-solver-farm",
+        "field_id": "fixture-west",
+        "season": "fixture-2027"
+      },
+      "context_evidence_refs": [
+        "FX-P04-crop"
+      ],
+      "scenario_id": "FX-plan",
+      "option_id": "FX-option",
+      "dispatch": {
+        "passport": "P04",
+        "consumer": "nutrition",
+        "fields": {
+          "crop": {
+            "state": "known",
+            "value": "FX-spring-crop",
+            "evidence_ref": "FX-P04-crop"
+          },
+          "zone": {
+            "state": "known",
+            "value": "FX-Z1",
+            "evidence_ref": "FX-P04-zone"
+          },
+          "manual_yield_target": {
+            "state": "known",
+            "value": 3,
+            "evidence_ref": "FX-P04-manual_yield_target",
+            "unit": "t/ha"
+          },
+          "lab_method": {
+            "state": "known",
+            "value": "FX-lab-test-method",
+            "evidence_ref": "FX-P04-lab_method"
+          },
+          "swat_version": {
+            "state": "known",
+            "value": "fixture-only",
+            "evidence_ref": "FX-P04-swat_version"
+          },
+          "element": {
+            "state": "known",
+            "value": "K",
+            "evidence_ref": "FX-P04-element"
+          },
+          "nutrient_requirement": {
+            "state": "known",
+            "value": 40,
+            "evidence_ref": "FX-P04-nutrient_requirement",
+            "unit": "kg element/ha"
+          },
+          "ideal_lime_requirement": {
+            "state": "known",
+            "value": 600,
+            "evidence_ref": "FX-P04-ideal_lime_requirement",
+            "unit": "kg ideal lime/ha"
+          },
+          "material": {
+            "state": "known",
+            "value": "FX-material",
+            "evidence_ref": "FX-P04-material"
+          },
+          "physical_material_rate": {
+            "state": "known",
+            "value": 800,
+            "evidence_ref": "FX-P04-physical_material_rate",
+            "unit": "kg product/ha"
+          },
+          "incorporation_depth": {
+            "state": "known",
+            "value": 12,
+            "evidence_ref": "FX-P04-incorporation_depth",
+            "unit": "cm"
+          },
+          "area": {
+            "state": "known",
+            "value": 10,
+            "evidence_ref": "FX-P04-area",
+            "unit": "ha"
+          }
+        }
+      },
+      "readiness": {
+        "state": "ready"
+      },
+      "operations": [
+        {
+          "physical_operation_id": "FX-pass-incorp",
+          "purposes": [
+            "incorporate_lime",
+            "seedbed"
+          ],
+          "resource_id": {
+            "state": "known",
+            "value": "FX-disk",
+            "evidence_ref": "FX-FX-pass-incorp-resource"
+          },
+          "area": {
+            "state": "known",
+            "value": 10,
+            "evidence_ref": "FX-FX-pass-incorp-area",
+            "unit": "ha"
+          },
+          "passes": {
+            "state": "known",
+            "value": 1,
+            "evidence_ref": "FX-FX-pass-incorp-passes",
+            "unit": "pass"
+          },
+          "window_start": {
+            "state": "known",
+            "value": "2027-04-05",
+            "evidence_ref": "FX-FX-pass-incorp-start"
+          },
+          "window_end": {
+            "state": "known",
+            "value": "2027-04-05",
+            "evidence_ref": "FX-FX-pass-incorp-end"
+          },
+          "evidence_ref": "FX-FX-pass-incorp-id"
+        }
+      ]
+    },
+    {
+      "packet_id": "SP-FX-P05",
+      "producer_result_id": "FX-options",
+      "producer_revision": 1,
+      "scope": {
+        "farm_id": "fixture-solver-farm",
+        "field_id": "fixture-west",
+        "season": "fixture-2027"
+      },
+      "context_evidence_refs": [
+        "FX-P05-crop"
+      ],
+      "scenario_id": "FX-plan",
+      "option_id": "FX-option",
+      "dispatch": {
+        "passport": "P05",
+        "consumer": "protection",
+        "fields": {
+          "control_kind": {
+            "state": "known",
+            "value": "chemical",
+            "evidence_ref": "FX-P05-control_kind"
+          },
+          "crop": {
+            "state": "known",
+            "value": "FX-spring-crop",
+            "evidence_ref": "FX-P05-crop"
+          },
+          "target_organism": {
+            "state": "known",
+            "value": "FX-object",
+            "evidence_ref": "FX-P05-target_organism"
+          },
+          "active_substance": {
+            "state": "known",
+            "value": "FX-active",
+            "evidence_ref": "FX-P05-active_substance"
+          },
+          "product": {
+            "state": "known",
+            "value": "FX-product",
+            "evidence_ref": "FX-P05-product"
+          },
+          "product_rate": {
+            "state": "known",
+            "value": 0.4,
+            "evidence_ref": "FX-P05-product_rate",
+            "unit": "L/ha"
+          },
+          "label_version": {
+            "state": "known",
+            "value": "fixture-only",
+            "evidence_ref": "FX-P05-label_version"
+          },
+          "mode_of_action_group": {
+            "state": "known",
+            "value": "FX-group",
+            "evidence_ref": "FX-P05-mode_of_action_group"
+          },
+          "window_start": {
+            "state": "known",
+            "value": "2027-05-18",
+            "evidence_ref": "FX-P05-window_start"
+          },
+          "window_end": {
+            "state": "known",
+            "value": "2027-05-25",
+            "evidence_ref": "FX-P05-window_end"
+          },
+          "budget_class": {
+            "state": "known",
+            "value": "conditional_reserve",
+            "evidence_ref": "FX-P05-budget_class"
+          },
+          "trigger_type": {
+            "state": "known",
+            "value": "threshold",
+            "evidence_ref": "FX-P05-trigger_type"
+          },
+          "trigger_metric": {
+            "state": "known",
+            "value": "FX-observed-count",
+            "evidence_ref": "FX-P05-trigger_metric"
+          },
+          "trigger_operator": {
+            "state": "known",
+            "value": ">=",
+            "evidence_ref": "FX-P05-trigger_operator"
+          },
+          "trigger_threshold": {
+            "state": "known",
+            "value": 4,
+            "evidence_ref": "FX-P05-trigger_threshold",
+            "unit": "count/m2"
+          },
+          "reserve_amount": {
+            "state": "known",
+            "value": 2500,
+            "evidence_ref": "FX-P05-reserve_amount",
+            "unit": "UAH"
+          },
+          "area": {
+            "state": "known",
+            "value": 10,
+            "evidence_ref": "FX-P05-area",
+            "unit": "ha"
+          }
+        }
+      },
+      "readiness": {
+        "state": "conditional",
+        "reason": "Обробка виконується після підтвердження умови спостереження.",
+        "guards": [
+          {
+            "input_key": "verified_observation",
+            "expected_state": "threshold_met",
+            "on_unmet": "hold_operation",
+            "evidence_ref": "FX-P05-trigger_threshold"
+          }
+        ]
+      },
+      "operations": [
+        {
+          "physical_operation_id": "FX-pass-protect",
+          "purposes": [
+            "protection"
+          ],
+          "resource_id": {
+            "state": "known",
+            "value": "FX-sprayer",
+            "evidence_ref": "FX-FX-pass-protect-resource"
+          },
+          "area": {
+            "state": "known",
+            "value": 10,
+            "evidence_ref": "FX-FX-pass-protect-area",
+            "unit": "ha"
+          },
+          "passes": {
+            "state": "known",
+            "value": 1,
+            "evidence_ref": "FX-FX-pass-protect-passes",
+            "unit": "pass"
+          },
+          "window_start": {
+            "state": "known",
+            "value": "2027-05-18",
+            "evidence_ref": "FX-FX-pass-protect-start"
+          },
+          "window_end": {
+            "state": "known",
+            "value": "2027-05-25",
+            "evidence_ref": "FX-FX-pass-protect-end"
+          },
+          "evidence_ref": "FX-FX-pass-protect-id"
+        }
+      ]
+    },
+    {
+      "packet_id": "SP-FX-P06",
+      "producer_result_id": "FX-options",
+      "producer_revision": 1,
+      "scope": {
+        "farm_id": "fixture-solver-farm",
+        "field_id": "fixture-west",
+        "season": "fixture-2027"
+      },
+      "context_evidence_refs": [
+        "FX-P06-crop"
+      ],
+      "scenario_id": "FX-plan",
+      "option_id": "FX-option",
+      "dispatch": {
+        "passport": "P06",
+        "consumer": "tillage",
+        "fields": {
+          "crop": {
+            "state": "known",
+            "value": "FX-spring-crop",
+            "evidence_ref": "FX-P06-crop"
+          },
+          "system": {
+            "state": "known",
+            "value": "reduced",
+            "evidence_ref": "FX-P06-system"
+          },
+          "implement": {
+            "state": "known",
+            "value": "FX-disk",
+            "evidence_ref": "FX-P06-implement"
+          },
+          "purpose": {
+            "state": "known",
+            "value": "seedbed",
+            "evidence_ref": "FX-P06-purpose"
+          },
+          "working_depth": {
+            "state": "known",
+            "value": 12,
+            "evidence_ref": "FX-P06-working_depth",
+            "unit": "cm"
+          },
+          "area": {
+            "state": "known",
+            "value": 10,
+            "evidence_ref": "FX-P06-area",
+            "unit": "ha"
+          },
+          "window_start": {
+            "state": "known",
+            "value": "2027-04-05",
+            "evidence_ref": "FX-P06-window_start"
+          },
+          "window_end": {
+            "state": "known",
+            "value": "2027-04-05",
+            "evidence_ref": "FX-P06-window_end"
+          }
+        }
+      },
+      "readiness": {
+        "state": "ready"
+      },
+      "operations": [
+        {
+          "physical_operation_id": "FX-pass-incorp",
+          "purposes": [
+            "incorporate_lime",
+            "seedbed"
+          ],
+          "resource_id": {
+            "state": "known",
+            "value": "FX-disk",
+            "evidence_ref": "FX-FX-pass-incorp-resource"
+          },
+          "area": {
+            "state": "known",
+            "value": 10,
+            "evidence_ref": "FX-FX-pass-incorp-area",
+            "unit": "ha"
+          },
+          "passes": {
+            "state": "known",
+            "value": 1,
+            "evidence_ref": "FX-FX-pass-incorp-passes",
+            "unit": "pass"
+          },
+          "window_start": {
+            "state": "known",
+            "value": "2027-04-05",
+            "evidence_ref": "FX-FX-pass-incorp-start"
+          },
+          "window_end": {
+            "state": "known",
+            "value": "2027-04-05",
+            "evidence_ref": "FX-FX-pass-incorp-end"
+          },
+          "evidence_ref": "FX-FX-pass-incorp-id"
+        }
+      ]
+    },
+    {
+      "packet_id": "SP-FX-P07",
+      "producer_result_id": "FX-options",
+      "producer_revision": 1,
+      "scope": {
+        "farm_id": "fixture-solver-farm",
+        "field_id": "fixture-west",
+        "season": "fixture-2027"
+      },
+      "context_evidence_refs": [
+        "FX-P07-crop"
+      ],
+      "scenario_id": "FX-plan",
+      "option_id": "FX-option",
+      "dispatch": {
+        "passport": "P07",
+        "consumer": "harvest",
+        "fields": {
+          "crop": {
+            "state": "known",
+            "value": "FX-spring-crop",
+            "evidence_ref": "FX-P07-crop"
+          },
+          "machine": {
+            "state": "known",
+            "value": "FX-combine",
+            "evidence_ref": "FX-P07-machine"
+          },
+          "machine_source": {
+            "state": "known",
+            "value": "hired",
+            "evidence_ref": "FX-P07-machine_source"
+          },
+          "booking_state": {
+            "state": "known",
+            "value": "held",
+            "evidence_ref": "FX-P07-booking_state"
+          },
+          "capacity": {
+            "state": "known",
+            "value": 2,
+            "evidence_ref": "FX-P07-capacity",
+            "unit": "ha/h"
+          },
+          "available_hours": {
+            "state": "known",
+            "value": 8,
+            "evidence_ref": "FX-P07-available_hours",
+            "unit": "h"
+          },
+          "area": {
+            "state": "known",
+            "value": 10,
+            "evidence_ref": "FX-P07-area",
+            "unit": "ha"
+          },
+          "window_start": {
+            "state": "known",
+            "value": "2027-08-10",
+            "evidence_ref": "FX-P07-window_start"
+          },
+          "window_end": {
+            "state": "known",
+            "value": "2027-08-15",
+            "evidence_ref": "FX-P07-window_end"
+          },
+          "field_release": {
+            "state": "known",
+            "value": "2027-08-16",
+            "evidence_ref": "FX-P07-field_release"
+          },
+          "grain_moisture": {
+            "state": "known",
+            "value": 17,
+            "evidence_ref": "FX-P07-grain_moisture",
+            "unit": "%"
+          },
+          "target_moisture": {
+            "state": "known",
+            "value": 14,
+            "evidence_ref": "FX-P07-target_moisture",
+            "unit": "%"
+          }
+        }
+      },
+      "readiness": {
+        "state": "ready"
+      },
+      "operations": [
+        {
+          "physical_operation_id": "FX-pass-harvest",
+          "purposes": [
+            "harvest"
+          ],
+          "resource_id": {
+            "state": "known",
+            "value": "FX-combine",
+            "evidence_ref": "FX-FX-pass-harvest-resource"
+          },
+          "area": {
+            "state": "known",
+            "value": 10,
+            "evidence_ref": "FX-FX-pass-harvest-area",
+            "unit": "ha"
+          },
+          "passes": {
+            "state": "known",
+            "value": 1,
+            "evidence_ref": "FX-FX-pass-harvest-passes",
+            "unit": "pass"
+          },
+          "window_start": {
+            "state": "known",
+            "value": "2027-08-10",
+            "evidence_ref": "FX-FX-pass-harvest-start"
+          },
+          "window_end": {
+            "state": "known",
+            "value": "2027-08-15",
+            "evidence_ref": "FX-FX-pass-harvest-end"
+          },
+          "evidence_ref": "FX-FX-pass-harvest-id"
+        }
+      ]
+    },
+    {
+      "packet_id": "SP-AN-NUT",
+      "producer_result_id": "DR-2",
+      "producer_revision": 1,
+      "scope": {
+        "farm_id": "demo-farm",
+        "field_id": "demo-A",
+        "season": "2027"
+      },
+      "context_evidence_refs": [
+        "EP",
+        "EG",
+        "EH",
+        "EU"
+      ],
+      "scenario_id": null,
+      "option_id": null,
+      "dispatch": {
+        "passport": "P04",
+        "consumer": "nutrition",
+        "fields": {
+          "crop": {
+            "state": "unknown",
+            "missing": "Для цього параметра в адресній передачі аналізу немає перевіреного входу.",
+            "checked_scope": "producer_handoff_inputs"
+          },
+          "zone": {
+            "state": "unknown",
+            "missing": "Для цього параметра в адресній передачі аналізу немає перевіреного входу.",
+            "evidence_ref": "EG"
+          },
+          "manual_yield_target": {
+            "state": "unknown",
+            "missing": "Для цього параметра в адресній передачі аналізу немає перевіреного входу.",
+            "checked_scope": "producer_handoff_inputs",
+            "unit": "t/ha"
+          },
+          "lab_method": {
+            "state": "unknown",
+            "missing": "Для цього параметра в адресній передачі аналізу немає перевіреного входу.",
+            "checked_scope": "producer_handoff_inputs"
+          },
+          "swat_version": {
+            "state": "unknown",
+            "missing": "Для цього параметра в адресній передачі аналізу немає перевіреного входу.",
+            "checked_scope": "producer_handoff_inputs"
+          },
+          "element": {
+            "state": "unknown",
+            "missing": "Для цього параметра в адресній передачі аналізу немає перевіреного входу.",
+            "checked_scope": "producer_handoff_inputs"
+          },
+          "nutrient_requirement": {
+            "state": "unknown",
+            "missing": "Для цього параметра в адресній передачі аналізу немає перевіреного входу.",
+            "checked_scope": "producer_handoff_inputs",
+            "unit": "kg element/ha"
+          },
+          "ideal_lime_requirement": {
+            "state": "unknown",
+            "missing": "Для цього параметра в адресній передачі аналізу немає перевіреного входу.",
+            "checked_scope": "producer_handoff_inputs",
+            "unit": "kg ideal lime/ha"
+          },
+          "material": {
+            "state": "unknown",
+            "missing": "Для цього параметра в адресній передачі аналізу немає перевіреного входу.",
+            "checked_scope": "producer_handoff_inputs"
+          },
+          "physical_material_rate": {
+            "state": "unknown",
+            "missing": "Для цього параметра в адресній передачі аналізу немає перевіреного входу.",
+            "checked_scope": "producer_handoff_inputs",
+            "unit": "kg product/ha"
+          },
+          "incorporation_depth": {
+            "state": "unknown",
+            "missing": "Для цього параметра в адресній передачі аналізу немає перевіреного входу.",
+            "checked_scope": "producer_handoff_inputs",
+            "unit": "cm"
+          },
+          "area": {
+            "state": "unknown",
+            "missing": "Для цього параметра в адресній передачі аналізу немає перевіреного входу.",
+            "evidence_ref": "EG",
+            "unit": "ha"
+          }
+        }
+      },
+      "readiness": {
+        "state": "insufficient",
+        "reason": "Аналіз надає локальний сигнал pH. Програма живлення ще не має обраної культури, зони, придатних проб, робочого матеріалу та розрахунку SWAT.",
+        "missing_arguments": [
+          "crop",
+          "zone",
+          "manual_yield_target",
+          "lab_method",
+          "swat_version",
+          "element",
+          "nutrient_requirement",
+          "ideal_lime_requirement",
+          "material",
+          "physical_material_rate",
+          "incorporation_depth",
+          "area"
+        ]
+      },
+      "operations": []
+    }
+  ]
+}

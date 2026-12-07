@@ -1,0 +1,270 @@
+{
+  "schema_version": "1.0.0",
+  "result_id": "DR-6",
+  "revision": 1,
+  "run_id": "DEMO-RUN-6",
+  "moment": "review",
+  "form": "season_review",
+  "scope": {
+    "farm_id": "demo-farm",
+    "field_ids": [
+      "demo-A"
+    ],
+    "season": "2027"
+  },
+  "snapshot_id": "53b148198132ef57cb77780910436989be51a176d8931b74691a10f64dd0d72a",
+  "example_mode": "synthetic",
+  "created_on": "2027-06-20",
+  "sources": [
+    {
+      "source_id": "close",
+      "version": "1",
+      "scope_kind": "farm",
+      "farm_id": "demo-farm",
+      "locator": "Підписаний акт і рахунок лабораторії, лютий 2027"
+    },
+    {
+      "source_id": "quote",
+      "version": "2",
+      "scope_kind": "farm",
+      "farm_id": "demo-farm",
+      "locator": "Локальна ціна після поправки EC-01, база DEMO-PB-2"
+    },
+    {
+      "source_id": "scheme",
+      "version": "1",
+      "scope_kind": "farm",
+      "farm_id": "demo-farm",
+      "locator": "Картка підготовлених варіантів"
+    }
+  ],
+  "read_evidence": [
+    {
+      "evidence_id": "EN",
+      "kind": "fact",
+      "label": "Проби в обраному варіанті",
+      "farm_id": "demo-farm",
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2026-12-14",
+      "known_at": "2026-12-14",
+      "source_ids": [
+        "scheme"
+      ],
+      "method": null,
+      "depends_on": [],
+      "measure": {
+        "state": "observed",
+        "value": 2,
+        "unit": "проба"
+      }
+    },
+    {
+      "evidence_id": "EQ",
+      "kind": "fact",
+      "label": "Уточнена ціна однієї проби",
+      "farm_id": "demo-farm",
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2026-12-14",
+      "known_at": "2026-12-14",
+      "source_ids": [
+        "quote"
+      ],
+      "method": null,
+      "depends_on": [],
+      "measure": {
+        "state": "observed",
+        "value": 800,
+        "unit": "грн/пробу"
+      }
+    },
+    {
+      "evidence_id": "EAM",
+      "kind": "calculation",
+      "label": "Вартість лабораторних аналізів",
+      "farm_id": "demo-farm",
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2026-12-14",
+      "known_at": "2026-12-14",
+      "source_ids": [
+        "scheme",
+        "quote"
+      ],
+      "method": {
+        "method_id": "demo.line_amount",
+        "version": "demo-1",
+        "tool_readiness": "verified"
+      },
+      "depends_on": [
+        "EN",
+        "EQ"
+      ],
+      "measure": {
+        "state": "calculated",
+        "value": 1600,
+        "unit": "грн",
+        "input_status": "recorded"
+      }
+    },
+    {
+      "evidence_id": "EKS",
+      "kind": "calculation",
+      "label": "Сума відомих замовлених рядків",
+      "farm_id": "demo-farm",
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2026-12-14",
+      "known_at": "2026-12-14",
+      "source_ids": [
+        "scheme",
+        "quote"
+      ],
+      "method": {
+        "method_id": "demo.sum_committed",
+        "version": "demo-1",
+        "tool_readiness": "verified"
+      },
+      "depends_on": [
+        "EAM"
+      ],
+      "measure": {
+        "state": "calculated",
+        "value": 1600,
+        "unit": "грн",
+        "input_status": "recorded"
+      }
+    },
+    {
+      "evidence_id": "EAC",
+      "kind": "fact",
+      "label": "Фактично отримані лабораторією проби",
+      "farm_id": "demo-farm",
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2027-02-20",
+      "known_at": "2027-02-20",
+      "source_ids": [
+        "close"
+      ],
+      "method": null,
+      "depends_on": [],
+      "measure": {
+        "state": "observed",
+        "value": 2,
+        "unit": "проба"
+      }
+    },
+    {
+      "evidence_id": "EAT",
+      "kind": "fact",
+      "label": "Оплачено за аналізи разом із доставкою",
+      "farm_id": "demo-farm",
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2027-02-20",
+      "known_at": "2027-02-20",
+      "source_ids": [
+        "close"
+      ],
+      "method": null,
+      "depends_on": [],
+      "measure": {
+        "state": "observed",
+        "value": 1700,
+        "unit": "грн"
+      }
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "CR",
+      "statement": "Лабораторія отримала заплановані проби. Фактичний рахунок включає доставку, якої бракувало в кошторисі. Внесок обстеження в урожай за цим рахунком визначити неможливо.",
+      "evidence_ids": [
+        "EN",
+        "EKS",
+        "EAC",
+        "EAT"
+      ]
+    }
+  ],
+  "parent_results": [
+    {
+      "result_id": "DR-4",
+      "revision": 1,
+      "snapshot_id": "d9fb4943a9b528af37c611e5c71c342c55fc1d39304428705c049bf8c1ed8931"
+    },
+    {
+      "result_id": "DR-5",
+      "revision": 1,
+      "snapshot_id": "65237ee87c9c717862ab6d7bb6606f5151531618b5c57bf778c7a470ed45ea0b"
+    }
+  ],
+  "handoffs": [
+    {
+      "consumer": "field_memory",
+      "purpose": "Використати локальну історію в наступному аналізі А.",
+      "claim_ids": [
+        "CR"
+      ],
+      "evidence_ids": [
+        "EN",
+        "EKS",
+        "EAC",
+        "EAT"
+      ]
+    },
+    {
+      "consumer": "owner_review",
+      "purpose": "Передати гіпотезу на порівняння з іншими дозволеними перевірками під час планового перегляду.",
+      "claim_ids": [
+        "CR"
+      ],
+      "evidence_ids": [
+        "EKS",
+        "EAT"
+      ]
+    }
+  ],
+  "payload": {
+    "planned_evidence_ids": [
+      "EN",
+      "EKS"
+    ],
+    "actual_evidence_ids": [
+      "EAC",
+      "EAT"
+    ],
+    "local_learning": "Для цього господарства уточнювати умови доставки до замовлення лабораторних робіт.",
+    "transfer_limits": "Є лише одне замовлення на полі А; для інших лабораторій умови можуть відрізнятися.",
+    "knowledge_candidate": {
+      "candidate_id": "DEMO-K1",
+      "status": "candidate",
+      "hypothesis": "Невизначена ціна доставки може систематично занижувати повний бюджет обстеження.",
+      "evidence_ids": [
+        "EKS",
+        "EAT"
+      ]
+    },
+    "next_season_request": "Підтягнути просторовий результат лабораторії й окремо звірити повторюваність витрат доставки."
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "schema_version": "1.0.0",
+  "result_id": "DR-6",
+  "revision": 1,
+  "run_id": "DEMO-RUN-6",
+  "moment": "review",
+  "form": "season_review",
+  "scope": {
+    "farm_id": "demo-farm",
+    "field_ids": [
+      "demo-A"
+    ],
+    "season": "2027"
+  },
+  "snapshot_id": "53b148198132ef57cb77780910436989be51a176d8931b74691a10f64dd0d72a",
+  "example_mode": "synthetic",
+  "program_sha256": "006437a4abfefee45226b6d918bca89111652ac9ba9a7531d74fa84791c80c43",
+  "title": "Що виконано і що перевірити наступного сезону",
+  "availability": "partial",
+  "sections": [
+    {
+      "heading": "Висновок і наступна дія",
+      "claim_ids": [
+        "CR"
+      ],
+      "paragraphs": [
+        "Лабораторія отримала заплановані проби. Фактичний рахунок включає доставку, якої бракувало в кошторисі. Внесок обстеження в урожай за цим рахунком визначити неможливо."
+      ],
+      "evidence_ids": [
+        "EN",
+        "EKS",
+        "EAC",
+        "EAT"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "evidence_id": "EN",
+      "label": "Проби в обраному варіанті",
+      "kind": "fact",
+      "value_text": "2 проба",
+      "source_ids": [
+        "scheme"
+      ],
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2026-12-14",
+      "known_at": "2026-12-14",
+      "method": null
+    },
+    {
+      "evidence_id": "EQ",
+      "label": "Уточнена ціна однієї проби",
+      "kind": "fact",
+      "value_text": "800 грн/пробу",
+      "source_ids": [
+        "quote"
+      ],
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2026-12-14",
+      "known_at": "2026-12-14",
+      "method": null
+    },
+    {
+      "evidence_id": "EAM",
+      "label": "Вартість лабораторних аналізів",
+      "kind": "calculation",
+      "value_text": "1600 грн",
+      "source_ids": [
+        "scheme",
+        "quote"
+      ],
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2026-12-14",
+      "known_at": "2026-12-14",
+      "method": {
+        "method_id": "demo.line_amount",
+        "version": "demo-1",
+        "tool_readiness": "verified"
+      }
+    },
+    {
+      "evidence_id": "EKS",
+      "label": "Сума відомих замовлених рядків",
+      "kind": "calculation",
+      "value_text": "1600 грн",
+      "source_ids": [
+        "scheme",
+        "quote"
+      ],
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2026-12-14",
+      "known_at": "2026-12-14",
+      "method": {
+        "method_id": "demo.sum_committed",
+        "version": "demo-1",
+        "tool_readiness": "verified"
+      }
+    },
+    {
+      "evidence_id": "EAC",
+      "label": "Фактично отримані лабораторією проби",
+      "kind": "fact",
+      "value_text": "2 проба",
+      "source_ids": [
+        "close"
+      ],
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2027-02-20",
+      "known_at": "2027-02-20",
+      "method": null
+    },
+    {
+      "evidence_id": "EAT",
+      "label": "Оплачено за аналізи разом із доставкою",
+      "kind": "fact",
+      "value_text": "1700 грн",
+      "source_ids": [
+        "close"
+      ],
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2027-02-20",
+      "known_at": "2027-02-20",
+      "method": null
+    }
+  ]
+}

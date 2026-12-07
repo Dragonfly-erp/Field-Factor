@@ -1,0 +1,192 @@
+{
+  "schema_version": "1.0.0",
+  "result_id": "DR-4",
+  "revision": 1,
+  "run_id": "DEMO-RUN-4",
+  "moment": "budget",
+  "form": "planning_help",
+  "scope": {
+    "farm_id": "demo-farm",
+    "field_ids": [
+      "demo-A",
+      "demo-B"
+    ],
+    "season": "2027"
+  },
+  "snapshot_id": "d9fb4943a9b528af37c611e5c71c342c55fc1d39304428705c049bf8c1ed8931",
+  "example_mode": "synthetic",
+  "program_sha256": "41d8aceabcfb353a2f32337bc299c69f449b17b28924f04ca2fc673eb7191a27",
+  "title": "Бюджет обраного обстеження",
+  "availability": "partial",
+  "sections": [
+    {
+      "heading": "Висновок і наступна дія",
+      "claim_ids": [
+        "CB"
+      ],
+      "paragraphs": [
+        "Зафіксовані аналізи вкладаються у виділений ліміт. Якщо буде потрібна окрема доставка, треба отримати її ціну, перш ніж підтверджувати весь бюджет."
+      ],
+      "evidence_ids": [
+        "EB",
+        "EN",
+        "EQ",
+        "EAM",
+        "EKS",
+        "EDEL",
+        "EUP",
+        "EUA"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "evidence_id": "EB",
+      "label": "Ліміт першого етапу діагностики",
+      "kind": "fact",
+      "value_text": "2000 грн",
+      "source_ids": [
+        "constraint"
+      ],
+      "field_ids": [
+        "demo-A",
+        "demo-B"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2026-12-12",
+      "known_at": "2026-12-12",
+      "method": null
+    },
+    {
+      "evidence_id": "EN",
+      "label": "Проби в обраному варіанті",
+      "kind": "fact",
+      "value_text": "2 проба",
+      "source_ids": [
+        "scheme"
+      ],
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2026-12-14",
+      "known_at": "2026-12-14",
+      "method": null
+    },
+    {
+      "evidence_id": "EQ",
+      "label": "Уточнена ціна однієї проби",
+      "kind": "fact",
+      "value_text": "800 грн/пробу",
+      "source_ids": [
+        "quote"
+      ],
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2026-12-14",
+      "known_at": "2026-12-14",
+      "method": null
+    },
+    {
+      "evidence_id": "EAM",
+      "label": "Вартість лабораторних аналізів",
+      "kind": "calculation",
+      "value_text": "1600 грн",
+      "source_ids": [
+        "scheme",
+        "quote"
+      ],
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2026-12-14",
+      "known_at": "2026-12-14",
+      "method": {
+        "method_id": "demo.line_amount",
+        "version": "demo-1",
+        "tool_readiness": "verified"
+      }
+    },
+    {
+      "evidence_id": "EDEL",
+      "label": "Можлива окрема доставка",
+      "kind": "fact",
+      "value_text": "1 поїздка",
+      "source_ids": [
+        "scheme"
+      ],
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2026-12-14",
+      "known_at": "2026-12-14",
+      "method": null
+    },
+    {
+      "evidence_id": "EUP",
+      "label": "Ціна доставки",
+      "kind": "unknown",
+      "value_text": "Невідомо (грн/поїздку). Причина: ціни немає у зафіксованій пропозиції. Потрібно: підтвердження вартості доставки.",
+      "source_ids": [
+        "quote"
+      ],
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2026-12-14",
+      "known_at": "2026-12-14",
+      "method": null
+    },
+    {
+      "evidence_id": "EUA",
+      "label": "Умовні витрати на доставку",
+      "kind": "unknown",
+      "value_text": "Невідомо (грн). Причина: відома кількість, бракує ціни. Потрібно: ціна доставки у версії прайсу.",
+      "source_ids": [
+        "scheme",
+        "quote"
+      ],
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2026-12-14",
+      "known_at": "2026-12-14",
+      "method": null
+    },
+    {
+      "evidence_id": "EKS",
+      "label": "Сума відомих замовлених рядків",
+      "kind": "calculation",
+      "value_text": "1600 грн",
+      "source_ids": [
+        "scheme",
+        "quote"
+      ],
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2026-12-14",
+      "known_at": "2026-12-14",
+      "method": {
+        "method_id": "demo.sum_committed",
+        "version": "demo-1",
+        "tool_readiness": "verified"
+      }
+    }
+  ]
+}

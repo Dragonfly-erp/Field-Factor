@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0.0",
+  "result_id": "DR-5",
+  "revision": 1,
+  "run_id": "DEMO-RUN-5",
+  "moment": "season",
+  "form": "planning_help",
+  "scope": {
+    "farm_id": "demo-farm",
+    "field_ids": [
+      "demo-A"
+    ],
+    "season": "2027"
+  },
+  "snapshot_id": "65237ee87c9c717862ab6d7bb6606f5151531618b5c57bf778c7a470ed45ea0b",
+  "example_mode": "synthetic",
+  "created_on": "2027-02-05",
+  "sources": [
+    {
+      "source_id": "agr_log",
+      "version": "1",
+      "scope_kind": "farm",
+      "farm_id": "demo-farm",
+      "locator": "Запис агронома з огляду ділянки А"
+    }
+  ],
+  "read_evidence": [
+    {
+      "evidence_id": "EO",
+      "kind": "fact",
+      "label": "Стан під’їзду до точки відбору",
+      "farm_id": "demo-farm",
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2027-02-05",
+      "known_at": "2027-02-05",
+      "source_ids": [
+        "agr_log"
+      ],
+      "method": null,
+      "depends_on": [],
+      "measure": {
+        "state": "qualitative",
+        "text": "Під’їзд розмок; друга точка недоступна для запланованого виїзду."
+      }
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "CS",
+      "statement": "Польовий запис підтверджує недоступність другої точки. Консультант може перенести відкриту дату або погодити іншу точку з порівнянними умовами.",
+      "evidence_ids": [
+        "EO"
+      ]
+    }
+  ],
+  "parent_results": [
+    {
+      "result_id": "DR-4",
+      "revision": 1,
+      "snapshot_id": "d9fb4943a9b528af37c611e5c71c342c55fc1d39304428705c049bf8c1ed8931"
+    }
+  ],
+  "handoffs": [
+    {
+      "consumer": "planning",
+      "purpose": "Повернути консультанту відкрите питання дати.",
+      "claim_ids": [
+        "CS"
+      ],
+      "evidence_ids": [
+        "EO"
+      ]
+    },
+    {
+      "consumer": "field_memory",
+      "purpose": "Зберегти стан під’їзду на день запису.",
+      "claim_ids": [
+        "CS"
+      ],
+      "evidence_ids": [
+        "EO"
+      ]
+    }
+  ],
+  "payload": {
+    "observation_evidence_ids": [
+      "EO"
+    ],
+    "decision_under_review": "відкрита дата відбору на другій ділянці А",
+    "baseline_selection_event_id": "ES-01",
+    "trigger": "новий запис агронома, що впливає на незакриту операцію",
+    "proposed_response": "Запросити вибір дати чи місця; прийнятий варіант обстеження лишається у своїй версії.",
+    "plan_change": "requires_human_action"
+  }
+}

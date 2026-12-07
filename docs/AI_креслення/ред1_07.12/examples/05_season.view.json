@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0.0",
+  "result_id": "DR-5",
+  "revision": 1,
+  "run_id": "DEMO-RUN-5",
+  "moment": "season",
+  "form": "planning_help",
+  "scope": {
+    "farm_id": "demo-farm",
+    "field_ids": [
+      "demo-A"
+    ],
+    "season": "2027"
+  },
+  "snapshot_id": "65237ee87c9c717862ab6d7bb6606f5151531618b5c57bf778c7a470ed45ea0b",
+  "example_mode": "synthetic",
+  "program_sha256": "7fb27213eeedcf63de2313c77837ff33c674ac27b196a537d596b6f21e80f832",
+  "title": "Друга точка тимчасово недоступна",
+  "availability": "partial",
+  "sections": [
+    {
+      "heading": "Висновок і наступна дія",
+      "claim_ids": [
+        "CS"
+      ],
+      "paragraphs": [
+        "Польовий запис підтверджує недоступність другої точки. Консультант може перенести відкриту дату або погодити іншу точку з порівнянними умовами."
+      ],
+      "evidence_ids": [
+        "EO"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "evidence_id": "EO",
+      "label": "Стан під’їзду до точки відбору",
+      "kind": "fact",
+      "value_text": "Під’їзд розмок; друга точка недоступна для запланованого виїзду.",
+      "source_ids": [
+        "agr_log"
+      ],
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2027-02-05",
+      "known_at": "2027-02-05",
+      "method": null
+    }
+  ]
+}

@@ -1,0 +1,356 @@
+{
+  "schema_version": "1.0.0",
+  "result_id": "DR-2",
+  "revision": 1,
+  "run_id": "DEMO-RUN-2",
+  "moment": "analysis",
+  "form": "field_review",
+  "scope": {
+    "farm_id": "demo-farm",
+    "field_ids": [
+      "demo-A",
+      "demo-B"
+    ],
+    "season": "2027"
+  },
+  "snapshot_id": "816113d11ac6ed42ac805bfa191a7d416c26b139747d011373b2da5dc7a6bb9e",
+  "example_mode": "synthetic",
+  "created_on": "2026-12-10",
+  "sources": [
+    {
+      "source_id": "hist",
+      "version": "1",
+      "scope_kind": "farm",
+      "farm_id": "demo-farm",
+      "locator": "Історія поля А і порівнюваних полів, урожай 2026"
+    },
+    {
+      "source_id": "scope_note",
+      "version": "1",
+      "scope_kind": "farm",
+      "farm_id": "demo-farm",
+      "locator": "Опис покриття вихідних записів"
+    },
+    {
+      "source_id": "soil",
+      "version": "1",
+      "scope_kind": "farm",
+      "farm_id": "demo-farm",
+      "locator": "Протокол з однієї точки на полі А"
+    }
+  ],
+  "read_evidence": [
+    {
+      "evidence_id": "EA",
+      "kind": "fact",
+      "label": "Урожайність озимої пшениці на полі А",
+      "farm_id": "demo-farm",
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2026",
+      "observed_on": "2026-10-15",
+      "known_at": "2026-10-15",
+      "source_ids": [
+        "hist"
+      ],
+      "method": null,
+      "depends_on": [],
+      "measure": {
+        "state": "observed",
+        "value": 4,
+        "unit": "т/га"
+      }
+    },
+    {
+      "evidence_id": "EM",
+      "kind": "fact",
+      "label": "Медіана трьох зіставних полів з тією самою культурою і роком",
+      "farm_id": "demo-farm",
+      "field_ids": [
+        "demo-A",
+        "demo-B"
+      ],
+      "zone": null,
+      "observation_season": "2026",
+      "observed_on": "2026-10-15",
+      "known_at": "2026-10-15",
+      "source_ids": [
+        "hist"
+      ],
+      "method": null,
+      "depends_on": [],
+      "measure": {
+        "state": "observed",
+        "value": 5,
+        "unit": "т/га"
+      }
+    },
+    {
+      "evidence_id": "EP",
+      "kind": "fact",
+      "label": "Кислотність в одній точці поля А",
+      "farm_id": "demo-farm",
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": "західна ділянка, одна точка",
+      "observation_season": "2026",
+      "observed_on": "2026-10-15",
+      "known_at": "2026-10-15",
+      "source_ids": [
+        "soil"
+      ],
+      "method": null,
+      "depends_on": [],
+      "measure": {
+        "state": "observed",
+        "value": 4.8,
+        "unit": "pH KCl"
+      }
+    },
+    {
+      "evidence_id": "EG",
+      "kind": "unknown",
+      "label": "Однорідність поля та буферність",
+      "farm_id": "demo-farm",
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2026",
+      "observed_on": "2026-10-15",
+      "known_at": "2026-10-15",
+      "source_ids": [
+        "scope_note",
+        "soil"
+      ],
+      "method": null,
+      "depends_on": [],
+      "measure": {
+        "state": "unknown",
+        "expected_unit": "опис/лабораторний показник",
+        "reason": "одна точка без аналізу буферності",
+        "needed": [
+          "просторово прив’язані проби з методом аналізу"
+        ]
+      }
+    },
+    {
+      "evidence_id": "EF",
+      "kind": "calculation",
+      "label": "Відносна продуктивність поля А, лише зіставлення за один рік",
+      "farm_id": "demo-farm",
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2026",
+      "observed_on": "2026-10-15",
+      "known_at": "2026-10-15",
+      "source_ids": [
+        "hist"
+      ],
+      "method": {
+        "method_id": "demo.relative_productivity",
+        "version": "demo-1",
+        "tool_readiness": "verified"
+      },
+      "depends_on": [
+        "EA",
+        "EM"
+      ],
+      "measure": {
+        "state": "calculated",
+        "value": 0.8,
+        "unit": "частка від медіани"
+      }
+    },
+    {
+      "evidence_id": "EL",
+      "kind": "unknown",
+      "label": "Багаторічний Фактор поля",
+      "farm_id": "demo-farm",
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2026",
+      "observed_on": "2026-10-15",
+      "known_at": "2026-10-15",
+      "source_ids": [
+        "scope_note",
+        "hist"
+      ],
+      "method": null,
+      "depends_on": [],
+      "measure": {
+        "state": "unknown",
+        "expected_unit": "частка від еталона",
+        "reason": "є лише одне зіставлення культури й року",
+        "needed": [
+          "зіставні врожаї інших років та затверджений метод агрегації"
+        ]
+      }
+    },
+    {
+      "evidence_id": "EH",
+      "kind": "causal_hypothesis",
+      "label": "Можливий внесок кислотності",
+      "farm_id": "demo-farm",
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2026",
+      "observed_on": "2026-10-15",
+      "known_at": "2026-10-15",
+      "source_ids": [
+        "hist",
+        "soil",
+        "scope_note"
+      ],
+      "method": null,
+      "depends_on": [
+        "EP",
+        "EF",
+        "EG"
+      ],
+      "measure": {
+        "state": "qualitative",
+        "text": "Локальне обмеження варто перевірити; його площа й внесок у розрив невідомі."
+      }
+    },
+    {
+      "evidence_id": "EU",
+      "kind": "unknown",
+      "label": "Частина розриву, яку не вдалося приписати причинам",
+      "farm_id": "demo-farm",
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2026",
+      "observed_on": "2026-10-15",
+      "known_at": "2026-10-15",
+      "source_ids": [
+        "hist",
+        "soil",
+        "scope_note"
+      ],
+      "method": null,
+      "depends_on": [
+        "EA",
+        "EM",
+        "EH"
+      ],
+      "measure": {
+        "state": "unknown",
+        "expected_unit": "т/га",
+        "reason": "окремі внески причин не виміряно",
+        "needed": [
+          "просторово та агрономічно зіставне порівняння"
+        ]
+      }
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "CA1",
+      "statement": "Урожайність пшениці на А нижча за медіану порівняння в цьому році. Для багаторічного Фактора поля бракує зіставних сезонів.",
+      "evidence_ids": [
+        "EA",
+        "EM",
+        "EF",
+        "EL"
+      ]
+    },
+    {
+      "claim_id": "CA2",
+      "statement": "Кислотність зафіксована в точці. Частка втрат від неї лишається невідомою; для наступного рішення є сенс перевірити інші ділянки.",
+      "evidence_ids": [
+        "EP",
+        "EG",
+        "EH",
+        "EU"
+      ]
+    }
+  ],
+  "parent_results": [
+    {
+      "result_id": "DR-1",
+      "revision": 1,
+      "snapshot_id": "816113d11ac6ed42ac805bfa191a7d416c26b139747d011373b2da5dc7a6bb9e"
+    }
+  ],
+  "handoffs": [
+    {
+      "consumer": "nutrition",
+      "purpose": "Порівняти варіанти обстеження перед розрахунком потреби.",
+      "claim_ids": [
+        "CA2"
+      ],
+      "evidence_ids": [
+        "EP",
+        "EG",
+        "EH",
+        "EU"
+      ],
+      "solver_packet_ids": [
+        "SP-AN-NUT"
+      ]
+    },
+    {
+      "consumer": "field_memory",
+      "purpose": "Зберегти однорічне зіставлення і межі доказу.",
+      "claim_ids": [
+        "CA1"
+      ],
+      "evidence_ids": [
+        "EA",
+        "EM",
+        "EF",
+        "EL"
+      ]
+    }
+  ],
+  "payload": {
+    "field_factor_evidence_ids": [
+      "EF",
+      "EL"
+    ],
+    "factors": [
+      {
+        "factor_id": "acidity-A",
+        "field_ids": [
+          "demo-A"
+        ],
+        "dimensions": {
+          "severity": "кисла реакція у відібраній точці",
+          "scale": "одна точка; площа невідома",
+          "decision_relevance": "вибір місця і методу повторних проб",
+          "impact_strength": "втрата врожаю невідома",
+          "manageability": "можна перевірити просторову неоднорідність",
+          "evidence_strength": "лабораторний факт для однієї точки; причинний висновок слабкий",
+          "action_cost": "ціна дослідження уточнюється на плануванні",
+          "priority": "спочатку перевірити, чи повторюється показник",
+          "direction": "можливе обмеження, знак відгуку на захід не підтверджено",
+          "decision_sensitivity": "більша площа змінить обсяг обстеження"
+        },
+        "evidence_ids": [
+          "EP",
+          "EG",
+          "EH",
+          "EU"
+        ],
+        "competing_explanations": [
+          "різниця історії технології",
+          "неоднорідність вологозабезпечення"
+        ],
+        "attribution_group": "A-yield-gap-2026"
+      }
+    ],
+    "unattributed_evidence_id": "EU"
+  }
+}

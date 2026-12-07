@@ -1,0 +1,193 @@
+{
+  "schema_version": "1.0.0",
+  "result_id": "DR-2",
+  "revision": 1,
+  "run_id": "DEMO-RUN-2",
+  "moment": "analysis",
+  "form": "field_review",
+  "scope": {
+    "farm_id": "demo-farm",
+    "field_ids": [
+      "demo-A",
+      "demo-B"
+    ],
+    "season": "2027"
+  },
+  "snapshot_id": "816113d11ac6ed42ac805bfa191a7d416c26b139747d011373b2da5dc7a6bb9e",
+  "example_mode": "synthetic",
+  "program_sha256": "2fda5caeae0afeccf5b61f37eb38181bea9a4b49db43ea11a494f87b8b64e98b",
+  "title": "Поле А. Що обмежує рішення про живлення",
+  "availability": "partial",
+  "sections": [
+    {
+      "heading": "Висновок і наступна дія",
+      "claim_ids": [
+        "CA1",
+        "CA2"
+      ],
+      "paragraphs": [
+        "Урожайність пшениці на А нижча за медіану порівняння в цьому році. Для багаторічного Фактора поля бракує зіставних сезонів.",
+        "Кислотність зафіксована в точці. Частка втрат від неї лишається невідомою; для наступного рішення є сенс перевірити інші ділянки."
+      ],
+      "evidence_ids": [
+        "EA",
+        "EM",
+        "EF",
+        "EL",
+        "EP",
+        "EG",
+        "EH",
+        "EU"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "evidence_id": "EA",
+      "label": "Урожайність озимої пшениці на полі А",
+      "kind": "fact",
+      "value_text": "4 т/га",
+      "source_ids": [
+        "hist"
+      ],
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2026",
+      "observed_on": "2026-10-15",
+      "known_at": "2026-10-15",
+      "method": null
+    },
+    {
+      "evidence_id": "EM",
+      "label": "Медіана трьох зіставних полів з тією самою культурою і роком",
+      "kind": "fact",
+      "value_text": "5 т/га",
+      "source_ids": [
+        "hist"
+      ],
+      "field_ids": [
+        "demo-A",
+        "demo-B"
+      ],
+      "zone": null,
+      "observation_season": "2026",
+      "observed_on": "2026-10-15",
+      "known_at": "2026-10-15",
+      "method": null
+    },
+    {
+      "evidence_id": "EP",
+      "label": "Кислотність в одній точці поля А",
+      "kind": "fact",
+      "value_text": "4,8 pH KCl",
+      "source_ids": [
+        "soil"
+      ],
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": "західна ділянка, одна точка",
+      "observation_season": "2026",
+      "observed_on": "2026-10-15",
+      "known_at": "2026-10-15",
+      "method": null
+    },
+    {
+      "evidence_id": "EG",
+      "label": "Однорідність поля та буферність",
+      "kind": "unknown",
+      "value_text": "Невідомо (опис/лабораторний показник). Причина: одна точка без аналізу буферності. Потрібно: просторово прив’язані проби з методом аналізу.",
+      "source_ids": [
+        "scope_note",
+        "soil"
+      ],
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2026",
+      "observed_on": "2026-10-15",
+      "known_at": "2026-10-15",
+      "method": null
+    },
+    {
+      "evidence_id": "EF",
+      "label": "Відносна продуктивність поля А, лише зіставлення за один рік",
+      "kind": "calculation",
+      "value_text": "0,8 частка від медіани",
+      "source_ids": [
+        "hist"
+      ],
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2026",
+      "observed_on": "2026-10-15",
+      "known_at": "2026-10-15",
+      "method": {
+        "method_id": "demo.relative_productivity",
+        "version": "demo-1",
+        "tool_readiness": "verified"
+      }
+    },
+    {
+      "evidence_id": "EL",
+      "label": "Багаторічний Фактор поля",
+      "kind": "unknown",
+      "value_text": "Невідомо (частка від еталона). Причина: є лише одне зіставлення культури й року. Потрібно: зіставні врожаї інших років та затверджений метод агрегації.",
+      "source_ids": [
+        "scope_note",
+        "hist"
+      ],
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2026",
+      "observed_on": "2026-10-15",
+      "known_at": "2026-10-15",
+      "method": null
+    },
+    {
+      "evidence_id": "EH",
+      "label": "Можливий внесок кислотності",
+      "kind": "causal_hypothesis",
+      "value_text": "Локальне обмеження варто перевірити; його площа й внесок у розрив невідомі.",
+      "source_ids": [
+        "hist",
+        "soil",
+        "scope_note"
+      ],
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2026",
+      "observed_on": "2026-10-15",
+      "known_at": "2026-10-15",
+      "method": null
+    },
+    {
+      "evidence_id": "EU",
+      "label": "Частина розриву, яку не вдалося приписати причинам",
+      "kind": "unknown",
+      "value_text": "Невідомо (т/га). Причина: окремі внески причин не виміряно. Потрібно: просторово та агрономічно зіставне порівняння.",
+      "source_ids": [
+        "hist",
+        "soil",
+        "scope_note"
+      ],
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2026",
+      "observed_on": "2026-10-15",
+      "known_at": "2026-10-15",
+      "method": null
+    }
+  ]
+}

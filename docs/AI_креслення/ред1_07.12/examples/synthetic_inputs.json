@@ -1,0 +1,157 @@
+{
+  "hist": {
+    "source": {
+      "source_id": "hist",
+      "version": "1",
+      "scope_kind": "farm",
+      "farm_id": "demo-farm",
+      "locator": "Історія поля А і порівнюваних полів, урожай 2026"
+    },
+    "records": {
+      "yield_A": 4,
+      "peer_median": 5,
+      "unit": "т/га",
+      "n_peers": 3,
+      "crop": "озима пшениця",
+      "population": "три інші поля цього самого демогосподарства з тією ж культурою і роком; медіана вже надана як вхід"
+    }
+  },
+  "soil": {
+    "source": {
+      "source_id": "soil",
+      "version": "1",
+      "scope_kind": "farm",
+      "farm_id": "demo-farm",
+      "locator": "Протокол з однієї точки на полі А"
+    },
+    "records": {
+      "pH_KCl": 4.8,
+      "unit": "pH KCl",
+      "point": "точка на західній ділянці; репрезентативна площа невідома"
+    }
+  },
+  "scope_note": {
+    "source": {
+      "source_id": "scope_note",
+      "version": "1",
+      "scope_kind": "farm",
+      "farm_id": "demo-farm",
+      "locator": "Опис покриття вихідних записів"
+    },
+    "records": {
+      "A": "є один аналіз ґрунту",
+      "B": "є контур; для підбору проб потрібен огляд",
+      "effect": "польових порівнянь заходів і повного канону немає",
+      "missing": "аналіз буферності та повний набір зіставних років відсутні"
+    }
+  },
+  "constraint": {
+    "source": {
+      "source_id": "constraint",
+      "version": "1",
+      "scope_kind": "farm",
+      "farm_id": "demo-farm",
+      "locator": "Ліміт першого виїзду господарства"
+    },
+    "records": {
+      "amount": 2000,
+      "unit": "грн",
+      "limit_for": "перший етап діагностики обох полів"
+    }
+  },
+  "draft_price": {
+    "source": {
+      "source_id": "draft_price",
+      "version": "1",
+      "scope_kind": "farm",
+      "farm_id": "demo-farm",
+      "locator": "Попередня пропозиція лабораторії"
+    },
+    "records": {
+      "lower": 700,
+      "upper": 800,
+      "unit": "грн/пробу",
+      "basis": "непідтверджений діапазон для двох проб; виїзд окремо"
+    }
+  },
+  "scheme": {
+    "source": {
+      "source_id": "scheme",
+      "version": "1",
+      "scope_kind": "farm",
+      "farm_id": "demo-farm",
+      "locator": "Картка підготовлених варіантів"
+    },
+    "records": {
+      "option_A": "дві проби з різних ділянок А; огляд Б пізніше",
+      "option_B": "по одній пробі з А і Б після огляду; внутрішню різницю на А не перевірити",
+      "samples": 2,
+      "deliveries": 1
+    }
+  },
+  "quote": {
+    "source": {
+      "source_id": "quote",
+      "version": "2",
+      "scope_kind": "farm",
+      "farm_id": "demo-farm",
+      "locator": "Локальна ціна після поправки EC-01, база DEMO-PB-2"
+    },
+    "records": {
+      "before": 750,
+      "after": 800,
+      "unit": "грн/пробу",
+      "delivery": "ціна доставки відсутня",
+      "price_base_id": "DEMO-PB-2",
+      "correction": "EC-01"
+    }
+  },
+  "agr_log": {
+    "source": {
+      "source_id": "agr_log",
+      "version": "1",
+      "scope_kind": "farm",
+      "farm_id": "demo-farm",
+      "locator": "Запис агронома з огляду ділянки А"
+    },
+    "records": {
+      "state": "Під’їзд до другої точки розмок; проби ще не відібрані.",
+      "decision": "перенести відкриту дату виїзду"
+    }
+  },
+  "close": {
+    "source": {
+      "source_id": "close",
+      "version": "1",
+      "scope_kind": "farm",
+      "farm_id": "demo-farm",
+      "locator": "Підписаний акт і рахунок лабораторії, лютий 2027"
+    },
+    "records": {
+      "actual_samples": 2,
+      "actual_invoice": 1700,
+      "invoice_unit": "грн",
+      "included_delivery": 100,
+      "limitation": "урожай поточного сезону невідомий; оплата і виявлення причини втрат — різні події"
+    }
+  },
+  "quote_prov": {
+    "source": {
+      "source_id": "quote_prov",
+      "version": "1",
+      "scope_kind": "farm",
+      "farm_id": "demo-farm",
+      "locator": "Рішення консультанта в навчальній альтернативній базі DEMO-PB-W"
+    },
+    "records": {
+      "selected": 750,
+      "unit": "грн/пробу",
+      "chosen_by": "demo-consultant",
+      "chosen_on": "2026-12-14",
+      "from_source": "draft_price",
+      "scope": "дві проби А; робочий кошторис до остаточного рахунку",
+      "delivery": "ціна невідома",
+      "price_base_id": "DEMO-PB-W"
+    }
+  }
+}

@@ -1,0 +1,244 @@
+{
+  "schema_version": "1.0.0",
+  "result_id": "DR-3",
+  "revision": 1,
+  "run_id": "DEMO-RUN-3",
+  "moment": "planning",
+  "form": "planning_help",
+  "scope": {
+    "farm_id": "demo-farm",
+    "field_ids": [
+      "demo-A",
+      "demo-B"
+    ],
+    "season": "2027"
+  },
+  "snapshot_id": "faf7fe36e89b6cb2d3e9ba0cfdfa237eb1d69d99b3c97ee9c713c2d7399aaca5",
+  "example_mode": "synthetic",
+  "created_on": "2026-12-12",
+  "sources": [
+    {
+      "source_id": "constraint",
+      "version": "1",
+      "scope_kind": "farm",
+      "farm_id": "demo-farm",
+      "locator": "Ліміт першого виїзду господарства"
+    },
+    {
+      "source_id": "draft_price",
+      "version": "1",
+      "scope_kind": "farm",
+      "farm_id": "demo-farm",
+      "locator": "Попередня пропозиція лабораторії"
+    },
+    {
+      "source_id": "scheme",
+      "version": "1",
+      "scope_kind": "farm",
+      "farm_id": "demo-farm",
+      "locator": "Картка підготовлених варіантів"
+    },
+    {
+      "source_id": "scope_note",
+      "version": "1",
+      "scope_kind": "farm",
+      "farm_id": "demo-farm",
+      "locator": "Опис покриття вихідних записів"
+    }
+  ],
+  "read_evidence": [
+    {
+      "evidence_id": "EB",
+      "kind": "fact",
+      "label": "Ліміт першого етапу діагностики",
+      "farm_id": "demo-farm",
+      "field_ids": [
+        "demo-A",
+        "demo-B"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2026-12-12",
+      "known_at": "2026-12-12",
+      "source_ids": [
+        "constraint"
+      ],
+      "method": null,
+      "depends_on": [],
+      "measure": {
+        "state": "observed",
+        "value": 2000,
+        "unit": "грн"
+      }
+    },
+    {
+      "evidence_id": "EE",
+      "kind": "assumption",
+      "label": "Попередня ціна без доставки",
+      "farm_id": "demo-farm",
+      "field_ids": [
+        "demo-A"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2026-12-12",
+      "known_at": "2026-12-12",
+      "source_ids": [
+        "draft_price"
+      ],
+      "method": null,
+      "depends_on": [],
+      "measure": {
+        "state": "estimate",
+        "low": 700,
+        "high": 800,
+        "unit": "грн/пробу",
+        "premises": [
+          "Дві проби та незмінна пропозиція лабораторії"
+        ],
+        "applicability": "Тільки для порівняння варіантів перед підтвердженням ціни."
+      }
+    },
+    {
+      "evidence_id": "ES",
+      "kind": "recommendation",
+      "label": "Вибір місць відбору проб",
+      "farm_id": "demo-farm",
+      "field_ids": [
+        "demo-A",
+        "demo-B"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2026-12-12",
+      "known_at": "2026-12-12",
+      "source_ids": [
+        "scheme",
+        "scope_note"
+      ],
+      "method": null,
+      "depends_on": [],
+      "measure": {
+        "state": "qualitative",
+        "text": "Порівняти два місця на А або обстежити по одному місцю в кожному полі."
+      }
+    },
+    {
+      "evidence_id": "EPN",
+      "kind": "fact",
+      "label": "Кількість проб, закладена для порівняння обох варіантів",
+      "farm_id": "demo-farm",
+      "field_ids": [
+        "demo-A",
+        "demo-B"
+      ],
+      "zone": null,
+      "observation_season": "2027",
+      "observed_on": "2026-12-12",
+      "known_at": "2026-12-12",
+      "source_ids": [
+        "scheme"
+      ],
+      "method": null,
+      "depends_on": [],
+      "measure": {
+        "state": "observed",
+        "value": 2,
+        "unit": "проба"
+      }
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "CP",
+      "statement": "Перший варіант уточнює різницю всередині поля А. Другий розширює обстеження на Б, але слабше відповідає на питання про просторову різницю на А.",
+      "evidence_ids": [
+        "ES",
+        "EB",
+        "EE",
+        "EPN"
+      ]
+    }
+  ],
+  "parent_results": [
+    {
+      "result_id": "DR-2",
+      "revision": 1,
+      "snapshot_id": "816113d11ac6ed42ac805bfa191a7d416c26b139747d011373b2da5dc7a6bb9e"
+    }
+  ],
+  "handoffs": [
+    {
+      "consumer": "budget",
+      "purpose": "Після вибору людиною порахувати вартість обраного варіанта за однією базою цін.",
+      "claim_ids": [
+        "CP"
+      ],
+      "evidence_ids": [
+        "EB",
+        "EE",
+        "ES"
+      ]
+    }
+  ],
+  "payload": {
+    "scenario_id": "DEMO-S",
+    "options": [
+      {
+        "option_id": "A-two",
+        "field_ids": [
+          "demo-A"
+        ],
+        "execution": {
+          "kind": "data_collection",
+          "sample_count_evidence_id": "EPN",
+          "design": "within_field_contrast"
+        },
+        "feasibility": "conditional",
+        "blocking_constraints": [],
+        "unknown_constraints": [
+          "EE"
+        ],
+        "action": "Дві проби з контрастних ділянок А.",
+        "horizon": "до складання програми живлення",
+        "resource_tradeoff": "перший виїзд повністю відведено полю А; Б очікує",
+        "risk": "поле Б лишиться без початкового скринінгу",
+        "evidence_ids": [
+          "ES",
+          "EB",
+          "EE"
+        ]
+      },
+      {
+        "option_id": "A-B-one",
+        "field_ids": [
+          "demo-A",
+          "demo-B"
+        ],
+        "execution": {
+          "kind": "data_collection",
+          "sample_count_evidence_id": "EPN",
+          "design": "across_fields_screen"
+        },
+        "feasibility": "conditional",
+        "blocking_constraints": [],
+        "unknown_constraints": [
+          "EE"
+        ],
+        "action": "Після початкового огляду взяти по одній пробі з А і Б.",
+        "horizon": "у межах першого виїзду",
+        "resource_tradeoff": "охоплення обох полів за тієї самої кількості проб",
+        "risk": "на А просторової повторності не буде; для Б потрібна схема",
+        "evidence_ids": [
+          "ES",
+          "EB",
+          "EE"
+        ]
+      }
+    ],
+    "constraint_evidence_ids": [
+      "EB"
+    ],
+    "selection_mode": "human_action"
+  }
+}

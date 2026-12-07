@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0.0",
+  "result_id": "DR-LIMIT",
+  "revision": 1,
+  "run_id": "DEMO-LIMIT",
+  "moment": "budget",
+  "form": "planning_help",
+  "scope": {
+    "farm_id": "demo-farm",
+    "field_ids": [
+      "demo-A",
+      "demo-B"
+    ],
+    "season": "2027"
+  },
+  "snapshot_id": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "example_mode": "synthetic",
+  "created_on": "2026-12-14",
+  "sources": [],
+  "read_evidence": [],
+  "claims": [
+    {
+      "claim_id": "CL",
+      "statement": "Для цього запиту ще не вибрано варіанта. Поверніться до порівняння або внесіть свій варіант.",
+      "evidence_ids": []
+    }
+  ],
+  "parent_results": [],
+  "handoffs": [],
+  "payload": {
+    "outcome": "limited",
+    "available_evidence_ids": [],
+    "missing": [
+      {
+        "prerequisite": "Вибір людиною версії сценарію",
+        "reason": "У початковому стані прикладу вибору немає.",
+        "tool_readiness": null
+      }
+    ],
+    "blocked_consumers": [
+      "budget"
+    ],
+    "next_action": "Вибрати варіант плану для бюджету."
+  }
+}
