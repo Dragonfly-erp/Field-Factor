@@ -648,13 +648,8 @@ class A20_ВоротаПрогону(unittest.TestCase):
                      "master_table.py", "оцінювачі.py"):
             self.assertIn(файл, wf, файл)
 
-    def test_A20_одинадцять_JS_сторож_існують(self):
-        js = sorted((КОРІНЬ / "tests").glob("check_screen03_*.js"))
-        self.assertGreaterEqual(len(js), 11)
-        wf = (КОРІНЬ / ".github" / "workflows"
-              / "fieldfactor-d1-check.yml").read_text(encoding="utf-8")
-        for файл in js:
-            self.assertIn(файл.name, wf, файл.name)
+    # test_A20_одинадцять_JS_сторож_існують прибрано 07.12.2026: JS-перевірки екранів старої програми
+    # згорнуто й заархівовано разом з оболонкою (слово Власника 07.12 ≈10:00); перевіряти нічого.
 
 
 class A21_РеальнийНабірІСценарії(unittest.TestCase):
