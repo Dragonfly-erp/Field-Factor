@@ -1143,16 +1143,6 @@ class РештаНапрямівНеЗмінилась(unittest.TestCase):
             "hybrid", "sowing", "nutrition", "rotation", "protection",
             "tillage", "liming", "water", "precision"])
 
-    def test_12_назви_синхронні_з_фронтендом(self):
-        import re
-
-        js = (КОРІНЬ / "app" / "web" / "звіт-03.js").read_text(
-            encoding="utf-8")
-        блок = js.split("const decisionGroups = [", 1)[1].split("];", 1)[0]
-        пари = re.findall(r"\{key:'([a-z_]+)',label:'([^']+)'", блок)
-        self.assertEqual([к for к, _ in пари], list(КЛЮЧІ))
-        for к, назва in пари:
-            self.assertEqual(НАЗВИ[к], назва)
 
     def test_12_погоджені_три_назви(self):
         self.assertEqual(НАЗВИ["hybrid"], "Гібрид / сорт і норма висіву")

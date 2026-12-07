@@ -111,19 +111,6 @@ class ЗатвердженняБезMODEL(unittest.TestCase):
             shutil.rmtree(тека, ignore_errors=True)
 
 
-class ПершіСистемиРізнихЛогік(unittest.TestCase):
-    def test_різні_логіки_спершу(self):
-        js = open(os.path.join(КОРІНЬ, "app", "web", "планування-атлас.js"), encoding="utf-8").read()
-        м = re.search(r"function _різні_логіки\(.*?\n", js)
-        self.assertTrue(м, "функцію _різні_логіки не знайдено")
-        пул = [{"ід": "надійний"}, {"ід": "надійний:P01:a"}, {"ід": "надійний:P04:b"}, {"ід": "стійкість"},
-               {"ід": "пороги"}]
-        код = м.group(0) + "console.log(JSON.stringify(_різні_логіки(%s,3).map(с=>с.ід)))" % json.dumps(пул)
-        try:
-            вихід = subprocess.run(["node", "-e", код], capture_output=True, text=True, encoding="utf-8", timeout=60)
-        except FileNotFoundError:
-            self.skipTest("node не знайдено")
-        self.assertEqual(json.loads(вихід.stdout), ["надійний", "стійкість", "пороги"], вихід.stderr)
 
 
 if __name__ == "__main__":

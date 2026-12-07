@@ -359,13 +359,6 @@ class РозпушуванняДосяжне(unittest.TestCase):
         for погане in (None, "", "не json", "{}", '"рядок"', "[1, 2]"):
             self.assertEqual(ОП.виміри_із_запиту(погане), [], погане)
 
-    def test_маршрут_передає_виміри(self):
-        with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "app", "main.py"),
-                  encoding="utf-8") as ф:
-            текст = ф.read()
-        блок = текст[текст.index('if дія == "планування/обробіток":'):]
-        блок = блок[:блок.index("if дія ==", 10)]
-        self.assertIn("виміри=ОП.виміри_із_запиту(", блок)
 
 
 

@@ -300,46 +300,8 @@ class РівеньДаних(unittest.TestCase):
         self.assertEqual(КП.рівень_даних({"журнал_операцій": True, "сезони": [{"рік": "2025"}]}), "часткова")
 
 
-class Екран(unittest.TestCase):
-    """Екран пише канонічний запис і читає його в тому самому плоскому вигляді, що й раніше."""
-
-    def test_перехідник_екрана(self):
-        js = open(os.path.join(КОРІНЬ, "app", "web", "планування-атлас.js"), encoding="utf-8").read()
-        частини = []
-        for імʼя in ("_кт_плоский", "_кт_канон", "_кт_закупівля"):
-            м = re.search(r"function %s\(.*?\n(?=function |const |//)" % імʼя, js, re.S)
-            self.assertTrue(м, імʼя)
-            частини.append(м.group(0))
-        м = re.search(r"const _ВИДИ_ЗАХИСТУ=.*?\n", js)
-        self.assertTrue(м)
-        код = ("const F=[{ключ:'поле_1'}];" + м.group(0) + "".join(частини) +
-               "const с=%s;const кс=_кт_канон(0,'Ріпак озимий',с,{рівень_даних:'часткова'});"
-               "const п=_кт_плоский(кс);const пр=_кт_плоский(_кт_канон(0,'Ріпак озимий',{гілка:'Гречка',захист:'практика'},null));"
-               "console.log(JSON.stringify({кс,п,пр,стара:_кт_плоский(с)}))" % json.dumps(ПЛОСКИЙ_СИСТЕМА, ensure_ascii=False))
-        try:
-            вихід = subprocess.run(["node", "-e", код], capture_output=True, text=True, encoding="utf-8", timeout=60)
-        except FileNotFoundError:
-            self.skipTest("node не знайдено")
-        self.assertEqual(вихід.returncode, 0, вихід.stderr)
-        р = json.loads(вихід.stdout)
-        кс, п, пр = р["кс"], р["п"], р["пр"]
-        self.assertEqual(кс["захист"]["рівень_даних"], "часткова")
-        self.assertEqual(кс["захист"]["закупівля"], {"базова": ["Г1"], "можлива": ["Ф1"]})
-        self.assertEqual(КП.канон("поле_1|Ріпак озимий", кс)["захист"]["ід"], "пороги")       # сервер читає те саме
-        for к in ("ід", "назва", "базова_грн_га", "можлива_до_грн_га", "допуск", "дії"):
-            self.assertEqual(п[к], ПЛОСКИЙ_СИСТЕМА[к], к)
-        self.assertEqual((п["гілка"], п["захист"]), ("Пшениця озима", "система"))
-        self.assertEqual((пр["гілка"], пр["захист"]), ("Гречка", "практика"))
-        self.assertNotIn("ід", пр)
-        self.assertEqual(р["стара"]["захист"], "система")                                     # стара форма — як є
 
 
-class Маршрути(unittest.TestCase):
-    def test_маршрути_в_main(self):
-        т = open(os.path.join(КОРІНЬ, "app", "main.py"), encoding="utf-8").read()
-        for м in ('"планування/комплекти"', '"планування/прийняти_запропоноване"', '"радар_комплекту"',
-                  '"радар_якості_варіанта"', '"було_стало"', '"карта_рішень"'):
-            self.assertIn(м, т)
 
 
 if __name__ == "__main__":

@@ -60,12 +60,6 @@ class A01_КартаҐрунтуСвогоГосподарства(Тимчас�
         self.assertEqual(len(д["поля"]), 1)
         self.assertEqual(д["господарство"]["ключ"], self.пілот)
 
-    def test_сторінка_передає_господарство_і_звіряє_відповідь(self):
-        with open(os.path.join(КОРІНЬ, "app", "web", "карта-ґрунту.js"), encoding="utf-8") as ф:
-            js = ф.read()
-        self.assertIn("'/api/карта-ґрунту' + запит_г", js)
-        self.assertIn("'/api/звіт-дані' + запит_г", js)
-        self.assertIn("(дані.господарство || {}).ключ !== ГОСП", js)
 
 
 class A05_ТекстЕкранується(unittest.TestCase):
@@ -376,29 +370,6 @@ class R08_НовийВаріантНеЗатирає(unittest.TestCase):
         self.assertEqual(len(п["варіанти"]), 2)
 
 
-class Переходи_A06_R12(unittest.TestCase):
-    """Адреса несе контекст: вкладка й сезон картки поля, поле старої адреси протоколу ґрунту."""
-
-    def читати(self, ім):
-        with open(os.path.join(КОРІНЬ, "app", "web", ім), encoding="utf-8") as ф:
-            return ф.read()
-
-    def test_адреси(self):
-        простір = self.читати("простір.html")
-        self.assertIn("const [ключ, екран, поле, вкладка, рік]", простір)
-        self.assertIn("Е.поле_одне = вкладка", простір)
-        self.assertIn('"/" + encodeURIComponent(поле)', self.читати("аналізи.html"))
-        self.assertIn("Е.поле_одне", self.читати("ґрунт-одне.js"))
-        self.assertIn("/результати/${encodeURIComponent(д.рік", self.читати("аналітика.js"))
-        self.assertIn("'&поле=' + encodeURIComponent(document.getElementById('поле-бюджету-15').value)", self.читати("аналітика.js"))
-
-    def test_відповідь_у_своєму_контексті(self):
-        for ім, рядок in (("дані.js", "Е.обране !== г || (Е.вкладка_даних || 'огляд') !== вкладка"),
-                          ("аналітика.js", "Е.обране !== г) return;"), ("звіти.js", "Е.обране !== г) return;"),
-                          ("поле.js", "П4.господарство !== г.ключ")):
-            self.assertIn(рядок, self.читати(ім), ім)
-        self.assertIn("ResizeObserver", self.читати("карта-господарства.js"))
-        self.assertIn('class="а-спосіб-кн"', self.читати("дані.js"))
 
 
 class П1_БезКонтуруБезБюджету(Тимчасова):

@@ -40,25 +40,6 @@ class Сервер(unittest.TestCase):
         self.assertEqual(р["стан"], "невідомо")
 
 
-class Екран(unittest.TestCase):
-    def test_закріплює_лише_факт(self):
-        js = open(os.path.join(КОРІНЬ, "app", "web", "планування-атлас.js"), encoding="utf-8").read()
-        частини = []
-        for імʼя in ("_сівба_поля", "_осінь", "_закріплена"):
-            м = re.search(r"function %s\(fi\)\{.*?\n" % імʼя, js)
-            self.assertTrue(м, імʼя)
-            частини.append(м.group(0))
-        поля = [{"ключ": "п1", "культури": {"Пшениця озима": {}}, "сівба_плану": {"стан": "посіяно", "культура": "Пшениця озима"}},
-                {"ключ": "п2", "культури": {"Пшениця озима": {}}, "сівба_плану": {"стан": "заплановано"}},
-                {"ключ": "п3", "культури": {"Пшениця озима": {}}}]
-        код = ("const F=%s;const S={осінь:{п2:'Пшениця озима',п3:'Пшениця озима'}};" % json.dumps(поля, ensure_ascii=False)
-               + "".join(частини) + "console.log(JSON.stringify([0,1,2].map(_закріплена).concat([_сівба_поля(2).стан])))")
-        try:
-            в = subprocess.run(["node", "-e", код], capture_output=True, text=True, encoding="utf-8", timeout=60)
-        except FileNotFoundError:
-            self.skipTest("node не знайдено")
-        self.assertEqual(в.returncode, 0, в.stderr)
-        self.assertEqual(json.loads(в.stdout), ["Пшениця озима", None, None, "невідомо"])
 
 
 if __name__ == "__main__":

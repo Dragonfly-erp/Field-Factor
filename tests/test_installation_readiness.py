@@ -154,34 +154,6 @@ class BuildSafety(unittest.TestCase):
             self.assertFalse((root/'rejected').exists())
 
 
-class StartupSafety(unittest.TestCase):
-    def test_reuses_only_matching_installation(self):
-        from app import main
-        with tempfile.TemporaryDirectory() as temporary:
-            base=Path(temporary);settings={'відкривати_браузер':False}
-            write(base,'налаштування.json',json.dumps(settings))
-            payload=I.identity(base,settings)
-            class Handler(BaseHTTPRequestHandler):
-                def do_GET(self):
-                    self.send_response(200);self.send_header('Content-Type','application/json');self.end_headers();self.wfile.write(json.dumps(payload).encode())
-                def log_message(self,*args):pass
-            server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
-            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
-            try:
-                with patch.dict(os.environ,PORT=str(server.server_port)):
-                    with patch.object(main,'_запустити_під_замком',side_effect=AssertionError('must reuse')):
-                        main.запустити(str(base))
-                    payload['installation_root']='another installation'
-                    with self.assertRaisesRegex(RuntimeError,'Порт .* зайнятий'):
-                        main.запустити(str(base))
-                self.assertNotEqual(I.identity(base,settings)['installation_root'],payload['installation_root'])
-            finally:server.shutdown();server.server_close();thread.join()
-
-    def test_pending_update_prevents_start(self):
-        from app import main
-        with tempfile.TemporaryDirectory() as temporary:
-            write(Path(temporary),'.fieldfactor-update-pending.json','{}')
-            with self.assertRaisesRegex(RuntimeError,'перерване'):main.запустити(temporary)
 
 
 if __name__=='__main__':unittest.main()

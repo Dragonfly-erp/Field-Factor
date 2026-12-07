@@ -21,28 +21,7 @@ class ReviewRegressions(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
 
-    def test_bom_settings_keep_the_configured_port_in_app_and_installer(self):
-        from app import main
-        with socket.socket() as s:
-            s.bind(('127.0.0.1', 0)); s.listen()
-            settings = {'порт': s.getsockname()[1], 'відкривати_браузер': False}
-            (self.root / 'налаштування.json').write_text(json.dumps(settings), 'utf-8-sig')
-            self.assertEqual(I.read_settings(self.root), settings)
-            with self.assertRaisesRegex(RuntimeError, 'Stop the running'):
-                R._require_stopped(self.root)
-            with patch.dict(os.environ, PORT=''):
-                with patch.object(I, 'running_identity', return_value={}):
-                    with self.assertRaisesRegex(RuntimeError, str(s.getsockname()[1])):
-                        main.запустити(str(self.root))
 
-    def test_broken_settings_never_silently_become_defaults(self):
-        from app import main
-        for text in ['{broken', '[]']:
-            write(self.root, 'налаштування.json', text)
-            with self.assertRaisesRegex(ValueError, 'налаштування'):
-                R._require_stopped(self.root)
-            with self.assertRaisesRegex(ValueError, 'налаштування'):
-                main.запустити(str(self.root))
 
     def test_public_identity_hides_paths_but_rejects_another_installation(self):
         a = I.identity(self.root, {}, 8761)
@@ -92,15 +71,6 @@ class ReviewRegressions(unittest.TestCase):
         self.assertIn('Git-перевірка не виконана', result.stderr)
         self.assertNotIn('не знайдено.', result.stdout)
 
-    def test_startup_error_is_readable_without_traceback(self):
-        shutil.copy2(ROOT / 'start.py', self.root / 'start.py')
-        write(self.root, 'app/__init__.py', '')
-        write(self.root, 'app/main.py', "def запустити(base):\n    raise RuntimeError('Порт зайнятий')\n")
-        result = subprocess.run([sys.executable, '-X', 'utf8', '-B', str(self.root / 'start.py')],
-                                capture_output=True, text=True, encoding='utf-8')
-        self.assertEqual(result.returncode, 1)
-        self.assertIn('Порт зайнятий', result.stderr)
-        self.assertNotIn('Traceback', result.stderr)
 
     if os.name == 'nt':
         def test_runtime_builder_refuses_a_stamped_release_before_network_or_writes(self):
@@ -115,6 +85,22 @@ class ReviewRegressions(unittest.TestCase):
                                     capture_output=True, timeout=30)
             self.assertEqual(result.returncode, 1)
             self.assertEqual(snapshot(self.root), before)
+
+    # Повернено 08.12 після рецензії: перевірки ядра (installation.read_settings, release_package._require_stopped); частини про main.запустити прибрано з оболонкою.
+    def test_bom_settings_are_read_and_block_update_while_running(self):
+        with socket.socket() as s:
+            s.bind(('127.0.0.1', 0)); s.listen()
+            settings = {'порт': s.getsockname()[1], 'відкривати_браузер': False}
+            (self.root / 'налаштування.json').write_text(json.dumps(settings), 'utf-8-sig')
+            self.assertEqual(I.read_settings(self.root), settings)
+            with self.assertRaisesRegex(RuntimeError, 'Stop the running'):
+                R._require_stopped(self.root)
+
+    def test_broken_settings_never_silently_become_defaults_core(self):
+        for text in ['{broken', '[]']:
+            write(self.root, 'налаштування.json', text)
+            with self.assertRaisesRegex(ValueError, 'налаштування'):
+                R._require_stopped(self.root)
 
 
 if __name__ == '__main__':

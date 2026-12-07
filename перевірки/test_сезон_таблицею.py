@@ -294,6 +294,7 @@ class ОзимаЗаписанаРокомСівби(unittest.TestCase):
         self.assertEqual(роки["2026"]["культура"], "Пшениця озима")
 
     def test_рік_урожаю_вже_в_таблиці_кнопки_немає(self):
+        # повернено 08.12 після рецензії: правило ядра (master_table), не екрана; рядки про історія.js прибрано разом з оболонкою
         with open(self.файл, "a", encoding="utf-8") as ф:
             ф.write("Поле Озиме 4;2026;Пшениця озима;2025-09-20;Богдана\n")
         розбір = МТ.розібрати(self.файл, озимі_в_сезон_урожаю=True)
@@ -302,8 +303,7 @@ class ОзимаЗаписанаРокомСівби(unittest.TestCase):
         self.assertNotIn("перенесено", озима)
         self.assertTrue(any("озима" in п for п in розбір["попередження"]))
         self.assertEqual(sorted(р for з in розбір["поля"] for р in з["роки"]), ["2025", "2026"], "не злито в один сезон")
-        js = pathlib.Path(КОРІНЬ, "app", "web", "історія.js").read_text(encoding="utf-8")
-        self.assertIn("х.можна_перенести !== false", js, "екран не показує кнопку для неперенесних")
+
 
 
 class ПрийомТаблиці(unittest.TestCase):

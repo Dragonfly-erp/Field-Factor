@@ -572,26 +572,6 @@ class A16_КонтрастиОракула(unittest.TestCase):
             len([k for k in г if k.endswith("_uah_per_ha")]), 1)
 
 
-class A17_JointІВзаємодія(unittest.TestCase):
-
-    def test_A17_без_joint_опори_взаємодія_не_нуль(self):
-        """Перетин зберігається; окремі вигоди не складаються."""
-        js = (КОРІНЬ / "app" / "web" / "звіт-03.js").read_text(
-            encoding="utf-8")
-        self.assertIn("Y11−Y10−Y01+Y00", js)
-        self.assertIn("НЕ оголошується нульовою", js)
-        self.assertIn("не складаються", js)
-
-    def test_A17_взаємодія_в_деталях_обох_дитин(self):
-        js = (КОРІНЬ / "app" / "web" / "звіт-03.js").read_text(
-            encoding="utf-8")
-        self.assertIn("d1InteractionMarkup(direction)", js)
-        self.assertGreaterEqual(js.count("d1InteractionMarkup(direction)"), 2)
-
-    def test_A17_дитин_саме_дві(self):
-        js = (КОРІНЬ / "app" / "web" / "звіт-03.js").read_text(
-            encoding="utf-8")
-        self.assertIn("children:['Гібрид / сорт','Норма висіву']", js)
 
 
 class A18_ОдинКонтекст(unittest.TestCase):

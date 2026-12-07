@@ -309,64 +309,6 @@ class Рамка(unittest.TestCase):
                          {"П2": "немає записаного урожаю 2026", "П3": "немає історії культур і урожаю"})
 
 
-class Екран(unittest.TestCase):
-    def test_нове_планування_замість_старого(self):
-        простір = io.open(os.path.join(КОРІНЬ, "app", "web", "простір.html"), encoding="utf-8").read()
-        self.assertIn("/web/планування-атлас.js", простір)
-        self.assertIn("/web/планування-сезону.js", простір)
-        self.assertNotIn('"/web/планування.js"', простір)
-        атлас = io.open(os.path.join(КОРІНЬ, "app", "web", "планування-атлас.js"), encoding="utf-8").read()
-        self.assertNotIn("window.FF_DATA", атлас, "дані — з програми, не з пакета макета")
-        self.assertNotIn("Макет · без запису", атлас)
-        css = io.open(os.path.join(КОРІНЬ, "app", "web", "планування-атлас.css"), encoding="utf-8").read()
-        for рядок in css.split("}"):
-            селектори = рядок.split("{")[0].strip()
-            if селектори and not селектори.startswith(("@", "/*")):
-                for с in селектори.split(","):
-                    self.assertTrue(с.strip().startswith(".пл-атлас") or с.strip() in ("from", "to") or с.strip().endswith("%"),
-                                    "стилі Планування не виходять за рамку: " + с)
-
-    def test_вибір_плану_поля_за_макетом(self):
-        """Маршрут вибору (макет ChatGPT 03.11): чотири кроки; стилі — лише під .вп; без технічних ід на екрані."""
-        простір = io.open(os.path.join(КОРІНЬ, "app", "web", "простір.html"), encoding="utf-8").read()
-        self.assertIn("/web/вибір-плану.css", простір)
-        with io.open(os.path.join(КОРІНЬ, "app", "web", "планування-атлас.js"), encoding="utf-8") as ф:
-            атлас = ф.read()
-        for крок in ("Порівняння", "Причина ризику", "Заміна препарату", "Після зміни", "кошторис неповний"):
-            self.assertIn(крок, атлас)
-        маршрут = атлас[атлас.index("// ── Вибір плану поля"):]
-        for технічне in (".контекст}", ".результати", "тригери_перерахунку", ".ід}"):
-            self.assertNotIn(технічне, маршрут, "технічна кухня не на екран")
-        with io.open(os.path.join(КОРІНЬ, "app", "web", "вибір-плану.css"), encoding="utf-8") as ф:
-            css = ф.read()
-        import re
-        css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
-        for с in re.findall(r"(?:^|[{}])\s*([^{}]*)\{", css):
-            if с.strip().startswith("@") or с.strip() in ("from", "to") or not с.strip():
-                continue
-            for частина in с.split(","):
-                self.assertTrue(частина.strip().startswith(".вп"), "стилі маршруту не виходять за рамку: " + частина)
-
-
-    def test_захист_закупівля_без_словесних_приміток(self):
-        """DEC-127/128 (хендоф 04.11 п. 1, 5, 8, 9): «Базова» / «Можлива закупівля (за результатами скаутингу)», без
-        «за тригером»; відмітка обʼєктів, зведення закупівлі, смуга опор — спроєктовані елементи; воріт «немає
-        інформації» на екрані немає (DEC-129 п. 1); патетичних і пояснювальних абзаців кроку 5 немає."""
-        with io.open(os.path.join(КОРІНЬ, "app", "web", "планування-атлас.js"), encoding="utf-8") as ф:
-            атлас = ф.read()
-        self.assertNotIn("за тригером", атлас)
-        for є in ("Базова закупівля", "Можлива закупівля · за результатами скаутингу", "function _об_картка",
-                  "function _закупівля_картка", "function _вп_опори"):
-            self.assertIn(є, атлас)
-        # Закупівля практики за часом потреби — тепер у бюджеті сервера (К.8, К-27), екран лише показує.
-        with io.open(os.path.join(КОРІНЬ, "app", "core", "бюджет_сервер.py"), encoding="utf-8") as ф:
-            self.assertIn("def _практика_закупівля(", ф.read())
-        for ворота in ("function _рот_ворота", "function _об_ворота", "function _обʼєкти_є", "немає інформації — систем немає",
-                       "ротація не рахує"):
-            self.assertNotIn(ворота, атлас)
-        for примітка in ("Ідеально безпечної системи не буває", "Від потреби, не від препарату",
-                         "Переможця немає", "Пресет і осі обирають систему з пулу: спершу"):
-            self.assertNotIn(примітка, атлас)
 
 
 class ОдиниціЙВартістьПодій(unittest.TestCase):

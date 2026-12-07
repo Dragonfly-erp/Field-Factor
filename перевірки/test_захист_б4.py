@@ -161,33 +161,6 @@ class ПрогалиниФаз(unittest.TestCase):
         self.assertEqual(сс["поля"]["1"]["ризиків"], 2)
 
 
-class ТекстиЕкрана(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        with open(os.path.join(КОРІНЬ, "app", "web", "захист-групи.js"), encoding="utf-8") as ф:
-            cls.js = ф.read()
-
-    def test_без_номера_запису_й_грн_од(self):
-        self.assertNotIn("' · запис '", self.js)
-        self.assertNotIn("'од.'", self.js)
-        self.assertNotIn("до рішення</b>", self.js)
-
-    def test_фаза_й_назва(self):
-        ф = re.search(r"  function фаза_мітка\(.*?\n  }\n", self.js, re.S).group(0)
-        н = re.search(r"  const назва_пр = .*?\n", self.js).group(0)
-        код = ф + н + ("console.log(JSON.stringify([фаза_мітка('весна 2027','00–00'), фаза_мітка('весна 2027','00–09'),"
-                       "назва_пр('*Лівендор'), назва_пр('Стомп*')]))")
-        try:
-            р = subprocess.run(["node", "-e", код], capture_output=True, text=True, encoding="utf-8", timeout=60)
-        except FileNotFoundError:
-            self.skipTest("NOT RUN: node не знайдено")
-        import json
-        self.assertEqual(json.loads(р.stdout), ["весна 2027 · до сівби", "весна 2027 · BBCH 00–09", "Лівендор", "Стомп"], р.stderr)
-
-    def test_назва_перевірки_без_гілки(self):
-        with open(os.path.join(КОРІНЬ, "app", "core", "системи_захисту.py"), encoding="utf-8") as ф:
-            текст = ф.read()
-        self.assertNotIn('"післядія на культуру гілки"', текст)
 
 
 @unittest.skipUnless(os.path.isdir(ДАНІ), "NOT RUN: немає теки даних із реєстром препаратів")
