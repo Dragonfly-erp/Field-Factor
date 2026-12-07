@@ -26,7 +26,7 @@ warnings.filterwarnings("ignore")
 КОРІНЬ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(КОРІНЬ))
 
-КНИГА = Path(os.environ.get("FF_КНИГА_SWAT") or r"C:/WORK D/99_Особисте/Золота нива/04_Агрохімія_3_відбір/Золота Нива SWAT.xlsm")
+КНИГА = Path(os.environ.get("FF_КНИГА_SWAT") or r"C:/WORK D/99_Особисте/Золота нива/04_Агрохімія_3_відбір/Excel SWAT.xlsm")
 ДОВІДНИК = КОРІНЬ / "app" / "core" / "довідники" / "живлення_книги.json"
 ФІКСТУРА = КОРІНЬ / "перевірки" / "дані" / "живлення_книги_excel.json"
 

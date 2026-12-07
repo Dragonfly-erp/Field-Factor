@@ -123,7 +123,7 @@ def main():
     п.add_argument("--потоків", type=int, default=max(2, (os.cpu_count() or 4) - 1))
     а = п.parse_args()
     поч = time.time()
-    книга = Path(r"C:/WORK D/99_Особисте/Золота нива/04_Агрохімія_3_відбір/Золота Нива SWAT.xlsm")
+    книга = Path(r"C:/WORK D/99_Особисте/Золота нива/04_Агрохімія_3_відбір/Excel SWAT.xlsm")
     з = lambda скрипт, *арг: [PY, "-X", "utf8", "-B", str(скрипт), *арг]  # noqa: E731
     with concurrent.futures.ThreadPoolExecutor(4) as пул:
         інші = [
