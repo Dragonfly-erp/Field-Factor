@@ -1,0 +1,267 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "fieldfactor/ai/field_review/1",
+  "title": "Результат форми AI «Розібрати поле» · ред. 1 · 08.12.2026 (Е5)",
+  "description": "Слово Власника 08.12 (2): клас твердження; походження кожного числа (ідентифікатор виклику інструмента або джерело); вісім характеристик фактора; альтернативи; відкриті питання; що передати в кожен крок планування. Паспорт форми — docs/AI_форми/01_РОЗІБРАТИ_ПОЛЕ.md, розд. 7. Частину `analysis` заповнює аналітик (модель); `meta`, `review`, `scores` і `checks` — стенд і рецензент. Ключі латиницею (вимога API постачальників до інструментів), тексти — українською. Відповідність контракту креслення ред1 — docs/AI_форми/01_РОЗІБРАТИ_ПОЛЕ.схема.md.",
+  "type": "object",
+  "required": ["schema_version", "meta", "analysis"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "ff.field_review/1"},
+    "meta": {"$ref": "#/$defs/meta"},
+    "analysis": {"$ref": "#/$defs/analysis"},
+    "checks": {"type": "object", "description": "Програмна перевірка стенду: походження чисел, посилання, повнота (заповнює код)."},
+    "review": {"type": "object", "description": "Рецензія змісту (GPT) за рубрикою docs/AI_форми/01_РОЗІБРАТИ_ПОЛЕ.рубрика.md."},
+    "scores": {"type": "object", "description": "Оцінки 10 критеріїв × 0–3: рецензента і (пізніше) Власника."}
+  },
+  "$defs": {
+    "id_claim": {"type": "string", "pattern": "^T[0-9]{1,3}$", "description": "Ідентифікатор твердження: T1, T2, …"},
+    "claim_refs": {"type": "array", "items": {"$ref": "#/$defs/id_claim"}, "uniqueItems": true},
+
+    "meta": {
+      "type": "object",
+      "required": ["form", "run_id", "farm_ref", "field_ref", "as_of", "test", "versions", "limits", "stopped"],
+      "additionalProperties": false,
+      "properties": {
+        "form": {"const": "field_review"},
+        "run_id": {"type": "string"},
+        "farm_ref": {"type": "string", "description": "Маска господарства, як її бачила модель (справжня назва — лише в приватному журналі)."},
+        "field_ref": {"type": "string"},
+        "as_of": {"type": "string", "format": "date"},
+        "question": {"type": ["string", "null"]},
+        "next_crop": {"type": ["string", "null"]},
+        "test": {"type": "integer", "minimum": 1, "maximum": 6},
+        "test_variant": {"type": "string"},
+        "versions": {
+          "type": "object",
+          "required": ["analyst_model", "prompt", "tools", "schema"],
+          "properties": {
+            "analyst_model": {"type": "string"}, "reviewer_model": {"type": "string"},
+            "prompt": {"type": "string"}, "tools": {"type": "string"}, "schema": {"type": "string"}, "data": {"type": "string"}
+          }
+        },
+        "limits": {
+          "type": "object",
+          "required": ["tool_calls", "minutes", "usd"],
+          "properties": {
+            "tool_calls": {"type": "object"}, "minutes": {"type": "object"}, "usd": {"type": "object"}
+          }
+        },
+        "stopped": {
+          "type": "object",
+          "required": ["stopped", "reason"],
+          "additionalProperties": false,
+          "properties": {
+            "stopped": {"type": "boolean", "description": "true — розбір зупинено лімітом; analysis тоді частковий."},
+            "reason": {"type": ["string", "null"]}
+          }
+        }
+      }
+    },
+
+    "number": {
+      "type": "object",
+      "description": "Одне число твердження. Походження обов'язкове: ідентифікатор виклику інструмента (ВИК-…) або джерело (код даних). Число з голови заборонене.",
+      "required": ["value", "unit", "what", "origin"],
+      "additionalProperties": false,
+      "properties": {
+        "value": {"type": "number"},
+        "unit": {"type": "string"},
+        "what": {"type": "string", "description": "Що це за число, коротко."},
+        "origin": {
+          "type": "object",
+          "required": ["kind", "ref"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {"enum": ["tool_call", "source"]},
+            "ref": {"type": "string", "description": "ВИК-… для tool_call; для source — назва джерела в даних (довідник, методика)."},
+            "path": {"type": "string", "description": "Де в результаті виклику стоїть число (необов'язково)."}
+          }
+        }
+      }
+    },
+
+    "claim": {
+      "type": "object",
+      "required": ["id", "text", "class", "numbers"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id_claim"},
+        "text": {"type": "string", "minLength": 1},
+        "class": {
+          "enum": ["fact", "calculation", "estimate", "hypothesis"],
+          "description": "факт — прочитано з даних; розрахунок — отримано інструментом програми; оцінка — судження про силу/масштаб з названою основою; гіпотеза — можливе пояснення, яке ще треба перевірити."
+        },
+        "numbers": {"type": "array", "items": {"$ref": "#/$defs/number"}},
+        "basis": {
+          "enum": ["field_trial", "similar_fields", "farm_history", "external_study", "agronomic_model", "expert_judgement", "unknown"],
+          "description": "Сходинка доказу (паспорт форми, розд. 7; оцінка Власника 5.4). Обов'язкова для класів «оцінка» і «гіпотеза»."
+        },
+        "basis_note": {"type": "string", "description": "Чому саме ця основа; для unknown — чому невідомо."},
+        "supports": {"$ref": "#/$defs/claim_refs", "description": "Інші твердження, на яких це тримається."}
+      },
+      "allOf": [
+        {"if": {"properties": {"class": {"enum": ["estimate", "hypothesis"]}}}, "then": {"required": ["basis"]}},
+        {"if": {"properties": {"class": {"const": "calculation"}}}, "then": {"properties": {"numbers": {"minItems": 1}}}}
+      ]
+    },
+
+    "dimension": {
+      "type": "object",
+      "required": ["value", "claims"],
+      "additionalProperties": false,
+      "properties": {
+        "value": {"type": "string", "minLength": 1, "description": "Словами, з числом, якщо воно є в твердженнях."},
+        "claims": {"$ref": "#/$defs/claim_refs"}
+      }
+    },
+
+    "factor": {
+      "type": "object",
+      "required": ["id", "name", "status", "mechanism", "dimensions", "claims", "competing_explanations", "interactions"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^F[0-9]{1,2}$"},
+        "name": {"type": "string"},
+        "status": {"enum": ["established", "hypothesis"], "description": "встановлено чи лише гіпотеза"},
+        "mechanism": {"type": "string", "description": "причина → наслідок для культур цього поля"},
+        "dimensions": {
+          "type": "object",
+          "description": "Вісім окремих характеристик, не змішаних в один бал (оцінка Власника 5.1).",
+          "required": ["severity", "scale", "relevance", "impact", "manageability", "evidence", "cost", "priority"],
+          "additionalProperties": false,
+          "properties": {
+            "severity": {"$ref": "#/$defs/dimension", "description": "вираженість"},
+            "scale": {"$ref": "#/$defs/dimension", "description": "масштаб — частка площі"},
+            "relevance": {"$ref": "#/$defs/dimension", "description": "для яких культур і рішень"},
+            "impact": {"$ref": "#/$defs/dimension", "description": "сила впливу (кг, грн), з основою"},
+            "manageability": {"$ref": "#/$defs/dimension", "description": "виправити / компенсувати / адаптуватися"},
+            "evidence": {"$ref": "#/$defs/dimension", "description": "доказовість"},
+            "cost": {"$ref": "#/$defs/dimension", "description": "вартість рішення"},
+            "priority": {"$ref": "#/$defs/dimension", "description": "коли й за яких умов"}
+          }
+        },
+        "claims": {"$ref": "#/$defs/claim_refs"},
+        "competing_explanations": {"type": "array", "items": {"type": "string"}, "description": "Інші пояснення того самого, як перевірено або чому не відкинуто."},
+        "interactions": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["with", "how"], "additionalProperties": false,
+            "properties": {"with": {"type": "string", "pattern": "^F[0-9]{1,2}$"}, "how": {"type": "string"}}
+          }
+        }
+      }
+    },
+
+    "option": {
+      "type": "object",
+      "required": ["option", "consequences", "claims"],
+      "additionalProperties": false,
+      "properties": {
+        "option": {"type": "string"},
+        "consequences": {"type": "string", "description": "що дає, що коштує, які ризики"},
+        "claims": {"$ref": "#/$defs/claim_refs"}
+      }
+    },
+
+    "handoff_item": {
+      "type": "object",
+      "required": ["condition", "claims"],
+      "additionalProperties": false,
+      "properties": {
+        "condition": {"type": "string", "description": "Умова кроку планування з прив'язкою до поля (зона, культура)."},
+        "claims": {"$ref": "#/$defs/claim_refs"}
+      }
+    },
+
+    "analysis": {
+      "type": "object",
+      "required": ["summary", "claims", "profile", "factors", "management", "priorities", "open_questions", "handoffs", "data_gaps"],
+      "additionalProperties": false,
+      "properties": {
+        "summary": {"type": "string", "description": "Короткий висновок агронома: як управляти цим полем (5–8 речень)."},
+        "claims": {"type": "array", "items": {"$ref": "#/$defs/claim"}, "minItems": 1},
+        "profile": {
+          "type": "object",
+          "description": "Профіль поля (результат 1).",
+          "required": ["properties", "productivity", "stability", "crop_suitability", "strengths", "peculiarities"],
+          "additionalProperties": false,
+          "properties": {
+            "properties": {"$ref": "#/$defs/dimension"},
+            "productivity": {"$ref": "#/$defs/dimension"},
+            "stability": {"$ref": "#/$defs/dimension"},
+            "crop_suitability": {"$ref": "#/$defs/dimension"},
+            "strengths": {"$ref": "#/$defs/dimension"},
+            "peculiarities": {"$ref": "#/$defs/dimension"}
+          }
+        },
+        "factors": {"type": "array", "items": {"$ref": "#/$defs/factor"}, "description": "Діагностика й сила впливу (результати 2–3)."},
+        "management": {
+          "type": "array",
+          "description": "Можливості управління (результат 4): на кожне рішення — щонайменше дві альтернативи або пояснення, чому інших немає.",
+          "items": {
+            "type": "object",
+            "required": ["decision", "factors", "approach", "options"],
+            "additionalProperties": false,
+            "properties": {
+              "decision": {"type": "string"},
+              "factors": {"type": "array", "items": {"type": "string"}},
+              "approach": {"enum": ["fix", "compensate", "adapt", "no_change"]},
+              "options": {"type": "array", "items": {"$ref": "#/$defs/option"}, "minItems": 1},
+              "why_single": {"type": "string", "description": "Обов'язкове, якщо варіант один."}
+            },
+            "if": {"properties": {"options": {"maxItems": 1}}},
+            "then": {"required": ["why_single"]}
+          }
+        },
+        "priorities": {
+          "type": "array",
+          "description": "Пріоритети ресурсів (результат 5): куди гроші, матеріали, техніку, увагу; де економія.",
+          "items": {
+            "type": "object",
+            "required": ["rank", "where", "what", "why", "kind", "claims"],
+            "additionalProperties": false,
+            "properties": {
+              "rank": {"type": "integer", "minimum": 1},
+              "where": {"type": "string", "description": "зона / частина поля / все поле"},
+              "what": {"type": "string"},
+              "why": {"type": "string"},
+              "kind": {"enum": ["invest", "save", "change_crop", "change_genetics", "change_nutrition", "adjust_technology", "no_change", "study"]},
+              "claims": {"$ref": "#/$defs/claim_refs"},
+              "to_calculate": {"type": "string", "description": "що прорахувати в плануванні"}
+            }
+          }
+        },
+        "open_questions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["question", "changes_decision", "how_to_get"],
+            "additionalProperties": false,
+            "properties": {
+              "question": {"type": "string"},
+              "changes_decision": {"enum": ["yes", "maybe", "no"], "description": "чи змінить відповідь майбутнє рішення"},
+              "which_decision": {"type": "string"},
+              "how_to_get": {"type": "string"}
+            }
+          }
+        },
+        "handoffs": {
+          "type": "object",
+          "description": "Що передати в кожен крок планування (функція 2 ролі AI). Порожній список — крок не має умов з цього розбору.",
+          "required": ["rotation", "sowing", "nutrition_liming", "protection", "tillage", "harvest"],
+          "additionalProperties": false,
+          "properties": {
+            "rotation": {"type": "array", "items": {"$ref": "#/$defs/handoff_item"}},
+            "sowing": {"type": "array", "items": {"$ref": "#/$defs/handoff_item"}},
+            "nutrition_liming": {"type": "array", "items": {"$ref": "#/$defs/handoff_item"}},
+            "protection": {"type": "array", "items": {"$ref": "#/$defs/handoff_item"}},
+            "tillage": {"type": "array", "items": {"$ref": "#/$defs/handoff_item"}},
+            "harvest": {"type": "array", "items": {"$ref": "#/$defs/handoff_item"}}
+          }
+        },
+        "data_gaps": {"type": "array", "items": {"type": "string"}, "description": "Чого бракує і що через це лишилось умовним."}
+      }
+    }
+  }
+}
