@@ -1,2 +1,0 @@
-<script src="/web/сівба-плану.js"></script>
-<link rel="stylesheet" href="/web/сівба-плану.css">
