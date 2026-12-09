@@ -254,9 +254,9 @@ def _числа(x, шлях=""):
         for і, в in enumerate(x):
             yield from _числа(в, шлях + "/" + str(і))
     elif isinstance(x, str):
-        for м in re.finditer(r"-?\d+(?:[.,]\d+)?", x):
+        for м in re.finditer(r"-?\d{1,3}(?:[   ]\d{3})+(?:[.,]\d+)?|-?\d+(?:[.,]\d+)?", x):
             try:
-                yield float(м.group().replace(",", ".")), шлях
+                yield float(re.sub(r"[   ]", "", м.group()).replace(",", ".")), шлях
             except ValueError:
                 pass
 
@@ -496,6 +496,27 @@ def запустити(код_тесту: str, станом_на: str = "2026-12
     (тека / "виклики_інструментів.json").write_text(
         json.dumps(маска.відкрити_обʼєкт(стан.журнал_інструментів), ensure_ascii=False, indent=1), "utf-8")
     return док
+
+
+def перевірити_знову(код_тесту: str) -> dict:
+    """Програмна перевірка збереженого розбору ще раз (без моделі): після виправлення самої перевірки."""
+    тека = тека_результатів() / код_тесту
+    д = json.loads((тека / "результат.json").read_text("utf-8"))
+    if ТЕСТИ[код_тесту]["вид"] == "оцінка_07_12" or not isinstance(д.get("analysis"), dict):
+        return д
+    стан = Стан(ід=д["meta"]["run_id"], тест=код_тесту)
+    стан.журнал_інструментів = json.loads((тека / "виклики_інструментів.json").read_text("utf-8"))
+    стан.викликів = д["meta"]["limits"]["tool_calls"]["used"]
+    конверт = None
+    if ТЕСТИ[код_тесту]["вид"] == "конверт":
+        пс = поля_стенду()[ТЕСТИ[код_тесту]["поле"]]
+        конверт = {к: в for к, в in json.loads((приватний_корінь() / пс["конверт"]).read_text("utf-8-sig")).items()
+                   if к not in ВІДКИНУТИ_З_КОНВЕРТА}
+    д["checks"] = dict(перевірка(д["analysis"], стан, конверт), схема=валідатор_аналізу(д["analysis"]) or "пройдено")
+    (тека / "результат.json").write_text(json.dumps(д, ensure_ascii=False, indent=1), "utf-8")
+    from ai.стенд import звіт
+    (тека / "звіт.md").write_text(звіт.звіт_розбору(д), "utf-8")
+    return д
 
 
 def main():
