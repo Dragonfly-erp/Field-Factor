@@ -138,7 +138,6 @@ on:
       - "app/core/звіт_дані.py"
       - "tests/test_*.py"
       - "перевірки/test_d1_rate_release.py"
-      - "tests/run_d1_browser_ci.py"
       - "перевірки/d1_*.py"
       - "перевірки/test_d1_owner_v2.py"
       - "перевірки/test_d1_seed_resource.py"
@@ -150,7 +149,6 @@ on:
       - "перевірки/test_d1_future_consistency.py"
       - "перевірки/test_d1_absence_reasons.py"
       - "перевірки/test_d1_maize_maturity.py"
-      - "tests/test_release_passport.py"
       - "tests/test_installation_readiness.py"
       - "tests/test_technical_review.py"
       - "setup/run_tests.py"
@@ -162,14 +160,11 @@ on:
       - "перевірки/test_база_прийом.py"
       - "перевірки/test_база_числа.py"
       - "перевірки/test_кількісно_екран_03.py"
-      - "setup/build_release.py"
       - "docs/product/implementation/d1-method/TECHNICAL_READINESS_2026-10-15.md"
       - "setup/install_release.py"
       - "app/core/installation.py"
       - "app/core/release_package.py"
       - "app/core/update.py"
-      - "start.py"
-      - "setup/stamp_release.py"
       - "перевірки/test_напрями_екрана_03.py"
       - "перевірки/ґрунт_модельований.py"
       - "перевірки/test_ґрунт_модельований.py"
@@ -450,12 +445,8 @@ jobs:
       #
       # Її перейменовано з «активного проходу»: та назва завищувала те,
       # що вона робить. Повний прохід живою сторінкою — наступний крок.
-      # Smoke перевіряє чесну відмову без залежностей. Окремий обов'язковий
-      # job d1_browser нижче запускає цей самий прохід із браузером,
-      # справжнім сервером і відкритими синтетичними входами.
-      - name: Season identity and verified build passport
-        run: |
-          python -X utf8 "tests/test_release_passport.py"
+      # Smoke перевіряє чесну відмову без залежностей. (Окремий браузерний прохід
+      # на синтетичних входах вилучено 10.12.2026: він запускав вилучену оболонку.)
       - name: Preserve numeric and P2 regression
         run: |
           python -X utf8 -m unittest перевірки.test_d1_method_amendments перевірки.test_d1_explicit_rate_pair перевірки.test_d1_source_provenance перевірки.test_d1_external_transfer_contract перевірки.test_d1_r13_conditional

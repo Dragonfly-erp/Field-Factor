@@ -12,7 +12,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 PREFIX = 'FIELDFACTOR_TEST_RESULT='
-DEFAULT = ['tests/test_installation_readiness.py', 'tests/test_release_passport.py',
+DEFAULT = ['tests/test_installation_readiness.py',
            'tests/test_technical_review.py']
 
 

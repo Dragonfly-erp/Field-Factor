@@ -131,29 +131,4 @@ class ReleaseSafety(unittest.TestCase):
         self.assertEqual(snapshot(self.target),before)
 
 
-class BuildSafety(unittest.TestCase):
-    def test_complete_build_excludes_local_state_and_keeps_external_modules(self):
-        source_file=Path(__file__).resolve().parents[1]/'setup/build_release.py'
-        spec=importlib.util.spec_from_file_location('build_release_test',source_file)
-        builder=importlib.util.module_from_spec(spec);spec.loader.exec_module(builder)
-        with tempfile.TemporaryDirectory() as temporary:
-            root=Path(temporary);source=root/'source';runtime=root/'runtime';target=root/'build'
-            for name in ['start.py','app/main.py','перевірки/напрями_екрана_03.py','app/core/рушій/напрями_екрана_03.py','перевірки/y0_factual_data_truth.py','docs/method.json','налаштування.json','.claude/launch.json','.codex/settings.json']:
-                write(source,name,'fixture')
-            write(runtime,'python.exe','synthetic runtime for packaging test')
-            def git(*args):subprocess.run(['git','-C',str(source),*args],check=True,capture_output=True)
-            git('init');git('add','.');git('-c','user.name=Test','-c','user.email=test@example.invalid','commit','-m','fixture')
-            result=builder.build(source,target,runtime);R.verify(target,result['commit'])
-            self.assertEqual(len(result['files_sha256']),6)
-            self.assertTrue((target/'перевірки/y0_factual_data_truth.py').is_file())
-            for name in ['налаштування.json','.claude','.codex']:self.assertFalse((target/name).exists())
-            write(source,'робота/private.json','never package');git('add','.')
-            git('-c','user.name=Test','-c','user.email=test@example.invalid','commit','-m','bad fixture')
-            with self.assertRaisesRegex(ValueError,'Private/local state'):
-                builder.build(source,root/'rejected',runtime)
-            self.assertFalse((root/'rejected').exists())
-
-
-
-
 if __name__=='__main__':unittest.main()
