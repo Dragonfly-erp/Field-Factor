@@ -108,7 +108,10 @@ def ключ(постачальник: str) -> str:
         raise RuntimeError("ключа %s немає у сховищі Windows" % постачальник)
     try:
         c = p.contents
-        return ctypes.string_at(c.CredentialBlob, c.CredentialBlobSize).decode("utf-8")
+        сирі = ctypes.string_at(c.CredentialBlob, c.CredentialBlobSize)
+        # Вікно Windows «Додати загальні облікові дані» зберігає пароль у UTF-16; записане програмою — у UTF-8.
+        текст = сирі.decode("utf-16-le") if len(сирі) % 2 == 0 and b"\x00" in сирі else сирі.decode("utf-8")
+        return текст.strip()
     finally:
         api.CredFree(ctypes.cast(p, ctypes.c_void_p))
 
