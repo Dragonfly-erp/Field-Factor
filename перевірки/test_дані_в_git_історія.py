@@ -58,6 +58,32 @@ class ІсторіяGit(unittest.TestCase):
         self.assertEqual(код, 0)
         self.assertIn("поточне дерево (диск), НЕ історія", вивід)
 
+    def test_знахідка_без_значення_у_виводі(self):
+        """Вивід називає шлях і тип знахідки, але не саме значення (слово Власника 09.12)."""
+        _, вивід = self.прогін("--усе")
+        self.assertIn("маркер.md", вивід)
+        self.assertIn("код поля", вивід)
+        self.assertNotIn("99_9999", вивід)
+
+    def test_додано_в_одному_коміті_вилучено_в_наступному_знаходиться(self):
+        """Синтетичне значення, що жило лише в одному проміжному коміті, знаходиться за --усе."""
+        з = "ZH_" + "98_9876"
+        шлях = os.path.join(self.т, "проміжне.md")
+        git(self.т, "rm", "-q", "маркер.md")
+        git(self.т, "commit", "-q", "-m", "без маркера")
+        self.assertEqual(self.прогін("--усе")[0], 1)  # стара версія маркера ще в історії
+        with open(шлях, "w", encoding="utf-8") as ф:
+            ф.write("поле " + з + " тут\n")
+        git(self.т, "add", "проміжне.md")
+        git(self.т, "commit", "-q", "-m", "додано")
+        git(self.т, "rm", "-q", "проміжне.md")
+        git(self.т, "commit", "-q", "-m", "вилучено")
+        код, вивід = self.прогін("--усе")
+        self.assertEqual(код, 1)
+        self.assertIn("проміжне.md", вивід)
+        self.assertNotIn(з, вивід)
+        self.assertEqual(self.прогін("--дерево")[0], 0)
+
 
 if __name__ == "__main__":
     unittest.main()
