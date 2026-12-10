@@ -17,10 +17,11 @@ try {
     for ($c = 1; $c -le 80; $c++) { $h = $ws.Cells.Item(1, $c).Text; if ($h) { $кол[$h.Trim()] = $c } }
     $вх = [ordered]@{ crop = "Crop"; yreg = "Yield reg"; BD = "BD"; NO3 = "NO3"; NH4 = "NH4"; P_bray = "P (Bray 1)"; P_olsen = "P (Olsen)";
         K = "K"; Ca = "Ca"; Mg = "Mg"; S = "S"; B = "B"; Cu = "Cu"; Fe = "Fe"; Mn = "Mn"; Zn = "ZN"; OM = "OM"; CEC = "CEC";
-        Kp = "K%"; Mgp = "Mg%"; Hp = "H%" }
+        Kp = "K%"; Mgp = "Mg%"; Hp = "H%"; pH_W = "pH W 1:1"; pH_buf = "pH Buff" }
     $вих = @("Rec N", "Rec P2O5", "Rec K2O", "Rec MgO", "Rec CaO", "Rec SO4", "Rec B", "Rec Zn", "Rec Mn", "Rec Fe", "Rec Cu",
         "RECOM NH2 46%", "RECOM AMMSULF S24%", "RECOM PLANT P2O5 46%", "RECOM PLANT KCl", "RECOM PLANT MgO22% SO3", "RECOM CaCO3 60%",
-        "RECOM PLANT ZnSO4", "RECOM PLANT CuSO4", "RECOM PLANT MnSO4", "RECOM PLANT FeSO4", "RECOM PLANT Boric acid 17%")
+        "RECOM PLANT ZnSO4", "RECOM PLANT CuSO4", "RECOM PLANT MnSO4", "RECOM PLANT FeSO4", "RECOM PLANT Boric acid 17%",
+        "RECOM Меліорант магнієвий, кг", "RECOM Меліорант (звичайний), кг")
     # формули рядка 2 — на рядки 2…46 (у пам'яті)
     $розмір = 45
     $останній = $ws.UsedRange.Columns.Count
@@ -29,9 +30,13 @@ try {
     $i = 0
     while ($i -lt $рядки.Count) {
         $умови = $рядки[$i].умови
+        $правила = $рядки[$i].правила
         $партія = @()
-        while ($i -lt $рядки.Count -and $рядки[$i].умови -eq $умови -and $партія.Count -lt $розмір) { $партія += $рядки[$i]; $i++ }
+        while ($i -lt $рядки.Count -and $рядки[$i].умови -eq $умови -and $рядки[$i].правила -eq $правила -and $партія.Count -lt $розмір) { $партія += $рядки[$i]; $i++ }
         $ws.Names.Item("cond_sheet").RefersTo = "=""$умови"""
+        # правила книги 08.12 (new_rules_on = 1) чи до 08.12 (0) — перемикач книги, лише в пам'яті
+        $перемикач = 1; if ($правила -eq "старі") { $перемикач = 0 }
+        $wb.Names.Item("new_rules_on").RefersToRange.Value2 = [double]$перемикач
         for ($k = 0; $k -lt $розмір; $k++) {
             $r = 2 + $k
             if ($k -lt $партія.Count) {

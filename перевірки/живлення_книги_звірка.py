@@ -34,16 +34,17 @@ sys.path.insert(0, str(КОРІНЬ))
            "f_feso4_Fe", "f_kcl_K", "f_lime_CaCO3", "f_map_N", "f_map_P", "f_mgso4_MgO", "f_mnso4_Mn", "f_urea_N", "f_znso4_Zn",
            "fe_rate", "fe_trigger", "k2o_f", "k2o_min", "k_high", "k_norm", "lime_depth", "lime_max", "lime_min", "lime_round",
            "mg_sat_min", "mgo_cap", "mgo_f", "mgo_min", "micro_depth", "mn_cu", "mn_min", "mn_zn", "n_min", "om_cap", "p_cu",
-           "p_mn", "p_zn", "s_min_kg", "s_target", "s_trigger", "soil_f", "zn_cu", "zn_min", "nh4_default", "p_olsen_bray", "swat_guard")
+           "p_mn", "p_zn", "s_min_kg", "s_target", "s_trigger", "soil_f", "zn_cu", "zn_min", "nh4_default", "p_olsen_bray", "swat_guard",
+           # правки книги 06.12 (торф, глибини, магнієвий меліорант, склад меліоранту) і 08.12 (мідь, цинк, марганець, меліорант)
+           "peat_on", "peat_om", "bd_n_all", "n_depth", "p_depth", "k_depth", "mg_depth", "s_depth", "peat_p_zn", "peat_zn_ph",
+           "peat_h_thr", "peat_k_lo", "peat_k_hi", "peat_k_eh", "peat_k_buf", "peat_mg_lo", "dolo_nv", "dolo_mgo", "dolo_mineral",
+           "lime_nv", "new_rules_on", "cu_low", "cu_dose", "mel_h", "mel_k", "zn_low", "zn_dose", "mn_low", "mn_dose")
 СТОВПЦІ = ("cond_names", "om_credit", "om_credit_P", "om_credit_S", "p_cond_mult", "cat_CEC", "cat_NK", "cat_NMg", "cat_Ksat",
            "cat_MgK", "cat_Hthr", "cat_Cathr")
-ТАБЛИЦІ = ("crops", "p_tbl", "steps", "p_cec_tbl")
+ТАБЛИЦІ = ("crops", "p_tbl", "steps", "p_cec_tbl", "lime_nv_tbl")
 # сталі, вписані в самі формули аркуша (не іменовані клітинки) — з адресою формули
 У_ФОРМУЛАХ = {
-    "NO3NH4_у_кг": (3, "аркуш поля, Rec N: $Q2*3 — (NO3+NH4) мг/кг × 3"),
-    "P_шар": (3, "аркуш поля, Rec P2O5: P × 3 × BD × 2.29"),
     "P_у_P2O5": (2.29, "аркуш поля, Rec P2O5: × 2.29"),
-    "S_шар": (3, "аркуш поля, Rec SO4: (s_target − S) × 3 × BD"),
     "K_експонента_a": (5, "аркуш поля, Rec K2O: EXP(5 − 0.014 × K)"),
     "K_експонента_b": (0.014, "аркуш поля, Rec K2O: EXP(5 − 0.014 × K)"),
     "K_множник": (1.12, "аркуш поля, Rec K2O: × 1.12"),
@@ -61,6 +62,10 @@ sys.path.insert(0, str(КОРІНЬ))
     "om_credit_P": "експертне Власника (Р-02)", "om_cap": "експертне Власника (Р-02)", "p_cec_tbl": "походження невідоме",
     "p_cond_mult": "оцінка Claude (С-09)", "zn_min": "експертне Власника (Р-03)", "p_zn": "експертне Власника (Р-03)",
     "micro_depth": "експертне Власника", "nh4_default": "правило Власника (лабораторія NH4 не вимірює)",
+    "peat_h_thr": "рішення Власника 06.12", "peat_om": "оцінка виконавця книги (06.12)", "peat_p_zn": "оцінка (джерел для торфу немає)",
+    "lime_nv": "протокол випробувань меліоранту № 04007 від 13.11.2026", "new_rules_on": "слово Власника 08.12",
+    "cu_low": "слово Власника 08.12", "cu_dose": "слово Власника 08.12", "mel_h": "слово Власника 08.12", "mel_k": "слово Власника 08.12",
+    "zn_low": "слово Власника 08.12", "zn_dose": "слово Власника 08.12", "mn_low": "слово Власника 08.12", "mn_dose": "слово Власника 08.12",
     "p_tbl": "коефіцієнт ґрунту підібрано формулою (у книзі — «оцінка Claude», Ф-09); винос — джерельний",
 }
 
@@ -138,13 +143,14 @@ def _рядки_аркушів(wb):
 
 ВХІД = {"crop": "Crop", "yreg": "Yield reg", "yplan": "Yield plan", "BD": "BD", "NO3": "NO3", "NH4": "NH4", "P_bray": "P (Bray 1)",
         "P_olsen": "P (Olsen)", "K": "K", "Ca": "Ca", "Mg": "Mg", "S": "S", "B": "B", "Cu": "Cu", "Fe": "Fe", "Mn": "Mn", "Zn": "ZN",
-        "OM": "OM", "CEC": "CEC", "Kp": "K%", "Mgp": "Mg%", "Hp": "H%"}
+        "OM": "OM", "CEC": "CEC", "Kp": "K%", "Mgp": "Mg%", "Hp": "H%", "pH_W": "pH W 1:1", "pH_buf": "pH Buff"}
 ВИХІД = {"N": "Rec N", "P2O5": "Rec P2O5", "K2O": "Rec K2O", "MgO": "Rec MgO", "CaO": "Rec CaO", "S": "Rec SO4", "B": "Rec B",
          "Zn": "Rec Zn", "Mn": "Rec Mn", "Fe": "Rec Fe", "Cu": "Rec Cu"}
 ДОБРИВА = {"карбамід": "RECOM NH2 46%", "сульфат амонію": "RECOM AMMSULF S24%", "амофос": "RECOM PLANT P2O5 46%",
            "калій хлористий": "RECOM PLANT KCl", "сульфат магнію": "RECOM PLANT MgO22% SO3", "меліорант": "RECOM CaCO3 60%",
            "сульфат цинку": "RECOM PLANT ZnSO4", "сульфат міді": "RECOM PLANT CuSO4", "сульфат марганцю": "RECOM PLANT MnSO4",
-           "сульфат заліза": "RECOM PLANT FeSO4", "борна кислота": "RECOM PLANT Boric acid 17%"}
+           "сульфат заліза": "RECOM PLANT FeSO4", "борна кислота": "RECOM PLANT Boric acid 17%",
+           "меліорант магнієвий": "RECOM Меліорант магнієвий, кг", "меліорант звичайний": "RECOM Меліорант (звичайний), кг"}
 
 
 def _зсув_зони(wb):
@@ -181,7 +187,7 @@ def звірити_рядки(wb) -> tuple:
         swat = зони.get(ключ)
         if swat is not None:
             swat = {**swat, "план_поля": план_поля.get(str(g("№ поля")), g("Yield reg"))}
-        о = ЖК.розрахунок(вхід, умови=умови, swat=swat, як_книга=True)
+        о = ЖК.розрахунок(вхід, умови=умови, swat=swat, як_книга=True, поле=g("№ поля"))
         рядків += 1
         for к, н in ВИХІД.items():
             кн = g(н) or 0
@@ -209,18 +215,20 @@ def сітка() -> list:
     культури = [р[0] for р in ЖК.ДОВІДНИК["таблиці"]["crops"]["рядки"]]
     rnd = random.Random(20261124)
     out = []
-    for умови, культура in itertools.product(("посушливі", "нормальні", "добре зволожені"), культури):
+    for правила, умови, культура in itertools.product(("нові", "старі"), ("посушливі", "нормальні", "добре зволожені"), культури):
         урожай = {р[0]: р for р in ЖК.ДОВІДНИК["таблиці"]["p_tbl"]["рядки"]}[культура][3]
         for i in range(6):
             CEC = rnd.choice([2.3, 6.5, 11.9, 12, 18.4, 24.9, 25, 31.7, 47.2])
             bray = rnd.choice([0, 4.1, 9.8, 18.7, 26.3, 44.0, 93.5])
-            out.append({"crop": культура, "умови": умови, "yreg": урожай, "yplan": round(урожай * rnd.choice([0.7, 1, 1.25, 1.6]), 1),
-                        "BD": rnd.choice([0.95, 1.12, 1.31]), "NO3": rnd.choice([0, 2.7, 8.4, 21.6]), "NH4": 3,
+            торф = rnd.random() < 0.3
+            out.append({"crop": культура, "умови": умови, "правила": правила, "pH_W": rnd.choice([4.9, 5.6, 6.4, 7.0, 7.6]),
+                        "pH_buf": rnd.choice([6.1, 6.5, 6.8, 7.0, 7.2]), "yreg": урожай, "yplan": round(урожай * rnd.choice([0.7, 1, 1.25, 1.6]), 1),
+                        "BD": rnd.choice([0.44, 0.62, 0.9]) if торф else rnd.choice([0.95, 1.12, 1.31]), "NO3": rnd.choice([0, 2.7, 8.4, 21.6]), "NH4": 3,
                         "P_bray": bray, "P_olsen": 0 if bray else rnd.choice([3.2, 11.7, 22.3, 48.0]),
                         "K": rnd.choice([48, 81, 129, 171, 260, 410]), "Ca": rnd.choice([280, 950, 1600, 2726, 4400, 8000]),
                         "Mg": rnd.choice([28, 60, 141, 230, 390]), "S": rnd.choice([2.1, 4.6, 9.7, 15.5, 30.0]),
                         "B": rnd.choice([0, 0.21, 0.48, 1.2]), "Cu": rnd.choice([0.2, 0.43, 1.1, 2.6]), "Fe": rnd.choice([3.1, 18.0, 75.0]),
-                        "Mn": rnd.choice([1.4, 7.2, 22.0, 61.0]), "Zn": rnd.choice([0.3, 0.6, 1.4, 3.9]), "OM": rnd.choice([1.4, 2.3, 3.3, 4.9]),
+                        "Mn": rnd.choice([1.4, 7.2, 22.0, 61.0]), "Zn": rnd.choice([0.3, 0.6, 1.4, 3.9]), "OM": rnd.choice([17.0, 19.4, ">21.6"]) if торф else rnd.choice([1.4, 2.3, 3.3, 4.9, 12.5]),
                         "CEC": CEC, "Kp": rnd.choice([0.9, 2.0, 3.4, 6.1]), "Mgp": rnd.choice([2.2, 5.5, 9.8, 16.0]),
                         "Hp": rnd.choice([0, 5.8, 13.5, 19.5, 28.6, 52.5])})
     return out
@@ -243,7 +251,8 @@ def excel_com(вихід: Path = ФІКСТУРА) -> int:
             return код
         вих = json.loads(вих_ф.read_text(encoding="utf-8-sig"))
     фікс = {"_що": "Сітка синтетичних входів (не дані господарства) і значення, які порахував сам Excel на книзі SWAT Власника "
-                  "(аркуш «Ставки SWAT», рядок без паспорта зон; книгу не збережено). Пише `перевірки/живлення_книги_звірка.py --excel`.",
+                  "(аркуш «Ставки SWAT», рядок без паспорта зон; поле — умовне, не з таблиці меліорантів; «правила»: нові — "
+                  "new_rules_on = 1, старі — 0, перемикач лише в пам'яті; книгу не збережено). Пише `перевірки/живлення_книги_звірка.py --excel`.",
             "рядки": [{"вхід": в, "excel": е} for в, е in zip(рядки, вих)]}
     вихід.parent.mkdir(parents=True, exist_ok=True)
     вихід.write_text(json.dumps(фікс, ensure_ascii=False, indent=1), encoding="utf-8")
