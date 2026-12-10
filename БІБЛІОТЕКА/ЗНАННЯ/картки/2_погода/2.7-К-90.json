@@ -1,0 +1,99 @@
+{
+ "ідентифікатор": "2.7-К-90",
+ "сфера": "2_погода",
+ "чинник": "2.7 Весняний і осінній мороз",
+ "культура": "кукурудза",
+ "глибина": "Г1",
+ "умова_застосування": "Два сценарії. (1) Весняний мороз на молодій кукурудзі: до приблизно V5 (за довідкою Ohio — до 5–6 листків у «комірці») точка росту нижче поверхні ґрунту. (2) Осінній мороз до чорного шару (R6) у фазах R4 (м'яке тісто), R5 (повна вм'ятина), половина молочної лінії; дослід Afuakwa і Crookston у Міннесоті (80- і 105-денні гібриди, середнє по чотирьох гібридах). США.",
+ "стан_з_в": "Весна: температура → загибель точки росту (так/ні). Осінь: фаза зерна в момент втрати листя або загибелі рослини → відсоток втрати врожаю.",
+ "вхід_і_одиниці": "Весна: температура повітря в °F (у джерелі), тривалість у годинах, ступінь розвитку (V). Осінь: фаза налив (R4, R5, половина молочної лінії), тип пошкодження: лише втрата листя або загибель усієї рослини; вихід у %.",
+ "форма": "таблиця",
+ "функція_відгуку": {
+  "весна_поріг": {
+   "летальна_температура_F": 28,
+   "летальна_температура_C": -2.2,
+   "примітка_C": "Перераховано з 28 °F; у осінній статті Nielsen поруч з 28ºF стоїть -2.2ºC.",
+   "тривалість": "1 to 2 hours",
+   "точка_росту": "Nielsen (GrowingPoints): the growing point is initially located 1/4 to 3/4 inch below the soil surface, from VE to about V4; lowermost stalk internodes begin to elongate shortly before V5. Ohio Agronomy Guide с. 32: growing point ... usually is not vulnerable to freeze damage until plants reach the five- to six-leaf collar stage.",
+   "наслідок_дослівно": "Most agronomists agree that \"lethally cold\" temperatures for young corn are those that dip to 28F or lower for 1 to 2 hours. The effect of frost on young corn when it is accompanied by temperatures no lower than about 30F is primarily damage and death of the exposed above ground leaf tissue.",
+   "примітка_про_вологість_ґрунту": "Lethal cold temperatures (28F or less for several hours) can penetrate the upper soil surface (especially dry soils) and damage or kill the growing point of a young corn plant (Nielsen, GrowingPoints, 2019)."
+  },
+  "осінь_втрата_врожаю_Nielsen_за_Afuakwa_Crookston_1984": {
+   "таблиця": "Percent grain yield loss, Nielsen 2019 (Purdue), averaged over 4 hybrids",
+   "рядки": [
+    {
+     "фаза": "R4 soft dough (м'яке тісто)",
+     "лише_втрата_листя_%": 35,
+     "загибель_усієї_рослини_%": 54
+    },
+    {
+     "фаза": "R5 full dent (повна вм'ятина)",
+     "лише_втрата_листя_%": 27,
+     "загибель_усієї_рослини_%": 40
+    },
+    {
+     "фаза": "half-milkline (половина молочної лінії)",
+     "лише_втрата_листя_%": 6,
+     "загибель_усієї_рослини_%": 12
+    }
+   ],
+   "розумна_межа": "При R6 (чорний шар) кукурудза безпечна від морозу (Ohio Agronomy Guide, с. 34, таблиця стадій розвитку, рядок R6 'Black Layer', дослівно: «kernels have achieved their maximum dry weight and are safe from frost»)."
+  },
+  "осінь_Ohio_табл_4_6_втрата_від_знелистяння_у_трьох_фазах": {
+   "таблиця": "Table 4-6: Yield Loss in Corn as a Result of Plant Defoliation at Three Kernel Development Stages (Percent Grain Yield Reduction)",
+   "рядки": [
+    {
+     "фаза": "Soft dough (R4)",
+     "втрата_%": "34-36"
+    },
+    {
+     "фаза": "Full dent (R5)",
+     "втрата_%": "22-31"
+    },
+    {
+     "фаза": "Late dent (late R5)",
+     "втрата_%": "4-8"
+    }
+   ],
+   "джерело_у_Ohio": "Afuakwa and Crookston 1984, Crop Science 24: 687-691"
+  },
+  "інше_порівняння_Nielsen": "Defoliation chart, National Crop Insurance Services (hail): 100% loss of leaves at soft dough, dent, nearly mature -> yield loss 41, 23, 8% (за Klein & Shapiro 2011; Nielsen: «nearly mature» ≈ half-milkline за його тлумаченням)."
+ },
+ "вихід_і_знаменник": "Весна: поріг загибелі точки росту (летальний/ні). Осінь: відсоток втрати зерна; знаменник — урожай ненапошкодженої рослини того ж досліду (у джерелі явно не визначено).",
+ "межі": "Дані США (Індіана, Огайо, Міннесота), не Україна. Весняна частина — якісний поріг (температура × тривалість), без градації втрати врожаю. Осінні відсотки — лише три фази й два типи пошкодження з одного досліду (Міннесота, 80- і 105-денні гібриди, середнє по чотирьох). Не екстраполювати на інші фази й гібриди. Замороз «в полі» може вимагати вимірювання в посіві, не на станції.",
+ "похибка_вилка": "Для осінніх відсотків розкид у джерелі Nielsen не наведено (дано середнє по 4 гібридах). Ohio наводить діапазони: 34–36, 22–31, 4–8 %. Для весняного порогу: «Most agronomists agree» — консенсус, без числового розкиду.",
+ "джерело": {
+  "автор": "R. L. (Bob) Nielsen, Purdue University; Peter Thomison та ін., The Ohio State University",
+  "рік": 2019,
+  "назва": "(1) Assessing Frost / Cold Temperature Injury to Young Corn, Corny News Network, оновлено травень 2020; (2) Corny Growing Points of Interest, травень 2019; (3) Frost or Freeze Damage to Immature Corn, жовтень 2019; (4) Ohio Agronomy Guide, 15th Edition, Bulletin 472, Chapter 4 Corn Production",
+  "таблиця_сторінка": "(1) текст сторінки, розділ про «lethally cold»; (2) текст про growing point, V4–V5; (3) абзац «One of the frequently cited references for yield loss estimates... Afuakwa & Crookston (1984)»; (4) Ohio Agronomy Guide, Chapter 4, с. 32 (growing point до 5–6 листків), с. 34 (рядок R6 у таблиці стадій), с. 35 (Table 4-6)",
+  "n": "Afuakwa і Crookston 1984: 4 гібриди (80- і 105-денні), Міннесота; кількість повторень у переказі не наведена. Інші числа — без n.",
+  "регіон": "США: Індіана (Purdue), Огайо (OSU), Міннесота (первинний дослід)",
+  "роки_досліду": "1984 (публікація Afuakwa & Crookston, Crop Science 24: 687-691)",
+  "родина_дослідження": "Afuakwa-Crookston-1984-kernel-milkline (усі осінні відсотки — одна родина; Ohio табл. 4-6 і Nielsen — два перекази того ж досліду, не рахувати двічі); окремо — Nielsen весняний поріг 28 F",
+  "url": "https://agry.purdue.edu/Ext/corn/news/timeless/FrostedCorn.html ; https://agry.purdue.edu/Ext/corn/news/timeless/GrowingPoints.html ; https://agry.purdue.edu/Ext/corn/news/timeless/FrostFreezeImmatureCorn.html ; файл Ohio Agronomy Guide 15ed Bulletin 472 OSU.pdf у бібліотеці книг проєкту"
+ },
+ "дослівна_цитата_числа": "Весна: \"Most agronomists agree that 'lethally cold' temperatures for young corn are those that dip to 28F or lower for 1 to 2 hours.\" (FrostedCorn). Осінь: \"yield loss due to just the loss of leaves (similar to 'simple' frost damage) at soft dough (R4), full dent (R5), and half-milkline was 35, 27, and 6% respectively. On the other hand, yield loss due to whole plant death (as would follow lethally cold temperatures) at soft dough (R4), full dent (R5), and half-milkline was 54, 40, and 12%, respectively.\" (FrostFreezeImmatureCorn). Ohio: \"Soft dough (R4) 34-36; Full dent (R5) 22-31; Late dent (late R5) 4-8\" (Table 4-6, Percent Grain Yield Reduction).",
+ "тип_джерела": "публічний довідник",
+ "рівень_знання": "література",
+ "рівень_упевненості": "У1",
+ "стан_витягу": "джерело потрібне",
+ "статус": "кандидат",
+ "перекриття": [
+  "2.5 і 2.6 — інша втрата тієї ж фази (вода, спека) не додається до морозу без перевірки спільного шляху.",
+  "4.7 — строк сівби й гібрид (група ФАО) зсувають фазу, у якій застає мороз.",
+  "Усі осінні відсотки походять з одного досліду (Afuakwa & Crookston 1984); наведені Nielsen і Ohio — переклади, не незалежні підтвердження."
+ ],
+ "де_живе_число": "Пакет даних: пакети_даних/знання_фенологія/довідка_пороги_морозу_спеки.csv, рядок «кукурудза, до V5, мороз −2,2 °C, 1–2 год» (там джерело — Nielsen, FrostRecovery 0531 2005). Осінні відсотки в довіднику проєкту не знайдено.",
+ "хто_вніс": {
+  "автор": "Claude (агент дослідження заморозків)",
+  "дата": "2026-12-10",
+  "версія": 1,
+  "незалежна_звірка": "незалежна звірка очікує; осінні відсотки взято з переказу університетського видання, не з першоджерела досліду"
+ },
+ "погодження": null,
+ "історія_змін": [
+  "2026-12-10 · версія 1. Числа взято з відкритих сторінок Purdue (FrostedCorn, GrowingPoints, FrostFreezeImmatureCorn) і з тексту Ohio Agronomy Guide 15ed з бібліотеки проєкту.",
+  "2026-12-10 · пройшла вхідні двері: форму перевірено схемою; призначення — в прогін — стандартна таблиця заморозків; звірка — незалежна звірка очікує; осінні відсотки взято з переказу університетського видання, не з першоджерела досліду. Статус «кандидат»."
+ ]
+}
