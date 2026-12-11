@@ -189,7 +189,10 @@ def запит(роль: str, повідомлення: list, інструмен
 
 def вартість(модель: str, токени: dict) -> float:
     вх, вих = ЦІНИ.get(модель, ЦІНИ["gpt-6.2-astra"])
-    return round(((токени or {}).get("input_tokens", 0) * вх + (токени or {}).get("output_tokens", 0) * вих) / 1e6, 4)
+    т = токени or {}
+    # кеш Anthropic: читання — 0,1 ціни входу, запис — 1,25 (довідка Anthropic); у OpenAI цих ключів немає
+    return round((т.get("input_tokens", 0) * вх + т.get("output_tokens", 0) * вих
+                  + т.get("cache_read", 0) * вх * 0.1 + т.get("cache_write", 0) * вх * 1.25) / 1e6, 4)
 
 
 def _openai(тіло: dict) -> Відповідь:
@@ -249,13 +252,14 @@ def _anthropic(модель: str, повідомлення: list, інструм
         тіло["tools"] = [{"name": т["name"], "description": т.get("description", ""), "input_schema": т["parameters"]}
                          for т in інструменти]
         # Примусовий вибір інструмента Opus 5.5 відхиляє (400): лишаємо auto, а вимогу кажемо словами.
-        if вибір_інструмента and isinstance(вибір_інструмента, dict) and вибір_інструмента.get("name"):
-            система += "\n\nЗараз виклич ЛИШЕ інструмент %s і більше нічого." % вибір_інструмента["name"]
+        # Системне повідомлення між ходами НЕ міняємо: міркування Claude прив'язане до початку розмови (інакше HTTP 400);
+        # вимогу «виклич submit_result» стенд уже каже в повідомленні користувача.
     if схема:
         тіло["output_config"]["format"] = {"type": "json_schema",
                                            "schema": {k: v for k, v in схема.items() if k != "title_latin"}}
     if система:
         тіло["system"] = система
+    тіло["cache_control"] = {"type": "ephemeral"}   # повторне читання того самого початку (ядро, інструменти) — у рази дешевше
     r = urllib.request.Request("https://api.anthropic.com/v1/messages",
                                data=json.dumps(тіло, ensure_ascii=False).encode("utf-8"),
                                headers={"x-api-key": ключ("anthropic"), "anthropic-version": ВЕРСІЯ_API_ANTHROPIC,
@@ -274,8 +278,9 @@ def _anthropic(модель: str, повідомлення: list, інструм
     зупинка = d.get("stop_reason")
     стан = "completed" if зупинка in ("end_turn", "tool_use", "stop_sequence") else "incomplete"
     u = d.get("usage") or {}
-    вхід = u.get("input_tokens", 0) + u.get("cache_read_input_tokens", 0) + u.get("cache_creation_input_tokens", 0)  # облік із запасом
+    вхід = u.get("input_tokens", 0)
     return Відповідь(модель=d.get("model") or модель, стан=стан, текст=текст, виклики=виклики,
                      елементи=[{"role": "assistant", "content": блоки}] if блоки else [],
-                     токени={"input_tokens": вхід, "output_tokens": u.get("output_tokens", 0)},
+                     токени={"input_tokens": вхід, "output_tokens": u.get("output_tokens", 0),
+                             "cache_read": u.get("cache_read_input_tokens", 0), "cache_write": u.get("cache_creation_input_tokens", 0)},
                      причина=None if стан == "completed" else "stop_reason=%s %s" % (зупинка, json.dumps(d.get("stop_details"), ensure_ascii=False)))
