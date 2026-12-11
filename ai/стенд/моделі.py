@@ -255,8 +255,8 @@ def _anthropic(модель: str, повідомлення: list, інструм
         # Системне повідомлення між ходами НЕ міняємо: міркування Claude прив'язане до початку розмови (інакше HTTP 400);
         # вимогу «виклич submit_result» стенд уже каже в повідомленні користувача.
     if схема:
-        тіло["output_config"]["format"] = {"type": "json_schema",
-                                           "schema": {k: v for k, v in схема.items() if k != "title_latin"}}
+        тіло["output_config"]["format"] = {"type": "json_schema", "schema": _схема_для_anthropic(
+            {k: v for k, v in схема.items() if k != "title_latin"})}
     if система:
         тіло["system"] = система
     тіло["cache_control"] = {"type": "ephemeral"}   # повторне читання того самого початку (ядро, інструменти) — у рази дешевше
@@ -284,3 +284,15 @@ def _anthropic(модель: str, повідомлення: list, інструм
                      токени={"input_tokens": вхід, "output_tokens": u.get("output_tokens", 0),
                              "cache_read": u.get("cache_read_input_tokens", 0), "cache_write": u.get("cache_creation_input_tokens", 0)},
                      причина=None if стан == "completed" else "stop_reason=%s %s" % (зупинка, json.dumps(d.get("stop_details"), ensure_ascii=False)))
+
+
+def _схема_для_anthropic(x):
+    """Anthropic приймає не всі обмеження схеми (minItems > 1, maxItems, межі чисел і довжин — 400): знімаємо їх;
+    змістову відповідність схемі стенд перевіряє сам (валідатор), а не постачальник."""
+    if isinstance(x, dict):
+        return {k: _схема_для_anthropic(v) for k, v in x.items()
+                if not (k in ("maxItems", "minimum", "maximum", "minLength", "maxLength", "exclusiveMinimum", "exclusiveMaximum")
+                        or (k == "minItems" and v not in (0, 1)))}
+    if isinstance(x, list):
+        return [_схема_для_anthropic(v) for v in x]
+    return x
