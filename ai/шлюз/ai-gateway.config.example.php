@@ -4,7 +4,7 @@
 return [
     'enabled'           => false,
     'models'            => ['claude-opus-5-5' => [4.0, 20.0]],
-    'max_usd_per_call'  => 3.0,
-    'max_usd_per_day'   => 20.0,
-    'max_usd_total'     => 100.0,
+    'max_usd_per_call'  => 2.5,
+    'max_usd_per_day'   => 5.0,
+    'max_usd_total'     => 20.0,
 ];

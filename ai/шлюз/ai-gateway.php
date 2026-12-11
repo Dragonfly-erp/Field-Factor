@@ -16,7 +16,10 @@ if (PHP_SAPI !== 'cli' && isset($_SERVER['SCRIPT_FILENAME']) && realpath($_SERVE
 const FF_AI_API_VERSION = '2026-10-21';
 const FF_AI_URL = 'https://api.anthropic.com/v1/messages';
 
-function ff_ai_private_dir(): string { return getenv('FF_PRIVATE_DIR') ?: (__DIR__ . '/private'); }
+function ff_ai_private_dir(): string {
+    // Файл лежить у закритій теці сайту (private/) — тоді налаштування, ключ і журнал там само; інакше — у підтеці private/.
+    return getenv('FF_PRIVATE_DIR') ?: (basename(__DIR__) === 'private' ? __DIR__ : __DIR__ . '/private');
+}
 
 function ff_ai_config(): array {
     $def = [
@@ -24,9 +27,9 @@ function ff_ai_config(): array {
         'models'             => ['claude-opus-5-5' => [4.0, 20.0]],   // дозволені моделі: [$ вхід, $ вихід за 1 млн токенів]
         'max_output_tokens'  => 16000,
         'max_input_bytes'    => 400000,
-        'max_usd_per_call'   => 3.0,                          // розбір ≤ $3 (AI_КАРТА, Е5)
-        'max_usd_per_day'    => 20.0,
-        'max_usd_total'      => 100.0,
+        'max_usd_per_call'   => 2.5,                          // найдорожчий розбір стенду — $2,2
+        'max_usd_per_day'    => 5.0,
+        'max_usd_total'      => 20.0,
         'timeout_sec'        => 900,
     ];
     $f = ff_ai_private_dir() . '/ai-gateway.config.php';
