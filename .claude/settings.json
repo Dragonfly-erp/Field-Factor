@@ -93,6 +93,18 @@
             "command": "\"C:/WORK D/FieldFactor/runtime/python.exe\" -X utf8 \"C:/WORK D/FieldFactor/.claude/hooks/guard.py\"",
             "timeout": 20,
             "statusMessage": "Перевірка ЗАРАЗ.md"
+          },
+          {
+            "type": "command",
+            "command": "\"C:/WORK D/FieldFactor/runtime/python.exe\" -X utf8 \"C:/WORK D/FieldFactor/.claude/hooks/мова_власнику.py\"",
+            "timeout": 20,
+            "statusMessage": "Коректор мови"
+          },
+          {
+            "type": "command",
+            "command": "\"C:/WORK D/FieldFactor/runtime/python.exe\" -X utf8 \"C:/WORK D/FieldFactor/.claude/hooks/межа_зараз.py\"",
+            "timeout": 20,
+            "statusMessage": "Межа сторінки стану"
           }
         ]
       }
