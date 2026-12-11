@@ -28,7 +28,11 @@ from ai.інструменти.ядро import тека_стенду
 
 # $ за 1 млн токенів (вхід, вихід). Джерело — проба 06.12 (виклик.py); офіційну сторінку цін не звірено.
 # Кешований вхід рахуємо за повною ціною — облік із запасом (справжні витрати можуть бути нижчими).
-ЦІНИ = {"gpt-6.2-astra": (8.0, 40.0), "gpt-6.2-sol": (2.0, 10.0), "заглушка": (0.0, 0.0)}
+ЦІНИ = {"gpt-6.2-astra": (8.0, 40.0), "gpt-6.2-sol": (2.0, 10.0), "заглушка": (0.0, 0.0),
+        # Anthropic, $ за 1 млн токенів (вхід, вихід); довідка Anthropic, кеш від 03.11.2026 — перед вмиканням звірити з живою сторінкою цін
+        "claude-opus-5-5": (4.0, 20.0), "claude-sonnet-5-5": (2.0, 10.0), "claude-haiku-5-5": (0.10, 0.50),
+        "claude-fable-5-2": (8.0, 40.0)}
+ВЕРСІЯ_API_ANTHROPIC = "2026-10-21"
 ПОСТАЧАЛЬНИКИ = {"аналітик": "openai:gpt-6.2-astra", "рецензент": "openai:gpt-6.2-astra"}
 МЕЖА_СТЕНДУ_USD = 100.0
 БАЙТІВ_НА_ТОКЕН = 2.5          # стеля входу: кирилиця в JSON ≈ 3 байти на токен (07.12: 206 КБ → 70 тис.); беремо із запасом
@@ -164,7 +168,7 @@ def запит(роль: str, повідомлення: list, інструмен
     elif постачальник == "openai":
         в = _openai(тіло)
     elif постачальник == "anthropic":
-        raise RuntimeError("аналітик Anthropic: ключа немає (слово Власника 08.12 «Поки GPT»); підключити тут")
+        в = _anthropic(модель, повідомлення, інструменти, схема, вибір_інструмента, межа_виходу, міркування)
     else:
         raise RuntimeError("невідомий постачальник %s" % постачальник)
     в.сек = round(time.time() - поч, 2)
@@ -209,3 +213,69 @@ def _openai(тіло: dict) -> Відповідь:
     return Відповідь(модель=d.get("model") or тіло["model"], стан=стан, текст=текст, виклики=виклики,
                      елементи=елементи, токени=d.get("usage") or {},
                      причина=json.dumps(d.get("incomplete_details"), ensure_ascii=False) if стан != "completed" else None)
+
+
+# ---------------------------------------------------------------- Anthropic (Messages API, сирий HTTP як і OpenAI вище)
+def _в_anthropic(повідомлення: list) -> tuple[str, list]:
+    """Елементи стенду (формат Responses API) → (system, messages) для Anthropic.
+
+    Початкові `system` зливаються в `system`; `function_call_output` поспіль — один user-хід із `tool_result`
+    (усі результати одного ходу — в одному повідомленні); асистентські елементи, які повернув сам `_anthropic`
+    (`{"role": "assistant", "content": [блоки]}`), передаються як є — разом із блоками міркування, без змін."""
+    система, рез = [], []
+    for е in повідомлення:
+        if е.get("type") == "function_call_output":
+            блок = {"type": "tool_result", "tool_use_id": е["call_id"], "content": е.get("output") or ""}
+            if рез and рез[-1]["role"] == "user" and isinstance(рез[-1]["content"], list) \
+                    and рез[-1]["content"] and рез[-1]["content"][-1].get("type") == "tool_result":
+                рез[-1]["content"].append(блок)
+            else:
+                рез.append({"role": "user", "content": [блок]})
+        elif е.get("role") == "system" and not рез:
+            система.append(е["content"])
+        elif е.get("role") in ("user", "assistant"):
+            рез.append({"role": е["role"], "content": е["content"]})
+        else:
+            raise RuntimeError("елемент історії, якого Anthropic-шар не знає: %s" % (е.get("type") or е.get("role")))
+    return "\n\n".join(система), рез
+
+
+def _anthropic(модель: str, повідомлення: list, інструменти: list | None, схема: dict | None, вибір_інструмента,
+               межа_виходу: int, міркування: str) -> Відповідь:
+    система, msgs = _в_anthropic(повідомлення)
+    тіло = {"model": модель, "max_tokens": межа_виходу, "messages": msgs,
+            "output_config": {"effort": міркування}}      # міркування увімкнене завжди (Opus 5.5): керуємо лише глибиною
+    if інструменти:
+        тіло["tools"] = [{"name": т["name"], "description": т.get("description", ""), "input_schema": т["parameters"]}
+                         for т in інструменти]
+        # Примусовий вибір інструмента Opus 5.5 відхиляє (400): лишаємо auto, а вимогу кажемо словами.
+        if вибір_інструмента and isinstance(вибір_інструмента, dict) and вибір_інструмента.get("name"):
+            система += "\n\nЗараз виклич ЛИШЕ інструмент %s і більше нічого." % вибір_інструмента["name"]
+    if схема:
+        тіло["output_config"]["format"] = {"type": "json_schema",
+                                           "schema": {k: v for k, v in схема.items() if k != "title_latin"}}
+    if система:
+        тіло["system"] = система
+    r = urllib.request.Request("https://api.anthropic.com/v1/messages",
+                               data=json.dumps(тіло, ensure_ascii=False).encode("utf-8"),
+                               headers={"x-api-key": ключ("anthropic"), "anthropic-version": ВЕРСІЯ_API_ANTHROPIC,
+                                        "content-type": "application/json"})
+    try:
+        with urllib.request.urlopen(r, timeout=900) as відп:
+            d = json.load(відп)
+    except urllib.error.HTTPError as е:
+        return Відповідь(модель=модель, стан="помилка", причина="HTTP %s: %s" % (е.code, е.read()[:800].decode("utf-8", "replace")))
+    except (urllib.error.URLError, TimeoutError) as е:
+        return Відповідь(модель=модель, стан="помилка", причина="мережа: %s" % е)
+    блоки = d.get("content") or []
+    текст = "".join(b.get("text", "") for b in блоки if b.get("type") == "text")
+    виклики = [{"name": b.get("name"), "arguments": json.dumps(b.get("input") or {}, ensure_ascii=False), "call_id": b.get("id")}
+               for b in блоки if b.get("type") == "tool_use"]
+    зупинка = d.get("stop_reason")
+    стан = "completed" if зупинка in ("end_turn", "tool_use", "stop_sequence") else "incomplete"
+    u = d.get("usage") or {}
+    вхід = u.get("input_tokens", 0) + u.get("cache_read_input_tokens", 0) + u.get("cache_creation_input_tokens", 0)  # облік із запасом
+    return Відповідь(модель=d.get("model") or модель, стан=стан, текст=текст, виклики=виклики,
+                     елементи=[{"role": "assistant", "content": блоки}] if блоки else [],
+                     токени={"input_tokens": вхід, "output_tokens": u.get("output_tokens", 0)},
+                     причина=None if стан == "completed" else "stop_reason=%s %s" % (зупинка, json.dumps(d.get("stop_details"), ensure_ascii=False)))
