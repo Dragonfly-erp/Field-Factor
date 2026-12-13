@@ -14,7 +14,7 @@ import openpyxl
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from yadro import zhyvlennia as zh  # noqa: E402
 
-ТИПОВО = Path(r"C:/WORK D/99_Особисте/Золота нива/04_Агрохімія_3_відбір/Золота Нива SWAT.xlsm")
+ТИПОВО = Path(r"C:/WORK D/99_Особисте/Золота нива/04_Агрохімія_3_відбір/Excel SWAT.xlsm")
 
 
 def main() -> int:
