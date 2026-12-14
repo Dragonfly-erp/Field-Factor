@@ -27,9 +27,9 @@ import pathlib
 import re
 
 _КОРІНЬ = pathlib.Path(__file__).resolve().parents[3]
-# Оригінал у робочій теці (якщо є) + вбудована резервна копія у даних програми (живе ядро п.9)
-КАРТА_ОРИГІНАЛ = pathlib.Path(os.environ.get("FIELDFACTOR_KARTA", str(
-    _КОРІНЬ / "робота" / "_задачі" / "2026-12-12_підсилення_ядра" / "Д3_карта" / "карта_залежностей.json")))
+# Канонічна карта залежностей живе в даних програми (інваріант пакту 14.12: app/core не читає приватних тек).
+# Зовнішній шлях дозволено лише явно через FIELDFACTOR_KARTA або аргумент функції (КАРТА_ОРИГІНАЛ збережено для сумісності тестів).
+КАРТА_ОРИГІНАЛ = pathlib.Path(os.environ["FIELDFACTOR_KARTA"]) if os.environ.get("FIELDFACTOR_KARTA") else None
 КАРТА_РЕЗЕРВ = pathlib.Path(__file__).resolve().parent / "дані" / "карта_залежностей.json"
 
 
@@ -495,7 +495,7 @@ def завантажити_карту(шлях=None):
         env_p = os.environ.get("FIELDFACTOR_KARTA")
         if env_p and pathlib.Path(env_p).exists():
             p, джерело = pathlib.Path(env_p), "FIELDFACTOR_KARTA"
-        elif КАРТА_ОРИГІНАЛ.exists():
+        elif КАРТА_ОРИГІНАЛ is not None and КАРТА_ОРИГІНАЛ.exists():
             p, джерело = КАРТА_ОРИГІНАЛ, "оригінал"
         elif КАРТА_РЕЗЕРВ.exists():
             p, джерело = КАРТА_РЕЗЕРВ, "резервна_копія_програми"

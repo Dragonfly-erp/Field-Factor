@@ -10,10 +10,10 @@ import pathlib
 import os
 
 _КОРІНЬ = pathlib.Path(__file__).resolve().parents[3]
-# Довідник В5 (четверте коло Antigravity, орієнтовно) — приватна копія до входу в бібліотеку
-_V5_PATH = pathlib.Path(os.environ.get("FIELDFACTOR_V5", str(
-    _КОРІНЬ / "робота" / "_вхід" / "2026-12-13_відповідь_Antigravity_ядро_ред10" / "оригінал_коло4" / "_робоча" / "знання"
-    / "В5_матриця_витрат_і_якості.json")))
+# Матриця витрат і якості В5: лише з даних програми або явно заданої FIELDFACTOR_V5 (інваріант пакту 14.12: без читання приватних тек).
+_V5_PATH = pathlib.Path(os.environ["FIELDFACTOR_V5"]) if os.environ.get("FIELDFACTOR_V5") else (
+    pathlib.Path(__file__).resolve().parent / "дані" / "В5_матриця_витрат_і_якості.json"
+)
 
 
 def ціна(корінь, господарство, культура, тимчасова_ціна_грн_т=None):
@@ -57,8 +57,10 @@ def ціна(корінь, господарство, культура, тимч�
 
 
 def матриця_витрат():
-    if _V5_PATH.exists():
-        return json.loads(_V5_PATH.read_text(encoding="utf-8"))
+    env_p = os.environ.get("FIELDFACTOR_V5")
+    p = pathlib.Path(env_p) if env_p else _V5_PATH
+    if p is not None and p.exists():
+        return json.loads(p.read_text(encoding="utf-8"))
     return {}
 
 

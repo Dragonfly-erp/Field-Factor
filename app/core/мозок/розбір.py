@@ -1,0 +1,1541 @@
+# -*- coding: utf-8 -*-
+"""Розбір сезону поля через чотиризначний рушій Неба, сторінка поля (`brain_run`) і координатор перерахунку.
+
+Виконує пп. 3, 6, 7, 9 завдання Кроку 1:
+  • поєднує перевірені кількісні калькулятори `app.core.лічильник_ядра` (`збірка`, `мірило`, `вода`,
+    `відставання`, `живлення`, `складання`) та `app.core.живлення_книги` з декларативним обчисленням
+    30 механізмів Неба через `рушій.evaluate_mechanism(..., profile="розбір_сезону")`;
+  • формує сторінку поля (`page` + `why`):
+      1) `сила_поля` (індекс поля I, місце в господарстві, мірило сезону, факт, погода року, розрив);
+      2) `два_радари` (`стан_поля` — 6 осей, `увага_управління` — 5 осей; невідома вісь завжди `бал: null`,
+         `сіра_вісь: true`, `стан: "немає даних"`, НІКОЛИ не 0);
+      3) `три_дії` (ранжовані в грн/га з урахуванням твердих правил Власника; для вапна — без окупності);
+      4) `три_питання` (ранжовані за ціною інформації з `missing` атомів `unknown`-механізмів);
+      5) `чому` (`why`) — біля кожного висновку: датовані факти (`date_event`, `date_known`), тверді джерела
+         (`response_refs`, `owner_rules` із датою слова) або позначка «оцінка ШІ, не перевірено», та список
+         відсутніх даних;
+  • кожен результат містить `snapshot_sha256` знімка Неба та `code_version`;
+  • `МенеджерМозку` забезпечує вибірковий перерахунок ЛИШЕ зачеплених полів і профілів при зміні запису
+    правила Власника («було → стало») або додаванні запису нової д.р. чи нового гібрида.
+"""
+from __future__ import annotations
+
+import copy
+import datetime
+import math
+import statistics
+from typing import Any
+
+from app.core import живлення_книги as ЖК
+from app.core.лічильник_ядра import (
+    ВЕРСІЯ as ВЕРСІЯ_ЛІЧИЛЬНИКА,
+    відставання as ВІД,
+    живлення as ЖИВ,
+    збірка as ЗБ,
+    мірило as МІР,
+    складання as СКЛ,
+)
+from app.core.мозок import пам_ять as ПМ
+from app.core.мозок import правила_власника as ПВ
+from app.core.мозок import ротація_ворота as РВ
+from app.core.мозок import рушій as Р
+from app.core.мозок import схема_механізму as СМ
+
+ВЕРСІЯ_МОЗКУ = f"0.1.0-slice1+core-{ВЕРСІЯ_ЛІЧИЛЬНИКА}"
+
+
+def _культура_для_мірила(культура: str | None) -> str:
+    if not культура:
+        return "Пшениця озима"
+    if МІР.є_таблиця(культура):
+        return культура
+    if культура == "Кукурудза" and МІР.є_таблиця("Кукурудза на зерно"):
+        return "Кукурудза на зерно"
+    return культура
+
+
+def _обчислити_потребу_книги_і_вапна(
+    mem: ПМ.FieldMemoryView,
+    *,
+    культура: str,
+    звичний_т_га: float,
+    ціль_т_га: float,
+    реєстр_правил: ПВ.РеєстрПравилВласника,
+) -> dict[str, Any]:
+    """Зважує за площею зон потребу книги SWAT (`P2O5`, `K2O`, `S`, `MgO`) та потребу у вапні за правилами Власника."""
+    if not mem.soil_zones:
+        return {"є_аналіз": False}
+
+    w_sum = math.fsum(float(z.get("площа") or 1.0) for z in mem.soil_zones) or 1.0
+    потреба_елем: dict[str, float] = {"N": 0.0, "P2O5": 0.0, "K2O": 0.0, "MgO": 0.0, "S": 0.0}
+    відомі_елем: dict[str, float] = {k: 0.0 for k in потреба_елем}
+
+    сира_вапно_т_зваж = 0.0
+    перший_прохід_т_зваж = 0.0
+    залишок_т_зваж = 0.0
+    вартість_грн_га_зваж = 0.0
+    площа_під_вапно_частка = 0.0
+    вапно_відоме = False
+
+    for z in mem.soil_zones:
+        w = float(z.get("площа") or 1.0) / w_sum
+        вхід = ЖИВ._підготувати_вхід_книги({
+            **z,
+            "культура": культура,
+            "yreg": звичний_т_га,
+            "yplan": ціль_т_га,
+        })
+        # Якщо об'ємна щільність BD відсутня в протоколі, підставляємо стандартну мінеральну опору 1.25 г/см3 із позначкою
+        if вхід.get("BD") is None:
+            вхід["BD"] = 1.25
+        if вхід.get("Mgp") is None and вхід.get("Mg") is not None and вхід.get("CEC"):
+            # Наближення Mgp (%) = (Mg_мг_кг / 121.5) / CEC * 100
+            вхід["Mgp"] = round((float(вхід["Mg"]) / 121.5) / max(1.0, float(вхід["CEC"])) * 100.0, 2)
+
+        р = ЖК.розрахунок(вхід)
+        for е in потреба_елем:
+            зн = (р["д.р."].get(е) or {}).get("знач")
+            if isinstance(зн, (int, float)):
+                потреба_елем[е] += float(зн) * w
+                відомі_елем[е] += w
+
+        вап_блок = р["д.р."].get("вапно") or {}
+        повна_кг = вап_блок.get("меліорант_повна_кг_га")
+        if повна_кг is None and isinstance(вап_блок.get("знач"), (int, float)):
+            повна_кг = float(вап_блок["знач"])
+        if isinstance(повна_кг, (int, float)):
+            вапно_відоме = True
+            сира_т = float(повна_кг) / 1000.0
+            дія_з = реєстр_правил.розрахувати_дію_вапнування(сира_т)
+            сира_вапно_т_зваж += сира_т * w
+            перший_прохід_т_зваж += дія_з["доза_першого_проходу_т_га"] * w
+            залишок_т_зваж += дія_з["залишок_на_наступні_роки_т_га"] * w
+            вартість_грн_га_зваж += дія_з["вартість_першого_проходу_грн_га"] * w
+            if дія_з["потрібно"]:
+                площа_під_вапно_частка += w
+
+    підс_елем = {
+        е: round(потреба_елем[е] / відомі_елем[е], 1) if відомі_елем[е] >= 0.5 else None
+        for е in потреба_елем
+    }
+    вапно_підс = None
+    if вапно_відоме:
+        вапно_підс = {
+            "потрібно": перший_прохід_т_зваж > 0.0,
+            "сира_потреба_т_га": round(сира_вапно_т_зваж, 2),
+            "доза_першого_проходу_т_га": round(перший_прохід_т_зваж, 2),
+            "залишок_на_наступні_роки_т_га": round(залишок_т_зваж, 2),
+            "частка_площі_під_внесення": round(площа_під_вапно_частка, 3),
+            "вартість_першого_проходу_грн_га": round(вартість_грн_га_зваж, 0),
+            "окупність_рахується": False,
+            "пояснення_окупності": "Окупність вапнування не розраховується за словом Власника 30.11 [114] — лише норма книги з вартістю.",
+            "rule_ids": [
+                "ВЛ-ВАПНО-МІН-ДОЗА",
+                "ВЛ-ВАПНО-МАКС-ПРОХІД",
+                "ВЛ-ВАПНО-ЦІНА-Т",
+                "ВЛ-ВАПНО-ВНЕСЕННЯ-ГА",
+            ],
+        }
+    return {
+        "є_аналіз": True,
+        "потреба_книги_кг_га": підс_елем,
+        "вапнування": вапно_підс,
+    }
+
+
+def _оцінити_щорічний_тягар_кислотності(
+    культура_мірила: str,
+    зони: list[dict[str, Any]],
+    дощ_норми_мм: float | None,
+    ціна_грн_т: float | None,
+) -> dict[str, Any] | None:
+    """Обчислює щорічне обмеження мірила через кислотність ґрунту (`pH поля` проти некислого `pH 6.75` у таблиці Г.2)."""
+    if not зони or not МІР.є_таблиця(культура_мірила):
+        return None
+    т = МІР.таблиці()["культури"][культура_мірила]
+    r_op = float(дощ_норми_мм) if isinstance(дощ_норми_мм, (int, float)) else float(т["дощ_мм"][len(т["дощ_мм"]) // 2])
+    таб_кисл = МІР.мірило_таблиці(культура_мірила, r_op, r_op, зони=зони)
+    зони_некислі = [dict(z, pH=6.75, pH_тип="водний", pH_H2O=6.75) for z in зони]
+    таб_некисл = МІР.мірило_таблиці(культура_мірила, r_op, r_op, зони=зони_некислі)
+    y_cur = (таб_кисл.get("мірило_звичайного_року") or {}).get("центр")
+    y_ref = (таб_некисл.get("мірило_звичайного_року") or {}).get("центр")
+    if y_cur is None or y_ref is None:
+        return None
+    втрата_т = round(max(0.0, float(y_ref) - float(y_cur)), 3)
+    втрата_грн = round(втрата_т * float(ціна_грн_т), 0) if ціна_грн_т else None
+    return {
+        "втрата_в_мірилі_т_га": втрата_т,
+        "втрата_в_мірилі_грн_га": втрата_грн,
+        "рівень_за_поточного_ph_т_га": y_cur,
+        "рівень_за_некислого_ph_т_га": y_ref,
+    }
+
+
+def розібрати_сезон_поля(
+    memory: ПМ.FieldMemoryView,
+    sky: СМ.ЗібранеНебо | None = None,
+    реєстр_правил: ПВ.РеєстрПравилВласника | None = None,
+) -> dict[str, Any]:
+    """Виконує повний розбір сезону поля через новий рушій Неба та перевірені калькулятори ядра.
+
+    Повертає незмінний словник формату `brain_run` (`page`, `why`, `snapshot_sha256`, `code_version`).
+    """
+    правила = реєстр_правил or ПВ.РеєстрПравилВласника.завантажити_типові()
+    небо = sky or СМ.завантажити_небо_типове(owner_rules=правила.для_таблиць_рушія())
+    mem = copy.deepcopy(memory)
+
+    рік = mem.season
+    f_crop = mem.факт("season.crop")
+    культура = str(f_crop.value) if f_crop else "Пшениця озима"
+    культура_мірила = _культура_для_мірила(культура)
+    f_yield = mem.факт("season.yield_t_ha")
+    факт_т_га = float(f_yield.value) if f_yield and isinstance(f_yield.value, (int, float)) else None
+
+    ціна_інф = правила.ціна_культури(культура, mem.farm_prices)
+    ціна_грн_т = ціна_інф["ціна_грн_т"]
+    ціна_для_ядра = (
+        {"ціна_грн_т": ціна_грн_т, "стан": ціна_інф["посилання"] or "правило Власника", "режим": ціна_інф["джерело_тип"]}
+        if ціна_грн_т
+        else None
+    )
+
+    # 1. Коло 1 господарства (поточний рік + опори минулих років для індексу поля I)
+    peers_cur = (mem.peer_records_by_year.get(рік) or {}).get(культура) or []
+    коло1 = МІР.коло_1(mem.field_id, peers_cur) if peers_cur else None
+
+    історія_опор: list[dict[str, Any]] = []
+    for y_past, y_rec in sorted(mem.yield_history.items()):
+        if y_past >= рік:
+            continue
+        c_past = y_rec.get("культура")
+        y_val = y_rec.get("урожай_т_га")
+        peers_p = (mem.peer_records_by_year.get(y_past) or {}).get(c_past or "") or []
+        if y_val is not None and len(peers_p) >= 6:
+            k1_p = МІР.коло_1(mem.field_id, peers_p)
+            op_p = k1_p.get("p75")
+            if isinstance(op_p, (int, float)) and op_p > 0:
+                історія_опор.append({
+                    "рік": y_past,
+                    "культура": _культура_для_мірила(c_past),
+                    "урожай_поля_т_га": float(y_val),
+                    "опора_року_т_га": float(op_p),
+                })
+
+    # Місце поля в господарстві у досліджуваному сезоні
+    місце_інф: dict[str, Any] = {"ранг": None, "усього_полів": len(peers_cur) or None, "медіана_господарства_т_га": None}
+    if peers_cur and факт_т_га is not None:
+        vals_sorted = sorted((float(r["урожай_т_га"]) for r in peers_cur if r.get("урожай_т_га") is not None), reverse=True)
+        if vals_sorted:
+            ранг = 1 + sum(1 for v in vals_sorted if v > факт_т_га + 1e-6)
+            місце_інф = {
+                "ранг": ранг,
+                "усього_полів": len(vals_sorted),
+                "медіана_господарства_т_га": round(statistics.median(vals_sorted), 2),
+                "перцентиль": round(100.0 * (len(vals_sorted) - ранг) / max(1, len(vals_sorted) - 1), 1)
+                if len(vals_sorted) > 1
+                else 50.0,
+            }
+
+    # 2. Кількісне ядро: `збірка.зібрати_розбір` (за наявності добової погоди) або `мірило` + `відставання` + `складання`
+    sow_rec = mem.факт("season.sowing_date")
+    sow_exact = sow_rec.value if (sow_rec and isinstance(sow_rec.value, str)) else None
+    harv_rec = mem.факт("season.harvest_date")
+    harv_exact = harv_rec.value if (harv_rec and isinstance(harv_rec.value, str)) else None
+    pred_rec = mem.факт("season.predecessor_crop")
+    pred_val = str(pred_rec.value) if pred_rec else None
+    pred_harv_rec = mem.факт("season.predecessor_harvest_date")
+    pred_for_core = (
+        {"культура": pred_val, "збирання": str(pred_harv_rec.value), "kc_кін": 0.5}
+        if (pred_val and pred_harv_rec)
+        else None
+    )
+    var_rec = mem.факт("season.variety")
+    var_val = str(var_rec.value) if var_rec else None
+
+    збірка_рез: dict[str, Any] = {}
+    if mem.daily_weather_for_core:
+         роки_у_погоді = sorted({int(d[:4]) for d in mem.daily_weather_for_core.keys() if len(d) >= 4 and d[:4].isdigit()})
+         мін_рік_норми = роки_у_погоді[0] if роки_у_погоді else 1992
+         макс_рік_норми = min(2020, рік - 1)
+         роки_норми = range(мін_рік_норми, max(мін_рік_норми + 1, макс_рік_норми + 1))
+         збірка_рез = ЗБ.зібрати_розбір(
+             mem.field_id,
+             культура_мірила,
+             рік,
+             факт_т_га,
+             mem.daily_weather_for_core,
+             зони=mem.soil_zones or None,
+             історія=історія_опор or None,
+             коло1=коло1,
+             ціна=ціна_для_ядра,
+             роки_норми=роки_норми,
+             попередник=pred_for_core,
+             дата_сівби=sow_exact,
+             дата_збирання=harv_exact,
+             аналіз_ґрунту=mem.soil_raw_for_core,
+             сорт=var_val,
+         )
+         мірило_сез = збірка_рез["мірило_сезону"]
+         м_норм = збірка_рез.get("мірило_звичайного_року_т_га")
+         відст = збірка_рез.get("відставання") or {}
+         скл = збірка_рез.get("розклад") or {}
+         тотожності = збірка_рез.get("перевірка_тотожностей") or ЗБ.перевірити_наскрізну_тотожність(збірка_рез)
+         дощ_норми_мм = (збірка_рез.get("дощ_мірила") or {}).get("дощ_норми_мм")
+    else:
+         r_рік = mem.weather_summary.get("window_rain_mm")
+         r_норм = mem.weather_summary.get("normal_rain_mm")
+         дощ_норми_мм = r_норм
+         таб = МІР.мірило_таблиці(культура_мірила, r_рік, r_норм, зони=mem.soil_zones or None)
+         мірило_сез = МІР.мірило_сезону(таб, коло1=коло1)
+         м_норм = (таб.get("мірило_звичайного_року") or {}).get("центр")
+         відст = (
+             ВІД.розділити_відставання(
+                 мірило_сез["центр"],
+                 факт_т_га,
+                 історія_опор,
+                 поточна_культура=культура_мірила,
+                 вилка_мірила_госп=(мірило_сез.get("низ"), мірило_сез.get("верх")),
+                 мірило_враховує_ґрунт=bool(mem.soil_zones),
+             )
+             if (мірило_сез.get("центр") is not None and факт_т_га is not None)
+             else {}
+         )
+         скл = СКЛ.скласти(мірило_сез, факт_т_га, [], ціна=ціна_для_ядра)
+         збірка_рез = {
+             "мірило_сезону": мірило_сез,
+             "мірило_звичайного_року_т_га": м_норм,
+             "факт_т_га": факт_т_га,
+             "відставання": відст,
+             "розклад": скл,
+         }
+         тотожності = ЗБ.перевірити_наскрізну_тотожність(збірка_рез)
+
+    # 3. Збагачуємо пам'ять похідними фізичними атомами з перевіреного розрахунку (з двома датами!)
+    ev_calc_date = f"{рік}-11-01"
+    kn_calc_date = max(ev_calc_date, mem.as_of_date) if mem.as_of_date >= ev_calc_date else mem.as_of_date
+
+    пог_блок = мірило_сез.get("погода_року") or {}
+    # У `мірило` знак `погода_року.центр` = M_норм - M_сезон (додатне = погода забрала, від'ємне = погода додала)
+    пог_втрата_т = float(пог_блок["центр"]) if isinstance(пог_блок.get("центр"), (int, float)) else None
+    if пог_втрата_т is not None:
+        ефект_води_на_урожай = round(-пог_втрата_т, 3)
+        mem.записати_атом(
+            ПМ.AtomRecord(
+                atom_key="weather.season_water_effect_t_ha",
+                value=ефект_води_на_урожай,
+                status="known",
+                unit="т/га",
+                date_event=min(ev_calc_date, mem.as_of_date),
+                date_known=kn_calc_date,
+                source_kind="weather_station",
+                source_ref="лічильник_ядра:мірило.погода_року",
+            )
+        )
+        # Якщо фазна модель порахувала відношення води у критичну фазу
+        фаз_м = збірка_рез.get("фазна_модель_погоди") or {}
+        мін_фаза = None
+        if isinstance(фаз_м.get("фази_року"), dict):
+            ratios = [
+                float(v.get("відношення"))
+                for v in фаз_м["фази_року"].values()
+                if isinstance(v, dict) and isinstance(v.get("відношення"), (int, float))
+            ]
+            if ratios:
+                мін_фаза = round(min(ratios), 3)
+        if мін_фаза is None and isinstance(м_норм, (int, float)) and м_норм > 0:
+            мін_фаза = round(max(0.2, min(1.5, (м_норм - пог_втрата_т) / м_норм)), 3)
+        if мін_фаза is not None:
+            mem.записати_атом(
+                ПМ.AtomRecord(
+                    atom_key="weather.critical_phase_water_ratio",
+                    value=мін_фаза,
+                    status="known",
+                    unit="частка",
+                    date_event=min(ev_calc_date, mem.as_of_date),
+                    date_known=kn_calc_date,
+                    source_kind="weather_station",
+                    source_ref="лічильник_ядра:вода",
+                )
+            )
+
+    # Потреба книги SWAT (P, K, вапно)
+    м_центр = float(мірило_сез.get("центр") or 5.0)
+    звичн_інф = відст.get("звичний_рівень") or {}
+    звичн_т_га = float(відст.get("звичний_урожай_т_га") or (м_центр * float(звичн_інф.get("індекс_звичний") or 1.0)))
+    книга_інф = _обчислити_потребу_книги_і_вапна(
+        mem,
+        культура=культура,
+        звичний_т_га=round(звичн_т_га, 2),
+        ціль_т_га=round(м_центр, 2),
+        реєстр_правил=правила,
+    )
+    if книга_інф.get("є_аналіз"):
+        потреба_кн = книга_інф["потреба_книги_кг_га"]
+        k_app = mem.факт("nutrition.k2o_applied_kg_ha")
+        p_app = mem.факт("nutrition.p2o5_applied_kg_ha")
+        if потреба_кн.get("K2O") is not None and k_app is not None:
+            k_def = round(max(0.0, float(потреба_кн["K2O"]) - float(k_app.value)), 1)
+            mem.записати_атом(
+                ПМ.AtomRecord(
+                    atom_key="nutrition.k_deficit_kg_ha",
+                    value=k_def,
+                    status="known",
+                    unit="кг K2O/га",
+                    date_event=k_app.date_event,
+                    date_known=max(k_app.date_known, mem.факт("soil.k_mg_kg").date_known if mem.факт("soil.k_mg_kg") else k_app.date_known),
+                    source_kind="protocol_lab",
+                    source_ref="живлення_книги:SWAT_K2O",
+                )
+            )
+        if потреба_кн.get("P2O5") is not None and p_app is not None:
+            p_def = round(max(0.0, float(потреба_кн["P2O5"]) - float(p_app.value)), 1)
+            mem.записати_атом(
+                ПМ.AtomRecord(
+                    atom_key="nutrition.p_deficit_kg_ha",
+                    value=p_def,
+                    status="known",
+                    unit="кг P2O5/га",
+                    date_event=p_app.date_event,
+                    date_known=max(p_app.date_known, mem.факт("soil.p_mg_kg").date_known if mem.факт("soil.p_mg_kg") else p_app.date_known),
+                    source_kind="protocol_lab",
+                    source_ref="живлення_книги:SWAT_P2O5",
+                )
+            )
+
+    тягар_кисл = _оцінити_щорічний_тягар_кислотності(культура_мірила, mem.soil_zones, дощ_норми_мм, ціна_грн_т)
+
+    # 4. Обчислення всіх механізмів Неба через чотиризначний рушій у профілі `розбір_сезону`
+    атоми_рушія = mem.атоми_для_рушія()
+    таблиці_рушія = небо.таблиці_для_рушія()
+    результати_механізмів: list[dict[str, Any]] = []
+    why_граф: dict[str, dict[str, Any]] = {}
+
+    for mech in небо.mechanisms:
+        ev = Р.evaluate_mechanism(mech, атоми_рушія, {}, таблиці_рушія, profile="розбір_сезону")
+        if ev.get("skipped"):
+            continue
+        mid = mech["id"]
+        why_id = f"why_mech_{mid}"
+        ev["why_id"] = why_id
+        ev["money_contour"] = mech["money_contour"]
+        ev["path_owner_id"] = mech.get("path_owner_id")
+        ev["response_refs"] = list(mech["response_refs"])
+        результати_механізмів.append(ev)
+
+        факти_вузла = []
+        for ak in ev.get("read_atoms") or []:
+            f_rec = mem.факт(ak)
+            if f_rec is not None:
+                # Не копіюємо великий масив усіх обробок у кожен вузол `why`, лише стислий слід
+                val_short = (
+                    f"{len(f_rec.value)} записів"
+                    if isinstance(f_rec.value, list)
+                    else f_rec.value
+                )
+                факти_вузла.append({
+                    "atom_key": ak,
+                    "value": val_short,
+                    "unit": f_rec.unit,
+                    "date_event": f_rec.date_event,
+                    "date_known": f_rec.date_known,
+                    "source_kind": f_rec.source_kind,
+                    "source_ref": f_rec.source_ref,
+                })
+        правила_вузла = []
+        for rl_id in ev.get("read_rules") or []:
+            if rl_id in небо.owner_rules:
+                r_obj = небо.owner_rules[rl_id]
+                правила_вузла.append({
+                    "rule_id": rl_id,
+                    "value": r_obj["value"],
+                    "unit": r_obj["unit"],
+                    "said_on": r_obj["said_on"],
+                    "source": r_obj["source"],
+                })
+        for ref_s in mech["response_refs"]:
+            if ref_s.startswith("owner_rules:"):
+                rl_id = ref_s.split(":", 1)[1]
+                if rl_id in небо.owner_rules and not any(x.get("rule_id") == rl_id for x in правила_вузла):
+                    r_obj = небо.owner_rules[rl_id]
+                    правила_вузла.append({
+                        "rule_id": rl_id,
+                        "value": r_obj["value"],
+                        "unit": r_obj["unit"],
+                        "said_on": r_obj["said_on"],
+                        "source": r_obj["source"],
+                    })
+
+        why_граф[why_id] = {
+            "висновок": f"[{mid}] {mech['name']} → стан «{ev['state_uk']}»",
+            "рівень_твердості": mech["tier"],
+            "оцінка_ШІ_не_перевірено": bool(ev["ai_unverified"]),
+            "позначка_рівня": ev["ai_badge"],
+            "факти": факти_вузла,
+            "тверді_правила_й_джерела": [r for r in mech["response_refs"] if not r.startswith("owner_rules:")],
+            "правила_Власника": правила_вузла,
+            "чого_бракує": list(ev.get("missing") or []),
+        }
+
+    за_ід_рез = {r["id"]: r for r in результати_механізмів}
+    активні = [r for r in результати_механізмів if r["state"] == Р.TRUE]
+    спростовані = [r for r in результати_механізмів if r["state"] == Р.FALSE]
+    невідомі = [r for r in результати_механізмів if r["state"] == Р.UNKNOWN]
+    конфліктні = [r for r in результати_механізмів if r["state"] == Р.CONFLICT]
+
+    # 5. Сила поля та гроші розриву / погоди
+    розрив_т = round(float(мірило_сез["центр"]) - float(факт_т_га), 3) if (мірило_сез.get("центр") is not None and факт_т_га is not None) else None
+    розрив_грн = round(розрив_т * float(ціна_грн_т), 0) if (розрив_т is not None and ціна_грн_т) else None
+    погода_грн = round(пог_втрата_т * float(ціна_грн_т), 0) if (пог_втрата_т is not None and ціна_грн_т) else None
+    пост_т = (відст.get("постійне_відставання") or {}).get("т_га")
+    пост_грн = round(float(пост_т) * float(ціна_грн_т), 0) if (isinstance(пост_т, (int, float)) and ціна_грн_т) else None
+    сез_т = (відст.get("сезонний_розрив") or {}).get("т_га")
+    сез_грн = round(float(сез_т) * float(ціна_грн_т), 0) if (isinstance(сез_т, (int, float)) and ціна_грн_т) else None
+
+    idx_rec = mem.факт("field.index_I")
+    індекс_I = float(idx_rec.value) if idx_rec else z_or_none(звичн_інф.get("індекс_сирий") or звичн_інф.get("індекс_звичний"))
+
+    why_сила_id = "why_field_strength"
+    why_граф[why_сила_id] = {
+        "висновок": (
+            f"Сила поля I = {індекс_I if індекс_I is not None else 'невідомо'}, мірило сезону = {мірило_сез.get('центр')} т/га "
+            f"({мірило_сез.get('джерело')}), факт = {факт_т_га} т/га, розрив = {розрив_т} т/га ({розрив_грн} грн/га)"
+        ),
+        "рівень_твердості": "hard",
+        "оцінка_ШІ_не_перевірено": False,
+        "факти": [
+            f.у_словник()
+            for f in (mem.факт("season.yield_t_ha"), mem.факт("field.index_I"), mem.факт("soil.ph_h2o"))
+            if f is not None
+        ],
+        "тверді_правила_й_джерела": [
+            "app/core/лічильник_ядра/мірило.py",
+            "app/core/лічильник_ядра/відставання.py",
+            "app/core/лічильник_ядра/дані/мірило_г2.json",
+        ],
+        "правила_Власника": (
+            [{
+                "rule_id": ціна_інф["rule_id"],
+                "value": ціна_грн_т,
+                "unit": "грн/т",
+                "said_on": ціна_інф.get("said_on"),
+                "source": ціна_інф.get("посилання"),
+            }]
+            if ціна_інф.get("rule_id")
+            else []
+        ),
+        "чого_бракує": [w for w in mem.warnings],
+    }
+
+    сила_поля = {
+        "індекс_поля_I": індекс_I,
+        "звичний_рівень_т_га": round(звичн_т_га, 3) if мірило_сез.get("центр") is not None else None,
+        "місце_в_господарстві": місце_інф,
+        "мірило_сезону": {
+            "центр_т_га": мірило_сез.get("центр"),
+            "вилка_т_га": [мірило_сез.get("низ"), мірило_сез.get("верх")],
+            "джерело": мірило_сез.get("джерело"),
+            "упевненість": мірило_сез.get("упевненість"),
+        },
+        "мірило_звичайного_року_т_га": м_норм,
+        "факт_т_га": факт_т_га,
+        "виручка_факту_грн_га": round(факт_т_га * ціна_грн_т, 0) if (факт_т_га is not None and ціна_грн_т) else None,
+        "погода_року": {
+            "втрата_т_га": пог_втрата_т,
+            "ефект_на_урожай_т_га": round(-пог_втрата_т, 3) if пог_втрата_т is not None else None,
+            "грн_га": погода_грн,
+            "напрям": (
+                "додала врожай" if (пог_втрата_т is not None and пог_втрата_т < -0.05)
+                else ("забрала врожай" if (пог_втрата_т is not None and пог_втрата_т > 0.05) else "нейтральна")
+            ),
+            "входить_у_розрив": False,
+        },
+        "розрив_до_мірила": {
+            "т_га": розрив_т,
+            "грн_га": розрив_грн,
+        },
+        "постійне_відставання": {
+            "т_га": пост_т,
+            "грн_га": пост_грн,
+        },
+        "сезонний_розрив": {
+            "т_га": сез_т,
+            "грн_га": сез_грн,
+        },
+        "щорічний_тягар_кислотності_в_мірилі": тягар_кисл,
+        "ціна_культури": ціна_інф,
+        "why_id": why_сила_id,
+    }
+
+    # 6. Два радари (ЖОДНА невідома вісь не отримує 0 — лише `бал: null`, `сіра_вісь: true`, `стан: "немає даних"`!)
+    два_радари = _побудувати_два_радари(mem, за_ід_рез, книга_інф, why_граф)
+
+    # 7. Три дії в грн/га та три питання за ціною інформації
+    виручка_опора = float((мірило_сез.get("центр") or факт_т_га or 4.0) * (ціна_грн_т or 7500.0))
+    поріг_такт = правила.поріг_рівноцінності_грн_га(виручка_опора, стратегічний=False)
+    поріг_страт = правила.поріг_рівноцінності_грн_га(виручка_опора, стратегічний=True)
+
+    три_дії = _побудувати_три_дії(
+        mem=mem,
+        культура=культура,
+        за_ід_рез=за_ід_рез,
+        книга_інф=книга_інф,
+        тягар_кисл=тягар_кисл,
+        розрив_грн=розрив_грн,
+        мірило_центр=м_центр,
+        ціна_грн_т=ціна_грн_т,
+        правила=правила,
+        поріг_такт=поріг_такт,
+        поріг_страт=поріг_страт,
+        why_граф=why_граф,
+    )
+
+    три_питання = _побудувати_три_питання(
+        mem=mem,
+        невідомі_механізми=невідомі,
+        розрив_грн=розрив_грн,
+        тягар_кисл=тягар_кисл,
+        why_граф=why_граф,
+    )
+
+    page = {
+        "поле": {
+            "organization_id": mem.organization_id,
+            "farm_name": mem.farm_name,
+            "field_id": mem.field_id,
+            "field_name": mem.field_name,
+            "area_ha": mem.area_ha,
+            "season": рік,
+            "crop": культура,
+        },
+        "сила_поля": сила_поля,
+        "два_радари": два_радари,
+        "три_дії": три_дії,
+        "три_питання": три_питання,
+        "пороги_рівноцінності": {
+            "тактичний": поріг_такт,
+            "стратегічний": поріг_страт,
+        },
+        "механізми_неба": {
+            "усього_перевірено": len(результати_механізмів),
+            "активні_так": [r["id"] for r in активні],
+            "спростовані_ні": [r["id"] for r in спростовані],
+            "не_відомо": [r["id"] for r in невідомі],
+            "конфлікт": [r["id"] for r in конфліктні],
+            "деталі": результати_механізмів,
+        },
+        "живлення_книги_і_вапно": книга_інф,
+        "тотожності_ядра": тотожності,
+        "застереження_входу": list(mem.warnings),
+    }
+
+    return {
+        "profile": "розбір_сезону",
+        "organization_id": mem.organization_id,
+        "field_id": mem.field_id,
+        "field_name": mem.field_name,
+        "season": рік,
+        "page": page,
+        "why": why_граф,
+        "snapshot_sha256": небо.snapshot_sha256,
+        "code_version": ВЕРСІЯ_МОЗКУ,
+        "as_of_date": mem.as_of_date,
+        "memory_revision": mem.memory_revision,
+        "provenance_tag": mem.provenance_tag,
+    }
+
+
+def z_or_none(val: Any) -> float | None:
+    return round(float(val), 3) if isinstance(val, (int, float)) else None
+
+
+def _вісь_радара(
+    код: str,
+    назва: str,
+    бал: int | None,
+    пояснення: str,
+    *,
+    факти: list[ПМ.AtomRecord | None],
+    джерела: list[str],
+    чого_бракує: list[str],
+    why_граф: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    why_id = f"why_radar_{код}"
+    if бал is None:
+        стан = "немає даних"
+        сіра = True
+    elif бал >= 75:
+        стан = "добрий"
+        сіра = False
+    elif бал >= 50:
+        стан = "обмежує"
+        сіра = False
+    else:
+        стан = "критичний"
+        сіра = False
+
+    why_граф[why_id] = {
+        "висновок": f"Радар «{назва}»: {'немає даних (сіра вісь)' if бал is None else f'{бал}/100 ({стан})'} — {пояснення}",
+        "рівень_твердості": "hard",
+        "оцінка_ШІ_не_перевірено": False,
+        "факти": [f.у_словник() for f in факти if f is not None],
+        "тверді_правила_й_джерела": джерела,
+        "чого_бракує": чого_бракує,
+    }
+    return {
+        "код": код,
+        "назва": назва,
+        "бал": бал,
+        "стан": стан,
+        "сіра_вісь": сіра,
+        "пояснення": пояснення,
+        "why_id": why_id,
+    }
+
+
+def _побудувати_два_радари(
+    mem: ПМ.FieldMemoryView,
+    за_ід_рез: dict[str, dict[str, Any]],
+    книга_інф: dict[str, Any],
+    why_граф: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    """Будує два радари (`стан_поля` і `увага_управління`); більший бал = краще; відсутні дані = `null` (сіра вісь)."""
+    ph_f = mem.факт("soil.ph_h2o")
+    k_f = mem.факт("soil.k_mg_kg")
+    p_f = mem.факт("soil.p_mg_kg")
+    om_f = mem.факт("soil.om_pct")
+    comp_f = mem.факт("soil.compaction_mpa")
+    awc_f = mem.факт("soil.awc_mm_m")
+    idx_f = mem.факт("field.index_I")
+    streak_f = mem.факт("season.same_crop_streak")
+    ret_f = mem.факт("season.years_since_same_crop")
+    sow_f = mem.факт("season.sowing_date")
+    delay_f = mem.факт("season.sowing_delay_days")
+    n_f = mem.факт("nutrition.n_total_kg_ha")
+    prot_f = mem.факт("protection.applications")
+    hrac_f = mem.факт("protection.repeated_hrac_in_window")
+
+    # --- Радар А: Стан поля (6 осей) ---
+    if ph_f is not None and isinstance(ph_f.value, (int, float)):
+        ph_v = float(ph_f.value)
+        ph_score = max(15, min(100, int(round(100 - max(0.0, 6.3 - ph_v) * 42))))
+        ph_txt = f"pH(H₂O) ≈ {ph_v:.2f}" + (" — кислий ґрунт забирає потенціал (ЖВ-001)" if ph_v < 5.8 else " — у межах норми")
+        ph_miss: list[str] = []
+    else:
+        ph_score, ph_txt, ph_miss = None, "аналіз кислотності ґрунту відсутній", ["soil.ph_h2o"]
+
+    if k_f is not None and p_f is not None:
+        kv, pv = float(k_f.value), float(p_f.value)
+        k_sub = min(100.0, max(20.0, kv / 1.4))
+        p_sub = min(100.0, max(20.0, pv / 0.30))
+        pk_score = int(round(0.55 * k_sub + 0.45 * p_sub))
+        pk_txt = f"K = {kv:.1f} мг/кг, P = {pv:.1f} мг/кг"
+        pk_miss: list[str] = []
+    else:
+        pk_score, pk_txt, pk_miss = None, "лабораторні показники P і K відсутні", ["soil.p_mg_kg", "soil.k_mg_kg"]
+
+    if om_f is not None:
+        omv = float(om_f.value)
+        om_score = int(round(min(100.0, max(25.0, omv * 25.0))))
+        if comp_f is not None and float(comp_f.value) >= 2.0:
+            om_score = max(20, om_score - 30)
+        om_txt = f"органічна речовина {omv:.2f} %" + (", пенетрометрії немає" if comp_f is None else f", опір {comp_f.value} МПа")
+        om_miss = ["soil.compaction_mpa"] if comp_f is None else []
+    else:
+        om_score, om_txt, om_miss = None, "дані про гумус і щільність підґрунтя відсутні", ["soil.om_pct", "soil.compaction_mpa"]
+
+    if awc_f is not None:
+        awcv = float(awc_f.value)
+        awc_score = int(round(min(100.0, max(20.0, awcv / 1.6))))
+        awc_txt = f"запас доступної води AWC = {awcv:.0f} мм/м"
+        awc_miss = []
+    else:
+        awc_score, awc_txt, awc_miss = None, "текстура профілю й запас води AWC не виміряні", ["soil.awc_mm_m"]
+
+    if streak_f is not None:
+        rt1 = (за_ід_рез.get("РТ-001") or {}).get("state") == Р.TRUE
+        rt2 = (за_ід_рез.get("РТ-002") or {}).get("state") == Р.TRUE
+        rot_bg_score = 35 if (rt1 and rt2) else (45 if (rt1 or rt2) else 85)
+        rot_bg_txt = (
+            f"повтор / раннє повернення культури (поспіль: {streak_f.value})"
+            if (rt1 or rt2)
+            else f"чергування культур збережено (поспіль: {streak_f.value})"
+        )
+        rot_bg_miss = []
+    else:
+        rot_bg_score, rot_bg_txt, rot_bg_miss = None, "історія попередників невідома", ["season.same_crop_streak"]
+
+    if idx_f is not None:
+        iv = float(idx_f.value)
+        st_score = int(round(max(20.0, min(100.0, iv * 85.0))))
+        st_txt = f"багаторічний індекс сили поля I = {iv:.2f}"
+        st_miss = []
+    else:
+        st_score, st_txt, st_miss = None, "замало років із порівнянною базою господарства", ["field.index_I"]
+
+    осі_стану = [
+        _вісь_радара("кислотність", "Кислотність і буферність", ph_score, ph_txt, факти=[ph_f], джерела=["app/core/лічильник_ядра/дані/мірило_г2.json"], чого_бракує=ph_miss, why_граф=why_граф),
+        _вісь_радара("фосфор_і_калій", "Запас фосфору й калію", pk_score, pk_txt, факти=[k_f, p_f], джерела=["app/core/живлення_книги.py"], чого_бракує=pk_miss, why_граф=why_граф),
+        _вісь_радара("органіка_і_структура", "Органіка й фізика профілю", om_score, om_txt, факти=[om_f, comp_f], джерела=["БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.14-УСІ-01.json"], чого_бракує=om_miss, why_граф=why_граф),
+        _вісь_радара("вологоємність_і_рельєф", "Вологоємність і рельєф", awc_score, awc_txt, факти=[awc_f], джерела=["app/core/лічильник_ядра/вода.py"], чого_бракує=awc_miss, why_граф=why_граф),
+        _вісь_радара("фітосанітарний_фон_сівозміни", "Фітосанітарний фон сівозміни", rot_bg_score, rot_bg_txt, факти=[streak_f, ret_f], джерела=["app/core/ротація_поля.py"], чого_бракує=rot_bg_miss, why_граф=why_граф),
+        _вісь_радара("стабільність_урожаю", "Багаторічна сила поля", st_score, st_txt, факти=[idx_f], джерела=["app/core/лічильник_ядра/відставання.py"], чого_бракує=st_miss, why_граф=why_граф),
+    ]
+
+    # --- Радар Б: Увага управління (5 осей) ---
+    if streak_f is not None:
+        m_rot_score = rot_bg_score
+        m_rot_txt = rot_bg_txt
+        m_rot_miss = []
+    else:
+        m_rot_score, m_rot_txt, m_rot_miss = None, "історія сівозміни не заповнена", ["season.same_crop_streak"]
+
+    if sow_f is not None and sow_f.source_ref != "вікно_культури_без_журналу":
+        if delay_f is not None and int(delay_f.value) > 0:
+            d_days = int(delay_f.value)
+            sow_score = max(30, 92 - d_days * 2)
+            sow_txt = f"дата сівби {sow_f.value}, запізнення {d_days} діб після оптимуму"
+        else:
+            sow_score = 88
+            sow_txt = f"сівба в межах робочого вікна ({sow_f.value})"
+        sow_miss = []
+    else:
+        sow_score, sow_txt, sow_miss = None, "журнал сівби (дата, гібрид, густота) відсутній", ["season.sowing_date", "season.variety"]
+
+    if n_f is not None:
+        nv = float(n_f.value)
+        over_n = (за_ід_рез.get("ЖВ-039") or {}).get("state") == Р.TRUE
+        low_k = (за_ід_рез.get("ЖВ-016") or {}).get("state") == Р.TRUE
+        low_p = (за_ід_рез.get("ЖВ-020") or {}).get("state") == Р.TRUE
+        acid_unlimed = (за_ід_рез.get("ЖВ-001") or {}).get("state") == Р.TRUE
+        nut_score = 90
+        reasons_n = [f"внесено N = {nv:.1f} кг/га"]
+        if over_n:
+            nut_score -= 25
+            reasons_n.append("перевищено стелю Власника")
+        if low_k or low_p:
+            nut_score -= 25
+            reasons_n.append("недодано P/K проти книги SWAT")
+        if acid_unlimed:
+            nut_score -= 20
+            reasons_n.append("потребує меліоранту")
+        nut_score = max(25, nut_score)
+        nut_txt = "; ".join(reasons_n)
+        nut_miss = []
+    else:
+        nut_score, nut_txt, nut_miss = None, "журнал внесення добрив відсутній", ["nutrition.n_total_kg_ha"]
+
+    if prot_f is not None:
+        rep_h = bool(hrac_f.value) if hrac_f is not None else False
+        prot_score = 58 if rep_h else 85
+        prot_txt = "виявлено повтор групи HRAC — потрібна ротація механізмів дії (ЗХ-006)" if rep_h else "журнал ЗЗР ведеться без критичних порушень"
+        prot_miss = []
+    else:
+        prot_score, prot_txt, prot_miss = None, "журнал обробок ЗЗР відсутній", ["protection.applications"]
+
+    # Вісь повноти обліку даних — завжди виміряна за фактично наявними 7 базовими блоками поля
+    блоки_наявні = [
+        bool(mem.yield_history or mem.crop_history),
+        mem.area_ha is not None,
+        ph_f is not None,
+        bool(mem.daily_weather_for_core),
+        sow_f is not None and sow_f.source_ref != "вікно_культури_без_журналу",
+        n_f is not None,
+        prot_f is not None,
+    ]
+    cov_score = int(round(100.0 * sum(1 for b in блоки_наявні if b) / len(блоки_наявні)))
+    відсутні_блоки = [
+        назва_бл
+        for є, назва_бл in zip(
+            блоки_наявні,
+            ("історія врожаїв і культур", "контур/площа", "аналіз ґрунту", "добова погода поля", "журнал сівби", "журнал живлення", "журнал ЗЗР"),
+        )
+        if not є
+    ]
+    cov_txt = (
+        f"наявні {sum(1 for b in блоки_наявні if b)} із {len(блоки_наявні)} базових шарів даних"
+        + (f" (бракує: {', '.join(відсутні_блоки)})" if відсутні_блоки else "")
+    )
+    осі_управління = [
+        _вісь_радара("сівозміна_і_попередник", "Дисципліна сівозміни", m_rot_score, m_rot_txt, факти=[streak_f], джерела=["app/core/ротація_поля.py"], чого_бракує=m_rot_miss, why_граф=why_граф),
+        _вісь_радара("строк_і_густота_сівби", "Вчасність і точність сівби", sow_score, sow_txt, факти=[sow_f, delay_f], джерела=["app/core/лічильник_ядра/строк.py"], чого_бракує=sow_miss, why_граф=why_граф),
+        _вісь_радара("живлення_і_меліорація", "Збалансованість живлення й вапна", nut_score, nut_txt, факти=[n_f, ph_f], джерела=["app/core/живлення_книги.py", "app/core/мозок/дані/правила_власника.json"], чого_бракує=nut_miss, why_граф=why_граф),
+        _вісь_радара("захист_і_резистентність", "Захист і антирезистентність", prot_score, prot_txt, факти=[prot_f, hrac_f], джерела=["app/core/довідники/післядія_гербіцидів.json"], чого_бракує=prot_miss, why_граф=why_граф),
+        _вісь_радара("повнота_обліку_даних", "Повнота польового обліку", cov_score, cov_txt, факти=[mem.факт("field.area_ha")], джерела=["ПРАВИЛА/00_ЯДРО_РОЗБОРУ_ПОЛЯ.md"], чого_бракує=відсутні_блоки, why_граф=why_граф),
+    ]
+
+    return {
+        "стан_поля": {
+            "опис": "Природний і накопичений стан поля (більше = краще; сіра вісь = немає даних, ніколи не 0)",
+            "відомих_осей": sum(1 for a in осі_стану if a["бал"] is not None),
+            "усього_осей": len(осі_стану),
+            "осі": осі_стану,
+        },
+        "увага_управління": {
+            "опис": "Якість агрономічних рішень та обліку (більше = краще; сіра вісь = немає даних, ніколи не 0)",
+            "відомих_осей": sum(1 for a in осі_управління if a["бал"] is not None),
+            "усього_осей": len(осі_управління),
+            "осі": осі_управління,
+        },
+    }
+
+
+def _побудувати_три_дії(
+    *,
+    mem: ПМ.FieldMemoryView,
+    культура: str,
+    за_ід_рез: dict[str, dict[str, Any]],
+    книга_інф: dict[str, Any],
+    тягар_кисл: dict[str, Any] | None,
+    розрив_грн: float | None,
+    мірило_центр: float,
+    ціна_грн_т: float | None,
+    правила: ПВ.РеєстрПравилВласника,
+    поріг_такт: dict[str, Any],
+    поріг_страт: dict[str, Any],
+    why_граф: dict[str, dict[str, Any]],
+) -> list[dict[str, Any]]:
+    кандидати_дій: list[dict[str, Any]] = []
+    ціна = float(ціна_грн_т or 7500.0)
+
+    # Дія 1: Вапнування при активному ЖВ-001
+    if (за_ід_рез.get("ЖВ-001") or {}).get("state") == Р.TRUE:
+        вап = книга_інф.get("вапнування") or правила.розрахувати_дію_вапнування(1.5)
+        тягар_грн = float((тягар_кисл or {}).get("втрата_в_мірилі_грн_га") or round(0.12 * мірило_центр * ціна, 0))
+        доза_1 = вап["доза_першого_проходу_т_га"] or min(1.5, float(правила.значення("ВЛ-ВАПНО-МАКС-ПРОХІД")))
+        вартість_1 = вап["вартість_першого_проходу_грн_га"] or round(
+            доза_1 * float(правила.значення("ВЛ-ВАПНО-ЦІНА-Т")) + float(правила.значення("ВЛ-ВАПНО-ВНЕСЕННЯ-ГА")), 0
+        )
+        wid = "why_action_liming"
+        why_граф[wid] = {
+            "висновок": (
+                f"Внести меліорант у дозі {доза_1:.2f} т/га за перший прохід (вартість {вартість_1:.0f} грн/га; "
+                f"щорічний тягар кислотності в мірилі ≈ {тягар_грн:.0f} грн/га; окупність не розраховується)"
+            ),
+            "рівень_твердості": "hard",
+            "оцінка_ШІ_не_перевірено": False,
+            "факти": [f.у_словник() for f in (mem.факт("soil.ph_h2o"), mem.факт("soil.ph_kcl")) if f is not None],
+            "тверді_правила_й_джерела": [
+                "app/core/живлення_книги.py",
+                "app/core/лічильник_ядра/дані/мірило_г2.json",
+                "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.1-П-01.json",
+            ],
+            "правила_Власника": [
+                правила.отримати(rid)
+                for rid in ("ВЛ-ВАПНО-МАКС-ПРОХІД", "ВЛ-ВАПНО-МІН-ДОЗА", "ВЛ-ВАПНО-ЦІНА-Т", "ВЛ-ВАПНО-ВНЕСЕННЯ-ГА")
+            ],
+            "чого_бракує": [],
+        }
+        кандидати_дій.append({
+            "пріоритет_грн_га": max(тягар_грн, вартість_1),
+            "назва": f"Вапнування кислих зон поля (перший прохід до {правила.значення('ВЛ-ВАПНО-МАКС-ПРОХІД')} т/га на 12 см)",
+            "механізм_ід": "ЖВ-001",
+            "тип_оцінки": "норма_книги_з_вартістю_без_окупності",
+            "щорічний_тягар_проблеми_грн_га": тягар_грн,
+            "вартість_заходу_грн_га": вартість_1,
+            "доза_т_га": доза_1,
+            "окупність_рахується": False,
+            "поріг_рівноцінності_грн_га": поріг_страт["поріг_грн_га"],
+            "пояснення": (
+                f"Середньозважена доза 1-го проходу {доза_1:.2f} т/га (стеля 1,5 т/га за прохід, мінімум 0,5 т/га), "
+                f"вартість {вартість_1:.0f} грн/га (6 000 грн/т + 1 500 грн/га внесення); за словом Власника 30.11 окупність не рахується."
+            ),
+            "why_id": wid,
+        })
+
+    # Дія 2: Калійне / фосфорне живлення за книгою SWAT (ЖВ-016 / ЖВ-020)
+    k_act = (за_ід_рез.get("ЖВ-016") or {}).get("state") == Р.TRUE
+    p_act = (за_ід_рез.get("ЖВ-020") or {}).get("state") == Р.TRUE
+    if k_act or p_act:
+        k_def_f = mem.факт("nutrition.k_deficit_kg_ha")
+        p_def_f = mem.факт("nutrition.p_deficit_kg_ha")
+        k_def = float(k_def_f.value) if k_def_f else 0.0
+        p_def = float(p_def_f.value) if p_def_f else 0.0
+        # Орієнтир потенціалу збереженого врожаю за картками 3.2/3.3 (5–10 % мірила пропорційно дефіциту)
+        частка_pk = min(0.12, (0.06 if k_act else 0.0) + (0.04 if p_act else 0.0))
+        потенціал_грн = round(частка_pk * мірило_центр * ціна, 0)
+        wid = "why_action_pk_swat"
+        why_граф[wid] = {
+            "висновок": f"Закрити недобір живлення за книгою SWAT (дефіцит K₂O = {k_def:.0f} кг/га, P₂O₅ = {p_def:.0f} кг/га; потенціал ≈ {потенціал_грн:.0f} грн/га)",
+            "рівень_твердості": "hard",
+            "оцінка_ШІ_не_перевірено": False,
+            "факти": [f.у_словник() for f in (mem.факт("soil.k_mg_kg"), mem.факт("soil.p_mg_kg"), k_def_f, p_def_f) if f is not None],
+            "тверді_правила_й_джерела": [
+                "app/core/живлення_книги.py",
+                "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.3-П-01.json",
+                "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.2-П-01.json",
+            ],
+            "правила_Власника": [правила.отримати("ВЛ-РІВНОЦІННІСТЬ-ТАКТ-МІН-ГРН")],
+            "чого_бракує": [],
+        }
+        кандидати_дій.append({
+            "пріоритет_грн_га": потенціал_грн,
+            "назва": f"Вирівняти основне живлення P/K за книгою SWAT (+{k_def:.0f} кг K₂O/га, +{p_def:.0f} кг P₂O₅/га)",
+            "механізм_ід": "ЖВ-016" if k_act else "ЖВ-020",
+            "тип_оцінки": "потенціал_збереженого_врожаю_грн_га",
+            "оцінка_ефекту_грн_га": потенціал_грн,
+            "поріг_рівноцінності_грн_га": поріг_такт["поріг_грн_га"],
+            "пояснення": f"У виснажених зонах поля дефіцит проти книги SWAT становить {k_def:.0f} кг K₂O/га та {p_def:.0f} кг P₂O₅/га.",
+            "why_id": wid,
+        })
+
+    # Дія 3: Розірвати повтор культури / раннє повернення (РТ-001 / РТ-002)
+    rt1 = (за_ід_рез.get("РТ-001") or {}).get("state") == Р.TRUE
+    rt2 = (за_ід_рез.get("РТ-002") or {}).get("state") == Р.TRUE
+    if rt1 or rt2:
+        # Для соняшнику картка 4.5-СН / 5.8-СН дає сценарій 15–29 % мірила; для кукурудзи 4.5-К — 5–12 %
+        low_pct, high_pct = (0.15, 0.29) if культура == "Соняшник" else (0.05, 0.12)
+        low_uah = round(low_pct * мірило_центр * ціна, 0)
+        high_uah = round(high_pct * мірило_центр * ціна, 0)
+        mid_uah = round((low_uah + high_uah) / 2.0, 0)
+        wid = "why_action_break_monoculture"
+        why_граф[wid] = {
+            "висновок": f"Змінити культуру в сівозміні (розірвати повтор «{культура}»): ризик втрати за картками {low_uah:.0f}–{high_uah:.0f} грн/га",
+            "рівень_твердості": "hard",
+            "оцінка_ШІ_не_перевірено": False,
+            "факти": [f.у_словник() for f in (mem.факт("season.same_crop_streak"), mem.факт("season.years_since_same_crop")) if f is not None],
+            "тверді_правила_й_джерела": [
+                "app/core/ротація_поля.py",
+                "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.5-СН-01.json",
+                "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.5-К-01.json",
+                "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.8-СН-склеротинія-01.json",
+            ],
+            "правила_Власника": [правила.отримати("ВЛ-РІВНОЦІННІСТЬ-СТРАТ")],
+            "чого_бракує": [],
+        }
+        кандидати_дій.append({
+            "пріоритет_грн_га": mid_uah,
+            "назва": f"Перервати повтор культури «{культура}» у наступному сезоні (витримати фітосанітарну паузу)",
+            "механізм_ід": "РТ-002" if rt2 else "РТ-001",
+            "тип_оцінки": "діапазон_ризику_за_картками_грн_га",
+            "оцінка_ефекту_грн_га": mid_uah,
+            "вилка_грн_га": [low_uah, high_uah],
+            "поріг_рівноцінності_грн_га": поріг_страт["поріг_грн_га"],
+            "пояснення": f"Посів культури «{культура}» без безпечної перерви несе сценарний ризик {low_uah:.0f}–{high_uah:.0f} грн/га.",
+            "why_id": wid,
+        })
+
+    # Дія 4: Вчасна сівба озимих / ранній попередник (СВ-002)
+    if (за_ід_рез.get("СВ-002") or {}).get("state") == Р.TRUE:
+        d_f = mem.факт("season.sowing_delay_days")
+        d_days = int(d_f.value) if d_f else 20
+        est_uah = round(min(0.18, d_days * 0.004) * мірило_центр * ціна, 0)
+        wid = "why_action_sowing_window"
+        why_граф[wid] = {
+            "висновок": f"Уникнути пізньої сівби озимих (затримка {d_days} діб після оптимуму коштує ≈ {est_uah:.0f} грн/га)",
+            "рівень_твердості": "hard",
+            "оцінка_ШІ_не_перевірено": False,
+            "факти": [f.у_словник() for f in (mem.факт("season.sowing_date"), d_f, mem.факт("season.predecessor_crop")) if f is not None],
+            "тверді_правила_й_джерела": [
+                "app/core/лічильник_ядра/строк.py",
+                "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.7-П-01.json",
+            ],
+            "правила_Власника": [],
+            "чого_бракує": [],
+        }
+        кандидати_дій.append({
+            "пріоритет_грн_га": est_uah,
+            "назва": "Підібрати ранній попередник / сорт, щоб не сіяти озимі із запізненням понад 14 діб",
+            "механізм_ід": "СВ-002",
+            "тип_оцінки": "потенціал_збереженого_врожаю_грн_га",
+            "оцінка_ефекту_грн_га": est_uah,
+            "поріг_рівноцінності_грн_га": поріг_такт["поріг_грн_га"],
+            "пояснення": f"Сівба із запізненням {d_days} діб скоротила осіннє тепло до зими (оцінка ризику ≈ {est_uah:.0f} грн/га).",
+            "why_id": wid,
+        })
+
+    # Дія 5: Зрізати надлишок азоту понад стелю Власника (ЖВ-039)
+    if (за_ід_рез.get("ЖВ-039") or {}).get("state") == Р.TRUE:
+        n_f = mem.факт("nutrition.n_total_kg_ha")
+        irr_f = mem.факт("season.irrigated")
+        cap_id = "ВЛ-N-MAX-ПОЛИВ-ВЕРХ" if (irr_f and irr_f.value is True) else "ВЛ-N-MAX-БОГАРА"
+        cap_val = float(правила.значення(cap_id))
+        excess_kg = max(0.0, float(n_f.value) - cap_val) if n_f else 0.0
+        # Пряма економія на д.р. азоту (~45 грн/кг д.р. N за довідником добрив)
+        save_uah = round(excess_kg * 45.0, 0)
+        wid = "why_action_n_cap"
+        why_граф[wid] = {
+            "висновок": f"Зменшити норму азоту до стелі Власника {cap_val:.0f} кг/га (пряма економія ≈ {save_uah:.0f} грн/га на {excess_kg:.1f} кг N/га)",
+            "рівень_твердості": "hard",
+            "оцінка_ШІ_не_перевірено": False,
+            "факти": [f.у_словник() for f in (n_f, irr_f) if f is not None],
+            "тверді_правила_й_джерела": ["БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.7-УСІ-01.json"],
+            "правила_Власника": [правила.отримати(cap_id)],
+            "чого_бракує": [],
+        }
+        кандидати_дій.append({
+            "пріоритет_грн_га": max(save_uah, 1500.0),
+            "назва": f"Обмежити внесення азоту стелею Власника ({cap_val:.0f} кг N/га)",
+            "механізм_ід": "ЖВ-039",
+            "тип_оцінки": "пряма_економія_витрат_грн_га",
+            "оцінка_ефекту_грн_га": save_uah,
+            "поріг_рівноцінності_грн_га": поріг_такт["поріг_грн_га"],
+            "пояснення": f"Перевищення стелі на {excess_kg:.1f} кг N/га створює прямі зайві витрати ≈ {save_uah:.0f} грн/га.",
+            "why_id": wid,
+        })
+
+    # Дія 6: Зменшити ФАО гібрида кукурудзи при дорогому сушінні (НП-07)
+    if (за_ід_рез.get("НП-07") or {}).get("state") == Р.TRUE:
+        m_f = mem.факт("season.harvest_moisture_pct")
+        ex_pct = max(0.0, float(m_f.value) - 14.0) if m_f else 8.0
+        tar_el = float(правила.значення("ВЛ-СУШІННЯ-ЕЛЕВАТОР"))
+        tar_own = float(правила.значення("ВЛ-СУШІННЯ-ВЛАСНА"))
+        y_ton = float((mem.факт("season.yield_t_га") or mem.факт("season.yield_t_ha")).value) if mem.факт("season.yield_t_ha") else мірило_центр
+        dry_el_uah = round(y_ton * min(ex_pct, 6.0) * tar_el, 0)
+        dry_own_uah = round(y_ton * min(ex_pct, 6.0) * tar_own, 0)
+        wid = "why_action_drying_fao"
+        why_граф[wid] = {
+            "висновок": f"Перейти на гібрид із нижчим ФАО (≤ 300–320): економія сушіння {dry_own_uah:.0f}–{dry_el_uah:.0f} грн/га",
+            "рівень_твердості": "hard",
+            "оцінка_ШІ_не_перевірено": False,
+            "факти": [f.у_словник() for f in (mem.факт("season.variety"), m_f) if f is not None],
+            "тверді_правила_й_джерела": ["БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.8-К-01.json"],
+            "правила_Власника": [правила.отримати("ВЛ-СУШІННЯ-ЕЛЕВАТОР"), правила.отримати("ВЛ-СУШІННЯ-ВЛАСНА")],
+            "чого_бракує": [],
+        }
+        кандидати_дій.append({
+            "пріоритет_грн_га": dry_el_uah,
+            "назва": "Знизити ФАО гібрида кукурудзи для зменшення витрат на сушіння зерна",
+            "механізм_ід": "НП-07",
+            "тип_оцінки": "економія_сушіння_грн_га",
+            "оцінка_ефекту_грн_га": dry_el_uah,
+            "вилка_грн_га": [dry_own_uah, dry_el_uah],
+            "поріг_рівноцінності_грн_га": поріг_такт["поріг_грн_га"],
+            "пояснення": f"За тарифів Власника 80/160 грн/(т·%) зниження збиральної вологості економить {dry_own_uah:.0f}–{dry_el_uah:.0f} грн/га.",
+            "why_id": wid,
+        })
+
+    # Дія 7: Ротація механізму дії гербіцидів HRAC (ЗХ-006)
+    if (за_ід_рез.get("ЗХ-006") or {}).get("state") == Р.TRUE:
+        risk_uah = round(max(1500.0, 0.05 * мірило_центр * ціна), 0)
+        wid = "why_action_hrac_rotation"
+        why_граф[wid] = {
+            "висновок": f"Замінити групу HRAC у гербіцидному захисті наступного сезону (запобігання резистентності бур'янів на суму ризику ≈ {risk_uah:.0f} грн/га)",
+            "рівень_твердості": "hard",
+            "оцінка_ШІ_не_перевірено": False,
+            "факти": [f.у_словник() for f in (mem.факт("protection.repeated_hrac_in_window"),) if f is not None],
+            "тверді_правила_й_джерела": [
+                "app/core/довідники/післядія_гербіцидів.json",
+                "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.2-П-01.json",
+            ],
+            "правила_Власника": [],
+            "чого_бракує": [],
+        }
+        кандидати_дій.append({
+            "пріоритет_грн_га": risk_uah,
+            "назва": "Змінити групу механізму дії гербіциду (HRAC) для запобігання резистентності",
+            "механізм_ід": "ЗХ-006",
+            "тип_оцінки": "відвернений_ризик_грн_га",
+            "оцінка_ефекту_грн_га": risk_uah,
+            "поріг_рівноцінності_грн_га": поріг_такт["поріг_грн_га"],
+            "пояснення": f"Повторне застосування однієї групи HRAC формує стійкі біотипи бур'янів (ціна зриву контролю ≈ {risk_uah:.0f} грн/га).",
+            "why_id": wid,
+        })
+
+    # Розблокувальні дії, коли на хронічно слабкому полі бракує аналізу ґрунту чи журналу (правило 03_ЧИННІ_РІШЕННЯ.md:231)
+    if mem.факт("soil.ph_h2o") is None:
+        stake_uah = float(розрив_грн) if (розрив_грн and розрив_грн > 0) else round(0.20 * мірило_центр * ціна, 0)
+        wid = "why_action_unlock_soil"
+        why_граф[wid] = {
+            "висновок": f"Провести зональний аналіз ґрунту (pH, буферний pH, P, K, S, гумус, ЄКО), щоб розкрити нез'ясовані {stake_uah:.0f} грн/га розриву",
+            "рівень_твердості": "hard",
+            "оцінка_ШІ_не_перевірено": False,
+            "факти": [f.у_словник() for f in (mem.факт("field.index_I"), mem.факт("season.yield_t_ha")) if f is not None],
+            "тверді_правила_й_джерела": ["ПРАВИЛА/00_ЯДРО_РОЗБОРУ_ПОЛЯ.md", "app/core/живлення_книги.py"],
+            "правила_Власника": [правила.отримати("ВЛ-PH-БЕЗ-АНАЛІЗУ-ЦЕНТР")],
+            "чого_бракує": ["soil.ph_h2o", "soil.k_mg_kg", "soil.p_mg_kg", "soil.om_pct"],
+        }
+        кандидати_дій.append({
+            "пріоритет_грн_га": stake_uah,
+            "назва": "Розблокувальна дія: відібрати зональний аналіз ґрунту перед вкладеннями в добрива й вапно",
+            "механізм_ід": "ПЛ-002",
+            "тип_оцінки": "розблокування_рішень_на_суму_розриву_грн_га",
+            "сума_розриву_під_дією_грн_га": stake_uah,
+            "поріг_рівноцінності_грн_га": поріг_такт["поріг_грн_га"],
+            "пояснення": f"Без протоколу ґрунту неможливо відділити кислотність від дефіциту P/K у розриві {stake_uah:.0f} грн/га.",
+            "why_id": wid,
+        })
+
+    if mem.факт("soil.compaction_mpa") is None and ((за_ід_рез.get("ПЛ-002") or {}).get("state") == Р.TRUE or (розрив_грн or 0) > 3000):
+        stake_comp = round(min(float(розрив_грн or 6000.0), 0.12 * мірило_центр * ціна), 0)
+        wid = "why_action_unlock_compaction"
+        why_граф[wid] = {
+            "висновок": f"Перевірити пенетрометром плужну підошву (20–45 см) перед рішенням про глибоке розпушування (під питанням ≈ {stake_comp:.0f} грн/га)",
+            "рівень_твердості": "hard",
+            "оцінка_ШІ_не_перевірено": False,
+            "факти": [f.у_словник() for f in (mem.факт("field.index_I"),) if f is not None],
+            "тверді_правила_й_джерела": ["БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.14-УСІ-01.json"],
+            "правила_Власника": [],
+            "чого_бракує": ["soil.compaction_mpa"],
+        }
+        кандидати_дій.append({
+            "пріоритет_грн_га": stake_comp,
+            "назва": "Проміряти ущільнення підґрунтя пенетрометром по зонах поля навесні за польової вологоємності",
+            "механізм_ід": "ОБ-027",
+            "тип_оцінки": "перевірка_перед_витратами_на_глибоке_розпушування_грн_га",
+            "сума_під_перевіркою_грн_га": stake_comp,
+            "поріг_рівноцінності_грн_га": поріг_такт["поріг_грн_га"],
+            "пояснення": f"Підтверджує або скасовує потребу в чизелюванні (ціна помилки або втрати ≈ {stake_comp:.0f} грн/га).",
+            "why_id": wid,
+        })
+
+    if mem.факт("nutrition.n_total_kg_ha") is None:
+        stake_j = round(0.15 * мірило_центр * ціна, 0)
+        wid = "why_action_unlock_journal"
+        why_граф[wid] = {
+            "висновок": f"Заповнити журнал операцій поля (сівба, добрива, ЗЗР з точними датами), щоб відкрити ворота післядії та баланс живлення (≈ {stake_j:.0f} грн/га)",
+            "рівень_твердості": "hard",
+            "оцінка_ШІ_не_перевірено": False,
+            "факти": [],
+            "тверді_правила_й_джерела": ["ПРАВИЛА/00_ЯДРО_РОЗБОРУ_ПОЛЯ.md"],
+            "правила_Власника": [],
+            "чого_бракує": ["nutrition.n_total_kg_ha", "protection.applications", "season.sowing_date"],
+        }
+        кандидати_дій.append({
+            "пріоритет_грн_га": stake_j,
+            "назва": "Внести в картку поля фактичний журнал операцій (норми добрив, препарати ЗЗР і дати)",
+            "механізм_ід": "ЖВ-038",
+            "тип_оцінки": "розблокування_воріт_і_балансу_грн_га",
+            "сума_під_перевіркою_грн_га": stake_j,
+            "поріг_рівноцінності_грн_га": поріг_такт["поріг_грн_га"],
+            "пояснення": "Без фактичних доз добрив і списку внесених д.р. система не може виключити післядію ЗЗР та голод N/P/K.",
+            "why_id": wid,
+        })
+
+    кандидати_дій.sort(key=lambda d: float(d.get("пріоритет_грн_га") or 0.0), reverse=True)
+    топ3 = кандидати_дій[:3]
+    for idx, act in enumerate(топ3, 1):
+        act["місце"] = idx
+    return топ3
+
+
+def _побудувати_три_питання(
+    *,
+    mem: ПМ.FieldMemoryView,
+    невідомі_механізми: list[dict[str, Any]],
+    розрив_грн: float | None,
+    тягар_кисл: dict[str, Any] | None,
+    why_граф: dict[str, dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Групує відсутні дані з `UNKNOWN`-механізмів у топ-3 питання з найбільшою ціною інформації."""
+    групи_питань = [
+        {
+            "код": "soil_protocol",
+            "ключи": {"atom:soil.ph_h2o", "atom:soil.k_mg_kg", "atom:soil.p_mg_kg", "atom:soil.s_mg_kg", "atom:soil.om_pct"},
+            "питання": "Які фактичні показники кислотності (pH, буферний pH) та забезпеченості P, K, S за зонами поля?",
+            "вага_частка": 1.0,
+        },
+        {
+            "код": "operations_journal",
+            "ключи": {"atom:nutrition.n_total_kg_ha", "atom:nutrition.ns_ratio", "atom:protection.applications", "atom:protection.repeated_hrac_in_window", "atom:season.sowing_date", "atom:season.variety"},
+            "питання": "Що саме, у яких нормах і в які календарні дати вносили на полі (добрива N/P/K/S, гербіциди, гібрид і дата сівби)?",
+            "вага_частка": 0.85,
+        },
+        {
+            "код": "soil_physics_awc_compaction",
+            "ключи": {"atom:soil.compaction_mpa", "atom:soil.awc_mm_m", "atom:soil.clay_pct", "atom:operations.passes"},
+            "питання": "Яка текстура профілю (запас води AWC) та чи є ущільнення ≥ 2 МПа під орним шаром?",
+            "вага_частка": 0.65,
+        },
+        {
+            "код": "scouting_and_stripes",
+            "ключи": {"atom:biocenosis.weed_above_threshold", "atom:satellite.linear_machinery_stripes", "atom:predecessor.straw_on_surface"},
+            "питання": "Чи зафіксовані під час огляду поля бур'яни/хвороби понад поріг (В9) або технологічні смуги техніки на знімках (В10)?",
+            "вага_частка": 0.45,
+        },
+        {
+            "код": "contour_and_harvest_moisture",
+            "ключи": {"atom:season.harvest_moisture_pct"},
+            "питання": "Якою була фактична збиральна вологість зерна та точні межі контуру поля?",
+            "вага_частка": 0.35,
+        },
+    ]
+
+    база_грн = float(розрив_грн) if (розрив_грн is not None and розрив_грн > 0) else 8000.0
+    зібрані: list[dict[str, Any]] = []
+
+    усі_відсутні_до_мех: dict[str, list[str]] = {}
+    for um in невідомі_механізми:
+        for m_at in um.get("missing") or []:
+            усі_відсутні_до_мех.setdefault(m_at, []).append(um["id"])
+
+    for g in групи_питань:
+        знайдені_атоми = sorted(k for k in усі_відсутні_до_мех if k in g["ключи"])
+        if g["код"] == "contour_and_harvest_moisture" and mem.area_ha is None:
+            знайдені_атоми.append("atom:field.area_ha")
+        if not знайдені_атоми:
+            continue
+        зачеплені_мех = sorted({mid for k in знайдені_атоми for mid in усі_відсутні_до_мех.get(k, [])})
+        гроші_питання = round(база_грн * float(g["вага_частка"]), 0)
+        wid = f"why_question_{g['код']}"
+        why_граф[wid] = {
+            "висновок": f"Питання «{g['питання']}» тримає відкритими механізми {зачеплені_мех} (ціна невизначеності до {гроші_питання:.0f} грн/га)",
+            "рівень_твердості": "hard",
+            "оцінка_ШІ_не_перевірено": False,
+            "факти": [],
+            "тверді_правила_й_джерела": ["ПРАВИЛА/00_ЯДРО_РОЗБОРУ_ПОЛЯ.md"],
+            "правила_Власника": [],
+            "чого_бракує": знайдені_атоми,
+        }
+        зібрані.append({
+            "питання": g["питання"],
+            "missing_atoms": знайдені_атоми,
+            "механізми_що_чекають": зачеплені_мех,
+            "гроші_під_питанням_грн_га": гроші_питання,
+            "why_id": wid,
+        })
+
+    # Якщо залишаються специфічні невідомі довідникові ключі (напр., нова д.р. або новий гібрид без запису в довіднику!)
+    довідникові_відсутні = sorted(k for k in усі_відсутні_до_мех if k.startswith("ref:"))
+    if довідникові_відсутні:
+        зачеплені_д = sorted({mid for k in довідникові_відсутні for mid in усі_відсутні_до_мех.get(k, [])})
+        гроші_д = round(max(база_грн, 12000.0), 0)
+        wid = "why_question_missing_reference"
+        why_граф[wid] = {
+            "висновок": f"У довідниках бракує характеристик речовини або гібрида ({довідникові_відсутні}) для механізмів {зачеплені_д}",
+            "рівень_твердості": "hard",
+            "оцінка_ШІ_не_перевірено": False,
+            "факти": [],
+            "тверді_правила_й_джерела": ["app/core/довідники/післядія_гербіцидів.json", "app/core/довідники/засів/сорти.json"],
+            "правила_Власника": [],
+            "чого_бракує": довідникові_відсутні,
+        }
+        зібрані.insert(0, {
+            "питання": f"Які параметри післядії / стійкості у відсутніх у довіднику записів ({', '.join(довідникові_відсутні[:3])})?",
+            "missing_atoms": довідникові_відсутні,
+            "механізми_що_чекають": зачеплені_д,
+            "гроші_під_питанням_грн_га": гроші_д,
+            "why_id": wid,
+        })
+
+    зібрані.sort(key=lambda q: float(q["гроші_під_питанням_грн_га"]), reverse=True)
+    топ3 = зібрані[:3]
+    for idx, q in enumerate(топ3, 1):
+        q["місце"] = idx
+    return топ3
+
+
+class МенеджерМозку:
+    """Координатор вибіркового перерахунку полів і профілів (`brain_job` / `brain_run` у пам'яті без бази сайту).
+
+    Гарантує:
+      • при зміні правила Власника (`змінити_правило_власника`) або додаванні запису довідника
+        (`додати_запис_довідника` — нова д.р. з післядією, новий гібрид, новий препарат)
+        перераховуються ЛИШЕ ті `(field_id, season, profile)`, які справді залежать від зміненого запису;
+      • контрольні поля залишаються повністю недоторканими (0 перерахунків).
+    """
+
+    def __init__(
+        self,
+        *,
+        реєстр_правил: ПВ.РеєстрПравилВласника | None = None,
+        extra_reference_records: list[dict[str, Any]] | None = None,
+    ) -> None:
+        self.правила = реєстр_правил or ПВ.РеєстрПравилВласника.завантажити_типові()
+        self.extra_records: list[dict[str, Any]] = copy.deepcopy(extra_reference_records or [])
+        self.небо: СМ.ЗібранеНебо = СМ.завантажити_небо_типове(
+            owner_rules=self.правила.для_таблиць_рушія(),
+            extra_reference_records=self.extra_records,
+        )
+        self._поля: dict[tuple[str, int], ПМ.FieldMemoryView] = {}
+        self._runs: dict[tuple[str, int, str], dict[str, Any]] = {}
+        self._лічильник_перерахунків: dict[tuple[str, int, str], int] = {}
+        self.журнал_завдань: list[dict[str, Any]] = []
+
+    def зареєструвати_поле(self, memory: ПМ.FieldMemoryView) -> None:
+        self._поля[(memory.field_id, memory.season)] = copy.deepcopy(memory)
+
+    def запустити_все(self, profiles: tuple[str, ...] = ("розбір_сезону", "ротація")) -> dict[tuple[str, int, str], dict[str, Any]]:
+        for (fid, seas), mem in self._поля.items():
+            for prof in profiles:
+                self._порахувати_один(fid, seas, prof, reason="initial_run", trigger_ref={})
+        return copy.deepcopy(self._runs)
+
+    def отримати_результат(self, field_id: str, season: int, profile: str = "розбір_сезону") -> dict[str, Any]:
+        return copy.deepcopy(self._runs[(field_id, season, profile)])
+
+    def кількість_перерахунків(self, field_id: str, season: int, profile: str = "розбір_сезону") -> int:
+        return self._лічильник_перерахунків.get((field_id, season, profile), 0)
+
+    def _порахувати_один(
+        self,
+        field_id: str,
+        season: int,
+        profile: str,
+        *,
+        reason: str,
+        trigger_ref: dict[str, Any],
+    ) -> dict[str, Any]:
+        mem = self._поля[(field_id, season)]
+        if profile == "розбір_сезону":
+            res = розібрати_сезон_поля(mem, sky=self.небо, реєстр_правил=self.правила)
+        elif profile == "ротація":
+            res = РВ.оцінити_ворота_сівозміни(mem, sky=self.небо, target_season=season + 1)
+        elif profile in ("захист", "гібрид_і_норма"):
+            # Прямий запуск усіх механізмів цього профілю (напр. ЗХ-004, НП-07)
+            атоми = mem.атоми_для_рушія()
+            табл = self.небо.таблиці_для_рушія()
+            evals = {
+                m["id"]: Р.evaluate_mechanism(m, атоми, {}, табл, profile=profile)
+                for m in self.небо.mechanisms
+                if profile in m["profiles"]
+            }
+            res = {
+                "profile": profile,
+                "field_id": field_id,
+                "season": season,
+                "mechanisms": evals,
+                "snapshot_sha256": self.небо.snapshot_sha256,
+                "code_version": ВЕРСІЯ_МОЗКУ,
+            }
+        else:
+            raise ValueError(f"непідтримуваний профіль: {profile!r}")
+
+        key = (field_id, season, profile)
+        self._runs[key] = res
+        self._лічильник_перерахунків[key] = self._лічильник_перерахунків.get(key, 0) + 1
+        self.журнал_завдань.append({
+            "job_id": len(self.журнал_завдань) + 1,
+            "field_id": field_id,
+            "season": season,
+            "profile": profile,
+            "reason": reason,
+            "trigger_ref": copy.deepcopy(trigger_ref),
+            "status": "готово",
+            "snapshot_sha256": self.небо.snapshot_sha256,
+            "finished_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        })
+        return res
+
+    def змінити_правило_власника(
+        self,
+        rule_id: str,
+        new_value: Any,
+        *,
+        said_on: str | None = None,
+        source: str | None = None,
+    ) -> dict[str, Any]:
+        """Оновлює запис правила Власника («було → стало») і перераховує ЛИШЕ залежні поля й профілі."""
+        upd = self.правила.оновити_правило(rule_id, new_value, said_on=said_on, source=source)
+        if not upd["changed"]:
+            return {"changed": False, "recalculated": [], "untouched": list(self._runs.keys()), "history_entry": None}
+
+        self.небо = СМ.завантажити_небо_типове(
+            owner_rules=self.правила.для_таблиць_рушія(),
+            extra_reference_records=self.extra_records,
+        )
+        inv_keys = set(upd["invalidation_keys"])
+        зачеплені_мех = self.небо.зачеплені_механізми(inv_keys)
+        # Також включаємо механізми, які явно посилаються на це правило у response_refs
+        for m in self.небо.mechanisms:
+            if f"owner_rules:{rule_id}" in m["response_refs"]:
+                зачеплені_мех.add(m["id"])
+
+        зачеплені_профілі = {
+            prof
+            for mid in зачеплені_мех
+            for prof in self.небо.mechanisms_by_id[mid]["profiles"]
+        }
+        # Якщо змінилась ціна конкретної культури — вона зачіпає лише розбір полів цієї культури
+        цільові_культури = {
+            к for к, р_ід in ПВ.КУЛЬТУРА_ДО_ПРАВИЛА_ЦІНИ.items() if р_ід == rule_id
+        }
+        if цільові_культури:
+            зачеплені_профілі.add("розбір_сезону")
+
+        перераховані: list[tuple[str, int, str]] = []
+        недоторкані: list[tuple[str, int, str]] = []
+
+        for (fid, seas, prof) in list(self._runs.keys()):
+            mem = self._поля[(fid, seas)]
+            if prof not in зачеплені_профілі:
+                недоторкані.append((fid, seas, prof))
+                continue
+            if цільові_культури:
+                c_f = mem.факт("season.crop")
+                if not c_f or str(c_f.value) not in цільові_культури:
+                    недоторкані.append((fid, seas, prof))
+                    continue
+            elif not self._поле_залежить_від_правила(mem, rule_id, зачеплені_мех):
+                недоторкані.append((fid, seas, prof))
+                continue
+
+            self._порахувати_один(
+                fid, seas, prof, reason="owner_rule", trigger_ref={"rule_id": rule_id, "new_value": new_value}
+            )
+            перераховані.append((fid, seas, prof))
+
+        return {
+            "changed": True,
+            "history_entry": upd["history_entry"],
+            "affected_mechanisms": sorted(зачеплені_мех),
+            "recalculated": перераховані,
+            "untouched": недоторкані,
+            "snapshot_sha256": self.небо.snapshot_sha256,
+        }
+
+    def _поле_залежить_від_правила(self, mem: ПМ.FieldMemoryView, rule_id: str, зачеплені_мех: set[str]) -> bool:
+        if rule_id.startswith("ВЛ-ВАПНО-"):
+            return mem.факт("soil.ph_h2o") is not None
+        if rule_id.startswith("ВЛ-N-MAX-"):
+            return mem.факт("nutrition.n_total_kg_ha") is not None
+        if rule_id.startswith("ВЛ-СУШІННЯ-"):
+            c_f = mem.факт("season.crop")
+            return bool(c_f and str(c_f.value) in ("Кукурудза", "Кукурудза на зерно"))
+        return bool(зачеплені_мех)
+
+    def додати_запис_довідника(self, record: dict[str, Any]) -> dict[str, Any]:
+        """Додає новий запис довідника (`active_ingredient`, `hybrid`, `product`) без змін коду
+        і перераховує ЛИШЕ зачеплені поля й профілі."""
+        self.extra_records.append(copy.deepcopy(record))
+        self.небо = СМ.завантажити_небо_типове(
+            owner_rules=self.правила.для_таблиць_рушія(),
+            extra_reference_records=self.extra_records,
+        )
+        kind = str(record.get("kind") or record.get("довідник") or "")
+        data = record.get("дані") if isinstance(record.get("дані"), dict) else record
+
+        if kind in ("active_ingredient", "діючі_речовини"):
+            ai_id = str(data.get("ai_id") or data.get("active_en") or data.get("назва") or "").strip().lower()
+            aliases = [str(a).strip().lower() for a in (data.get("aliases") or data.get("синоніми") or [])]
+            if isinstance(data.get("назва"), str):
+                aliases.append(data["назва"].strip().lower())
+            inv_keys = {"ref:ai_carryover_group", "ref:ai_crop_hard_months", "ref:ai_crop_cond_months", "ref:ai_tech_tolerance"}
+            trigger_ref = {"kind": "active_ingredient", "ai_id": ai_id, "aliases": aliases}
+            reason = "active_ingredient"
+        elif kind in ("hybrid", "variety", "сорти"):
+            v_name = str(data.get("name") or data.get("назва") or "").strip()
+            inv_keys = {"ref:hybrid_fao", "ref:hybrid_herbicide_tech"}
+            trigger_ref = {"kind": "hybrid", "variety": v_name}
+            reason = "hybrid"
+        else:
+            p_name = str(data.get("name") or data.get("назва") or "").strip()
+            inv_keys = {"ref:ai_carryover_group", "ref:ai_crop_hard_months"}
+            trigger_ref = {"kind": "product", "product": p_name}
+            reason = "product"
+
+        зачеплені_мех = self.небо.зачеплені_механізми(inv_keys)
+        зачеплені_профілі = {
+            prof
+            for mid in зачеплені_мех
+            for prof in self.небо.mechanisms_by_id[mid]["profiles"]
+        }
+
+        перераховані: list[tuple[str, int, str]] = []
+        недоторкані: list[tuple[str, int, str]] = []
+
+        for (fid, seas, prof) in list(self._runs.keys()):
+            mem = self._поля[(fid, seas)]
+            if prof in зачеплені_профілі and mem.залежить_від_сутності(trigger_ref):
+                self._порахувати_один(fid, seas, prof, reason=reason, trigger_ref=trigger_ref)
+                перераховані.append((fid, seas, prof))
+            else:
+                недоторкані.append((fid, seas, prof))
+
+        return {
+            "reason": reason,
+            "trigger_ref": trigger_ref,
+            "affected_mechanisms": sorted(зачеплені_мех),
+            "recalculated": перераховані,
+            "untouched": недоторкані,
+            "snapshot_sha256": self.небо.snapshot_sha256,
+        }

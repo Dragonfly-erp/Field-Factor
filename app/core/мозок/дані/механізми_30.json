@@ -1,0 +1,3982 @@
+{
+  "schema": "fieldfactor.sky_mechanism_bundle/1.0",
+  "item_schema": "fieldfactor.sky_mechanism/1.0",
+  "version": "2026.12.14-slice1",
+  "description": "30 формалізованих механізмів Неба Зрізу 1 (12 прямого сліду на полях перевірки + 18 найбільшої очікуваної ціни помилки).",
+  "reference_tables": {
+    "crop_critical_ph_h2o": {
+      "Пшениця озима": 5.8,
+      "Пшениця яра": 5.8,
+      "Ріпак озимий": 6.0,
+      "Ріпак ярий": 6.0,
+      "Соя": 6.0,
+      "Горох": 6.0,
+      "Ячмінь озимий": 6.0,
+      "Ячмінь ярий": 6.0,
+      "Соняшник": 5.6,
+      "Кукурудза": 5.5,
+      "Кукурудза на зерно": 5.5,
+      "Гречка": 5.2
+    },
+    "soil_thresholds": {
+      "k_low_mg_kg": 80.0,
+      "p_low_mg_kg": 15.0,
+      "s_low_mg_kg": 6.0,
+      "awc_low_mm_m": 100.0,
+      "compaction_mpa": 2.0,
+      "compaction_wheel_load_t": 6.0,
+      "compaction_clay_pct": 20.0,
+      "chronic_weak_index_I": 0.9
+    },
+    "weather_thresholds": {
+      "drought_phase_ratio": 0.72,
+      "wet_year_bonus_t_ha": 0.5,
+      "heat_days_32c_min": 5,
+      "winter_kill_temp_snowless_c": -15.0,
+      "winter_leaching_precip_mm": 250.0,
+      "seedbed_dry_14d_mm": 10.0,
+      "fusarium_flowering_rain_mm": 25.0
+    },
+    "sowing_thresholds": {
+      "winter_late_sowing_delay_days": 14,
+      "corn_late_fao_threshold": 320,
+      "corn_high_harvest_moisture_pct": 22.0
+    },
+    "nutrition_thresholds": {
+      "n_critical_low_non_legume_kg_ha": 40.0,
+      "ns_ratio_max_rapeseed": 7.0,
+      "ns_ratio_max_cereals": 15.0,
+      "min_n_for_ns_check_kg_ha": 40.0
+    },
+    "crop_ns_ratio_max": {
+      "Ріпак озимий": 7.0,
+      "Ріпак ярий": 7.0,
+      "Пшениця озима": 15.0,
+      "Пшениця яра": 15.0,
+      "Кукурудза": 15.0,
+      "Кукурудза на зерно": 15.0,
+      "Ячмінь озимий": 15.0,
+      "Соняшник": 12.0
+    },
+    "crop_min_return_years": {
+      "Соняшник": 5,
+      "Ріпак озимий": 4,
+      "Ріпак ярий": 4,
+      "Горох": 4,
+      "Соя": 3,
+      "Пшениця озима": 2,
+      "Кукурудза": 2,
+      "Кукурудза на зерно": 2,
+      "Гречка": 3
+    },
+    "winter_crops": {
+      "Пшениця озима": true,
+      "Ріпак озимий": true,
+      "Ячмінь озимий": true,
+      "Жито озиме": true
+    },
+    "non_legume_crops": {
+      "Пшениця озима": true,
+      "Пшениця яра": true,
+      "Кукурудза": true,
+      "Кукурудза на зерно": true,
+      "Соняшник": true,
+      "Ріпак озимий": true,
+      "Ріпак ярий": true,
+      "Ячмінь озимий": true,
+      "Ячмінь ярий": true,
+      "Гречка": true
+    },
+    "late_spring_crops": {
+      "Кукурудза": true,
+      "Кукурудза на зерно": true,
+      "Соняшник": true,
+      "Соя": true
+    },
+    "carryover_thresholds": {
+      "max_window_months": 36,
+      "alkaline_ph_h2o": 7.0,
+      "acid_ima_ph_h2o": 5.5,
+      "dry_summer_mm": 120.0,
+      "low_om_pct": 2.5
+    },
+    "ai_name_aliases": {
+      "імазамокс": "imazamox",
+      "імазетапір": "imazethapyr",
+      "імазапір": "imazapyr",
+      "хлорсульфурон": "chlorsulfuron",
+      "метсульфурон-метил": "metsulfuron-methyl",
+      "трибенурон-метил": "tribenuron-methyl",
+      "тифенсульфурон-метил": "thifensulfuron-methyl",
+      "римсульфурон": "rimsulfuron",
+      "нікосульфурон": "nicosulfuron",
+      "йодосульфурон-метил-натрій": "iodosulfuron-methyl-sodium",
+      "мезосульфурон-метил": "mesosulfuron-methyl",
+      "сульфосульфурон": "sulfosulfuron",
+      "флорасулам": "florasulam",
+      "піроксулам": "pyroxsulam",
+      "флукарбазон-натрій": "flucarbazone-sodium",
+      "клопіралід": "clopyralid",
+      "амінопіралід": "aminopyralid",
+      "піклорам": "picloram",
+      "2,4-д": "2,4-d",
+      "дикамба": "dicamba",
+      "флуроксипір": "fluroxypyr",
+      "галауксифен-метил": "halauxifen-methyl",
+      "атразин": "atrazine",
+      "тербутилазин": "terbuthylazine",
+      "метрибузин": "metribuzin",
+      "прометрин": "prometryn",
+      "ізоксафлютол": "isoxaflutole",
+      "мезотріон": "mesotrione",
+      "сулкотріон": "sulcotrione",
+      "кломазон": "clomazone",
+      "пендиметалін": "pendimethalin",
+      "трифлуралін": "trifluralin",
+      "просульфокарб": "prosulfocarb",
+      "с-метолахлор": "s-metolachlor",
+      "s-метолахлор": "s-metolachlor",
+      "ацетохлор": "acetochlor",
+      "пропізохлор": "propisochlor",
+      "диметенамід-п": "dimethenamid-p",
+      "флуфенацет": "flufenacet",
+      "піроксасульфон": "pyroxasulfone",
+      "сульфентразон": "sulfentrazone",
+      "флуміоксазин": "flumioxazin",
+      "сафлуфенацил": "saflufenacil",
+      "гліфосат": "glyphosate",
+      "глюфосинат амонію": "glufosinate-ammonium",
+      "бентазон": "bentazon",
+      "хізалофоп-п-етил": "quizalofop-p-ethyl",
+      "клетодим": "clethodim"
+    },
+    "ai_carryover_group": {
+      "chlorsulfuron": "ЗХ-001",
+      "metsulfuron-methyl": "ЗХ-001",
+      "sulfosulfuron": "ЗХ-001",
+      "flucarbazone-sodium": "ЗХ-001",
+      "rimsulfuron": "ЗХ-001",
+      "nicosulfuron": "ЗХ-001",
+      "atrazine": "ЗХ-001",
+      "terbuthylazine": "ЗХ-001",
+      "metribuzin": "ЗХ-001",
+      "prometryn": "ЗХ-001",
+      "clomazone": "ЗХ-001",
+      "sulfentrazone": "ЗХ-001",
+      "tribenuron-methyl": "ЗХ-001",
+      "imazamox": "ЗХ-002",
+      "imazethapyr": "ЗХ-002",
+      "imazapyr": "ЗХ-002",
+      "mesotrione": "ЗХ-002",
+      "isoxaflutole": "ЗХ-002",
+      "sulcotrione": "ЗХ-002",
+      "pyroxsulam": "ЗХ-002",
+      "clopyralid": "ЗХ-003",
+      "aminopyralid": "ЗХ-003",
+      "picloram": "ЗХ-003",
+      "thifensulfuron-methyl": "NONE",
+      "florasulam": "NONE",
+      "iodosulfuron-methyl-sodium": "NONE",
+      "mesosulfuron-methyl": "NONE",
+      "2,4-d": "NONE",
+      "mcpa": "NONE",
+      "dicamba": "NONE",
+      "fluroxypyr": "NONE",
+      "halauxifen-methyl": "NONE",
+      "pendimethalin": "NONE",
+      "trifluralin": "NONE",
+      "prosulfocarb": "NONE",
+      "s-metolachlor": "NONE",
+      "acetochlor": "NONE",
+      "propisochlor": "NONE",
+      "dimethenamid-p": "NONE",
+      "flufenacet": "NONE",
+      "pyroxasulfone": "NONE",
+      "flumioxazin": "NONE",
+      "saflufenacil": "NONE",
+      "glyphosate": "NONE",
+      "glufosinate-ammonium": "NONE",
+      "paraquat": "NONE",
+      "bentazon": "NONE",
+      "quizalofop-p-ethyl": "NONE",
+      "clethodim": "NONE"
+    },
+    "ai_crop_hard_months": {
+      "chlorsulfuron|Соняшник": 22,
+      "chlorsulfuron|Ріпак озимий": 22,
+      "chlorsulfuron|Соя": 14,
+      "chlorsulfuron|Горох": 18,
+      "chlorsulfuron|Кукурудза": 12,
+      "chlorsulfuron|Пшениця озима": 0,
+      "chlorsulfuron|Гречка": 22,
+      "metsulfuron-methyl|Соняшник": 14,
+      "metsulfuron-methyl|Ріпак озимий": 14,
+      "metsulfuron-methyl|Соя": 10,
+      "metsulfuron-methyl|Горох": 12,
+      "metsulfuron-methyl|Кукурудза": 10,
+      "metsulfuron-methyl|Пшениця озима": 0,
+      "metsulfuron-methyl|Гречка": 14,
+      "sulfosulfuron|Соняшник": 14,
+      "sulfosulfuron|Ріпак озимий": 14,
+      "sulfosulfuron|Соя": 10,
+      "sulfosulfuron|Горох": 12,
+      "sulfosulfuron|Кукурудза": 10,
+      "sulfosulfuron|Пшениця озима": 0,
+      "flucarbazone-sodium|Ріпак озимий": 11,
+      "flucarbazone-sodium|Соняшник": 11,
+      "flucarbazone-sodium|Горох": 11,
+      "flucarbazone-sodium|Соя": 9,
+      "flucarbazone-sodium|Кукурудза": 9,
+      "flucarbazone-sodium|Пшениця озима": 4,
+      "rimsulfuron|Соняшник": 10,
+      "rimsulfuron|Ріпак озимий": 10,
+      "rimsulfuron|Соя": 4,
+      "rimsulfuron|Горох": 8,
+      "rimsulfuron|Кукурудза": 0,
+      "rimsulfuron|Пшениця озима": 4,
+      "nicosulfuron|Соняшник": 8,
+      "nicosulfuron|Ріпак озимий": 8,
+      "nicosulfuron|Соя": 4,
+      "nicosulfuron|Горох": 8,
+      "nicosulfuron|Кукурудза": 0,
+      "nicosulfuron|Пшениця озима": 4,
+      "tribenuron-methyl|Ріпак озимий": 2,
+      "tribenuron-methyl|Соняшник": 2,
+      "tribenuron-methyl|Соя": 2,
+      "tribenuron-methyl|Горох": 2,
+      "tribenuron-methyl|Кукурудза": 2,
+      "tribenuron-methyl|Пшениця озима": 0,
+      "tribenuron-methyl|Гречка": 2,
+      "terbuthylazine|Ріпак озимий": 11,
+      "terbuthylazine|Соняшник": 10,
+      "terbuthylazine|Соя": 10,
+      "terbuthylazine|Горох": 11,
+      "terbuthylazine|Пшениця озима": 4,
+      "terbuthylazine|Кукурудза": 0,
+      "terbuthylazine|Гречка": 11,
+      "atrazine|Ріпак озимий": 16,
+      "atrazine|Соняшник": 15,
+      "atrazine|Соя": 12,
+      "atrazine|Горох": 15,
+      "atrazine|Пшениця озима": 10,
+      "atrazine|Кукурудза": 0,
+      "metribuzin|Ріпак озимий": 8,
+      "metribuzin|Соняшник": 6,
+      "metribuzin|Пшениця озима": 4,
+      "metribuzin|Кукурудза": 4,
+      "metribuzin|Соя": 0,
+      "metribuzin|Горох": 4,
+      "metribuzin|Гречка": 6,
+      "prometryn|Ріпак озимий": 6,
+      "prometryn|Пшениця озима": 4,
+      "prometryn|Соняшник": 0,
+      "prometryn|Соя": 0,
+      "prometryn|Горох": 0,
+      "prometryn|Кукурудза": 4,
+      "clomazone|Пшениця озима": 4,
+      "clomazone|Ячмінь озимий": 4,
+      "clomazone|Кукурудза": 9,
+      "clomazone|Соняшник": 9,
+      "clomazone|Горох": 0,
+      "clomazone|Соя": 0,
+      "clomazone|Ріпак озимий": 0,
+      "clomazone|Гречка": 9,
+      "sulfentrazone|Ріпак озимий": 18,
+      "sulfentrazone|Соняшник": 0,
+      "sulfentrazone|Соя": 0,
+      "sulfentrazone|Кукурудза": 10,
+      "sulfentrazone|Пшениця озима": 4,
+      "sulfentrazone|Горох": 12,
+      "imazamox|Ріпак озимий": 11,
+      "imazamox|Соняшник": 9,
+      "imazamox|Пшениця озима": 4,
+      "imazamox|Кукурудза": 8.5,
+      "imazamox|Соя": 0,
+      "imazamox|Горох": 0,
+      "imazamox|Гречка": 18,
+      "imazethapyr|Ріпак озимий": 26,
+      "imazethapyr|Соняшник": 18,
+      "imazethapyr|Пшениця озима": 4,
+      "imazethapyr|Кукурудза": 9,
+      "imazethapyr|Соя": 0,
+      "imazethapyr|Горох": 0,
+      "imazethapyr|Гречка": 18,
+      "imazapyr|Ріпак озимий": 24,
+      "imazapyr|Соняшник": 18,
+      "imazapyr|Пшениця озима": 12,
+      "imazapyr|Кукурудза": 12,
+      "imazapyr|Соя": 12,
+      "imazapyr|Горох": 18,
+      "imazapyr|Гречка": 24,
+      "mesotrione|Соняшник": 10,
+      "mesotrione|Соя": 10,
+      "mesotrione|Горох": 11,
+      "mesotrione|Ріпак озимий": 10,
+      "mesotrione|Пшениця озима": 4,
+      "mesotrione|Кукурудза": 0,
+      "mesotrione|Гречка": 11,
+      "isoxaflutole|Соняшник": 10,
+      "isoxaflutole|Соя": 10,
+      "isoxaflutole|Горох": 11,
+      "isoxaflutole|Ріпак озимий": 11,
+      "isoxaflutole|Пшениця озима": 4,
+      "isoxaflutole|Кукурудза": 0,
+      "isoxaflutole|Гречка": 11,
+      "sulcotrione|Соняшник": 9,
+      "sulcotrione|Соя": 9,
+      "sulcotrione|Горох": 10,
+      "sulcotrione|Ріпак озимий": 10,
+      "sulcotrione|Пшениця озима": 4,
+      "sulcotrione|Кукурудза": 0,
+      "pyroxsulam|Ріпак озимий": 9,
+      "pyroxsulam|Соняшник": 9,
+      "pyroxsulam|Соя": 9,
+      "pyroxsulam|Горох": 9,
+      "pyroxsulam|Кукурудза": 9,
+      "pyroxsulam|Пшениця озима": 0,
+      "clopyralid|Соняшник": 11,
+      "clopyralid|Соя": 11,
+      "clopyralid|Горох": 14,
+      "clopyralid|Гречка": 11,
+      "clopyralid|Ріпак озимий": 0,
+      "clopyralid|Пшениця озима": 0,
+      "clopyralid|Кукурудза": 0,
+      "aminopyralid|Соняшник": 18,
+      "aminopyralid|Соя": 18,
+      "aminopyralid|Горох": 22,
+      "aminopyralid|Гречка": 18,
+      "aminopyralid|Ріпак озимий": 4,
+      "aminopyralid|Пшениця озима": 0,
+      "aminopyralid|Кукурудза": 4,
+      "picloram|Соняшник": 24,
+      "picloram|Соя": 24,
+      "picloram|Горох": 24,
+      "picloram|Гречка": 24,
+      "picloram|Ріпак озимий": 12,
+      "picloram|Пшениця озима": 0,
+      "picloram|Кукурудза": 12,
+      "chlorsulfuron|Кукурудза на зерно": 12,
+      "metsulfuron-methyl|Кукурудза на зерно": 10,
+      "sulfosulfuron|Кукурудза на зерно": 10,
+      "flucarbazone-sodium|Кукурудза на зерно": 9,
+      "rimsulfuron|Кукурудза на зерно": 0,
+      "nicosulfuron|Кукурудза на зерно": 0,
+      "tribenuron-methyl|Кукурудза на зерно": 2,
+      "terbuthylazine|Кукурудза на зерно": 0,
+      "atrazine|Кукурудза на зерно": 0,
+      "metribuzin|Кукурудза на зерно": 4,
+      "prometryn|Кукурудза на зерно": 4,
+      "clomazone|Кукурудза на зерно": 9,
+      "sulfentrazone|Кукурудза на зерно": 10,
+      "imazamox|Кукурудза на зерно": 8.5,
+      "imazethapyr|Кукурудза на зерно": 9,
+      "imazapyr|Кукурудза на зерно": 12,
+      "mesotrione|Кукурудза на зерно": 0,
+      "isoxaflutole|Кукурудза на зерно": 0,
+      "sulcotrione|Кукурудза на зерно": 0,
+      "pyroxsulam|Кукурудза на зерно": 9,
+      "clopyralid|Кукурудза на зерно": 0,
+      "aminopyralid|Кукурудза на зерно": 4,
+      "picloram|Кукурудза на зерно": 12
+    },
+    "ai_crop_cond_months": {
+      "chlorsulfuron|Соняшник": 34,
+      "chlorsulfuron|Ріпак озимий": 34,
+      "chlorsulfuron|Соя": 22,
+      "chlorsulfuron|Горох": 24,
+      "chlorsulfuron|Кукурудза": 18,
+      "chlorsulfuron|Пшениця озима": 0,
+      "chlorsulfuron|Гречка": 30,
+      "metsulfuron-methyl|Соняшник": 22,
+      "metsulfuron-methyl|Ріпак озимий": 22,
+      "metsulfuron-methyl|Соя": 14,
+      "metsulfuron-methyl|Горох": 18,
+      "metsulfuron-methyl|Кукурудза": 14,
+      "metsulfuron-methyl|Пшениця озима": 0,
+      "metsulfuron-methyl|Гречка": 22,
+      "sulfosulfuron|Соняшник": 22,
+      "sulfosulfuron|Ріпак озимий": 22,
+      "sulfosulfuron|Соя": 14,
+      "sulfosulfuron|Горох": 18,
+      "sulfosulfuron|Кукурудза": 14,
+      "sulfosulfuron|Пшениця озима": 0,
+      "flucarbazone-sodium|Ріпак озимий": 22,
+      "flucarbazone-sodium|Соняшник": 18,
+      "flucarbazone-sodium|Горох": 22,
+      "flucarbazone-sodium|Соя": 12,
+      "flucarbazone-sodium|Кукурудза": 11,
+      "flucarbazone-sodium|Пшениця озима": 4,
+      "rimsulfuron|Соняшник": 16,
+      "rimsulfuron|Ріпак озимий": 16,
+      "rimsulfuron|Соя": 10,
+      "rimsulfuron|Горох": 12,
+      "rimsulfuron|Кукурудза": 0,
+      "rimsulfuron|Пшениця озима": 4,
+      "nicosulfuron|Соняшник": 14,
+      "nicosulfuron|Ріпак озимий": 14,
+      "nicosulfuron|Соя": 10,
+      "nicosulfuron|Горох": 12,
+      "nicosulfuron|Кукурудза": 0,
+      "nicosulfuron|Пшениця озима": 4,
+      "tribenuron-methyl|Ріпак озимий": 3,
+      "tribenuron-methyl|Соняшник": 3,
+      "tribenuron-methyl|Соя": 3,
+      "tribenuron-methyl|Горох": 3,
+      "tribenuron-methyl|Кукурудза": 3,
+      "tribenuron-methyl|Пшениця озима": 0,
+      "tribenuron-methyl|Гречка": 3,
+      "terbuthylazine|Ріпак озимий": 16,
+      "terbuthylazine|Соняшник": 15,
+      "terbuthylazine|Соя": 15,
+      "terbuthylazine|Горох": 16,
+      "terbuthylazine|Пшениця озима": 8,
+      "terbuthylazine|Кукурудза": 0,
+      "terbuthylazine|Гречка": 15,
+      "atrazine|Ріпак озимий": 24,
+      "atrazine|Соняшник": 22,
+      "atrazine|Соя": 18,
+      "atrazine|Горох": 22,
+      "atrazine|Пшениця озима": 15,
+      "atrazine|Кукурудза": 0,
+      "metribuzin|Ріпак озимий": 12,
+      "metribuzin|Соняшник": 10,
+      "metribuzin|Пшениця озима": 6,
+      "metribuzin|Кукурудза": 6,
+      "metribuzin|Соя": 0,
+      "metribuzin|Горох": 6,
+      "metribuzin|Гречка": 10,
+      "prometryn|Ріпак озимий": 10,
+      "prometryn|Пшениця озима": 7,
+      "prometryn|Соняшник": 0,
+      "prometryn|Соя": 0,
+      "prometryn|Горох": 0,
+      "prometryn|Кукурудза": 7,
+      "clomazone|Пшениця озима": 6,
+      "clomazone|Ячмінь озимий": 6,
+      "clomazone|Кукурудза": 12,
+      "clomazone|Соняшник": 12,
+      "clomazone|Горох": 0,
+      "clomazone|Соя": 0,
+      "clomazone|Ріпак озимий": 0,
+      "clomazone|Гречка": 12,
+      "sulfentrazone|Ріпак озимий": 24,
+      "sulfentrazone|Соняшник": 0,
+      "sulfentrazone|Соя": 0,
+      "sulfentrazone|Кукурудза": 14,
+      "sulfentrazone|Пшениця озима": 6,
+      "sulfentrazone|Горох": 18,
+      "imazamox|Ріпак озимий": 18,
+      "imazamox|Соняшник": 18,
+      "imazamox|Пшениця озима": 9,
+      "imazamox|Кукурудза": 11,
+      "imazamox|Соя": 0,
+      "imazamox|Горох": 0,
+      "imazamox|Гречка": 22,
+      "imazethapyr|Ріпак озимий": 40,
+      "imazethapyr|Соняшник": 26,
+      "imazethapyr|Пшениця озима": 9,
+      "imazethapyr|Кукурудза": 18,
+      "imazethapyr|Соя": 0,
+      "imazethapyr|Горох": 0,
+      "imazethapyr|Гречка": 26,
+      "imazapyr|Ріпак озимий": 36,
+      "imazapyr|Соняшник": 26,
+      "imazapyr|Пшениця озима": 18,
+      "imazapyr|Кукурудза": 18,
+      "imazapyr|Соя": 18,
+      "imazapyr|Горох": 24,
+      "imazapyr|Гречка": 36,
+      "mesotrione|Соняшник": 18,
+      "mesotrione|Соя": 18,
+      "mesotrione|Горох": 18,
+      "mesotrione|Ріпак озимий": 16,
+      "mesotrione|Пшениця озима": 6,
+      "mesotrione|Кукурудза": 0,
+      "mesotrione|Гречка": 18,
+      "isoxaflutole|Соняшник": 16,
+      "isoxaflutole|Соя": 16,
+      "isoxaflutole|Горох": 18,
+      "isoxaflutole|Ріпак озимий": 16,
+      "isoxaflutole|Пшениця озима": 6,
+      "isoxaflutole|Кукурудза": 0,
+      "isoxaflutole|Гречка": 16,
+      "sulcotrione|Соняшник": 14,
+      "sulcotrione|Соя": 14,
+      "sulcotrione|Горох": 16,
+      "sulcotrione|Ріпак озимий": 14,
+      "sulcotrione|Пшениця озима": 6,
+      "sulcotrione|Кукурудза": 0,
+      "pyroxsulam|Ріпак озимий": 14,
+      "pyroxsulam|Соняшник": 14,
+      "pyroxsulam|Соя": 12,
+      "pyroxsulam|Горох": 14,
+      "pyroxsulam|Кукурудза": 12,
+      "pyroxsulam|Пшениця озима": 0,
+      "clopyralid|Соняшник": 18,
+      "clopyralid|Соя": 18,
+      "clopyralid|Горох": 22,
+      "clopyralid|Гречка": 18,
+      "clopyralid|Ріпак озимий": 0,
+      "clopyralid|Пшениця озима": 0,
+      "clopyralid|Кукурудза": 0,
+      "aminopyralid|Соняшник": 24,
+      "aminopyralid|Соя": 24,
+      "aminopyralid|Горох": 30,
+      "aminopyralid|Гречка": 24,
+      "aminopyralid|Ріпак озимий": 9,
+      "aminopyralid|Пшениця озима": 0,
+      "aminopyralid|Кукурудза": 9,
+      "picloram|Соняшник": 36,
+      "picloram|Соя": 36,
+      "picloram|Горох": 36,
+      "picloram|Гречка": 36,
+      "picloram|Ріпак озимий": 18,
+      "picloram|Пшениця озима": 0,
+      "picloram|Кукурудза": 18,
+      "chlorsulfuron|Кукурудза на зерно": 18,
+      "metsulfuron-methyl|Кукурудза на зерно": 14,
+      "sulfosulfuron|Кукурудза на зерно": 14,
+      "flucarbazone-sodium|Кукурудза на зерно": 11,
+      "rimsulfuron|Кукурудза на зерно": 0,
+      "nicosulfuron|Кукурудза на зерно": 0,
+      "tribenuron-methyl|Кукурудза на зерно": 3,
+      "terbuthylazine|Кукурудза на зерно": 0,
+      "atrazine|Кукурудза на зерно": 0,
+      "metribuzin|Кукурудза на зерно": 6,
+      "prometryn|Кукурудза на зерно": 7,
+      "clomazone|Кукурудза на зерно": 12,
+      "sulfentrazone|Кукурудза на зерно": 14,
+      "imazamox|Кукурудза на зерно": 11,
+      "imazethapyr|Кукурудза на зерно": 18,
+      "imazapyr|Кукурудза на зерно": 18,
+      "mesotrione|Кукурудза на зерно": 0,
+      "isoxaflutole|Кукурудза на зерно": 0,
+      "sulcotrione|Кукурудза на зерно": 0,
+      "pyroxsulam|Кукурудза на зерно": 12,
+      "clopyralid|Кукурудза на зерно": 0,
+      "aminopyralid|Кукурудза на зерно": 9,
+      "picloram|Кукурудза на зерно": 18
+    },
+    "ai_requires_hybrid_tech": {
+      "imazamox|Соняшник": true,
+      "imazamox|Ріпак озимий": true,
+      "imazamox|Кукурудза": true,
+      "imazethapyr|Соняшник": true,
+      "imazethapyr|Ріпак озимий": true,
+      "imazapyr|Соняшник": true,
+      "tribenuron-methyl|Соняшник": true,
+      "glyphosate|Соя": true,
+      "glyphosate|Кукурудза": true,
+      "glufosinate-ammonium|Ріпак озимий": true,
+      "imazamox|Кукурудза на зерно": true,
+      "glyphosate|Кукурудза на зерно": true
+    },
+    "ai_tech_tolerance": {
+      "imazamox|clearfield": true,
+      "imazamox|clearfield_plus": true,
+      "imazamox|imi": true,
+      "imazamox|classic": false,
+      "imazamox|express": false,
+      "imazamox|su": false,
+      "imazethapyr|clearfield": true,
+      "imazethapyr|clearfield_plus": true,
+      "imazethapyr|imi": true,
+      "imazethapyr|classic": false,
+      "imazethapyr|express": false,
+      "imazapyr|clearfield": true,
+      "imazapyr|clearfield_plus": true,
+      "imazapyr|classic": false,
+      "tribenuron-methyl|express": true,
+      "tribenuron-methyl|su": true,
+      "tribenuron-methyl|classic": false,
+      "tribenuron-methyl|clearfield": false,
+      "glyphosate|rr": true,
+      "glyphosate|classic": false,
+      "glufosinate-ammonium|libertylink": true,
+      "glufosinate-ammonium|classic": false
+    },
+    "hybrid_herbicide_tech": {},
+    "hybrid_fao": {}
+  },
+  "mechanisms": [
+    {
+      "id": "ПЛ-003",
+      "name": "Посуха в чутливу фазу забирає врожай культури",
+      "source_card_origin": "app/core/лічильник_ядра/дані/карта_залежностей.json#ПЛ-003",
+      "tier": "hard",
+      "role": "causal_loss",
+      "evidence_type": "М",
+      "path_owner_id": "вода_сезону",
+      "money_contour": "weather_year",
+      "profiles": [
+        "розбір_сезону",
+        "ротація",
+        "гібрид_і_норма"
+      ],
+      "crops": [
+        "Кукурудза",
+        "Кукурудза на зерно",
+        "Пшениця озима",
+        "Пшениця яра",
+        "Соняшник",
+        "Соя",
+        "Ріпак озимий",
+        "Ріпак ярий",
+        "Горох",
+        "Ячмінь озимий",
+        "Ячмінь ярий",
+        "Гречка"
+      ],
+      "planes": [
+        "В1",
+        "В2",
+        "В3",
+        "В4"
+      ],
+      "required_atoms": [
+        "weather.critical_phase_water_ratio",
+        "weather.season_water_effect_t_ha"
+      ],
+      "optional_atoms": [
+        "soil.awc_mm_m"
+      ],
+      "eval_mode": "ast",
+      "trigger_ast": {
+        "op": "or",
+        "args": [
+          {
+            "op": "lt",
+            "left": {
+              "atom": "weather.critical_phase_water_ratio"
+            },
+            "right": {
+              "lookup": "weather_thresholds",
+              "key": {
+                "const": "drought_phase_ratio"
+              }
+            }
+          },
+          {
+            "op": "lt",
+            "left": {
+              "atom": "weather.season_water_effect_t_ha"
+            },
+            "right": {
+              "const": -0.2
+            }
+          }
+        ]
+      },
+      "response_refs": [
+        "app/core/лічильник_ядра/вода.py",
+        "app/core/лічильник_ядра/дані/мірило_г2.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.5-К-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.5-П-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.5-СН-01.json"
+      ],
+      "diagnosis_contract": {
+        "evidence_class_default": "D1",
+        "row": "погода_року"
+      },
+      "status": "approved",
+      "confidence_cap": "У1",
+      "version": "1.0.0"
+    },
+    {
+      "id": "ПЛ-005",
+      "name": "Вологий сприятливий рік додає врожай пізнім ярим культурам",
+      "source_card_origin": "app/core/лічильник_ядра/дані/карта_залежностей.json#ПЛ-005",
+      "tier": "hard",
+      "role": "causal_loss",
+      "evidence_type": "М",
+      "path_owner_id": "вода_сезону",
+      "money_contour": "weather_year",
+      "profiles": [
+        "розбір_сезону"
+      ],
+      "crops": [
+        "Кукурудза",
+        "Кукурудза на зерно",
+        "Соняшник",
+        "Соя"
+      ],
+      "planes": [
+        "В1",
+        "В2",
+        "В4",
+        "В13"
+      ],
+      "required_atoms": [
+        "season.crop",
+        "weather.season_water_effect_t_ha"
+      ],
+      "optional_atoms": [],
+      "eval_mode": "ast",
+      "trigger_ast": {
+        "op": "and",
+        "args": [
+          {
+            "op": "eq",
+            "left": {
+              "lookup": "late_spring_crops",
+              "key": {
+                "atom": "season.crop"
+              }
+            },
+            "right": {
+              "const": true
+            }
+          },
+          {
+            "op": "ge",
+            "left": {
+              "atom": "weather.season_water_effect_t_ha"
+            },
+            "right": {
+              "lookup": "weather_thresholds",
+              "key": {
+                "const": "wet_year_bonus_t_ha"
+              }
+            }
+          }
+        ]
+      },
+      "response_refs": [
+        "app/core/лічильник_ядра/вода.py",
+        "app/core/лічильник_ядра/дані/мірило_г2.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.5-К-01.json"
+      ],
+      "diagnosis_contract": {
+        "evidence_class_default": "D1",
+        "row": "погода_року_додала"
+      },
+      "status": "approved",
+      "confidence_cap": "У1",
+      "version": "1.0.0"
+    },
+    {
+      "id": "ПЛ-002",
+      "name": "Стабільна слабкість або нестабільність поля відносно господарства",
+      "source_card_origin": "app/core/лічильник_ядра/дані/карта_залежностей.json#ПЛ-002",
+      "tier": "hard",
+      "role": "causal_loss",
+      "evidence_type": "М",
+      "path_owner_id": "хронічне_відставання_поля",
+      "money_contour": "chronic_field_gap",
+      "profiles": [
+        "розбір_сезону",
+        "ротація",
+        "бюджет"
+      ],
+      "crops": [
+        "Кукурудза",
+        "Кукурудза на зерно",
+        "Пшениця озима",
+        "Пшениця яра",
+        "Соняшник",
+        "Соя",
+        "Ріпак озимий",
+        "Ріпак ярий",
+        "Горох",
+        "Ячмінь озимий",
+        "Ячмінь ярий",
+        "Гречка"
+      ],
+      "planes": [
+        "В1",
+        "В12",
+        "В13"
+      ],
+      "required_atoms": [
+        "field.index_I"
+      ],
+      "optional_atoms": [
+        "soil.ph_h2o",
+        "soil.awc_mm_m"
+      ],
+      "eval_mode": "ast",
+      "trigger_ast": {
+        "op": "lt",
+        "left": {
+          "atom": "field.index_I"
+        },
+        "right": {
+          "lookup": "soil_thresholds",
+          "key": {
+            "const": "chronic_weak_index_I"
+          }
+        }
+      },
+      "response_refs": [
+        "app/core/лічильник_ядра/відставання.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/1_мірило/1.1-К-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/1_мірило/1.1-П-01.json"
+      ],
+      "diagnosis_contract": {
+        "evidence_class_default": "D2",
+        "row": "постійне_відставання_поля"
+      },
+      "status": "approved",
+      "confidence_cap": "У2",
+      "version": "1.0.0"
+    },
+    {
+      "id": "ЖВ-001",
+      "name": "Кисле поле забирає врожай щороку — вапнування як перша дія",
+      "source_card_origin": "app/core/лічильник_ядра/дані/карта_залежностей.json#ЖВ-001",
+      "tier": "hard",
+      "role": "causal_loss",
+      "secondary_roles": [
+        "decision_rule"
+      ],
+      "evidence_type": "М",
+      "path_owner_id": "кислотність_стала",
+      "money_contour": "in_benchmark_not_seasonal_loss",
+      "profiles": [
+        "розбір_сезону",
+        "живлення",
+        "ротація",
+        "бюджет"
+      ],
+      "crops": [
+        "Кукурудза",
+        "Кукурудза на зерно",
+        "Пшениця озима",
+        "Пшениця яра",
+        "Соняшник",
+        "Соя",
+        "Ріпак озимий",
+        "Ріпак ярий",
+        "Горох",
+        "Ячмінь озимий",
+        "Ячмінь ярий",
+        "Гречка"
+      ],
+      "planes": [
+        "В1",
+        "В6",
+        "В8",
+        "В13"
+      ],
+      "required_atoms": [
+        "soil.ph_h2o",
+        "season.crop"
+      ],
+      "optional_atoms": [
+        "soil.ph_kcl"
+      ],
+      "eval_mode": "ast",
+      "trigger_ast": {
+        "op": "lt",
+        "left": {
+          "atom": "soil.ph_h2o"
+        },
+        "right": {
+          "lookup": "crop_critical_ph_h2o",
+          "key": {
+            "coalesce": [
+              {
+                "ctx": "target_crop"
+              },
+              {
+                "atom": "season.crop"
+              }
+            ]
+          }
+        }
+      },
+      "response_refs": [
+        "app/core/лічильник_ядра/дані/мірило_г2.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.1-П-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.1-К-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.1-СН-01.json",
+        "owner_rules:ВЛ-ВАПНО-МАКС-ПРОХІД",
+        "owner_rules:ВЛ-ВАПНО-МІН-ДОЗА",
+        "owner_rules:ВЛ-ВАПНО-ЦІНА-Т",
+        "owner_rules:ВЛ-ВАПНО-ВНЕСЕННЯ-ГА"
+      ],
+      "diagnosis_contract": {
+        "evidence_class_default": "D1",
+        "row": "у_мірилі_кислотність"
+      },
+      "status": "approved",
+      "confidence_cap": "У1",
+      "version": "1.0.0"
+    },
+    {
+      "id": "РТ-001",
+      "name": "Та сама культура поспіль накопичує специфічні хвороби й шкідників",
+      "source_card_origin": "app/core/лічильник_ядра/дані/карта_залежностей.json#РТ-001",
+      "tier": "hard",
+      "role": "causal_loss",
+      "evidence_type": "М",
+      "path_owner_id": "повтор_загальний",
+      "money_contour": "seasonal_loss_J2",
+      "profiles": [
+        "розбір_сезону",
+        "ротація"
+      ],
+      "crops": [
+        "Кукурудза",
+        "Кукурудза на зерно",
+        "Пшениця озима",
+        "Пшениця яра",
+        "Соняшник",
+        "Соя",
+        "Ріпак озимий",
+        "Ріпак ярий",
+        "Горох",
+        "Ячмінь озимий",
+        "Ячмінь ярий",
+        "Гречка"
+      ],
+      "planes": [
+        "В1",
+        "В8",
+        "В9"
+      ],
+      "required_atoms": [
+        "season.same_crop_streak"
+      ],
+      "optional_atoms": [
+        "season.predecessor_crop"
+      ],
+      "eval_mode": "ast",
+      "trigger_ast": {
+        "op": "ge",
+        "left": {
+          "coalesce": [
+            {
+              "ctx": "target_same_crop_streak"
+            },
+            {
+              "atom": "season.same_crop_streak"
+            }
+          ]
+        },
+        "right": {
+          "const": 2
+        }
+      },
+      "response_refs": [
+        "app/core/ротація_поля.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.5-К-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.5-СН-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.5-П-01.json"
+      ],
+      "diagnosis_contract": {
+        "evidence_class_default": "D2",
+        "row": "Ж2_р2_повтор"
+      },
+      "status": "approved",
+      "confidence_cap": "У2",
+      "version": "1.0.0"
+    },
+    {
+      "id": "СВ-002",
+      "name": "Пізня сівба озимих — брак осіннього тепла для кущення до зими",
+      "source_card_origin": "app/core/лічильник_ядра/дані/карта_залежностей.json#СВ-002",
+      "tier": "hard",
+      "role": "causal_loss",
+      "evidence_type": "М",
+      "path_owner_id": "строк_сівби_озимих",
+      "money_contour": "seasonal_loss_J2",
+      "profiles": [
+        "розбір_сезону",
+        "гібрид_і_норма"
+      ],
+      "crops": [
+        "Пшениця озима",
+        "Ріпак озимий",
+        "Ячмінь озимий",
+        "Жито озиме"
+      ],
+      "planes": [
+        "В1",
+        "В2",
+        "В3",
+        "В8"
+      ],
+      "required_atoms": [
+        "season.crop",
+        "season.sowing_delay_days"
+      ],
+      "optional_atoms": [
+        "season.sowing_date"
+      ],
+      "eval_mode": "ast",
+      "trigger_ast": {
+        "op": "and",
+        "args": [
+          {
+            "op": "eq",
+            "left": {
+              "lookup": "winter_crops",
+              "key": {
+                "coalesce": [
+                  {
+                    "ctx": "target_crop"
+                  },
+                  {
+                    "atom": "season.crop"
+                  }
+                ]
+              }
+            },
+            "right": {
+              "const": true
+            }
+          },
+          {
+            "op": "ge",
+            "left": {
+              "atom": "season.sowing_delay_days"
+            },
+            "right": {
+              "lookup": "sowing_thresholds",
+              "key": {
+                "const": "winter_late_sowing_delay_days"
+              }
+            }
+          }
+        ]
+      },
+      "response_refs": [
+        "app/core/лічильник_ядра/строк.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.7-П-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.7-ОЗ-Д5-01.json"
+      ],
+      "diagnosis_contract": {
+        "evidence_class_default": "D2",
+        "row": "Ж2_р3_строк_сівби"
+      },
+      "status": "approved",
+      "confidence_cap": "У2",
+      "version": "1.0.0"
+    },
+    {
+      "id": "ЖВ-016",
+      "name": "Низький запас рухомого калію та недодане калійне живлення сезону",
+      "source_card_origin": "app/core/лічильник_ядра/дані/карта_залежностей.json#ЖВ-016",
+      "tier": "hard",
+      "role": "causal_loss",
+      "evidence_type": "М",
+      "path_owner_id": "PKSMg_недодане",
+      "money_contour": "seasonal_loss_J2",
+      "profiles": [
+        "розбір_сезону",
+        "живлення"
+      ],
+      "crops": [
+        "Кукурудза",
+        "Кукурудза на зерно",
+        "Пшениця озима",
+        "Пшениця яра",
+        "Соняшник",
+        "Соя",
+        "Ріпак озимий",
+        "Ріпак ярий",
+        "Горох",
+        "Ячмінь озимий",
+        "Ячмінь ярий",
+        "Гречка"
+      ],
+      "planes": [
+        "В1",
+        "В6",
+        "В8"
+      ],
+      "required_atoms": [
+        "soil.k_mg_kg",
+        "nutrition.k_deficit_kg_ha"
+      ],
+      "optional_atoms": [],
+      "eval_mode": "ast",
+      "trigger_ast": {
+        "op": "and",
+        "args": [
+          {
+            "op": "lt",
+            "left": {
+              "atom": "soil.k_mg_kg"
+            },
+            "right": {
+              "lookup": "soil_thresholds",
+              "key": {
+                "const": "k_low_mg_kg"
+              }
+            }
+          },
+          {
+            "op": "gt",
+            "left": {
+              "atom": "nutrition.k_deficit_kg_ha"
+            },
+            "right": {
+              "const": 0
+            }
+          }
+        ]
+      },
+      "response_refs": [
+        "app/core/лічильник_ядра/живлення.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.3-П-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.3-УСІ-Д4-01.json"
+      ],
+      "diagnosis_contract": {
+        "evidence_class_default": "D1",
+        "row": "Ж2_р5_PKSMg"
+      },
+      "status": "approved",
+      "confidence_cap": "У1",
+      "version": "1.0.0"
+    },
+    {
+      "id": "ЖВ-020",
+      "name": "Низький запас рухомого фосфору та недодане фосфорне живлення сезону",
+      "source_card_origin": "app/core/лічильник_ядра/дані/карта_залежностей.json#ЖВ-020",
+      "tier": "hard",
+      "role": "causal_loss",
+      "evidence_type": "М",
+      "path_owner_id": "PKSMg_недодане",
+      "money_contour": "seasonal_loss_J2",
+      "profiles": [
+        "розбір_сезону",
+        "живлення"
+      ],
+      "crops": [
+        "Кукурудза",
+        "Кукурудза на зерно",
+        "Пшениця озима",
+        "Пшениця яра",
+        "Соняшник",
+        "Соя",
+        "Ріпак озимий",
+        "Ріпак ярий",
+        "Горох",
+        "Ячмінь озимий",
+        "Ячмінь ярий",
+        "Гречка"
+      ],
+      "planes": [
+        "В1",
+        "В6",
+        "В8",
+        "В13"
+      ],
+      "required_atoms": [
+        "soil.p_mg_kg",
+        "nutrition.p_deficit_kg_ha"
+      ],
+      "optional_atoms": [],
+      "eval_mode": "ast",
+      "trigger_ast": {
+        "op": "and",
+        "args": [
+          {
+            "op": "lt",
+            "left": {
+              "atom": "soil.p_mg_kg"
+            },
+            "right": {
+              "lookup": "soil_thresholds",
+              "key": {
+                "const": "p_low_mg_kg"
+              }
+            }
+          },
+          {
+            "op": "gt",
+            "left": {
+              "atom": "nutrition.p_deficit_kg_ha"
+            },
+            "right": {
+              "const": 0
+            }
+          }
+        ]
+      },
+      "response_refs": [
+        "app/core/лічильник_ядра/живлення.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.2-П-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.2-К-01.json"
+      ],
+      "diagnosis_contract": {
+        "evidence_class_default": "D1",
+        "row": "Ж2_р5_PKSMg"
+      },
+      "status": "approved",
+      "confidence_cap": "У1",
+      "version": "1.0.0"
+    },
+    {
+      "id": "ЗХ-001",
+      "name": "Післядія сульфонілсечовин, триазинів та ізоксазолідинонів у лужному чи сухому ґрунті",
+      "source_card_origin": "app/core/лічильник_ядра/дані/карта_залежностей.json#ЗХ-001",
+      "tier": "hard",
+      "role": "hard_gate",
+      "secondary_roles": [
+        "causal_loss"
+      ],
+      "evidence_type": "Д",
+      "path_owner_id": "післядія_гербіциду",
+      "money_contour": "hard_gate_or_seasonal_loss",
+      "profiles": [
+        "ротація",
+        "захист",
+        "розбір_сезону"
+      ],
+      "crops": [
+        "Кукурудза",
+        "Кукурудза на зерно",
+        "Пшениця озима",
+        "Пшениця яра",
+        "Соняшник",
+        "Соя",
+        "Ріпак озимий",
+        "Ріпак ярий",
+        "Горох",
+        "Ячмінь озимий",
+        "Ячмінь ярий",
+        "Гречка"
+      ],
+      "planes": [
+        "В1",
+        "В6",
+        "В8",
+        "В9"
+      ],
+      "required_atoms": [
+        "protection.applications",
+        "season.sowing_date",
+        "season.crop"
+      ],
+      "optional_atoms": [
+        "soil.ph_h2o",
+        "weather.prev_summer_precip_mm",
+        "season.variety"
+      ],
+      "eval_mode": "ast",
+      "trigger_ast": {
+        "op": "exists",
+        "collection": {
+          "atom": "protection.applications"
+        },
+        "var": "ev",
+        "where": {
+          "op": "and",
+          "args": [
+            {
+              "op": "lt",
+              "left": {
+                "var": "ev.season"
+              },
+              "right": {
+                "coalesce": [
+                  {
+                    "ctx": "target_season"
+                  },
+                  {
+                    "atom": "season.year"
+                  }
+                ]
+              }
+            },
+            {
+              "op": "lt",
+              "left": {
+                "months_between": [
+                  {
+                    "var": "ev.date"
+                  },
+                  {
+                    "coalesce": [
+                      {
+                        "ctx": "target_sowing_date"
+                      },
+                      {
+                        "atom": "season.sowing_date"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "right": {
+                "lookup": "carryover_thresholds",
+                "key": {
+                  "const": "max_window_months"
+                }
+              }
+            },
+            {
+              "op": "eq",
+              "left": {
+                "lookup": "ai_carryover_group",
+                "key": {
+                  "var": "ev.ai_id"
+                }
+              },
+              "right": {
+                "const": "ЗХ-001"
+              }
+            },
+            {
+              "op": "not",
+              "arg": {
+                "op": "eq",
+                "left": {
+                  "coalesce": [
+                    {
+                      "lookup_tuple": "ai_tech_tolerance",
+                      "keys": [
+                        {
+                          "var": "ev.ai_id"
+                        },
+                        {
+                          "coalesce": [
+                            {
+                              "ctx": "target_herbicide_tech"
+                            },
+                            {
+                              "lookup": "hybrid_herbicide_tech",
+                              "key": {
+                                "coalesce": [
+                                  {
+                                    "ctx": "target_variety"
+                                  },
+                                  {
+                                    "atom": "season.variety"
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "const": "classic"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "const": false
+                    }
+                  ]
+                },
+                "right": {
+                  "const": true
+                }
+              }
+            },
+            {
+              "op": "lt",
+              "left": {
+                "months_between": [
+                  {
+                    "var": "ev.date"
+                  },
+                  {
+                    "coalesce": [
+                      {
+                        "ctx": "target_sowing_date"
+                      },
+                      {
+                        "atom": "season.sowing_date"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "right": {
+                "lookup_tuple": "ai_crop_hard_months",
+                "keys": [
+                  {
+                    "var": "ev.ai_id"
+                  },
+                  {
+                    "coalesce": [
+                      {
+                        "ctx": "target_crop"
+                      },
+                      {
+                        "atom": "season.crop"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "gate_mapping": {
+        "true": "ЗАБОРОНЕНО",
+        "false": "ДОПУСТИМО",
+        "unknown": "НЕ_ВІДОМО",
+        "conflict": "КОНФЛІКТ"
+      },
+      "planning_contract": {
+        "conditional_gate": "УМОВНО",
+        "conditional_ast": {
+          "op": "exists",
+          "collection": {
+            "atom": "protection.applications"
+          },
+          "var": "ev",
+          "where": {
+            "op": "and",
+            "args": [
+              {
+                "op": "lt",
+                "left": {
+                  "var": "ev.season"
+                },
+                "right": {
+                  "coalesce": [
+                    {
+                      "ctx": "target_season"
+                    },
+                    {
+                      "atom": "season.year"
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "lt",
+                "left": {
+                  "months_between": [
+                    {
+                      "var": "ev.date"
+                    },
+                    {
+                      "coalesce": [
+                        {
+                          "ctx": "target_sowing_date"
+                        },
+                        {
+                          "atom": "season.sowing_date"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "right": {
+                  "lookup": "carryover_thresholds",
+                  "key": {
+                    "const": "max_window_months"
+                  }
+                }
+              },
+              {
+                "op": "eq",
+                "left": {
+                  "lookup": "ai_carryover_group",
+                  "key": {
+                    "var": "ev.ai_id"
+                  }
+                },
+                "right": {
+                  "const": "ЗХ-001"
+                }
+              },
+              {
+                "op": "not",
+                "arg": {
+                  "op": "eq",
+                  "left": {
+                    "coalesce": [
+                      {
+                        "lookup_tuple": "ai_tech_tolerance",
+                        "keys": [
+                          {
+                            "var": "ev.ai_id"
+                          },
+                          {
+                            "coalesce": [
+                              {
+                                "ctx": "target_herbicide_tech"
+                              },
+                              {
+                                "lookup": "hybrid_herbicide_tech",
+                                "key": {
+                                  "coalesce": [
+                                    {
+                                      "ctx": "target_variety"
+                                    },
+                                    {
+                                      "atom": "season.variety"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "const": "classic"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "const": false
+                      }
+                    ]
+                  },
+                  "right": {
+                    "const": true
+                  }
+                }
+              },
+              {
+                "op": "lt",
+                "left": {
+                  "months_between": [
+                    {
+                      "var": "ev.date"
+                    },
+                    {
+                      "coalesce": [
+                        {
+                          "ctx": "target_sowing_date"
+                        },
+                        {
+                          "atom": "season.sowing_date"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "right": {
+                  "lookup_tuple": "ai_crop_cond_months",
+                  "keys": [
+                    {
+                      "var": "ev.ai_id"
+                    },
+                    {
+                      "coalesce": [
+                        {
+                          "ctx": "target_crop"
+                        },
+                        {
+                          "atom": "season.crop"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "or",
+                "args": [
+                  {
+                    "op": "ge",
+                    "left": {
+                      "atom": "soil.ph_h2o"
+                    },
+                    "right": {
+                      "lookup": "carryover_thresholds",
+                      "key": {
+                        "const": "alkaline_ph_h2o"
+                      }
+                    }
+                  },
+                  {
+                    "op": "lt",
+                    "left": {
+                      "atom": "weather.prev_summer_precip_mm"
+                    },
+                    "right": {
+                      "lookup": "carryover_thresholds",
+                      "key": {
+                        "const": "dry_summer_mm"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "response_refs": [
+        "app/core/довідники/післядія_гербіцидів.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.12-УСІ-01.json"
+      ],
+      "diagnosis_contract": {
+        "evidence_class_default": "D2",
+        "row": "Ж2_р9_післядія"
+      },
+      "status": "approved",
+      "confidence_cap": "У1",
+      "version": "1.0.0"
+    },
+    {
+      "id": "ПЛ-007",
+      "name": "Спека у цвітіння або налив ушкоджує запилення й масу зерна",
+      "source_card_origin": "app/core/лічильник_ядра/дані/карта_залежностей.json#ПЛ-007",
+      "tier": "hard",
+      "role": "causal_loss",
+      "evidence_type": "У",
+      "path_owner_id": "спека_цвітіння",
+      "money_contour": "seasonal_loss_J2",
+      "profiles": [
+        "розбір_сезону",
+        "гібрид_і_норма"
+      ],
+      "crops": [
+        "Кукурудза",
+        "Кукурудза на зерно",
+        "Пшениця озима",
+        "Пшениця яра",
+        "Соняшник",
+        "Соя",
+        "Ріпак озимий",
+        "Ріпак ярий",
+        "Горох",
+        "Ячмінь озимий",
+        "Ячмінь ярий",
+        "Гречка"
+      ],
+      "planes": [
+        "В1",
+        "В2",
+        "В3",
+        "В8"
+      ],
+      "required_atoms": [
+        "weather.flowering_days_ge_32c"
+      ],
+      "optional_atoms": [
+        "weather.critical_phase_water_ratio"
+      ],
+      "eval_mode": "ast",
+      "trigger_ast": {
+        "op": "ge",
+        "left": {
+          "atom": "weather.flowering_days_ge_32c"
+        },
+        "right": {
+          "lookup": "weather_thresholds",
+          "key": {
+            "const": "heat_days_32c_min"
+          }
+        }
+      },
+      "response_refs": [
+        "app/core/лічильник_ядра/показники_погоди.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.6-СН-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.6-К-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.6-П-01.json"
+      ],
+      "diagnosis_contract": {
+        "evidence_class_default": "D2",
+        "row": "Ж2_р1а_спека"
+      },
+      "status": "approved",
+      "confidence_cap": "У2",
+      "version": "1.0.0"
+    },
+    {
+      "id": "ЗХ-006",
+      "name": "Повтор тієї самої групи механізму дії гербіцидів (HRAC) підвищує ризик резистентності",
+      "source_card_origin": "app/core/лічильник_ядра/дані/карта_залежностей.json#ЗХ-006",
+      "tier": "hard",
+      "role": "decision_rule",
+      "evidence_type": "М",
+      "money_contour": "tech_decision_then_now",
+      "profiles": [
+        "розбір_сезону",
+        "захист"
+      ],
+      "crops": [
+        "Кукурудза",
+        "Кукурудза на зерно",
+        "Пшениця озима",
+        "Пшениця яра",
+        "Соняшник",
+        "Соя",
+        "Ріпак озимий",
+        "Ріпак ярий",
+        "Горох",
+        "Ячмінь озимий",
+        "Ячмінь ярий",
+        "Гречка"
+      ],
+      "planes": [
+        "В1",
+        "В8",
+        "В9"
+      ],
+      "required_atoms": [
+        "protection.repeated_hrac_in_window"
+      ],
+      "optional_atoms": [
+        "protection.applications"
+      ],
+      "eval_mode": "ast",
+      "trigger_ast": {
+        "op": "eq",
+        "left": {
+          "atom": "protection.repeated_hrac_in_window"
+        },
+        "right": {
+          "const": true
+        }
+      },
+      "response_refs": [
+        "app/core/довідники/післядія_гербіцидів.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.2-П-01.json"
+      ],
+      "diagnosis_contract": {
+        "evidence_class_default": "D3",
+        "row": "правило_рішення_тоді_тепер"
+      },
+      "status": "approved",
+      "confidence_cap": "У2",
+      "version": "1.0.0"
+    },
+    {
+      "id": "ЖВ-059",
+      "name": "Накопичена родючість і стала природна перевага поля (Ж6, П1)",
+      "source_card_origin": "app/core/лічильник_ядра/дані/карта_залежностей.json#ЖВ-059",
+      "tier": "hard",
+      "role": "causal_advantage",
+      "advantage_type": "П1",
+      "evidence_type": "М",
+      "path_owner_id": "перевага_поля_Ж6",
+      "money_contour": "field_advantage_J6_non_summable",
+      "profiles": [
+        "розбір_сезону",
+        "живлення"
+      ],
+      "crops": [
+        "Кукурудза",
+        "Кукурудза на зерно",
+        "Пшениця озима",
+        "Пшениця яра",
+        "Соняшник",
+        "Соя",
+        "Ріпак озимий",
+        "Ріпак ярий",
+        "Горох",
+        "Ячмінь озимий",
+        "Ячмінь ярий",
+        "Гречка"
+      ],
+      "planes": [
+        "В1",
+        "В6",
+        "В12",
+        "В13"
+      ],
+      "required_atoms": [
+        "field.chronic_advantage_confirmed"
+      ],
+      "optional_atoms": [
+        "field.index_I",
+        "soil.om_pct"
+      ],
+      "eval_mode": "ast",
+      "trigger_ast": {
+        "op": "eq",
+        "left": {
+          "atom": "field.chronic_advantage_confirmed"
+        },
+        "right": {
+          "const": true
+        }
+      },
+      "response_refs": [
+        "app/core/лічильник_ядра/перевага_поля.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/1_мірило/1.1-П-01.json"
+      ],
+      "diagnosis_contract": {
+        "evidence_class_default": "D2",
+        "row": "Ж6_перевага_поля"
+      },
+      "status": "approved",
+      "confidence_cap": "У2",
+      "version": "1.0.0"
+    },
+    {
+      "id": "ЗХ-002",
+      "name": "Післядія імідазолінонів, трикетонів (HPPD) і триазолопіримідинів після сухого літа",
+      "source_card_origin": "app/core/лічильник_ядра/дані/карта_залежностей.json#ЗХ-002",
+      "tier": "hard",
+      "role": "hard_gate",
+      "secondary_roles": [
+        "causal_loss"
+      ],
+      "evidence_type": "Д",
+      "path_owner_id": "післядія_гербіциду",
+      "money_contour": "hard_gate_or_seasonal_loss",
+      "profiles": [
+        "ротація",
+        "захист",
+        "розбір_сезону"
+      ],
+      "crops": [
+        "Кукурудза",
+        "Кукурудза на зерно",
+        "Пшениця озима",
+        "Пшениця яра",
+        "Соняшник",
+        "Соя",
+        "Ріпак озимий",
+        "Ріпак ярий",
+        "Горох",
+        "Ячмінь озимий",
+        "Ячмінь ярий",
+        "Гречка"
+      ],
+      "planes": [
+        "В1",
+        "В2",
+        "В6",
+        "В8",
+        "В9"
+      ],
+      "required_atoms": [
+        "protection.applications",
+        "season.sowing_date",
+        "season.crop"
+      ],
+      "optional_atoms": [
+        "weather.prev_summer_precip_mm",
+        "soil.ph_h2o",
+        "season.variety"
+      ],
+      "eval_mode": "ast",
+      "trigger_ast": {
+        "op": "exists",
+        "collection": {
+          "atom": "protection.applications"
+        },
+        "var": "ev",
+        "where": {
+          "op": "and",
+          "args": [
+            {
+              "op": "lt",
+              "left": {
+                "var": "ev.season"
+              },
+              "right": {
+                "coalesce": [
+                  {
+                    "ctx": "target_season"
+                  },
+                  {
+                    "atom": "season.year"
+                  }
+                ]
+              }
+            },
+            {
+              "op": "lt",
+              "left": {
+                "months_between": [
+                  {
+                    "var": "ev.date"
+                  },
+                  {
+                    "coalesce": [
+                      {
+                        "ctx": "target_sowing_date"
+                      },
+                      {
+                        "atom": "season.sowing_date"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "right": {
+                "lookup": "carryover_thresholds",
+                "key": {
+                  "const": "max_window_months"
+                }
+              }
+            },
+            {
+              "op": "eq",
+              "left": {
+                "lookup": "ai_carryover_group",
+                "key": {
+                  "var": "ev.ai_id"
+                }
+              },
+              "right": {
+                "const": "ЗХ-002"
+              }
+            },
+            {
+              "op": "not",
+              "arg": {
+                "op": "eq",
+                "left": {
+                  "coalesce": [
+                    {
+                      "lookup_tuple": "ai_tech_tolerance",
+                      "keys": [
+                        {
+                          "var": "ev.ai_id"
+                        },
+                        {
+                          "coalesce": [
+                            {
+                              "ctx": "target_herbicide_tech"
+                            },
+                            {
+                              "lookup": "hybrid_herbicide_tech",
+                              "key": {
+                                "coalesce": [
+                                  {
+                                    "ctx": "target_variety"
+                                  },
+                                  {
+                                    "atom": "season.variety"
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "const": "classic"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "const": false
+                    }
+                  ]
+                },
+                "right": {
+                  "const": true
+                }
+              }
+            },
+            {
+              "op": "lt",
+              "left": {
+                "months_between": [
+                  {
+                    "var": "ev.date"
+                  },
+                  {
+                    "coalesce": [
+                      {
+                        "ctx": "target_sowing_date"
+                      },
+                      {
+                        "atom": "season.sowing_date"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "right": {
+                "lookup_tuple": "ai_crop_hard_months",
+                "keys": [
+                  {
+                    "var": "ev.ai_id"
+                  },
+                  {
+                    "coalesce": [
+                      {
+                        "ctx": "target_crop"
+                      },
+                      {
+                        "atom": "season.crop"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "gate_mapping": {
+        "true": "ЗАБОРОНЕНО",
+        "false": "ДОПУСТИМО",
+        "unknown": "НЕ_ВІДОМО",
+        "conflict": "КОНФЛІКТ"
+      },
+      "planning_contract": {
+        "conditional_gate": "УМОВНО",
+        "conditional_ast": {
+          "op": "exists",
+          "collection": {
+            "atom": "protection.applications"
+          },
+          "var": "ev",
+          "where": {
+            "op": "and",
+            "args": [
+              {
+                "op": "lt",
+                "left": {
+                  "var": "ev.season"
+                },
+                "right": {
+                  "coalesce": [
+                    {
+                      "ctx": "target_season"
+                    },
+                    {
+                      "atom": "season.year"
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "lt",
+                "left": {
+                  "months_between": [
+                    {
+                      "var": "ev.date"
+                    },
+                    {
+                      "coalesce": [
+                        {
+                          "ctx": "target_sowing_date"
+                        },
+                        {
+                          "atom": "season.sowing_date"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "right": {
+                  "lookup": "carryover_thresholds",
+                  "key": {
+                    "const": "max_window_months"
+                  }
+                }
+              },
+              {
+                "op": "eq",
+                "left": {
+                  "lookup": "ai_carryover_group",
+                  "key": {
+                    "var": "ev.ai_id"
+                  }
+                },
+                "right": {
+                  "const": "ЗХ-002"
+                }
+              },
+              {
+                "op": "not",
+                "arg": {
+                  "op": "eq",
+                  "left": {
+                    "coalesce": [
+                      {
+                        "lookup_tuple": "ai_tech_tolerance",
+                        "keys": [
+                          {
+                            "var": "ev.ai_id"
+                          },
+                          {
+                            "coalesce": [
+                              {
+                                "ctx": "target_herbicide_tech"
+                              },
+                              {
+                                "lookup": "hybrid_herbicide_tech",
+                                "key": {
+                                  "coalesce": [
+                                    {
+                                      "ctx": "target_variety"
+                                    },
+                                    {
+                                      "atom": "season.variety"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "const": "classic"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "const": false
+                      }
+                    ]
+                  },
+                  "right": {
+                    "const": true
+                  }
+                }
+              },
+              {
+                "op": "lt",
+                "left": {
+                  "months_between": [
+                    {
+                      "var": "ev.date"
+                    },
+                    {
+                      "coalesce": [
+                        {
+                          "ctx": "target_sowing_date"
+                        },
+                        {
+                          "atom": "season.sowing_date"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "right": {
+                  "lookup_tuple": "ai_crop_cond_months",
+                  "keys": [
+                    {
+                      "var": "ev.ai_id"
+                    },
+                    {
+                      "coalesce": [
+                        {
+                          "ctx": "target_crop"
+                        },
+                        {
+                          "atom": "season.crop"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "or",
+                "args": [
+                  {
+                    "op": "lt",
+                    "left": {
+                      "atom": "weather.prev_summer_precip_mm"
+                    },
+                    "right": {
+                      "lookup": "carryover_thresholds",
+                      "key": {
+                        "const": "dry_summer_mm"
+                      }
+                    }
+                  },
+                  {
+                    "op": "le",
+                    "left": {
+                      "atom": "soil.ph_h2o"
+                    },
+                    "right": {
+                      "lookup": "carryover_thresholds",
+                      "key": {
+                        "const": "acid_ima_ph_h2o"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "response_refs": [
+        "app/core/довідники/післядія_гербіцидів.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.12-УСІ-01.json"
+      ],
+      "diagnosis_contract": {
+        "evidence_class_default": "D2",
+        "row": "Ж2_р9_післядія"
+      },
+      "status": "approved",
+      "confidence_cap": "У1",
+      "version": "1.0.0"
+    },
+    {
+      "id": "ЗХ-003",
+      "name": "Післядія піридинкарбонових ауксинів (клопіралід, амінопіралід, піклорам) у малогумусному ґрунті й соломі",
+      "source_card_origin": "app/core/лічильник_ядра/дані/карта_залежностей.json#ЗХ-003",
+      "tier": "hard",
+      "role": "hard_gate",
+      "secondary_roles": [
+        "causal_loss"
+      ],
+      "evidence_type": "Д",
+      "path_owner_id": "післядія_гербіциду",
+      "money_contour": "hard_gate_or_seasonal_loss",
+      "profiles": [
+        "ротація",
+        "захист",
+        "розбір_сезону"
+      ],
+      "crops": [
+        "Кукурудза",
+        "Кукурудза на зерно",
+        "Пшениця озима",
+        "Пшениця яра",
+        "Соняшник",
+        "Соя",
+        "Ріпак озимий",
+        "Ріпак ярий",
+        "Горох",
+        "Ячмінь озимий",
+        "Ячмінь ярий",
+        "Гречка"
+      ],
+      "planes": [
+        "В1",
+        "В6",
+        "В8",
+        "В9"
+      ],
+      "required_atoms": [
+        "protection.applications",
+        "season.sowing_date",
+        "season.crop"
+      ],
+      "optional_atoms": [
+        "soil.om_pct",
+        "predecessor.straw_on_surface"
+      ],
+      "eval_mode": "ast",
+      "trigger_ast": {
+        "op": "exists",
+        "collection": {
+          "atom": "protection.applications"
+        },
+        "var": "ev",
+        "where": {
+          "op": "and",
+          "args": [
+            {
+              "op": "lt",
+              "left": {
+                "var": "ev.season"
+              },
+              "right": {
+                "coalesce": [
+                  {
+                    "ctx": "target_season"
+                  },
+                  {
+                    "atom": "season.year"
+                  }
+                ]
+              }
+            },
+            {
+              "op": "lt",
+              "left": {
+                "months_between": [
+                  {
+                    "var": "ev.date"
+                  },
+                  {
+                    "coalesce": [
+                      {
+                        "ctx": "target_sowing_date"
+                      },
+                      {
+                        "atom": "season.sowing_date"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "right": {
+                "lookup": "carryover_thresholds",
+                "key": {
+                  "const": "max_window_months"
+                }
+              }
+            },
+            {
+              "op": "eq",
+              "left": {
+                "lookup": "ai_carryover_group",
+                "key": {
+                  "var": "ev.ai_id"
+                }
+              },
+              "right": {
+                "const": "ЗХ-003"
+              }
+            },
+            {
+              "op": "not",
+              "arg": {
+                "op": "eq",
+                "left": {
+                  "coalesce": [
+                    {
+                      "lookup_tuple": "ai_tech_tolerance",
+                      "keys": [
+                        {
+                          "var": "ev.ai_id"
+                        },
+                        {
+                          "coalesce": [
+                            {
+                              "ctx": "target_herbicide_tech"
+                            },
+                            {
+                              "lookup": "hybrid_herbicide_tech",
+                              "key": {
+                                "coalesce": [
+                                  {
+                                    "ctx": "target_variety"
+                                  },
+                                  {
+                                    "atom": "season.variety"
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "const": "classic"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "const": false
+                    }
+                  ]
+                },
+                "right": {
+                  "const": true
+                }
+              }
+            },
+            {
+              "op": "lt",
+              "left": {
+                "months_between": [
+                  {
+                    "var": "ev.date"
+                  },
+                  {
+                    "coalesce": [
+                      {
+                        "ctx": "target_sowing_date"
+                      },
+                      {
+                        "atom": "season.sowing_date"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "right": {
+                "lookup_tuple": "ai_crop_hard_months",
+                "keys": [
+                  {
+                    "var": "ev.ai_id"
+                  },
+                  {
+                    "coalesce": [
+                      {
+                        "ctx": "target_crop"
+                      },
+                      {
+                        "atom": "season.crop"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "gate_mapping": {
+        "true": "ЗАБОРОНЕНО",
+        "false": "ДОПУСТИМО",
+        "unknown": "НЕ_ВІДОМО",
+        "conflict": "КОНФЛІКТ"
+      },
+      "planning_contract": {
+        "conditional_gate": "УМОВНО",
+        "conditional_ast": {
+          "op": "exists",
+          "collection": {
+            "atom": "protection.applications"
+          },
+          "var": "ev",
+          "where": {
+            "op": "and",
+            "args": [
+              {
+                "op": "lt",
+                "left": {
+                  "var": "ev.season"
+                },
+                "right": {
+                  "coalesce": [
+                    {
+                      "ctx": "target_season"
+                    },
+                    {
+                      "atom": "season.year"
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "lt",
+                "left": {
+                  "months_between": [
+                    {
+                      "var": "ev.date"
+                    },
+                    {
+                      "coalesce": [
+                        {
+                          "ctx": "target_sowing_date"
+                        },
+                        {
+                          "atom": "season.sowing_date"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "right": {
+                  "lookup": "carryover_thresholds",
+                  "key": {
+                    "const": "max_window_months"
+                  }
+                }
+              },
+              {
+                "op": "eq",
+                "left": {
+                  "lookup": "ai_carryover_group",
+                  "key": {
+                    "var": "ev.ai_id"
+                  }
+                },
+                "right": {
+                  "const": "ЗХ-003"
+                }
+              },
+              {
+                "op": "not",
+                "arg": {
+                  "op": "eq",
+                  "left": {
+                    "coalesce": [
+                      {
+                        "lookup_tuple": "ai_tech_tolerance",
+                        "keys": [
+                          {
+                            "var": "ev.ai_id"
+                          },
+                          {
+                            "coalesce": [
+                              {
+                                "ctx": "target_herbicide_tech"
+                              },
+                              {
+                                "lookup": "hybrid_herbicide_tech",
+                                "key": {
+                                  "coalesce": [
+                                    {
+                                      "ctx": "target_variety"
+                                    },
+                                    {
+                                      "atom": "season.variety"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "const": "classic"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "const": false
+                      }
+                    ]
+                  },
+                  "right": {
+                    "const": true
+                  }
+                }
+              },
+              {
+                "op": "lt",
+                "left": {
+                  "months_between": [
+                    {
+                      "var": "ev.date"
+                    },
+                    {
+                      "coalesce": [
+                        {
+                          "ctx": "target_sowing_date"
+                        },
+                        {
+                          "atom": "season.sowing_date"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "right": {
+                  "lookup_tuple": "ai_crop_cond_months",
+                  "keys": [
+                    {
+                      "var": "ev.ai_id"
+                    },
+                    {
+                      "coalesce": [
+                        {
+                          "ctx": "target_crop"
+                        },
+                        {
+                          "atom": "season.crop"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "or",
+                "args": [
+                  {
+                    "op": "lt",
+                    "left": {
+                      "atom": "soil.om_pct"
+                    },
+                    "right": {
+                      "lookup": "carryover_thresholds",
+                      "key": {
+                        "const": "low_om_pct"
+                      }
+                    }
+                  },
+                  {
+                    "op": "eq",
+                    "left": {
+                      "atom": "predecessor.straw_on_surface"
+                    },
+                    "right": {
+                      "const": true
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "response_refs": [
+        "app/core/довідники/післядія_гербіцидів.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.12-УСІ-01.json"
+      ],
+      "diagnosis_contract": {
+        "evidence_class_default": "D2",
+        "row": "Ж2_р9_післядія"
+      },
+      "status": "approved",
+      "confidence_cap": "У1",
+      "version": "1.0.0"
+    },
+    {
+      "id": "ЗХ-004",
+      "name": "Загибель культури від діючої речовини, якщо технологія гібрида її не витримує",
+      "source_card_origin": "app/core/лічильник_ядра/дані/карта_залежностей.json#ЗХ-004",
+      "tier": "hard",
+      "role": "hard_gate",
+      "evidence_type": "Д",
+      "path_owner_id": "фітотоксичність_д_р",
+      "money_contour": "hard_gate_or_seasonal_loss",
+      "profiles": [
+        "захист",
+        "гібрид_і_норма",
+        "розбір_сезону"
+      ],
+      "crops": [
+        "Соняшник",
+        "Ріпак озимий",
+        "Ріпак ярий",
+        "Соя",
+        "Кукурудза",
+        "Кукурудза на зерно"
+      ],
+      "planes": [
+        "В3",
+        "В8",
+        "В9"
+      ],
+      "required_atoms": [
+        "season.crop",
+        "season.variety",
+        "protection.in_crop_applications"
+      ],
+      "optional_atoms": [],
+      "eval_mode": "ast",
+      "trigger_ast": {
+        "op": "exists",
+        "collection": {
+          "coalesce": [
+            {
+              "ctx": "candidate_applications"
+            },
+            {
+              "atom": "protection.in_crop_applications"
+            }
+          ]
+        },
+        "var": "ev",
+        "where": {
+          "op": "and",
+          "args": [
+            {
+              "op": "eq",
+              "left": {
+                "lookup_tuple": "ai_requires_hybrid_tech",
+                "keys": [
+                  {
+                    "var": "ev.ai_id"
+                  },
+                  {
+                    "coalesce": [
+                      {
+                        "ctx": "target_crop"
+                      },
+                      {
+                        "atom": "season.crop"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "right": {
+                "const": true
+              }
+            },
+            {
+              "op": "not",
+              "arg": {
+                "op": "eq",
+                "left": {
+                  "lookup_tuple": "ai_tech_tolerance",
+                  "keys": [
+                    {
+                      "var": "ev.ai_id"
+                    },
+                    {
+                      "coalesce": [
+                        {
+                          "ctx": "target_herbicide_tech"
+                        },
+                        {
+                          "lookup": "hybrid_herbicide_tech",
+                          "key": {
+                            "coalesce": [
+                              {
+                                "ctx": "target_variety"
+                              },
+                              {
+                                "atom": "season.variety"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "right": {
+                  "const": true
+                }
+              }
+            }
+          ]
+        }
+      },
+      "gate_mapping": {
+        "true": "ЗАБОРОНЕНО",
+        "false": "ДОПУСТИМО",
+        "unknown": "НЕ_ВІДОМО",
+        "conflict": "КОНФЛІКТ"
+      },
+      "response_refs": [
+        "app/core/довідники/засів/сорти.json",
+        "app/core/довідники/післядія_гербіцидів.json"
+      ],
+      "diagnosis_contract": {
+        "evidence_class_default": "D1",
+        "row": "ворота_сумісності_гібрида"
+      },
+      "status": "approved",
+      "confidence_cap": "У1",
+      "version": "1.0.0"
+    },
+    {
+      "id": "ЖВ-038",
+      "name": "Критичний дефіцит азоту на небобовій культурі",
+      "source_card_origin": "app/core/лічильник_ядра/дані/карта_залежностей.json#ЖВ-038",
+      "tier": "hard",
+      "role": "causal_loss",
+      "evidence_type": "М",
+      "path_owner_id": "азот",
+      "money_contour": "seasonal_loss_J2",
+      "profiles": [
+        "розбір_сезону",
+        "живлення"
+      ],
+      "crops": [
+        "Кукурудза",
+        "Кукурудза на зерно",
+        "Пшениця озима",
+        "Пшениця яра",
+        "Соняшник",
+        "Соя",
+        "Ріпак озимий",
+        "Ріпак ярий",
+        "Горох",
+        "Ячмінь озимий",
+        "Ячмінь ярий",
+        "Гречка"
+      ],
+      "planes": [
+        "В6",
+        "В8"
+      ],
+      "required_atoms": [
+        "season.crop",
+        "nutrition.n_total_kg_ha"
+      ],
+      "optional_atoms": [
+        "soil.om_pct"
+      ],
+      "eval_mode": "ast",
+      "trigger_ast": {
+        "op": "and",
+        "args": [
+          {
+            "op": "eq",
+            "left": {
+              "lookup": "non_legume_crops",
+              "key": {
+                "coalesce": [
+                  {
+                    "ctx": "target_crop"
+                  },
+                  {
+                    "atom": "season.crop"
+                  }
+                ]
+              }
+            },
+            "right": {
+              "const": true
+            }
+          },
+          {
+            "op": "lt",
+            "left": {
+              "atom": "nutrition.n_total_kg_ha"
+            },
+            "right": {
+              "lookup": "nutrition_thresholds",
+              "key": {
+                "const": "n_critical_low_non_legume_kg_ha"
+              }
+            }
+          }
+        ]
+      },
+      "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.7-П-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.7-К-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.7-СН-03.json"
+      ],
+      "diagnosis_contract": {
+        "evidence_class_default": "D2",
+        "row": "Ж2_р5_азот"
+      },
+      "status": "approved",
+      "confidence_cap": "У2",
+      "version": "1.0.0"
+    },
+    {
+      "id": "ЖВ-039",
+      "name": "Внесення азоту понад тверду стелю Власника (прямі зайві витрати)",
+      "source_card_origin": "app/core/лічильник_ядра/дані/карта_залежностей.json#ЖВ-039",
+      "tier": "hard",
+      "role": "decision_rule",
+      "evidence_type": "М",
+      "path_owner_id": "азот",
+      "money_contour": "tech_decision_then_now",
+      "profiles": [
+        "розбір_сезону",
+        "живлення",
+        "бюджет"
+      ],
+      "crops": [
+        "Кукурудза",
+        "Кукурудза на зерно",
+        "Пшениця озима",
+        "Пшениця яра",
+        "Соняшник",
+        "Соя",
+        "Ріпак озимий",
+        "Ріпак ярий",
+        "Горох",
+        "Ячмінь озимий",
+        "Ячмінь ярий",
+        "Гречка"
+      ],
+      "planes": [
+        "В6",
+        "В8",
+        "В13"
+      ],
+      "required_atoms": [
+        "nutrition.n_total_kg_ha",
+        "season.irrigated"
+      ],
+      "optional_atoms": [],
+      "eval_mode": "ast",
+      "trigger_ast": {
+        "op": "or",
+        "args": [
+          {
+            "op": "and",
+            "args": [
+              {
+                "op": "eq",
+                "left": {
+                  "atom": "season.irrigated"
+                },
+                "right": {
+                  "const": false
+                }
+              },
+              {
+                "op": "gt",
+                "left": {
+                  "atom": "nutrition.n_total_kg_ha"
+                },
+                "right": {
+                  "rule": "ВЛ-N-MAX-БОГАРА"
+                }
+              }
+            ]
+          },
+          {
+            "op": "and",
+            "args": [
+              {
+                "op": "eq",
+                "left": {
+                  "atom": "season.irrigated"
+                },
+                "right": {
+                  "const": true
+                }
+              },
+              {
+                "op": "gt",
+                "left": {
+                  "atom": "nutrition.n_total_kg_ha"
+                },
+                "right": {
+                  "rule": "ВЛ-N-MAX-ПОЛИВ-ВЕРХ"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "response_refs": [
+        "owner_rules:ВЛ-N-MAX-БОГАРА",
+        "owner_rules:ВЛ-N-MAX-ПОЛИВ-ВЕРХ",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.7-УСІ-01.json"
+      ],
+      "diagnosis_contract": {
+        "evidence_class_default": "D1",
+        "row": "витрати_понад_межу_Власника"
+      },
+      "status": "approved",
+      "confidence_cap": "У1",
+      "version": "1.0.0"
+    },
+    {
+      "id": "ПЛ-008",
+      "name": "Мороз без снігового покриву ушкоджує та зріджує озимі культури",
+      "source_card_origin": "app/core/лічильник_ядра/дані/карта_залежностей.json#ПЛ-008",
+      "tier": "hard",
+      "role": "causal_loss",
+      "evidence_type": "М",
+      "path_owner_id": "зима_зрідження",
+      "money_contour": "seasonal_loss_J2",
+      "profiles": [
+        "розбір_сезону",
+        "гібрид_і_норма"
+      ],
+      "crops": [
+        "Пшениця озима",
+        "Ріпак озимий",
+        "Ячмінь озимий",
+        "Жито озиме"
+      ],
+      "planes": [
+        "В1",
+        "В2",
+        "В5",
+        "В8"
+      ],
+      "required_atoms": [
+        "season.crop",
+        "weather.winter_min_temp_snowless_c"
+      ],
+      "optional_atoms": [
+        "season.sowing_delay_days"
+      ],
+      "eval_mode": "ast",
+      "trigger_ast": {
+        "op": "and",
+        "args": [
+          {
+            "op": "eq",
+            "left": {
+              "lookup": "winter_crops",
+              "key": {
+                "coalesce": [
+                  {
+                    "ctx": "target_crop"
+                  },
+                  {
+                    "atom": "season.crop"
+                  }
+                ]
+              }
+            },
+            "right": {
+              "const": true
+            }
+          },
+          {
+            "op": "le",
+            "left": {
+              "atom": "weather.winter_min_temp_snowless_c"
+            },
+            "right": {
+              "lookup": "weather_thresholds",
+              "key": {
+                "const": "winter_kill_temp_snowless_c"
+              }
+            }
+          }
+        ]
+      },
+      "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.8-ОЗ-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.8-Р-01.json"
+      ],
+      "diagnosis_contract": {
+        "evidence_class_default": "D2",
+        "row": "Ж2_р4_зима"
+      },
+      "status": "approved",
+      "confidence_cap": "У2",
+      "version": "1.0.0"
+    },
+    {
+      "id": "ПЛ-011",
+      "name": "Легкий ґрунт тримає мало доступної води (низький AWC профілю)",
+      "source_card_origin": "app/core/лічильник_ядра/дані/карта_залежностей.json#ПЛ-011",
+      "tier": "hard",
+      "role": "causal_loss",
+      "evidence_type": "М",
+      "path_owner_id": "текстура",
+      "money_contour": "in_benchmark_not_seasonal_loss",
+      "profiles": [
+        "розбір_сезону",
+        "ротація",
+        "гібрид_і_норма"
+      ],
+      "crops": [
+        "Кукурудза",
+        "Кукурудза на зерно",
+        "Пшениця озима",
+        "Пшениця яра",
+        "Соняшник",
+        "Соя",
+        "Ріпак озимий",
+        "Ріпак ярий",
+        "Горох",
+        "Ячмінь озимий",
+        "Ячмінь ярий",
+        "Гречка"
+      ],
+      "planes": [
+        "В1",
+        "В4",
+        "В6"
+      ],
+      "required_atoms": [
+        "soil.awc_mm_m"
+      ],
+      "optional_atoms": [
+        "soil.clay_pct"
+      ],
+      "eval_mode": "ast",
+      "trigger_ast": {
+        "op": "lt",
+        "left": {
+          "atom": "soil.awc_mm_m"
+        },
+        "right": {
+          "lookup": "soil_thresholds",
+          "key": {
+            "const": "awc_low_mm_m"
+          }
+        }
+      },
+      "response_refs": [
+        "app/core/лічильник_ядра/вода.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.18-УСІ-01.json"
+      ],
+      "diagnosis_contract": {
+        "evidence_class_default": "D2",
+        "row": "у_мірилі_текстура"
+      },
+      "status": "approved",
+      "confidence_cap": "У2",
+      "version": "1.0.0"
+    },
+    {
+      "id": "ОБ-027",
+      "name": "Виміряне ущільнення під орним шаром блокує глибинний ріст коренів",
+      "source_card_origin": "app/core/лічильник_ядра/дані/карта_залежностей.json#ОБ-027",
+      "tier": "hard",
+      "role": "causal_loss",
+      "evidence_type": "М",
+      "path_owner_id": "обробіток",
+      "money_contour": "seasonal_loss_J2",
+      "profiles": [
+        "розбір_сезону",
+        "обробіток"
+      ],
+      "crops": [
+        "Кукурудза",
+        "Кукурудза на зерно",
+        "Пшениця озима",
+        "Пшениця яра",
+        "Соняшник",
+        "Соя",
+        "Ріпак озимий",
+        "Ріпак ярий",
+        "Горох",
+        "Ячмінь озимий",
+        "Ячмінь ярий",
+        "Гречка"
+      ],
+      "planes": [
+        "В6",
+        "В8"
+      ],
+      "required_atoms": [
+        "soil.compaction_mpa"
+      ],
+      "optional_atoms": [],
+      "eval_mode": "ast",
+      "trigger_ast": {
+        "op": "ge",
+        "left": {
+          "atom": "soil.compaction_mpa"
+        },
+        "right": {
+          "lookup": "soil_thresholds",
+          "key": {
+            "const": "compaction_mpa"
+          }
+        }
+      },
+      "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.14-УСІ-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.1-УСІ-01.json"
+      ],
+      "diagnosis_contract": {
+        "evidence_class_default": "D1",
+        "row": "Ж2_р6_обробіток"
+      },
+      "status": "approved",
+      "confidence_cap": "У1",
+      "version": "1.0.0"
+    },
+    {
+      "id": "E01",
+      "name": "Спільна дія: прохід важкої техніки по вологому глинистому ґрунту створює глибинне ущільнення",
+      "source_card_origin": "app/core/лічильник_ядра/дані/карта_залежностей.json#E01",
+      "tier": "hard",
+      "role": "causal_loss",
+      "evidence_type": "М",
+      "joint_action": true,
+      "joint_factors": [
+        "прохід техніки по вологому ґрунту",
+        "навантаження на колесо понад 6 т",
+        "вміст глини в ґрунті понад 20 %"
+      ],
+      "path_owner_id": "обробіток",
+      "money_contour": "tech_decision_then_now",
+      "profiles": [
+        "розбір_сезону",
+        "обробіток",
+        "збирання"
+      ],
+      "crops": [
+        "Кукурудза",
+        "Кукурудза на зерно",
+        "Пшениця озима",
+        "Пшениця яра",
+        "Соняшник",
+        "Соя",
+        "Ріпак озимий",
+        "Ріпак ярий",
+        "Горох",
+        "Ячмінь озимий",
+        "Ячмінь ярий",
+        "Гречка"
+      ],
+      "planes": [
+        "В4",
+        "В6",
+        "В8",
+        "В11"
+      ],
+      "required_atoms": [
+        "operations.passes",
+        "soil.clay_pct"
+      ],
+      "optional_atoms": [],
+      "eval_mode": "ast",
+      "trigger_ast": {
+        "op": "and",
+        "args": [
+          {
+            "op": "ge",
+            "left": {
+              "atom": "soil.clay_pct"
+            },
+            "right": {
+              "lookup": "soil_thresholds",
+              "key": {
+                "const": "compaction_clay_pct"
+              }
+            }
+          },
+          {
+            "op": "exists",
+            "collection": {
+              "atom": "operations.passes"
+            },
+            "var": "p",
+            "where": {
+              "op": "and",
+              "args": [
+                {
+                  "op": "eq",
+                  "left": {
+                    "var": "p.soil_wet"
+                  },
+                  "right": {
+                    "const": true
+                  }
+                },
+                {
+                  "op": "ge",
+                  "left": {
+                    "var": "p.wheel_load_t"
+                  },
+                  "right": {
+                    "lookup": "soil_thresholds",
+                    "key": {
+                      "const": "compaction_wheel_load_t"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.14-УСІ-Д7-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.1-УСІ-01.json"
+      ],
+      "diagnosis_contract": {
+        "evidence_class_default": "D2",
+        "row": "Ж2_р6_обробіток"
+      },
+      "status": "approved",
+      "confidence_cap": "У2",
+      "version": "1.0.0"
+    },
+    {
+      "id": "НП-01",
+      "name": "Спільна дія: рясні зимові опади на легкому ґрунті вимивають нітратний азот і сульфатну сірку",
+      "source_card_origin": "app/core/лічильник_ядра/дані/нові_залежності.json#НП-01",
+      "tier": "hard",
+      "role": "causal_loss",
+      "evidence_type": "М",
+      "joint_action": true,
+      "joint_factors": [
+        "зимові опади понад 250 мм",
+        "запас доступної води AWC < 100 мм/м"
+      ],
+      "path_owner_id": "азот",
+      "money_contour": "seasonal_loss_J2",
+      "profiles": [
+        "розбір_сезону",
+        "живлення"
+      ],
+      "crops": [
+        "Кукурудза",
+        "Кукурудза на зерно",
+        "Пшениця озима",
+        "Пшениця яра",
+        "Соняшник",
+        "Соя",
+        "Ріпак озимий",
+        "Ріпак ярий",
+        "Горох",
+        "Ячмінь озимий",
+        "Ячмінь ярий",
+        "Гречка"
+      ],
+      "planes": [
+        "В2",
+        "В4",
+        "В6",
+        "В8"
+      ],
+      "required_atoms": [
+        "weather.winter_precip_mm",
+        "soil.awc_mm_m"
+      ],
+      "optional_atoms": [
+        "nutrition.n_total_kg_ha"
+      ],
+      "eval_mode": "ast",
+      "trigger_ast": {
+        "op": "and",
+        "args": [
+          {
+            "op": "gt",
+            "left": {
+              "atom": "weather.winter_precip_mm"
+            },
+            "right": {
+              "lookup": "weather_thresholds",
+              "key": {
+                "const": "winter_leaching_precip_mm"
+              }
+            }
+          },
+          {
+            "op": "lt",
+            "left": {
+              "atom": "soil.awc_mm_m"
+            },
+            "right": {
+              "lookup": "soil_thresholds",
+              "key": {
+                "const": "awc_low_mm_m"
+              }
+            }
+          }
+        ]
+      },
+      "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.7-П-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.9-S-мінералізація-01.json"
+      ],
+      "diagnosis_contract": {
+        "evidence_class_default": "D2",
+        "row": "Ж2_р5_азот_вимивання"
+      },
+      "status": "approved",
+      "confidence_cap": "У2",
+      "version": "1.0.0"
+    },
+    {
+      "id": "НП-07",
+      "name": "Спільна дія: пізній гібрид кукурудзи (високе ФАО) та волога осінь призводять до дорогого сушіння",
+      "source_card_origin": "app/core/лічильник_ядра/дані/нові_залежності.json#НП-07",
+      "tier": "hard",
+      "role": "causal_loss",
+      "evidence_type": "М",
+      "joint_action": true,
+      "joint_factors": [
+        "ФАО гібрида > 320",
+        "збиральна вологість зерна > 22 %"
+      ],
+      "path_owner_id": "сушіння_вологість_В13",
+      "money_contour": "tech_decision_then_now",
+      "profiles": [
+        "розбір_сезону",
+        "гібрид_і_норма",
+        "збирання",
+        "бюджет"
+      ],
+      "crops": [
+        "Кукурудза",
+        "Кукурудза на зерно"
+      ],
+      "planes": [
+        "В3",
+        "В8",
+        "В11",
+        "В13"
+      ],
+      "required_atoms": [
+        "season.crop",
+        "season.variety",
+        "season.harvest_moisture_pct"
+      ],
+      "optional_atoms": [
+        "season.fao"
+      ],
+      "eval_mode": "ast",
+      "trigger_ast": {
+        "op": "and",
+        "args": [
+          {
+            "op": "in",
+            "left": {
+              "coalesce": [
+                {
+                  "ctx": "target_crop"
+                },
+                {
+                  "atom": "season.crop"
+                }
+              ]
+            },
+            "right": {
+              "const": [
+                "Кукурудза",
+                "Кукурудза на зерно"
+              ]
+            }
+          },
+          {
+            "op": "gt",
+            "left": {
+              "coalesce": [
+                {
+                  "ctx": "target_fao"
+                },
+                {
+                  "atom": "season.fao"
+                },
+                {
+                  "lookup": "hybrid_fao",
+                  "key": {
+                    "coalesce": [
+                      {
+                        "ctx": "target_variety"
+                      },
+                      {
+                        "atom": "season.variety"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "right": {
+              "lookup": "sowing_thresholds",
+              "key": {
+                "const": "corn_late_fao_threshold"
+              }
+            }
+          },
+          {
+            "op": "gt",
+            "left": {
+              "coalesce": [
+                {
+                  "ctx": "expected_harvest_moisture_pct"
+                },
+                {
+                  "atom": "season.harvest_moisture_pct"
+                }
+              ]
+            },
+            "right": {
+              "lookup": "sowing_thresholds",
+              "key": {
+                "const": "corn_high_harvest_moisture_pct"
+              }
+            }
+          }
+        ]
+      },
+      "response_refs": [
+        "owner_rules:ВЛ-СУШІННЯ-ЕЛЕВАТОР",
+        "owner_rules:ВЛ-СУШІННЯ-ВЛАСНА",
+        "app/core/довідники/засів/сорти.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.8-К-01.json"
+      ],
+      "diagnosis_contract": {
+        "evidence_class_default": "D2",
+        "row": "В13_сушіння"
+      },
+      "status": "approved",
+      "confidence_cap": "У1",
+      "version": "1.0.0"
+    },
+    {
+      "id": "СВ-007",
+      "name": "Сухий посівний шар під час сівби спричиняє зріджені та нерівні сходи",
+      "source_card_origin": "app/core/лічильник_ядра/дані/карта_залежностей.json#СВ-007",
+      "tier": "hard",
+      "role": "causal_loss",
+      "evidence_type": "М",
+      "path_owner_id": "густота",
+      "money_contour": "seasonal_loss_J2",
+      "profiles": [
+        "розбір_сезону",
+        "гібрид_і_норма",
+        "обробіток"
+      ],
+      "crops": [
+        "Кукурудза",
+        "Кукурудза на зерно",
+        "Пшениця озима",
+        "Пшениця яра",
+        "Соняшник",
+        "Соя",
+        "Ріпак озимий",
+        "Ріпак ярий",
+        "Горох",
+        "Ячмінь озимий",
+        "Ячмінь ярий",
+        "Гречка"
+      ],
+      "planes": [
+        "В2",
+        "В3",
+        "В6",
+        "В8"
+      ],
+      "required_atoms": [
+        "weather.seedbed_14d_precip_mm"
+      ],
+      "optional_atoms": [
+        "season.sowing_date"
+      ],
+      "eval_mode": "ast",
+      "trigger_ast": {
+        "op": "lt",
+        "left": {
+          "atom": "weather.seedbed_14d_precip_mm"
+        },
+        "right": {
+          "lookup": "weather_thresholds",
+          "key": {
+            "const": "seedbed_dry_14d_mm"
+          }
+        }
+      },
+      "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.4-Р-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.12-СН-01.json"
+      ],
+      "diagnosis_contract": {
+        "evidence_class_default": "D2",
+        "row": "Ж2_р3_густота_сходи"
+      },
+      "status": "approved",
+      "confidence_cap": "У2",
+      "version": "1.0.0"
+    },
+    {
+      "id": "РТ-002",
+      "name": "Культура повертається на поле раніше за безпечний фітосанітарний інтервал",
+      "source_card_origin": "app/core/лічильник_ядра/дані/карта_залежностей.json#РТ-002",
+      "tier": "hard",
+      "role": "causal_loss",
+      "evidence_type": "М",
+      "path_owner_id": "повтор_загальний",
+      "money_contour": "seasonal_loss_J2",
+      "profiles": [
+        "розбір_сезону",
+        "ротація"
+      ],
+      "crops": [
+        "Соняшник",
+        "Ріпак озимий",
+        "Ріпак ярий",
+        "Горох",
+        "Соя",
+        "Гречка"
+      ],
+      "planes": [
+        "В1",
+        "В8",
+        "В9"
+      ],
+      "required_atoms": [
+        "season.crop",
+        "season.years_since_same_crop"
+      ],
+      "optional_atoms": [],
+      "eval_mode": "ast",
+      "trigger_ast": {
+        "op": "lt",
+        "left": {
+          "coalesce": [
+            {
+              "ctx": "target_years_since_same_crop"
+            },
+            {
+              "atom": "season.years_since_same_crop"
+            }
+          ]
+        },
+        "right": {
+          "lookup": "crop_min_return_years",
+          "key": {
+            "coalesce": [
+              {
+                "ctx": "target_crop"
+              },
+              {
+                "atom": "season.crop"
+              }
+            ]
+          }
+        }
+      },
+      "response_refs": [
+        "app/core/ротація_поля.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.8-СН-склеротинія-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.5-Р-01.json"
+      ],
+      "diagnosis_contract": {
+        "evidence_class_default": "D2",
+        "row": "Ж2_р2_інтервал_повернення"
+      },
+      "status": "approved",
+      "confidence_cap": "У2",
+      "version": "1.0.0"
+    },
+    {
+      "id": "РТ-009",
+      "name": "Попередник соняшник глибоко висушує профіль ґрунту для наступної озимої культури",
+      "source_card_origin": "app/core/лічильник_ядра/дані/карта_залежностей.json#РТ-009",
+      "tier": "hard",
+      "role": "causal_loss",
+      "evidence_type": "М",
+      "path_owner_id": "попередник_вода",
+      "money_contour": "seasonal_loss_J2",
+      "profiles": [
+        "розбір_сезону",
+        "ротація"
+      ],
+      "crops": [
+        "Пшениця озима",
+        "Ріпак озимий",
+        "Ячмінь озимий"
+      ],
+      "planes": [
+        "В1",
+        "В4",
+        "В8"
+      ],
+      "required_atoms": [
+        "season.crop",
+        "season.predecessor_crop"
+      ],
+      "optional_atoms": [
+        "weather.seedbed_14d_precip_mm"
+      ],
+      "eval_mode": "ast",
+      "trigger_ast": {
+        "op": "and",
+        "args": [
+          {
+            "op": "eq",
+            "left": {
+              "lookup": "winter_crops",
+              "key": {
+                "coalesce": [
+                  {
+                    "ctx": "target_crop"
+                  },
+                  {
+                    "atom": "season.crop"
+                  }
+                ]
+              }
+            },
+            "right": {
+              "const": true
+            }
+          },
+          {
+            "op": "eq",
+            "left": {
+              "coalesce": [
+                {
+                  "ctx": "predecessor_crop"
+                },
+                {
+                  "atom": "season.predecessor_crop"
+                }
+              ]
+            },
+            "right": {
+              "const": "Соняшник"
+            }
+          }
+        ]
+      },
+      "response_refs": [
+        "app/core/ротація_поля.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.2-П-СН-01.json"
+      ],
+      "diagnosis_contract": {
+        "evidence_class_default": "D2",
+        "row": "Ж2_р2_попередник_вода"
+      },
+      "status": "approved",
+      "confidence_cap": "У2",
+      "version": "1.0.0"
+    },
+    {
+      "id": "ЖВ-033",
+      "name": "Спільна дія: дефіцит сірки та широке співвідношення N:S знижують ефективність азоту",
+      "source_card_origin": "app/core/лічильник_ядра/дані/карта_залежностей.json#ЖВ-033",
+      "tier": "hard",
+      "role": "causal_loss",
+      "evidence_type": "М",
+      "joint_action": true,
+      "joint_factors": [
+        "внесення азоту ≥ 40 кг/га",
+        "співвідношення N:S понад критичне або низька сірка ґрунту"
+      ],
+      "path_owner_id": "PKSMg_недодане",
+      "money_contour": "seasonal_loss_J2",
+      "profiles": [
+        "розбір_сезону",
+        "живлення"
+      ],
+      "crops": [
+        "Ріпак озимий",
+        "Ріпак ярий",
+        "Пшениця озима",
+        "Пшениця яра",
+        "Кукурудза",
+        "Кукурудза на зерно",
+        "Соняшник"
+      ],
+      "planes": [
+        "В6",
+        "В8"
+      ],
+      "required_atoms": [
+        "season.crop",
+        "nutrition.n_total_kg_ha",
+        "nutrition.ns_ratio"
+      ],
+      "optional_atoms": [
+        "soil.s_mg_kg"
+      ],
+      "eval_mode": "ast",
+      "trigger_ast": {
+        "op": "and",
+        "args": [
+          {
+            "op": "ge",
+            "left": {
+              "atom": "nutrition.n_total_kg_ha"
+            },
+            "right": {
+              "lookup": "nutrition_thresholds",
+              "key": {
+                "const": "min_n_for_ns_check_kg_ha"
+              }
+            }
+          },
+          {
+            "op": "gt",
+            "left": {
+              "atom": "nutrition.ns_ratio"
+            },
+            "right": {
+              "lookup": "crop_ns_ratio_max",
+              "key": {
+                "coalesce": [
+                  {
+                    "ctx": "target_crop"
+                  },
+                  {
+                    "atom": "season.crop"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.6-УСІ-S-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.6-П-01.json"
+      ],
+      "diagnosis_contract": {
+        "evidence_class_default": "D2",
+        "row": "Ж2_р5_сірка_NS"
+      },
+      "status": "approved",
+      "confidence_cap": "У2",
+      "version": "1.0.0"
+    },
+    {
+      "id": "ЗХ-008",
+      "name": "Забур'яненість понад поріг шкодочинності у критичний період (за підтвердженим фактом В9)",
+      "source_card_origin": "app/core/лічильник_ядра/дані/карта_залежностей.json#ЗХ-008",
+      "tier": "hard",
+      "role": "causal_loss",
+      "evidence_type": "М",
+      "path_owner_id": "бур'яни",
+      "money_contour": "seasonal_loss_J2",
+      "profiles": [
+        "розбір_сезону",
+        "захист"
+      ],
+      "crops": [
+        "Кукурудза",
+        "Кукурудза на зерно",
+        "Пшениця озима",
+        "Пшениця яра",
+        "Соняшник",
+        "Соя",
+        "Ріпак озимий",
+        "Ріпак ярий",
+        "Горох",
+        "Ячмінь озимий",
+        "Ячмінь ярий",
+        "Гречка"
+      ],
+      "planes": [
+        "В8",
+        "В9"
+      ],
+      "required_atoms": [
+        "biocenosis.weed_above_threshold"
+      ],
+      "optional_atoms": [],
+      "eval_mode": "ast",
+      "trigger_ast": {
+        "op": "eq",
+        "left": {
+          "atom": "biocenosis.weed_above_threshold"
+        },
+        "right": {
+          "const": true
+        }
+      },
+      "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.2-К-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.2-СН-01.json"
+      ],
+      "diagnosis_contract": {
+        "evidence_class_default": "D1",
+        "row": "Ж2_р9_буряни"
+      },
+      "status": "approved",
+      "confidence_cap": "У1",
+      "version": "1.0.0"
+    },
+    {
+      "id": "ЗХ-025",
+      "name": "Спільна дія: рештки кукурудзи на поверхні та дощ у цвітіння пшениці спричиняють фузаріоз колосу",
+      "source_card_origin": "app/core/лічильник_ядра/дані/карта_залежностей.json#ЗХ-025",
+      "tier": "hard",
+      "role": "causal_loss",
+      "evidence_type": "М",
+      "joint_action": true,
+      "joint_factors": [
+        "попередник кукурудза з рослинними рештками на поверхні",
+        "опади у вікно цвітіння пшениці понад 25 мм"
+      ],
+      "path_owner_id": "хвороби",
+      "money_contour": "seasonal_loss_J2",
+      "profiles": [
+        "розбір_сезону",
+        "ротація",
+        "захист"
+      ],
+      "crops": [
+        "Пшениця озима",
+        "Пшениця яра"
+      ],
+      "planes": [
+        "В1",
+        "В2",
+        "В8",
+        "В9"
+      ],
+      "required_atoms": [
+        "season.crop",
+        "season.predecessor_crop",
+        "predecessor.straw_on_surface",
+        "weather.flowering_rain_mm"
+      ],
+      "optional_atoms": [],
+      "eval_mode": "ast",
+      "trigger_ast": {
+        "op": "and",
+        "args": [
+          {
+            "op": "in",
+            "left": {
+              "coalesce": [
+                {
+                  "ctx": "target_crop"
+                },
+                {
+                  "atom": "season.crop"
+                }
+              ]
+            },
+            "right": {
+              "const": [
+                "Пшениця озима",
+                "Пшениця яра"
+              ]
+            }
+          },
+          {
+            "op": "in",
+            "left": {
+              "coalesce": [
+                {
+                  "ctx": "predecessor_crop"
+                },
+                {
+                  "atom": "season.predecessor_crop"
+                }
+              ]
+            },
+            "right": {
+              "const": [
+                "Кукурудза",
+                "Кукурудза на зерно"
+              ]
+            }
+          },
+          {
+            "op": "eq",
+            "left": {
+              "atom": "predecessor.straw_on_surface"
+            },
+            "right": {
+              "const": true
+            }
+          },
+          {
+            "op": "ge",
+            "left": {
+              "atom": "weather.flowering_rain_mm"
+            },
+            "right": {
+              "lookup": "weather_thresholds",
+              "key": {
+                "const": "fusarium_flowering_rain_mm"
+              }
+            }
+          }
+        ]
+      },
+      "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.9-П-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.9-П-Д7-01.json"
+      ],
+      "diagnosis_contract": {
+        "evidence_class_default": "D2",
+        "row": "Ж2_р9_фузаріоз"
+      },
+      "status": "approved",
+      "confidence_cap": "У2",
+      "version": "1.0.0"
+    },
+    {
+      "id": "НП-08",
+      "name": "Геометрія знімків (паралельні смуги техніки) вказує на огрех виконання замість властивості ґрунту",
+      "source_card_origin": "app/core/лічильник_ядра/дані/нові_залежності.json#НП-08",
+      "tier": "hard",
+      "role": "alternative",
+      "evidence_type": "С",
+      "path_owner_id": "якість_виконання",
+      "money_contour": "seasonal_loss_J2",
+      "profiles": [
+        "розбір_сезону"
+      ],
+      "crops": [
+        "Кукурудза",
+        "Кукурудза на зерно",
+        "Пшениця озима",
+        "Пшениця яра",
+        "Соняшник",
+        "Соя",
+        "Ріпак озимий",
+        "Ріпак ярий",
+        "Горох",
+        "Ячмінь озимий",
+        "Ячмінь ярий",
+        "Гречка"
+      ],
+      "planes": [
+        "В8",
+        "В10"
+      ],
+      "required_atoms": [
+        "satellite.linear_machinery_stripes"
+      ],
+      "optional_atoms": [],
+      "eval_mode": "ast",
+      "trigger_ast": {
+        "op": "eq",
+        "left": {
+          "atom": "satellite.linear_machinery_stripes"
+        },
+        "right": {
+          "const": true
+        }
+      },
+      "response_refs": [
+        "app/core/лічильник_ядра/знімки.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.11-П-01.json"
+      ],
+      "diagnosis_contract": {
+        "evidence_class_default": "D2",
+        "row": "Ж2_р6_якість_виконання"
+      },
+      "status": "approved",
+      "confidence_cap": "У2",
+      "version": "1.0.0"
+    }
+  ]
+}
