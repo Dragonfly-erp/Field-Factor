@@ -214,19 +214,10 @@ def _як(зразок, з):
 
 
 def корінь_роботи():
-    """Тека результатів програми: `FIELDFACTOR_WORK_ROOT`, інакше `налаштування.json` → «тека_результатів»
-    (відносна — від теки програми), як у `app.main`."""
-    з_оточення = os.environ.get("FIELDFACTOR_WORK_ROOT")
-    if з_оточення:
-        return з_оточення
+    """Тека результатів програми через явні змінні (`FF_KNOWLEDGE_DB` / `FIELDFACTOR_WORK_ROOT` / `FF_PRIVATE_ROOT`)
+    або наявний `налаштування.json`, без мовчазного звернення до приватної теки поруч із кодом."""
     база = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    тека = "робота"
-    try:
-        with open(os.path.join(база, "налаштування.json"), encoding="utf-8-sig") as ф:
-            тека = (json.load(ф) or {}).get("тека_результатів") or тека
-    except (OSError, ValueError, AttributeError):
-        pass
-    return тека if os.path.isabs(тека) else os.path.join(база, тека)
+    return С.корінь_бази_знань(база)
 
 
 def _з_коду(код, чому, журнал=True):

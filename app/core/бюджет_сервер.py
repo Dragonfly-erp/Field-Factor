@@ -49,23 +49,15 @@ _НЕМАЄ = object()
 
 
 def корінь_роботи():
-    """Тека даних програми: `FIELDFACTOR_WORK_ROOT`, інакше «тека_результатів» з `налаштування.json` установки
-    (як `app/main.py`), інакше `робота` поруч із програмою."""
-    явний = os.environ.get("FIELDFACTOR_WORK_ROOT")
-    if явний:
-        return os.path.abspath(явний)
-    корінь = "робота"
-    try:
-        from app.core.installation import read_settings
-        корінь = read_settings(КОРІНЬ_ПРОГРАМИ).get("тека_результатів") or "робота"
-    except (ImportError, ValueError, OSError):
-        pass
-    return корінь if os.path.isabs(корінь) else os.path.join(КОРІНЬ_ПРОГРАМИ, корінь)
+    """Тека даних програми через явні змінні (`FF_KNOWLEDGE_DB` / `FIELDFACTOR_WORK_ROOT` / `FF_PRIVATE_ROOT`)
+    або явний `налаштування.json`, без мовчазного читання приватної теки поруч із кодом."""
+    from app.core.довідники import сховище as С
+    return С.корінь_бази_знань(КОРІНЬ_ПРОГРАМИ)
 
 
 def _шлях_бази():
     from app.core.довідники import сховище as С
-    return С.шлях_загальної(корінь_роботи())
+    return С.шлях_бази_знань(КОРІНЬ_ПРОГРАМИ)
 
 
 # Записи кухні цін (К.9), які читає ланка поза `ЗАПАСНІ`: множник «без ПДВ» → з ПДВ (`money.множник_без_ПДВ`, запасне —

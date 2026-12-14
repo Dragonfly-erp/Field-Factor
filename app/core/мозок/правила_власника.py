@@ -121,9 +121,9 @@ def перевірити_запис_правила(rec: dict[str, Any]) -> dict[
             raise ПомилкаПравилаВласника(f"[{rid}] поле {dk} має бути датою YYYY-MM-DD, отримано {dv!r}")
 
     src = rec["source"]
-    if not isinstance(src, str) or "ПРАВИЛА/" not in src and "app/core/" not in src:
+    if not isinstance(src, str) or len(src.strip()) < 3:
         raise ПомилкаПравилаВласника(
-            f"[{rid}] поле 'source' має посилатися на ПРАВИЛА/03_ЖУРНАЛ_РІШЕНЬ.md або 03_ЧИННІ_РІШЕННЯ.md"
+            f"[{rid}] поле 'source' має містити джерело правила або запис слова Власника"
         )
 
     if rec["status"] not in ДОЗВОЛЕНІ_СТАТУСИ_ПРАВИЛ:
@@ -163,6 +163,69 @@ class РеєстрПравилВласника:
         target = шлях or _ШЛЯХ_ПРАВИЛ
         data = json.loads(target.read_text(encoding="utf-8"))
         return cls(data.get("rules") or [])
+
+    @classmethod
+    def зі_рядків_бази(
+        cls,
+        рядки_бази: list[dict[str, Any]] | None,
+        *,
+        шлях_типових: pathlib.Path | None = None,
+    ) -> "РеєстрПравилВласника":
+        """Створює реєстр із рядків таблиці `public.brain_owner_rule` шлюзу сайту.
+
+        Таблиця бази зберігає колонки `rule_id, title, value, unit, said_on, source, effective_from, status, revision`.
+        Метадані `tier`, `category`, `provisional`, `notes` доповнюються з базового опису (або визначаються за
+        статусом: `status == 'кандидат'` чи суфікс `-ОРІЄНТИР` завжди позначаються `provisional = True` —
+        тимчасовий орієнтир довідника, не слово Власника). Якщо таблиця в базі ще порожня, повертає типові правила.
+        """
+        базові_дані = json.loads((шлях_типових or _ШЛЯХ_ПРАВИЛ).read_text(encoding="utf-8"))
+        базові_за_ід: dict[str, dict[str, Any]] = {
+            str(r["rule_id"]): copy.deepcopy(r)
+            for r in (базові_дані.get("rules") or [])
+            if isinstance(r, dict) and r.get("rule_id")
+        }
+        if not рядки_бази:
+            return cls(list(базові_за_ід.values()))
+
+        зібрані: dict[str, dict[str, Any]] = copy.deepcopy(базові_за_ід)
+        for row in рядки_бази:
+            if not isinstance(row, dict) or not row.get("rule_id"):
+                continue
+            rid = str(row["rule_id"]).strip()
+            status = str(row.get("status") or "чинне").strip()
+            if status == "архів" and rid not in зібрані:
+                continue
+            основа = copy.deepcopy(базові_за_ід.get(rid) or {})
+            unit = str(row.get("unit") or основа.get("unit") or "од.").strip()
+            said_on = str(row.get("said_on") or основа.get("said_on") or "2026-12-14")[:10]
+            eff_from = str(row.get("effective_from") or said_on)[:10]
+            is_prov = bool(
+                row.get("provisional")
+                if "provisional" in row
+                else (status == "кандидат" or "ОРІЄНТИР" in rid.upper() or основа.get("provisional", False))
+            )
+            cat = str(
+                row.get("category")
+                or основа.get("category")
+                or ("money" if "грн" in unit.lower() else ("equivalence" if "частка" in unit.lower() else "ban_limit"))
+            )
+            tier = str(row.get("tier") or основа.get("tier") or "hard")
+            зібрані[rid] = {
+                **основа,
+                "rule_id": rid,
+                "title": str(row.get("title") or основа.get("title") or rid),
+                "value": copy.deepcopy(row["value"]) if "value" in row else основа.get("value"),
+                "unit": unit,
+                "tier": tier,
+                "category": cat,
+                "said_on": said_on,
+                "source": str(row.get("source") or основа.get("source") or f"база сайту ({said_on})"),
+                "effective_from": eff_from,
+                "status": status if status in ДОЗВОЛЕНІ_СТАТУСИ_ПРАВИЛ else "чинне",
+                "provisional": is_prov,
+                "revision": max(1, int(row.get("revision") or основа.get("revision") or 1)),
+            }
+        return cls(list(зібрані.values()))
 
     def усі(self) -> dict[str, dict[str, Any]]:
         return copy.deepcopy(self._правила)

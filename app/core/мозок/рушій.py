@@ -183,6 +183,14 @@ class AtomValue:
                 source=str(raw.звідки or ""),
                 conflict_sources=raw.джерела,
             )
+        if isinstance(raw, dict) and "стан" in raw and ("значення" in raw or "нижня" in raw or "верхня" in raw):
+            return cls(
+                raw["стан"],
+                raw.get("значення"),
+                lower=raw.get("нижня"),
+                upper=raw.get("верхня"),
+                source=str(raw.get("source") or ""),
+            )
         if raw is None:
             return cls(НЕВІДОМО, None)
         return cls(ВІДОМО, raw)

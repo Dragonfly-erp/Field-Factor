@@ -526,9 +526,9 @@ def _індекс_ззр():
     # Загальна база консультанта (знімок засіву + звірка з Держреєстром) — якщо робоча база є поруч.
     # Зʼєднання лише на читання — `кухня_як_є.зʼєднання_для_читання` (`mode=rw` + `query_only`, не `mode=ro`, що
     # народжує `-wal` поруч із програмою); відкривається й закривається тут, між потоками не ділиться.
-    from app.core.довідники import кухня_як_є as КЯ
-    шлях = os.path.join(os.environ.get("FF_PRIVATE_ROOT") or os.path.join(КОРІНЬ_ПРОГРАМИ, "робота"), "_база_знань", "знання.sqlite")
-    if os.path.isfile(шлях):
+    from app.core.довідники import кухня_як_є as КЯ, сховище as С
+    шлях = С.шлях_бази_знань(КОРІНЬ_ПРОГРАМИ)
+    if шлях and os.path.isfile(шлях):
         б = КЯ.зʼєднання_для_читання(шлях)
         try:
             for (д,) in б.execute("SELECT дані FROM записи WHERE довідник='препарати' AND архів=0"):
@@ -1181,7 +1181,10 @@ def main(аргументи):
                                               else ("мкд" in ф.lower()) if к == "мікродобриво" else ("міндобрив" in ф.lower()))
                                              for ф, _ in файли)]
     from app.core import ціни_схема, money
-    корінь = os.path.join(КОРІНЬ_ПРОГРАМИ, "робота") if not os.environ.get("FF_PRIVATE_ROOT") else os.environ["FF_PRIVATE_ROOT"]
+    from app.core.довідники import сховище as С
+    корінь = С.корінь_бази_знань(КОРІНЬ_ПРОГРАМИ)
+    if not корінь:
+        raise RuntimeError("Для прийому прайсів господарства задайте FF_PRIVATE_ROOT або FIELDFACTOR_WORK_ROOT")
     тека_г = os.path.join(корінь, господарство)
     пари = пари_для_грошей(продукти, курси, money._прочитати(os.path.join(тека_г, money.ФАЙЛ_ГОСПОДАРСТВА),
                                                           money.ПОРОЖНІЙ).get("матеріали"))

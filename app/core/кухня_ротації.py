@@ -143,19 +143,10 @@ _ПОЗНАЧЕНО = set()
 # ── база: спільний знімок `кухня_як_є` ──────────────────────────────────────────────────────────────────────────
 
 def корінь_роботи():
-    """Тека даних програми: `FIELDFACTOR_WORK_ROOT`, інакше «тека_результатів» з `налаштування.json` установки
-    (як `app/main.py`), інакше `робота` поруч із програмою."""
-    явний = os.environ.get("FIELDFACTOR_WORK_ROOT")
-    if явний:
-        return os.path.abspath(явний)
+    """Тека даних програми через явні змінні (`FF_KNOWLEDGE_DB` / `FIELDFACTOR_WORK_ROOT` / `FF_PRIVATE_ROOT`)
+    або явний `налаштування.json`, без мовчазного читання приватної теки поруч із кодом."""
     програма = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    тека = "робота"
-    try:
-        from app.core.installation import read_settings
-        тека = read_settings(програма).get("тека_результатів") or "робота"
-    except (ImportError, ValueError, OSError, AttributeError):
-        pass
-    return тека if os.path.isabs(тека) else os.path.join(програма, тека)
+    return С.корінь_бази_знань(програма)
 
 
 def _замовлення():

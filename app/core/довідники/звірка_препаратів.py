@@ -163,4 +163,7 @@ def main(корінь):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "робота")
+    _корінь = sys.argv[1] if len(sys.argv) > 1 else С.корінь_бази_знань()
+    if not _корінь:
+        raise SystemExit("Вкажіть теку даних аргументом або через FF_KNOWLEDGE_DB / FF_PRIVATE_ROOT")
+    main(_корінь)

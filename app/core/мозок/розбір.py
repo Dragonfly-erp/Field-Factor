@@ -41,7 +41,7 @@ from app.core.мозок import ротація_ворота as РВ
 from app.core.мозок import рушій as Р
 from app.core.мозок import схема_механізму as СМ
 
-ВЕРСІЯ_МОЗКУ = f"0.1.0-slice1+core-{ВЕРСІЯ_ЛІЧИЛЬНИКА}"
+ВЕРСІЯ_МОЗКУ = f"0.2.0-slice1-site+core-{ВЕРСІЯ_ЛІЧИЛЬНИКА}"
 
 
 def _культура_для_мірила(культура: str | None) -> str:
@@ -251,6 +251,17 @@ def розібрати_сезон_поля(
     )
     var_rec = mem.факт("season.variety")
     var_val = str(var_rec.value) if var_rec else None
+    fao_rec = mem.факт("season.fao")
+    fao_val = int(fao_rec.value) if (fao_rec and isinstance(fao_rec.value, (int, float))) else None
+    hyb_tech_val: str | None = None
+    if var_val:
+        hyb_fao_tbl = небо.reference_tables.get("hybrid_fao") or {}
+        hyb_tech_tbl = небо.reference_tables.get("hybrid_herbicide_tech") or {}
+        for vk in (var_val, var_val.lower(), var_val.upper()):
+            if fao_val is None and hyb_fao_tbl.get(vk) is not None:
+                fao_val = int(hyb_fao_tbl[vk])
+            if hyb_tech_val is None and hyb_tech_tbl.get(vk):
+                hyb_tech_val = str(hyb_tech_tbl[vk])
 
     збірка_рез: dict[str, Any] = {}
     if mem.daily_weather_for_core:
@@ -493,13 +504,25 @@ def розібрати_сезон_поля(
 
     idx_rec = mem.факт("field.index_I")
     індекс_I = float(idx_rec.value) if idx_rec else z_or_none(звичн_інф.get("індекс_сирий") or звичн_інф.get("індекс_звичний"))
+    останній_відомий_врожай = None
+    if факт_т_га is None and mem.yield_history:
+        past_yrs = [y for y in mem.yield_history.keys() if y < рік]
+        if past_yrs:
+            останній_відомий_врожай = copy.deepcopy(mem.yield_history[max(past_yrs)])
 
     why_сила_id = "why_field_strength"
-    why_граф[why_сила_id] = {
-        "висновок": (
+    if факт_т_га is not None:
+        сила_висновок = (
             f"Сила поля I = {індекс_I if індекс_I is not None else 'невідомо'}, мірило сезону = {мірило_сез.get('центр')} т/га "
             f"({мірило_сез.get('джерело')}), факт = {факт_т_га} т/га, розрив = {розрив_т} т/га ({розрив_грн} грн/га)"
-        ),
+        )
+    else:
+        сила_висновок = (
+            f"Сила поля I = {індекс_I if індекс_I is not None else 'невідомо'}, мірило сезону = {мірило_сез.get('центр')} т/га "
+            f"({мірило_сез.get('джерело')}); врожайність за сезон {рік} ще не внесена в базу"
+        )
+    why_граф[why_сила_id] = {
+        "висновок": сила_висновок,
         "рівень_твердості": "hard",
         "оцінка_ШІ_не_перевірено": False,
         "факти": [
@@ -519,11 +542,13 @@ def розібрати_сезон_поля(
                 "unit": "грн/т",
                 "said_on": ціна_інф.get("said_on"),
                 "source": ціна_інф.get("посилання"),
+                "provisional": bool(ціна_інф.get("provisional")),
+                "примітка": "тимчасовий орієнтир довідника (не слово Власника)" if ціна_інф.get("provisional") else None,
             }]
             if ціна_інф.get("rule_id")
             else []
         ),
-        "чого_бракує": [w for w in mem.warnings],
+        "чого_бракує": [*mem.warnings, *mem.missing_in_db],
     }
 
     сила_поля = {
@@ -538,6 +563,7 @@ def розібрати_сезон_поля(
         },
         "мірило_звичайного_року_т_га": м_норм,
         "факт_т_га": факт_т_га,
+        "останній_відомий_врожай": останній_відомий_врожай,
         "виручка_факту_грн_га": round(факт_т_га * ціна_грн_т, 0) if (факт_т_га is not None and ціна_грн_т) else None,
         "погода_року": {
             "втрата_т_га": пог_втрата_т,
@@ -606,11 +632,16 @@ def розібрати_сезон_поля(
             "area_ha": mem.area_ha,
             "season": рік,
             "crop": культура,
+            "variety": var_val,
+            "fao": fao_val,
+            "herbicide_tech": hyb_tech_val,
+            "погода_джерело": copy.deepcopy(mem.weather_meta),
         },
         "сила_поля": сила_поля,
         "два_радари": два_радари,
         "три_дії": три_дії,
         "три_питання": три_питання,
+        "немає_в_базі": list(mem.missing_in_db),
         "пороги_рівноцінності": {
             "тактичний": поріг_такт,
             "стратегічний": поріг_страт,
@@ -936,8 +967,12 @@ def _побудувати_три_дії(
             "окупність_рахується": False,
             "поріг_рівноцінності_грн_га": поріг_страт["поріг_грн_га"],
             "пояснення": (
-                f"Середньозважена доза 1-го проходу {доза_1:.2f} т/га (стеля 1,5 т/га за прохід, мінімум 0,5 т/га), "
-                f"вартість {вартість_1:.0f} грн/га (6 000 грн/т + 1 500 грн/га внесення); за словом Власника 30.11 окупність не рахується."
+                f"Середньозважена доза 1-го проходу {доза_1:.2f} т/га "
+                f"(стеля {правила.значення('ВЛ-ВАПНО-МАКС-ПРОХІД')} т/га за прохід, "
+                f"мінімум {правила.значення('ВЛ-ВАПНО-МІН-ДОЗА')} т/га), "
+                f"вартість {вартість_1:.0f} грн/га ({правила.значення('ВЛ-ВАПНО-ЦІНА-Т'):.0f} грн/т + "
+                f"{правила.значення('ВЛ-ВАПНО-ВНЕСЕННЯ-ГА'):.0f} грн/га внесення); "
+                "за словом Власника 30.11 окупність не рахується."
             ),
             "why_id": wid,
         })

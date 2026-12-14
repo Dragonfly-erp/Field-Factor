@@ -1106,7 +1106,53 @@ class Сховище:
 # ── кошики ───────────────────────────────────────────────────────────────
 
 def шлях_загальної(корінь_роботи):
+    явний_файл = os.environ.get("FF_KNOWLEDGE_DB")
+    if явний_файл:
+        return os.path.abspath(явний_файл)
+    if not корінь_роботи:
+        return ""
     return os.path.join(корінь_роботи, "_база_знань", "знання.sqlite")
+
+
+def корінь_бази_знань(корінь_програми=None):
+    """Явний корінь даних для читачів `знання.sqlite` без мовчазного фолбеку на `робота/` поруч із кодом.
+
+    Порядок:
+      1) `FF_KNOWLEDGE_DB` (батьківська тека `_база_знань/..`);
+      2) `FIELDFACTOR_WORK_ROOT` або `FF_PRIVATE_ROOT`;
+      3) явний ключ `тека_результатів` у наявному `налаштування.json` (лише якщо файл реально існує на диску);
+      4) порожній рядок `""` (читачі `кухня_як_є` беруть перевірені запасні числа з коду без звернення до `робота/`).
+    """
+    явний_файл = os.environ.get("FF_KNOWLEDGE_DB")
+    if явний_файл:
+        return os.path.dirname(os.path.dirname(os.path.abspath(явний_файл)))
+    for змінна in ("FIELDFACTOR_WORK_ROOT", "FF_PRIVATE_ROOT"):
+        зн = os.environ.get(змінна)
+        if зн:
+            return os.path.abspath(зн)
+    if корінь_програми:
+        файл_нал = os.path.join(корінь_програми, "налаштування.json")
+        if os.path.isfile(файл_нал):
+            try:
+                with open(файл_нал, encoding="utf-8-sig") as ф:
+                    тека = (json.load(ф) or {}).get("тека_результатів")
+                if тека:
+                    повний = тека if os.path.isabs(тека) else os.path.join(корінь_програми, тека)
+                    if os.path.isdir(повний):
+                        return повний
+            except (OSError, ValueError, AttributeError):
+                pass
+    return ""
+
+
+def шлях_бази_знань(корінь_програми=None):
+    """Повертає шлях до `знання.sqlite` через `FF_KNOWLEDGE_DB` / `FIELDFACTOR_WORK_ROOT` / `FF_PRIVATE_ROOT`
+    або порожній рядок `""`, якщо явного шляху немає."""
+    явний_файл = os.environ.get("FF_KNOWLEDGE_DB")
+    if явний_файл:
+        return os.path.abspath(явний_файл)
+    корінь = корінь_бази_знань(корінь_програми)
+    return шлях_загальної(корінь) if корінь else ""
 
 
 def шлях_кухні(корінь_роботи, господарство):

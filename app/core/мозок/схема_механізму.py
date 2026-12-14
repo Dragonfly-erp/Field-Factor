@@ -539,6 +539,423 @@ def застосувати_додаткові_записи_довідників(
     return out
 
 
+_МАПА_КУЛЬТУР_ДОВІДНИКІВ: dict[str, str] = {
+    "barley (spring)": "Ячмінь ярий",
+    "buckwheat": "Гречка",
+    "field pea": "Горох",
+    "maize (grain corn)": "Кукурудза",
+    "maize": "Кукурудза",
+    "corn": "Кукурудза",
+    "soybean": "Соя",
+    "sunflower": "Соняшник",
+    "winter oilseed rape": "Ріпак озимий",
+    "winter rye": "Жито озиме",
+    "winter wheat": "Пшениця озима",
+    "пшениця озима": "Пшениця озима",
+    "пшениця м'яка (озима)": "Пшениця озима",
+    "кукурудза": "Кукурудза",
+    "кукурудза на зерно": "Кукурудза",
+    "кукурудза звичайна": "Кукурудза",
+    "соняшник": "Соняшник",
+    "соняшник однорічний": "Соняшник",
+    "ріпак озимий": "Ріпак озимий",
+    "ріпак (озимий)": "Ріпак озимий",
+    "соя": "Соя",
+    "соя культурна": "Соя",
+    "горох": "Горох",
+    "горох посівний (зерновий)": "Горох",
+    "горох посівний (озимий)": "Горох",
+    "гречка": "Гречка",
+    "гречка їстівна": "Гречка",
+    "ячмінь ярий": "Ячмінь ярий",
+    "ячмінь звичайний (ярий)": "Ячмінь ярий",
+    "ячмінь озимий": "Ячмінь озимий",
+    "жито озиме": "Жито озиме",
+    "жито посівне (озиме)": "Жито озиме",
+    "буряк цукровий": "Буряк цукровий",
+}
+
+_МАПА_ТЕХНОЛОГІЙ_ГІБРИДІВ: dict[str, str] = {
+    "класична": "classic",
+    "classic": "classic",
+    "звичайна": "classic",
+    "імі": "imi",
+    "імідазолінони": "imi",
+    "clearfield": "imi",
+    "clearfield plus": "imi",
+    "imi": "imi",
+    "трибенурон": "tribenuron",
+    "трибенурон-метил": "tribenuron",
+    "експрес": "tribenuron",
+    "express": "tribenuron",
+    "гранстар": "tribenuron",
+    "su": "tribenuron",
+    "сульфо": "tribenuron",
+    "duo": "cycloxydim",
+    "duo system": "cycloxydim",
+    "циклоксидим": "cycloxydim",
+    "фокус ультра": "cycloxydim",
+    "гліфосат": "glyphosate",
+    "rr": "glyphosate",
+}
+
+
+def _ключ_препарату_каталогу(назва: str) -> str:
+    s = назва.lower().strip().replace("®", "").replace("™", "").replace("*", "")
+    s = re.sub(
+        r"\b(к\.?\s*е\.?|к\.?\s*с\.?|в\.?\s*г\.?|в\.?\s*р\.?|р\.?\s*к\.?|м\.?\s*д\.?|с\.?\s*е\.?|"
+        r"sc|od|ec|wg|sl|se|cs|ew|бт)\b",
+        " ",
+        s,
+    )
+    s = re.sub(r"[^a-zа-яіїєґ0-9+-]+", " ", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def _нормалізувати_технологію_гібрида(raw_tech: Any) -> str | None:
+    if not isinstance(raw_tech, str) or not raw_tech.strip():
+        return None
+    low = raw_tech.strip().lower()
+    if low in _МАПА_ТЕХНОЛОГІЙ_ГІБРИДІВ:
+        return _МАПА_ТЕХНОЛОГІЙ_ГІБРИДІВ[low]
+    for k, v in _МАПА_ТЕХНОЛОГІЙ_ГІБРИДІВ.items():
+        if k in low:
+            return v
+    return low
+
+
+def зібрати_таблиці_неба_зі_шлюзу(
+    довідники_шлюзу: dict[str, list[dict[str, Any]]],
+    *,
+    базові_таблиці: dict[str, dict[str, Any]] | None = None,
+) -> dict[str, dict[str, Any]]:
+    """Формує `reference_tables` Неба та криптографічний маніфест наборів СУТО зі знімка `reference` шлюзу сайту
+    (без читання локальних файлів довідників комп'ютера)."""
+    bundle_tables = базові_таблиці
+    if bundle_tables is None:
+        bundle = json.loads(_ШЛЯХ_МЕХАНІЗМІВ_30.read_text(encoding="utf-8"))
+        bundle_tables = bundle.get("reference_tables") or {}
+
+    out: dict[str, dict[str, Any]] = json.loads(json.dumps(bundle_tables, ensure_ascii=False))
+    ai_group = out.setdefault("ai_carryover_group", {})
+    ai_hrac = out.setdefault("ai_hrac_group", {})
+    ai_hard = out.setdefault("ai_crop_hard_months", {})
+    ai_cond = out.setdefault("ai_crop_cond_months", {})
+    ai_tol = out.setdefault("ai_tech_tolerance", {})
+    ai_aliases = out.setdefault("ai_name_aliases", {})
+    prod_to_ai = out.setdefault("product_active_ingredients", {})
+    hyb_fao = out.setdefault("hybrid_fao", {})
+    hyb_tech = out.setdefault("hybrid_herbicide_tech", {})
+    hyb_crop = out.setdefault("hybrid_crop", {})
+    fert_comp = out.setdefault("fertilizer_composition", {})
+
+    # Звірені українські інтервали післядії (45 речовин ядра ротації) не перетираються сирими іноземними
+    # рядками літератури («11 = next spring» Саскачевану), але ПЕРЕТИРАЮТЬСЯ явними записами адміністратора сайту
+    звірені_ai_бази = set(ai_group.keys())
+
+    # 1. Маніфест відбитків усіх наборів `reference` шлюзу для `snapshot_sha256`
+    digests: dict[str, dict[str, Any]] = {}
+    for ds_name in sorted(довідники_шлюзу.keys()):
+        rows = довідники_шлюзу.get(ds_name) or []
+        digests[ds_name] = {
+            "count": len(rows),
+            "sha256": канонічний_відбиток(rows),
+        }
+    out["_gateway_reference_digests"] = digests
+
+    # 2. Механізми дії (`механізми_дії` -> код HRAC)
+    moa_hrac_by_rec: dict[str, str] = {}
+    for row in довідники_шлюзу.get("механізми_дії") or []:
+        if not isinstance(row, dict) or row.get("archived"):
+            continue
+        rec_id = str(row.get("rec_id") or "")
+        dn = row.get("data") if isinstance(row.get("data"), dict) else row
+        cls_s = str(dn.get("класифікація") or "").upper()
+        code_s = str(dn.get("код") or "").strip()
+        name_s = str(dn.get("назва") or "")
+        if cls_s == "HRAC" and code_s:
+            moa_hrac_by_rec[rec_id] = code_s
+        else:
+            m = re.search(r"HRAC\s*([0-9]{1,2}[A-Z]?)", name_s, flags=re.IGNORECASE)
+            if m and rec_id:
+                moa_hrac_by_rec[rec_id] = m.group(1)
+
+    # 3. Діючі речовини (`діючі_речовини`)
+    ai_id_by_rec: dict[str, str] = {}
+    for row in довідники_шлюзу.get("діючі_речовини") or []:
+        if not isinstance(row, dict) or row.get("archived"):
+            continue
+        rec_id = str(row.get("rec_id") or "")
+        dn = row.get("data") if isinstance(row.get("data"), dict) else row
+        n_en = str(dn.get("назва_англ") or dn.get("active_en") or dn.get("ai_id") or "").strip().lower()
+        n_uk = str(dn.get("назва_укр") or dn.get("назва") or "").strip().lower()
+        n_main = str(dn.get("назва") or "").strip().lower()
+
+        ai_id = ""
+        for cand in (n_en, n_uk, n_main):
+            if cand and cand in ai_group:
+                ai_id = cand
+                break
+            if cand and cand in ai_aliases:
+                ai_id = str(ai_aliases[cand])
+                break
+        if not ai_id:
+            ai_id = n_en or n_uk or n_main
+        if not ai_id:
+            continue
+
+        if rec_id:
+            ai_id_by_rec[rec_id] = ai_id
+        for cand in (n_en, n_uk, n_main):
+            if cand:
+                ai_aliases[cand] = ai_id
+        for syn in (dn.get("синоніми") or dn.get("aliases") or []):
+            if isinstance(syn, str) and syn.strip():
+                ai_aliases[syn.strip().lower()] = ai_id
+
+        # Код HRAC
+        hrac_val = dn.get("hrac_group") or dn.get("група_дії")
+        if isinstance(hrac_val, str) and hrac_val.strip():
+            m = re.search(r"([0-9]{1,2}[A-Z]?)", hrac_val.strip().upper())
+            ai_hrac[ai_id] = m.group(1) if m else hrac_val.strip()
+        else:
+            for m_ref in (dn.get("механізми") or []):
+                if isinstance(m_ref, str) and m_ref in moa_hrac_by_rec:
+                    ai_hrac.setdefault(ai_id, moa_hrac_by_rec[m_ref])
+                    break
+
+        is_admin = row.get("source_flag") == "admin_brain" or bool(dn.get("джерело_мозку"))
+        cg = dn.get("carryover_group") or dn.get("група_післядії")
+        if isinstance(cg, str) and cg.strip():
+            if is_admin or ai_id not in звірені_ai_бази:
+                ai_group[ai_id] = cg.strip()
+        else:
+            ai_group.setdefault(ai_id, "NONE")
+
+        restr = dn.get("restrictions") or dn.get("післядія")
+        if isinstance(restr, dict) and (is_admin or ai_id not in звірені_ai_бази):
+            has_pos = False
+            for raw_c, lim in restr.items():
+                c_ua = _МАПА_КУЛЬТУР_ДОВІДНИКІВ.get(str(raw_c).strip().lower(), str(raw_c).strip())
+                c_variants = [c_ua, "Кукурудза на зерно"] if c_ua == "Кукурудза" else [c_ua]
+                if isinstance(lim, dict):
+                    hm = lim.get("hard_months", lim.get("жорстко_міс"))
+                    cm = lim.get("cond_months", lim.get("умовно_міс", hm))
+                elif isinstance(lim, (int, float)):
+                    hm, cm = lim, lim
+                else:
+                    hm, cm = None, None
+                for cv in c_variants:
+                    if hm is not None:
+                        ai_hard[f"{ai_id}|{cv}"] = float(hm)
+                        if float(hm) > 0:
+                            has_pos = True
+                    if cm is not None:
+                        ai_cond[f"{ai_id}|{cv}"] = float(cm)
+                        if float(cm) > 0:
+                            has_pos = True
+            if has_pos and ai_group.get(ai_id) in (None, "", "NONE"):
+                hg = ai_hrac.get(ai_id, "")
+                ai_group[ai_id] = "ЗХ-002" if hg == "2" else ("ЗХ-003" if hg == "4" else "ЗХ-001")
+
+        for tech_k, tol_v in (dn.get("tolerant_technologies") or dn.get("стійкі_технології") or {}).items():
+            norm_t = _нормалізувати_технологію_гібрида(str(tech_k)) or str(tech_k).strip().lower()
+            ai_tol[f"{ai_id}|{norm_t}"] = bool(tol_v)
+
+    # 4. Інтервали сівозміни (`інтервали_сівозміни`)
+    for row in довідники_шлюзу.get("інтервали_сівозміни") or []:
+        if not isinstance(row, dict) or row.get("archived"):
+            continue
+        dn = row.get("data") if isinstance(row.get("data"), dict) else row
+        raw_sub = str(dn.get("речовина") or "").strip()
+        if not raw_sub:
+            continue
+        ai_id = ai_id_by_rec.get(raw_sub) or ai_aliases.get(raw_sub.lower(), raw_sub.lower())
+        is_admin = row.get("source_flag") == "admin_brain" or bool(dn.get("джерело_мозку"))
+        if not is_admin and ai_id in звірені_ai_бази:
+            continue
+
+        raw_crop = str(dn.get("наступна_культура") or "").strip()
+        c_ua = _МАПА_КУЛЬТУР_ДОВІДНИКІВ.get(raw_crop.lower(), raw_crop)
+        if not c_ua:
+            continue
+        hm = dn.get("інтервал_міс_мін")
+        cm = dn.get("інтервал_умовний_міс", hm)
+        if not isinstance(hm, (int, float)) and not isinstance(cm, (int, float)):
+            continue
+        c_variants = [c_ua, "Кукурудза на зерно"] if c_ua == "Кукурудза" else [c_ua]
+        for cv in c_variants:
+            if isinstance(hm, (int, float)):
+                prev_h = ai_hard.get(f"{ai_id}|{cv}")
+                ai_hard[f"{ai_id}|{cv}"] = float(hm) if (is_admin or prev_h is None) else max(float(prev_h), float(hm))
+            if isinstance(cm, (int, float)):
+                prev_c = ai_cond.get(f"{ai_id}|{cv}")
+                ai_cond[f"{ai_id}|{cv}"] = float(cm) if (is_admin or prev_c is None) else max(float(prev_c), float(cm))
+        if ((isinstance(hm, (int, float)) and hm > 0) or (isinstance(cm, (int, float)) and cm > 0)):
+            cg_row = dn.get("група_післядії")
+            if isinstance(cg_row, str) and cg_row.strip():
+                ai_group[ai_id] = cg_row.strip()
+            elif ai_group.get(ai_id) in (None, "", "NONE"):
+                hg = ai_hrac.get(ai_id, "")
+                ai_group[ai_id] = "ЗХ-002" if hg == "2" else ("ЗХ-003" if hg == "4" else "ЗХ-001")
+
+    # 5. Склад препаратів + препарати (`склад_препаратів`, `препарати`)
+    sklad_by_prep: dict[str, list[str]] = {}
+    for row in довідники_шлюзу.get("склад_препаратів") or []:
+        if not isinstance(row, dict) or row.get("archived"):
+            continue
+        dn = row.get("data") if isinstance(row.get("data"), dict) else row
+        p_ref = str(dn.get("препарат") or "").strip()
+        if not p_ref:
+            continue
+        r_ref = str(dn.get("речовина") or "").strip()
+        w_name = str(dn.get("назва_як_написано") or "").strip().lower()
+        if any(skip in w_name for skip in ("антидот", "етоксилат", "прилипач", "амінокислот")):
+            continue
+        ai_id = ai_id_by_rec.get(r_ref) or (ai_aliases.get(w_name, w_name) if w_name else "")
+        if not ai_id or any(skip in ai_id for skip in ("антидот", "етоксилат", "прилипач")):
+            continue
+        lst = sklad_by_prep.setdefault(p_ref, [])
+        if ai_id not in lst:
+            lst.append(ai_id)
+
+    base_fallbacks: list[tuple[str, list[str]]] = []
+    for row in довідники_шлюзу.get("препарати") or []:
+        if not isinstance(row, dict) or row.get("archived"):
+            continue
+        rec_id = str(row.get("rec_id") or "")
+        dn = row.get("data") if isinstance(row.get("data"), dict) else row
+        p_name = str(dn.get("назва") or "").strip()
+        if not p_name:
+            continue
+        ais = list(sklad_by_prep.get(rec_id) or [])
+        if not ais and isinstance(dn.get("склад"), list):
+            for s_it in dn["склад"]:
+                if not isinstance(s_it, dict):
+                    continue
+                r_ref = str(s_it.get("речовина") or "").strip()
+                s_nm = str(s_it.get("ai_id") or s_it.get("назва") or "").strip().lower()
+                if any(skip in s_nm for skip in ("антидот", "етоксилат", "прилипач")):
+                    continue
+                aid = ai_id_by_rec.get(r_ref) or ai_aliases.get(s_nm, s_nm)
+                if aid and aid not in ais:
+                    ais.append(aid)
+        if not ais:
+            continue
+
+        is_admin = row.get("source_flag") == "admin_brain" or bool(dn.get("джерело_мозку"))
+        raw_low = p_name.lower()
+        norm_key = _ключ_препарату_каталогу(p_name)
+        if is_admin:
+            prod_to_ai[raw_low] = ais
+            if norm_key:
+                prod_to_ai[norm_key] = ais
+        else:
+            prod_to_ai.setdefault(raw_low, ais)
+            if norm_key:
+                prod_to_ai.setdefault(norm_key, ais)
+                stripped = re.sub(r"\s+\d+(\s+[a-zа-яіїєґ]{1,4})?$", "", norm_key).strip()
+                if stripped and stripped != norm_key:
+                    base_fallbacks.append((stripped, ais))
+
+    for b_key, b_ais in base_fallbacks:
+        prod_to_ai.setdefault(b_key, b_ais)
+
+    # 6. Сорти й гібриди (`сорти`)
+    for row in довідники_шлюзу.get("сорти") or []:
+        if not isinstance(row, dict) or row.get("archived"):
+            continue
+        dn = row.get("data") if isinstance(row.get("data"), dict) else row
+        v_name = str(dn.get("назва") or dn.get("name") or "").strip()
+        if not v_name:
+            continue
+        oz = dn.get("ознаки") if isinstance(dn.get("ознаки"), dict) else {}
+        fao_raw = dn.get("фао") if dn.get("фао") is not None else dn.get("fao", oz.get("фао"))
+        fao_val: int | None = None
+        if isinstance(fao_raw, (int, float)) and fao_raw > 0:
+            fao_val = int(fao_raw)
+        elif isinstance(fao_raw, str) and fao_raw.strip().isdigit():
+            fao_val = int(fao_raw.strip())
+
+        tech_val = _нормалізувати_технологію_гібрида(
+            dn.get("технологія")
+            or dn.get("технологія_гербіциду")
+            or dn.get("herbicide_tech")
+            or oz.get("технологія_гербіциду")
+            or oz.get("технологія")
+        )
+        raw_tax = str(dn.get("культура_назва") or dn.get("таксон") or dn.get("crop") or "").strip()
+        crop_ua = _МАПА_КУЛЬТУР_ДОВІДНИКІВ.get(raw_tax.lower(), raw_tax) if raw_tax else ""
+
+        variants = {v_name, v_name.lower(), v_name.upper()}
+        orig_lang = str(oz.get("назва_мовою_заявника") or "").strip()
+        if orig_lang:
+            variants.update({orig_lang, orig_lang.lower(), orig_lang.upper()})
+        for syn in (dn.get("синоніми") or oz.get("синоніми") or []):
+            if isinstance(syn, str) and syn.strip():
+                variants.update({syn.strip(), syn.strip().lower(), syn.strip().upper()})
+
+        for kv in variants:
+            if fao_val is not None:
+                hyb_fao[kv] = fao_val
+            if tech_val:
+                hyb_tech[kv] = tech_val
+            if crop_ua:
+                hyb_crop[kv] = crop_ua
+
+    # 7. Добрива (`добрива`)
+    for row in довідники_шлюзу.get("добрива") or []:
+        if not isinstance(row, dict) or row.get("archived"):
+            continue
+        dn = row.get("data") if isinstance(row.get("data"), dict) else row
+        comp_entry: dict[str, float] = {}
+        for src_f, dst_f in (("n_відс", "N"), ("p2o5_відс", "P2O5"), ("k2o_відс", "K2O"), ("s_відс", "S")):
+            v = dn.get(src_f)
+            if isinstance(v, (int, float)) and v > 0:
+                comp_entry[dst_f] = float(v)
+        if not comp_entry:
+            continue
+        for fn in (dn.get("назва"), dn.get("назва_англ")):
+            if isinstance(fn, str) and fn.strip():
+                fert_comp[fn.strip().lower()] = comp_entry
+
+    return out
+
+
+def завантажити_небо_зі_шлюзу(
+    довідники_шлюзу: dict[str, list[dict[str, Any]]],
+    *,
+    owner_rules: dict[str, dict[str, Any]] | None = None,
+    extra_mechanisms: list[dict[str, Any]] | None = None,
+    extra_reference_records: list[dict[str, Any]] | None = None,
+) -> ЗібранеНебо:
+    """Збирає перевірений знімок `ЗібранеНебо`, де довідкові таблиці та відбиток `snapshot_sha256`
+    походять із наборів `reference` шлюзу бази сайту (не з локальних файлів довідників комп'ютера)."""
+    from app.core.мозок import правила_власника as ПВ
+
+    bundle = json.loads(_ШЛЯХ_МЕХАНІЗМІВ_30.read_text(encoding="utf-8"))
+    mechs = list(bundle.get("mechanisms") or [])
+    if extra_mechanisms:
+        mechs.extend(extra_mechanisms)
+
+    ref_tables = зібрати_таблиці_неба_зі_шлюзу(
+        довідники_шлюзу,
+        базові_таблиці=bundle.get("reference_tables") or {},
+    )
+    if extra_reference_records:
+        ref_tables = застосувати_додаткові_записи_довідників(ref_tables, extra_reference_records)
+
+    if owner_rules is None:
+        owner_rules = ПВ.РеєстрПравилВласника.завантажити_типові().для_таблиць_рушія()
+
+    return зібрати_небо(
+        mechs,
+        owner_rules=owner_rules,
+        reference_tables=ref_tables,
+        version=str(bundle.get("version") or "1.0.0"),
+    )
+
+
 @functools.lru_cache(maxsize=2)
 def _базові_гібриди_фао() -> dict[str, int]:
     out: dict[str, int] = {}

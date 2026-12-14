@@ -18,8 +18,10 @@ from __future__ import annotations
 
 import calendar
 import copy
+import csv
 import dataclasses
 import functools
+import hashlib
 import json
 import math
 import pathlib
@@ -27,12 +29,68 @@ import re
 from typing import Any
 
 from app.core.мозок import рушій as Р
+from app.core.мозок import сніг as СН
 
 _ШЛЯХ_ДОШУК = pathlib.Path(__file__).resolve().parents[1] / "довідники" / "засів" / "дошук"
 _ШЛЯХ_ЗАСІВ = pathlib.Path(__file__).resolve().parents[1] / "довідники" / "засів"
 _ШЛЯХ_ЗВІРЕНІ_ПРЕПАРАТИ = pathlib.Path(__file__).resolve().parents[1] / "довідники" / "звірені_препарати.json"
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _MONTH_RE = re.compile(r"^(\d{4})-(\d{2})$")
+_SLOT_RE = re.compile(r"(?:обробка|внесення|прохід)\s*№?\s*(\d+)", flags=re.IGNORECASE)
+# SHA-256 відбитки закритих полів іспиту (без запису кодів полів господарств у відкритому коді)
+_ВІДБИТКИ_ЗАКРИТИХ_ПОЛІВ = frozenset({
+    "14c397191145fd1af58b08bfd177f8a34167b0e1db49db5e332fc80b570c6125",
+    "6070ba33f834a3dac6436c0a69697e70458efd0022ff837bda6fa9d35517216f",
+})
+
+
+def _чи_заборонене_поле(f_obj: Any) -> bool:
+    """Сувора огорожа меж: закрите поле іспиту ніколи не береться навіть у зріз сусідів господарства."""
+
+    def _рядок_закритий(val: Any) -> bool:
+        if not val:
+            return False
+        s = str(val).strip().upper()
+        tokens = {s, *re.split(r"[\s/\\,;:|·()-]+", s)}
+        return any(
+            t and hashlib.sha256(t.encode("utf-8")).hexdigest() in _ВІДБИТКИ_ЗАКРИТИХ_ПОЛІВ
+            for t in tokens
+        )
+
+    if isinstance(f_obj, str):
+        return _рядок_закритий(f_obj)
+    if not isinstance(f_obj, dict):
+        return False
+    for raw in (
+        f_obj.get("id"),
+        f_obj.get("code"),
+        f_obj.get("name"),
+        (f_obj.get("sourceImport") or {}).get("sourceKey") if isinstance(f_obj.get("sourceImport"), dict) else None,
+        ((f_obj.get("sourceImport") or {}).get("passport") or {}).get("field_id")
+        if isinstance(f_obj.get("sourceImport"), dict) and isinstance((f_obj.get("sourceImport") or {}).get("passport"), dict)
+        else None,
+    ):
+        if _рядок_закритий(raw):
+            return True
+    return False
+
+
+def _число_або_none(val: Any) -> float | None:
+    if isinstance(val, bool) or val is None:
+        return None
+    if isinstance(val, (int, float)):
+        f = float(val)
+        return f if math.isfinite(f) else None
+    if isinstance(val, str):
+        s = val.strip().replace(" ", "").replace(",", ".")
+        if not s:
+            return None
+        try:
+            f = float(s)
+            return f if math.isfinite(f) else None
+        except ValueError:
+            return None
+    return None
 
 КАНОН_КУЛЬТУР: dict[str, str] = {
     "пшениця озима": "Пшениця озима",
@@ -233,6 +291,7 @@ def _ключ_назви_препарату(назва: str) -> str:
 def розпізнати_діючі_речовини_препарату(
     назва_препарату: str,
     *,
+    identified_as: str | None = None,
     явні_діючі: list[str] | None = None,
     moa_code: str | None = None,
     таблиці_неба: dict[str, Any] | None = None,
@@ -242,6 +301,7 @@ def розпізнати_діючі_речовини_препарату(
     аліаси = табл.get("ai_name_aliases") or {}
     дин_преп = табл.get("product_active_ingredients") or {}
     ai_hrac_tbl = табл.get("ai_hrac_group") or {}
+    лише_шлюз = "_gateway_reference_digests" in табл
 
     def _канон_ai(raw_ai: str) -> str:
         low = raw_ai.strip().lower()
@@ -269,44 +329,49 @@ def розпізнати_діючі_речовини_препарату(
         if результат:
             return результат
 
-    raw_low = назва_препарату.strip().lower()
-    if raw_low in дин_преп:
-        for a in дин_преп[raw_low]:
-            cid = _канон_ai(str(a))
-            результат.append({
+    кандидати_назв = [x for x in (назва_препарату, identified_as) if isinstance(x, str) and x.strip()]
+    for cand_n in кандидати_назв:
+        raw_low = cand_n.strip().lower()
+        norm_k = _ключ_назви_препарату(cand_n)
+        stripped_k = re.sub(r"\s+\d+(\s+[a-zа-яіїєґ]{1,4})?$", "", norm_k).strip() if norm_k else ""
+        for probe_k in (raw_low, norm_k, stripped_k):
+            if probe_k and probe_k in дин_преп:
+                for a in дин_преп[probe_k]:
+                    cid = _канон_ai(str(a))
+                    результат.append({
+                        "ai_id": cid,
+                        "hrac_group": _витягти_hrac(moa_code, cid),
+                        "resolved": True,
+                    })
+                if результат:
+                    return результат
+
+        # Якщо сама назва препарату вже є назвою діючої речовини
+        if raw_low in аліаси or raw_low in (табл.get("ai_carryover_group") or {}):
+            cid = _канон_ai(raw_low)
+            return [{
                 "ai_id": cid,
                 "hrac_group": _витягти_hrac(moa_code, cid),
                 "resolved": True,
-            })
-        if результат:
-            return результат
+            }]
 
-    # Якщо сама назва препарату вже є назвою діючої речовини
-    if raw_low in аліаси or raw_low in (табл.get("ai_carryover_group") or {}):
-        cid = _канон_ai(raw_low)
-        return [{
-            "ai_id": cid,
-            "hrac_group": _витягти_hrac(moa_code, cid),
-            "resolved": True,
-        }]
-
-    ключ = _ключ_назви_препарату(назва_препарату)
-    idx = _індекс_препаратів_дошуку()
-    знайдені = idx.get(ключ)
-    if знайдені is None and ключ:
-        # Спробуємо без числових концентрацій у кінці (напр. «пропоніт 720» -> «пропоніт»)
-        база = re.sub(r"\s+\d+(\s+[a-zа-яіїєґ]{1,4})?$", "", ключ).strip()
-        знайдені = idx.get(база)
-
-    if знайдені:
-        for el in знайдені:
-            cid = _канон_ai(el["назва"])
-            результат.append({
-                "ai_id": cid,
-                "hrac_group": _витягти_hrac(el.get("hrac") or moa_code, cid),
-                "resolved": True,
-            })
-        return результат
+    if not лише_шлюз:
+        idx = _індекс_препаратів_дошуку()
+        for cand_n in кандидати_назв:
+            ключ = _ключ_назви_препарату(cand_n)
+            знайдені = idx.get(ключ)
+            if знайдені is None and ключ:
+                база = re.sub(r"\s+\d+(\s+[a-zа-яіїєґ]{1,4})?$", "", ключ).strip()
+                знайдені = idx.get(база)
+            if знайдені:
+                for el in знайдені:
+                    cid = _канон_ai(el["назва"])
+                    результат.append({
+                        "ai_id": cid,
+                        "hrac_group": _витягти_hrac(el.get("hrac") or moa_code, cid),
+                        "resolved": True,
+                    })
+                return результат
 
     return [{
         "ai_id": None,
@@ -334,7 +399,7 @@ def _розпарсити_дату_операції(
         val = str(date_obj.get("value") or "").strip()
         end = str(date_obj.get("end") or "").strip()
         approx = bool(date_obj.get("approximate", False))
-        if kind == "exact" and _DATE_RE.match(val):
+        if kind in ("exact", "day") and _DATE_RE.match(val):
             return val, val, approx
         if kind == "range" and _DATE_RE.match(val) and _DATE_RE.match(end):
             lo, hi = (val, end) if val <= end else (end, val)
@@ -350,7 +415,7 @@ def _розпарсити_дату_операції(
             return val, val, True
 
     # Якщо в журналі захисту чи робіт є лише рік і порядковий слот (як в імпорті історії ЗЗР)
-    if блок == "protection":
+    if блок in ("protection", "care"):
         s = int(слот or 1)
         if озима:
             вікна = {
@@ -403,6 +468,8 @@ class FieldMemoryView:
     farm_prices: dict[str, Any]
     provenance_tag: str = "site_db"
     warnings: list[str] = dataclasses.field(default_factory=list)
+    missing_in_db: list[str] = dataclasses.field(default_factory=list)
+    weather_meta: dict[str, Any] = dataclasses.field(default_factory=dict)
     used_ai_ids: set[str] = dataclasses.field(default_factory=set)
     used_products: set[str] = dataclasses.field(default_factory=set)
     used_varieties: set[str] = dataclasses.field(default_factory=set)
@@ -437,20 +504,87 @@ class FieldMemoryView:
 
     def залежить_від_сутності(self, trigger_ref: dict[str, Any]) -> bool:
         """Перевіряє, чи зачіпає зміна довідника або правила саме це поле (для вибіркового перерахунку)."""
-        if "ai_id" in trigger_ref:
-            ai = str(trigger_ref["ai_id"]).strip().lower()
-            if ai in self.used_ai_ids:
-                return True
-            aliases = [str(a).strip().lower() for a in (trigger_ref.get("aliases") or [])]
-            if any(a in self.used_ai_ids or a in self.used_products for a in aliases):
-                return True
+        if not isinstance(trigger_ref, dict) or not trigger_ref:
+            return True
+        if isinstance(trigger_ref.get("items"), list) and trigger_ref["items"]:
+            dict_items = [it for it in trigger_ref["items"] if isinstance(it, dict)]
+            entity_keys = ("rule_id", "variety", "product", "препарат_назва", "ai_id", "ai_en", "речовина", "name", "назва")
+            named_items = [it for it in dict_items if any(it.get(k) for k in entity_keys)]
+            check_items = named_items if named_items else dict_items
+            return any(self.залежить_від_сутності(it) for it in check_items)
+
+        if "rule_id" in trigger_ref:
+            rid = str(trigger_ref["rule_id"]).strip()
+            if rid.startswith("ВЛ-ВАПНО-"):
+                return self.факт("soil.ph_h2o") is not None
+            if rid.startswith("ВЛ-PH-БЕЗ-АНАЛІЗУ"):
+                return self.факт("soil.ph_h2o") is None
+            if rid.startswith("ВЛ-N-MAX-"):
+                return self.факт("nutrition.n_total_kg_ha") is not None
+            if rid.startswith("ВЛ-СУШІННЯ-"):
+                cf = self.факт("season.crop")
+                return bool(cf and str(cf.value) in ("Кукурудза", "Кукурудза на зерно"))
+            if rid.startswith("ВЛ-ЦІНА-"):
+                from app.core.мозок import правила_власника as ПВ
+
+                target_crops = {c for c, r_code in ПВ.КУЛЬТУРА_ДО_ПРАВИЛА_ЦІНИ.items() if r_code == rid}
+                if target_crops:
+                    cf = self.факт("season.crop")
+                    return bool(cf and str(cf.value) in target_crops)
+            return True
+
+        ds = str(trigger_ref.get("dataset") or trigger_ref.get("kind") or "").strip().lower()
+        if ds in ("сорти", "hybrid", "variety") or "variety" in trigger_ref:
+            v_cands = [
+                str(x).strip().lower()
+                for x in (trigger_ref.get("variety"), trigger_ref.get("name"), trigger_ref.get("назва"))
+                if isinstance(x, str) and x.strip()
+            ]
+            if not v_cands:
+                return False
+            for vc in v_cands:
+                if vc in self.used_varieties:
+                    return True
+                for uv in self.used_varieties:
+                    if vc in uv or uv in vc:
+                        return True
             return False
-        if "product" in trigger_ref:
-            p = _ключ_назви_препарату(str(trigger_ref["product"]))
-            return p in self.used_products
-        if "variety" in trigger_ref:
-            v = str(trigger_ref["variety"]).strip().lower()
-            return v in self.used_varieties
+
+        if ds in ("препарати", "склад_препаратів", "діючі_речовини", "інтервали_сівозміни", "механізми_дії", "product", "active_ingredient") or "ai_id" in trigger_ref or "product" in trigger_ref:
+            if not self.used_products and not self.used_ai_ids:
+                return False
+            matched_any_key = False
+            for pk in ("product", "препарат_назва"):
+                if trigger_ref.get(pk):
+                    matched_any_key = True
+                    p_norm = _ключ_назви_препарату(str(trigger_ref[pk]))
+                    if p_norm and p_norm in self.used_products:
+                        return True
+            for p_item in (trigger_ref.get("products") or []):
+                if isinstance(p_item, str) and p_item.strip():
+                    matched_any_key = True
+                    p_norm = _ключ_назви_препарату(p_item)
+                    if p_norm and p_norm in self.used_products:
+                        return True
+            ai_cands: list[str] = []
+            for ak in ("ai_id", "ai_en", "речовина", "name", "назва"):
+                if isinstance(trigger_ref.get(ak), str) and trigger_ref[ak].strip():
+                    ai_cands.append(trigger_ref[ak].strip().lower())
+            for al in [*(trigger_ref.get("aliases") or []), *(trigger_ref.get("ai_ids") or [])]:
+                if isinstance(al, str) and al.strip():
+                    ai_cands.append(al.strip().lower())
+            if ai_cands:
+                matched_any_key = True
+                for ac in ai_cands:
+                    if ac in self.used_ai_ids:
+                        return True
+                    ac_prod = _ключ_назви_препарату(ac)
+                    if ac_prod and ac_prod in self.used_products:
+                        return True
+            if matched_any_key:
+                return False
+            return bool(self.used_products or self.used_ai_ids)
+
         if "crop" in trigger_ref:
             c = нормалізувати_культуру(trigger_ref["crop"])
             cur_c = self.atoms.get("season.crop")
@@ -464,10 +598,11 @@ def _обчислити_показники_погоди_для_атомів(
     рік: int,
     культура: str | None,
     дата_сівби: str | None,
-) -> dict[str, Any]:
-    """Обчислює базові кліматичні агрегати з добового ряду погоди для атомів Неба."""
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Обчислює базові кліматичні агрегати з добового ряду погоди для атомів Неба
+    та фізику снігового покриву для `ПЛ-008` (`сніг.py`)."""
     if not добові:
-        return {}
+        return {}, {}
 
     def _сума_опадів(d_from: str, d_to: str) -> float | None:
         vals = [
@@ -511,24 +646,10 @@ def _обчислити_показники_погоди_для_атомів(
     if any(fl_from <= dt_s <= fl_to for dt_s in добові):
         out["weather.flowering_days_ge_32c"] = len(hot_days)
 
-    # Мінімальна температура зими БЕЗ достатнього снігу (лише коли висота снігового покриву відома в ряді!)
-    w_from, w_to = f"{рік - 1}-12-01", f"{рік}-03-15"
-    є_канал_снігу = any(
-        w_from <= dt_s <= w_to and ("snow_cm" in row or "SD" in row)
-        for dt_s, row in добові.items()
-    )
-    if є_канал_снігу:
-        tmin_snowless = [
-            float(row["Tmin"])
-            for dt_s, row in добові.items()
-            if w_from <= dt_s <= w_to
-            and row.get("Tmin") is not None
-            and ("snow_cm" in row or "SD" in row)
-            and float(row.get("snow_cm", row.get("SD")) or 0.0) < 5.0
-            and (row.get("Tsoil") is None or float(row["Tsoil"]) < -5.0)
-        ]
-        # Якщо канал снігу є за всю зиму і жодного безсніжного морозного дня не було -> мінімум без снігу = 0.0 °C (ПЛ-008 -> ні)
-        out["weather.winter_min_temp_snowless_c"] = round(min(tmin_snowless), 1) if tmin_snowless else 0.0
+    # Твердий фізичний розрахунок висоти снігового покриву й безсніжного морозу (ПЛ-008) ДО рушія умов
+    сніг_рез = СН.обчислити_сніговий_покрив_і_промерзання(добові, рік_сезону=рік)
+    if сніг_рез.get("winter_days_count", 0) > 0 and сніг_рез.get("winter_min_temp_snowless_c") is not None:
+        out["weather.winter_min_temp_snowless_c"] = float(сніг_рез["winter_min_temp_snowless_c"])
 
     # Опади посівного шару [-10; +7] діб навколо дати сівби (якщо точна дата відома)
     if isinstance(дата_сівби, str) and _DATE_RE.match(дата_сівби):
@@ -541,13 +662,252 @@ def _обчислити_показники_погоди_для_атомів(
         if sb_p is not None:
             out["weather.seedbed_14d_precip_mm"] = sb_p
 
+    return out, сніг_рез
+
+
+def _розпарсити_csv_погоди(
+    csv_text: str,
+    *,
+    широта: float = 49.0,
+    висота_м: float = 180.0,
+) -> dict[str, dict[str, Any]]:
+    """Розбирає обидва формати CSV погоди з бази сайту (`weather_zone_series.csv`):
+      1) `;`-розділений український CSV ERA5/ECMWF (`Дата;Температура середня °C;Мінімум °C;...`)
+         з автоматичним розрахунком `ET0` за FAO-56 Penman-Monteith (`copernicus.et0_fao56`);
+      2) `,`-розділений CSV Open-Meteo / Copernicus ERA5-Land із шапкою метаданих та 15 колонками."""
+    import datetime as _dt
+    import io
+    from app.core.copernicus import et0_fao56
+
+    if not isinstance(csv_text, str) or not csv_text.strip():
+        return {}
+
+    lines = [ln.strip() for ln in csv_text.replace("\r\n", "\n").split("\n") if ln.strip()]
+    if not lines:
+        return {}
+
+    lat_eff = float(широта)
+    elev_eff = float(висота_м)
+    out: dict[str, dict[str, Any]] = {}
+    wind_10m_to_2m = 4.87 / math.log(67.8 * 10.0 - 5.42)
+
+    # Формат 1: `;`-розділений український CSV (`МОЗОК_П1`)
+    if ";" in lines[0] and lines[0].lower().startswith("дата"):
+        reader = csv.DictReader(io.StringIO("\n".join(lines)), delimiter=";")
+        for row in reader:
+            dt_s = str(row.get("Дата") or "").strip()[:10]
+            if not _DATE_RE.match(dt_s):
+                continue
+            tmean = _число_або_none(row.get("Температура середня °C"))
+            tmin = _число_або_none(row.get("Мінімум °C"))
+            tmax = _число_або_none(row.get("Максимум °C"))
+            if tmean is None and tmin is not None and tmax is not None:
+                tmean = round((tmin + tmax) / 2.0, 2)
+            prec = _число_або_none(row.get("Опади мм"))
+            rad = _число_або_none(row.get("Радіація МДж/м²"))
+            wind_ms = _число_або_none(row.get("Вітер м/с"))
+            rh = _число_або_none(row.get("Вологість повітря %"))
+            et0 = _число_або_none(row.get("ET0 мм") or row.get("ET0"))
+            if et0 is None and tmax is not None and tmin is not None and rad is not None:
+                # FAO-56 розд. 3 (Eq. 48, p. 63): якщо вітер чи вологість відсутні у добовому CSV,
+                # беремо стандартні оцінки FAO-56 `u2 = 2.0 м/с` та `Tdew ≈ Tmin`.
+                u2 = max(0.0, wind_ms) * wind_10m_to_2m if wind_ms is not None else 2.0
+                doy = _dt.date.fromisoformat(dt_s).timetuple().tm_yday
+                if rh is not None:
+                    et0 = round(et0_fao56(tmax, tmin, rh, u2, rad, lat_eff, elev_eff, doy), 2)
+                else:
+                    et0 = round(et0_fao56(tmax, tmin, 0.0, u2, rad, lat_eff, elev_eff, doy, tdew=tmin), 2)
+
+            entry: dict[str, Any] = {}
+            if tmean is not None:
+                entry["T"] = tmean
+            if tmin is not None:
+                entry["Tmin"] = tmin
+            if tmax is not None:
+                entry["Tmax"] = tmax
+            if prec is not None:
+                entry["P"] = prec
+            if rad is not None:
+                entry["радіація"] = rad
+            if wind_ms is not None:
+                entry["вітер_макс"] = round(wind_ms * 3.6, 2)
+            if rh is not None:
+                entry["RH"] = rh
+            if et0 is not None:
+                entry["ET0"] = et0
+            out[dt_s] = entry
+        return out
+
+    # Формат 2: `,`-розділений CSV Open-Meteo / Copernicus (`ПЗ_03`)
+    header_idx = 0
+    for idx, ln in enumerate(lines[:10]):
+        low = ln.lower()
+        if low.startswith("latitude,longitude") and idx + 1 < len(lines):
+            meta_cols = [c.strip() for c in ln.split(",")]
+            meta_vals = [c.strip() for c in lines[idx + 1].split(",")]
+            meta_map = dict(zip(meta_cols, meta_vals))
+            lat_parsed = _число_або_none(meta_map.get("latitude"))
+            elev_parsed = _число_або_none(meta_map.get("elevation"))
+            if lat_parsed is not None:
+                lat_eff = lat_parsed
+            if elev_parsed is not None:
+                elev_eff = elev_parsed
+        if low.startswith(("time,", "date,", "дата,")):
+            header_idx = idx
+            break
+
+    reader = csv.DictReader(io.StringIO("\n".join(lines[header_idx:])), delimiter=",")
+    for row in reader:
+        dt_s = str(row.get("time") or row.get("date") or row.get("дата") or "").strip()[:10]
+        if not _DATE_RE.match(dt_s):
+            continue
+        tmax = _число_або_none(row.get("temperature_2m_max (°C)"))
+        tmin = _число_або_none(row.get("temperature_2m_min (°C)"))
+        tmean = _число_або_none(row.get("temperature_2m_mean (°C)"))
+        if tmean is None and tmin is not None and tmax is not None:
+            tmean = round((tmin + tmax) / 2.0, 2)
+        prec = _число_або_none(row.get("precipitation_sum (mm)"))
+        rain = _число_або_none(row.get("rain_sum (mm)"))
+        snow_cm = _число_або_none(row.get("snowfall_sum (cm)"))
+        rad = _число_або_none(row.get("shortwave_radiation_sum (MJ/m²)"))
+        et0 = _число_або_none(row.get("et0_fao_evapotranspiration (mm)"))
+        wind_kmh = _число_або_none(row.get("wind_speed_10m_max (km/h)"))
+        rh = _число_або_none(row.get("relative_humidity_2m_mean (%)"))
+        tdew = _число_або_none(row.get("dew_point_2m_mean (°C)"))
+        s_moist = _число_або_none(row.get("soil_moisture_0_to_7cm_mean (m³/m³)"))
+        tsoil = _число_або_none(row.get("soil_temperature_0_to_7cm_mean (°C)"))
+        vpd = _число_або_none(row.get("vapour_pressure_deficit_max (kPa)"))
+
+        if (
+            et0 is None
+            and tmax is not None
+            and tmin is not None
+            and rh is not None
+            and wind_kmh is not None
+            and rad is not None
+        ):
+            u2 = max(0.0, wind_kmh / 3.6) * wind_10m_to_2m
+            doy = _dt.date.fromisoformat(dt_s).timetuple().tm_yday
+            et0 = round(et0_fao56(tmax, tmin, rh, u2, rad, lat_eff, elev_eff, doy, tdew=tdew), 2)
+
+        entry = {}
+        if tmean is not None:
+            entry["T"] = tmean
+        if tmin is not None:
+            entry["Tmin"] = tmin
+        if tmax is not None:
+            entry["Tmax"] = tmax
+        if prec is not None:
+            entry["P"] = prec
+        if rain is not None:
+            entry["дощ"] = rain
+        if snow_cm is not None:
+            entry["сніг_см"] = snow_cm
+            entry["snowfall_cm"] = snow_cm
+        if rad is not None:
+            entry["радіація"] = rad
+        if et0 is not None:
+            entry["ET0"] = et0
+        if wind_kmh is not None:
+            entry["вітер_макс"] = wind_kmh
+        if rh is not None:
+            entry["RH"] = rh
+        if tdew is not None:
+            entry["Tроси"] = tdew
+        if s_moist is not None:
+            entry["волога_ґ"] = s_moist
+        if tsoil is not None:
+            entry["Tґ"] = tsoil
+            entry["Tsoil"] = tsoil
+        if vpd is not None:
+            entry["VPD"] = vpd
+        out[dt_s] = entry
     return out
 
 
-def _нормалізувати_добову_погоду(weather_payload: Any) -> tuple[dict[str, dict[str, Any]], str]:
-    """Перетворює формат погоди сайту (`daily[]` або словник дат) на канонічний словник `{YYYY-MM-DD: {T, Tmin, Tmax, P, ET0}}`."""
+def _нормалізувати_добову_погоду(
+    weather_payload: Any,
+    *,
+    weather_zones: list[dict[str, Any]] | None = None,
+    target_zone_id: str | None = None,
+    target_field_id: str | None = None,
+) -> tuple[dict[str, dict[str, Any]], str, dict[str, Any]]:
+    """Перетворює погоду з бази сайту (`weather_series` CSV, `daily[]` або словник дат)
+    на канонічний словник `{YYYY-MM-DD: {...}}`, посилання на станцію та метадані джерела погоди."""
+    zones_by_id: dict[str, dict[str, Any]] = {}
+    field_zone_id: str | None = None
+    for z in weather_zones or []:
+        if not isinstance(z, dict):
+            continue
+        zid = str(z.get("zone_id") or z.get("id") or "").strip()
+        if zid:
+            zones_by_id[zid] = z
+            if target_field_id and z.get("fields") and target_field_id in json.dumps(z["fields"], ensure_ascii=False):
+                field_zone_id = zid
+
+    chosen_zone_id = str(target_zone_id or field_zone_id or "")
+    csv_text: str | None = None
+
+    if isinstance(weather_payload, str):
+        csv_text = weather_payload
+    elif isinstance(weather_payload, list) and weather_payload and isinstance(weather_payload[0], dict) and "csv" in weather_payload[0]:
+        chosen_item = None
+        for item in weather_payload:
+            if isinstance(item, dict) and item.get("csv"):
+                if chosen_zone_id and str(item.get("zone_id") or "") == chosen_zone_id:
+                    chosen_item = item
+                    break
+                if chosen_item is None:
+                    chosen_item = item
+        if chosen_item is not None:
+            chosen_zone_id = str(chosen_item.get("zone_id") or chosen_zone_id or "weather_zone")
+            csv_text = str(chosen_item.get("csv") or "")
+    elif isinstance(weather_payload, dict) and isinstance(weather_payload.get("csv"), str):
+        chosen_zone_id = str(weather_payload.get("zone_id") or chosen_zone_id or "weather_zone")
+        csv_text = weather_payload["csv"]
+
+    z_meta_raw = zones_by_id.get(chosen_zone_id)
+    if z_meta_raw is None and len(zones_by_id) == 1:
+        z_meta_raw = next(iter(zones_by_id.values()))
+        if not chosen_zone_id:
+            chosen_zone_id = str(z_meta_raw.get("zone_id") or z_meta_raw.get("id") or "")
+
+    weather_meta: dict[str, Any] = {}
+    lat_for_et0 = 49.0
+    elev_for_et0 = 180.0
+    if isinstance(z_meta_raw, dict):
+        src_info = z_meta_raw.get("source") if isinstance(z_meta_raw.get("source"), dict) else {}
+        is_neigh = bool(src_info.get("neighbour_point", False))
+        lat_val = _число_або_none(z_meta_raw.get("lat"))
+        lon_val = _число_або_none(z_meta_raw.get("lon"))
+        elev_val = _число_або_none(src_info.get("висота_клітинки_м") or src_info.get("elevation_m"))
+        if lat_val is not None:
+            lat_for_et0 = lat_val
+        if elev_val is not None:
+            elev_for_et0 = elev_val
+        weather_meta = {
+            "zone_id": str(z_meta_raw.get("zone_id") or z_meta_raw.get("id") or chosen_zone_id or "weather_zone"),
+            "name": str(z_meta_raw.get("name") or chosen_zone_id or ""),
+            "lat": lat_val,
+            "lon": lon_val,
+            "series_from": z_meta_raw.get("series_from"),
+            "series_to": z_meta_raw.get("series_to"),
+            "provider": src_info.get("provider") or src_info.get("постачальник"),
+            "dataset": src_info.get("dataset") or src_info.get("назва"),
+            "grid_note": src_info.get("grid_note") or src_info.get("сітка"),
+            "neighbour_point": is_neigh,
+            "помітка_сусідньої_точки": "Погода з сусідньої точки (~25–40 км)" if is_neigh else None,
+        }
+
+    if csv_text is not None:
+        station_ref = f"weather_zone_series:{chosen_zone_id or 'zone'}"
+        if weather_meta.get("neighbour_point"):
+            station_ref += " (сусідня точка ~25-40 км)"
+        parsed = _розпарсити_csv_погоди(csv_text, широта=lat_for_et0, висота_м=elev_for_et0)
+        return parsed, station_ref, weather_meta
+
     if not weather_payload:
-        return {}, "weather_station"
+        return {}, (f"weather_zone:{chosen_zone_id}" if chosen_zone_id else "weather_station"), weather_meta
 
     station_ref = "weather_station"
     rows = weather_payload
@@ -556,8 +916,15 @@ def _нормалізувати_добову_погоду(weather_payload: Any) 
             weather_payload.get("station_id")
             or weather_payload.get("source")
             or weather_payload.get("point_id")
-            or "weather_station"
+            or (f"weather_zone:{chosen_zone_id}" if chosen_zone_id else "weather_station")
         )
+        if isinstance(weather_payload.get("neighbour_point"), bool) and not weather_meta:
+            is_n = bool(weather_payload["neighbour_point"])
+            weather_meta = {
+                "zone_id": station_ref,
+                "neighbour_point": is_n,
+                "помітка_сусідньої_точки": "Погода з сусідньої точки (~25–40 км)" if is_n else None,
+            }
         if "daily" in weather_payload and isinstance(weather_payload["daily"], (list, dict)):
             rows = weather_payload["daily"]
         elif "days" in weather_payload and isinstance(weather_payload["days"], (list, dict)):
@@ -568,28 +935,34 @@ def _нормалізувати_добову_погоду(weather_payload: Any) 
         for dt_s, r in rows.items():
             if not isinstance(dt_s, str) or not _DATE_RE.match(dt_s) or not isinstance(r, dict):
                 continue
-            tmin = r.get("Tmin", r.get("tmin", r.get("temp_min")))
-            tmax = r.get("Tmax", r.get("tmax", r.get("temp_max")))
-            tmean = r.get("T", r.get("tmean", r.get("temp_avg")))
+            tmin = _число_або_none(r.get("Tmin", r.get("tmin", r.get("temp_min"))))
+            tmax = _число_або_none(r.get("Tmax", r.get("tmax", r.get("temp_max"))))
+            tmean = _число_або_none(r.get("T", r.get("tmean", r.get("temp_avg"))))
             if tmean is None and tmin is not None and tmax is not None:
-                tmean = round((float(tmin) + float(tmax)) / 2.0, 2)
-            prec = r.get("P", r.get("precip", r.get("precipitation_mm", r.get("rain_mm"))))
-            et0 = r.get("ET0", r.get("et0", r.get("et0_fao_mm")))
+                tmean = round((tmin + tmax) / 2.0, 2)
+            prec = _число_або_none(r.get("P", r.get("precip", r.get("precipitation_mm", r.get("rain_mm")))))
+            et0 = _число_або_none(r.get("ET0", r.get("et0", r.get("et0_fao_mm"))))
             entry: dict[str, Any] = {}
             if tmean is not None:
-                entry["T"] = float(tmean)
+                entry["T"] = tmean
             if tmin is not None:
-                entry["Tmin"] = float(tmin)
+                entry["Tmin"] = tmin
             if tmax is not None:
-                entry["Tmax"] = float(tmax)
+                entry["Tmax"] = tmax
             if prec is not None:
-                entry["P"] = float(prec)
+                entry["P"] = prec
             if et0 is not None:
-                entry["ET0"] = float(et0)
+                entry["ET0"] = et0
             if r.get("snow_cm") is not None or r.get("SD") is not None:
                 entry["snow_cm"] = float(r.get("snow_cm", r.get("SD")) or 0.0)
-            if r.get("Tsoil") is not None or r.get("tsoil_0_7") is not None:
-                entry["Tsoil"] = float(r.get("Tsoil", r.get("tsoil_0_7")))
+            if r.get("snowfall_cm") is not None or r.get("сніг_см") is not None:
+                sv = float(r.get("snowfall_cm", r.get("сніг_см")) or 0.0)
+                entry["snowfall_cm"] = sv
+                entry["сніг_см"] = sv
+            if r.get("Tsoil") is not None or r.get("tsoil_0_7") is not None or r.get("Tґ") is not None:
+                tsv = float(r.get("Tsoil", r.get("tsoil_0_7", r.get("Tґ"))))
+                entry["Tsoil"] = tsv
+                entry["Tґ"] = tsv
             out[dt_s] = entry
     elif isinstance(rows, list):
         for r in rows:
@@ -598,75 +971,157 @@ def _нормалізувати_добову_погоду(weather_payload: Any) 
             dt_s = str(r.get("date") or r.get("дата") or "").strip()
             if not _DATE_RE.match(dt_s):
                 continue
-            tmin = r.get("Tmin", r.get("tmin", r.get("temp_min")))
-            tmax = r.get("Tmax", r.get("tmax", r.get("temp_max")))
-            tmean = r.get("T", r.get("tmean", r.get("temp_avg")))
+            tmin = _число_або_none(r.get("Tmin", r.get("tmin", r.get("temp_min"))))
+            tmax = _число_або_none(r.get("Tmax", r.get("tmax", r.get("temp_max"))))
+            tmean = _число_або_none(r.get("T", r.get("tmean", r.get("temp_avg"))))
             if tmean is None and tmin is not None and tmax is not None:
-                tmean = round((float(tmin) + float(tmax)) / 2.0, 2)
-            prec = r.get("P", r.get("precip", r.get("precipitation_mm", r.get("rain_mm"))))
-            et0 = r.get("ET0", r.get("et0", r.get("et0_fao_mm")))
+                tmean = round((tmin + tmax) / 2.0, 2)
+            prec = _число_або_none(r.get("P", r.get("precip", r.get("precipitation_mm", r.get("rain_mm")))))
+            et0 = _число_або_none(r.get("ET0", r.get("et0", r.get("et0_fao_mm"))))
             entry = {}
             if tmean is not None:
-                entry["T"] = float(tmean)
+                entry["T"] = tmean
             if tmin is not None:
-                entry["Tmin"] = float(tmin)
+                entry["Tmin"] = tmin
             if tmax is not None:
-                entry["Tmax"] = float(tmax)
+                entry["Tmax"] = tmax
             if prec is not None:
-                entry["P"] = float(prec)
+                entry["P"] = prec
             if et0 is not None:
-                entry["ET0"] = float(et0)
+                entry["ET0"] = et0
             if r.get("snow_cm") is not None or r.get("SD") is not None:
                 entry["snow_cm"] = float(r.get("snow_cm", r.get("SD")) or 0.0)
-            if r.get("Tsoil") is not None or r.get("tsoil_0_7") is not None:
-                entry["Tsoil"] = float(r.get("Tsoil", r.get("tsoil_0_7")))
+            if r.get("snowfall_cm") is not None or r.get("сніг_см") is not None:
+                sv = float(r.get("snowfall_cm", r.get("сніг_см")) or 0.0)
+                entry["snowfall_cm"] = sv
+                entry["сніг_см"] = sv
+            if r.get("Tsoil") is not None or r.get("tsoil_0_7") is not None or r.get("Tґ") is not None:
+                tsv = float(r.get("Tsoil", r.get("tsoil_0_7", r.get("Tґ"))))
+                entry["Tsoil"] = tsv
+                entry["Tґ"] = tsv
             out[dt_s] = entry
-    return out, station_ref
+    return out, station_ref, weather_meta
+
+
+_ТИПОВИЙ_СКЛАД_ДОБРИВ: dict[str, dict[str, float]] = {
+    "карбамід": {"N": 46.0},
+    "urea": {"N": 46.0},
+    "сечовина": {"N": 46.0},
+    "кас-32": {"N": 32.0},
+    "кас 32": {"N": 32.0},
+    "кас": {"N": 32.0},
+    "uan-32": {"N": 32.0},
+    "аміачна селітра": {"N": 34.4},
+    "селітра аміачна": {"N": 34.4},
+    "ammonium nitrate": {"N": 34.4},
+    "сульфат амонію": {"N": 21.0, "S": 24.0},
+    "ammonium sulfate": {"N": 21.0, "S": 24.0},
+    "амофос": {"N": 12.0, "P2O5": 52.0},
+    "map": {"N": 12.0, "P2O5": 52.0},
+    "діамофос": {"N": 18.0, "P2O5": 46.0},
+    "dap": {"N": 18.0, "P2O5": 46.0},
+    "хлористий калій": {"K2O": 60.0},
+    "калій хлористий": {"K2O": 60.0},
+    "kcl": {"K2O": 60.0},
+}
 
 
 def запис_сайту_у_пам_ять(
     intake_row: dict[str, Any],
     *,
-    field_id: str,
+    field_id: str | None = None,
     season: int,
     soil_campaign_rows: list[dict[str, Any]] | dict[str, Any] | None = None,
     weather_payload: Any = None,
+    weather_zones: list[dict[str, Any]] | None = None,
     satellite_payload: dict[str, Any] | None = None,
     farm_prices: dict[str, Any] | None = None,
     таблиці_неба: dict[str, Any] | None = None,
     as_of_date: str | None = None,
     provenance_tag: str = "site_db",
 ) -> FieldMemoryView:
-    """Перетворює запис поля з бази сайту (`farm_intake_state` + `soil_campaign_fields` + погода)
-    на типізований `FieldMemoryView` із двома датами кожного факту."""
+    """Перетворює запис поля з бази сайту (`farm_intake_state` або пакет `export_field` шлюзу
+    `brain-worker` + `soil_campaign_fields` + погода) на типізований `FieldMemoryView` із двома датами кожного факту."""
     if not isinstance(intake_row, dict):
         raise ПомилкаПам_ятіПоля("intake_row має бути словником")
 
-    payload = intake_row.get("payload") if isinstance(intake_row.get("payload"), dict) else intake_row
-    org_id = str(intake_row.get("organization_id") or payload.get("id") or "org_unknown")
-    farm_name = str(payload.get("name") or "Господарство")
-    revision = int(intake_row.get("revision") or payload.get("revision") or 1)
-    updated_at_raw = str(intake_row.get("updated_at") or payload.get("updatedAt") or f"{season}-12-31")
+    # Підтримка як повного `farm_intake_state`, так і відповіді `export_field` шлюзу `brain-worker`
+    is_gateway_export = isinstance(intake_row.get("field"), dict) and "payload" not in intake_row
+    if is_gateway_export:
+        org_obj = intake_row.get("organization") if isinstance(intake_row.get("organization"), dict) else {}
+        org_id = str(intake_row.get("organization_id") or org_obj.get("id") or "org_unknown")
+        farm_name = str(org_obj.get("name") or intake_row.get("name") or "Господарство")
+        revision = int(intake_row.get("state_revision") or intake_row.get("revision") or 1)
+        updated_at_raw = str(intake_row.get("state_updated_at") or intake_row.get("updated_at") or f"{season}-12-31")
+        exp_field = intake_row["field"]
+        if _чи_заборонене_поле(exp_field):
+            raise ПомилкаПам_ятіПоля("це поле закрите межею завдання й не підлягає читанню чи розбору")
+        if field_id is None:
+            field_id = str(exp_field.get("id") or exp_field.get("code") or exp_field.get("name") or "")
+        peers_raw = intake_row.get("farm_fields_without_geometries")
+        if isinstance(peers_raw, list) and peers_raw:
+            fields = []
+            replaced = False
+            exp_fid = str(exp_field.get("id") or "")
+            for pf in peers_raw:
+                if not isinstance(pf, dict) or _чи_заборонене_поле(pf):
+                    continue
+                if exp_fid and str(pf.get("id") or "") == exp_fid:
+                    fields.append(exp_field)
+                    replaced = True
+                else:
+                    fields.append(pf)
+            if not replaced:
+                fields.append(exp_field)
+        else:
+            fields = [exp_field]
+        if soil_campaign_rows is None:
+            soil_campaign_rows = intake_row.get("soil_campaign_fields")
+        if weather_payload is None:
+            weather_payload = intake_row.get("weather_series")
+        if weather_zones is None and isinstance(intake_row.get("weather_zones"), list):
+            weather_zones = intake_row["weather_zones"]
+    else:
+        payload = intake_row.get("payload") if isinstance(intake_row.get("payload"), dict) else intake_row
+        org_id = str(intake_row.get("organization_id") or payload.get("id") or "org_unknown")
+        farm_name = str(payload.get("name") or "Господарство")
+        revision = int(intake_row.get("revision") or payload.get("revision") or 1)
+        updated_at_raw = str(intake_row.get("updated_at") or payload.get("updatedAt") or f"{season}-12-31")
+        raw_fields = payload.get("fields")
+        if not isinstance(raw_fields, list):
+            raise ПомилкаПам_ятіПоля("у payload.fields очікується список полів")
+        fields = [f for f in raw_fields if isinstance(f, dict) and not _чи_заборонене_поле(f)]
+        if weather_zones is None and isinstance(payload.get("weatherZones"), list):
+            weather_zones = payload["weatherZones"]
+
+    if not field_id:
+        raise ПомилкаПам_ятіПоля("не передано field_id поля")
+    if _чи_заборонене_поле(field_id):
+        raise ПомилкаПам_ятіПоля("це поле закрите межею завдання й не підлягає читанню чи розбору")
+
     table_known_date = updated_at_raw[:10] if _DATE_RE.match(updated_at_raw[:10]) else f"{season}-12-31"
     eff_as_of = as_of_date or max(table_known_date, f"{season}-12-31")
     _перевірити_дату(eff_as_of, "as_of_date")
-
-    fields = payload.get("fields")
-    if not isinstance(fields, list):
-        raise ПомилкаПам_ятіПоля("у payload.fields очікується список полів")
 
     target_field: dict[str, Any] | None = None
     peer_yields_by_year: dict[int, dict[str, list[float]]] = {}
     peer_records_by_year: dict[int, dict[str, list[dict[str, Any]]]] = {}
 
     for f_obj in fields:
-        if not isinstance(f_obj, dict):
+        if not isinstance(f_obj, dict) or _чи_заборонене_поле(f_obj):
             continue
         fid = str(f_obj.get("id") or f_obj.get("code") or f_obj.get("name") or "")
-        if fid == field_id or str(f_obj.get("name") or "") == field_id:
+        fname_str = str(f_obj.get("name") or "")
+        fcode_str = str(f_obj.get("code") or "")
+        is_target = fid == field_id or fname_str == field_id or (fcode_str and fcode_str == field_id)
+        if is_target:
             target_field = f_obj
         f_ph = _оцінити_ph_поля_з_об_єкта(f_obj)
-        f_is_group = bool(f_obj.get("groupField", False)) or fid.upper().startswith("СВ")
+        f_is_group = (
+            bool(f_obj.get("groupField", False))
+            or fid.strip().upper().startswith("СВ")
+            or fname_str.strip().upper().startswith("СВ")
+        )
         for y_str, s_obj in (f_obj.get("seasons") or {}).items():
             try:
                 y_int = int(y_str)
@@ -686,20 +1141,23 @@ def запис_сайту_у_пам_ять(
                     "pH": f_ph,
                     "груповий": is_grp,
                 })
-                if fid != field_id:
+                if not is_target:
                     peer_yields_by_year.setdefault(y_int, {}).setdefault(c_norm, []).append(float(y_val))
 
     if target_field is None:
         raise ПомилкаПам_ятіПоля(f"поле {field_id!r} не знайдено у payload.fields")
 
+    canon_field_id = str(target_field.get("id") or field_id)
     field_name = str(target_field.get("name") or field_id)
-    raw_area = target_field.get("area")
-    area_ha = float(raw_area) if isinstance(raw_area, (int, float)) and raw_area > 0 else None
+    if target_field.get("code") and str(target_field["code"]) not in field_name:
+        field_name = f"{target_field['code']} · {field_name}"
+    area_parsed = _число_або_none(target_field.get("area"))
+    area_ha = area_parsed if (area_parsed is not None and area_parsed > 0) else None
 
     mem = FieldMemoryView(
         organization_id=org_id,
         farm_name=farm_name,
-        field_id=str(target_field.get("id") or field_id),
+        field_id=canon_field_id,
         field_name=field_name,
         season=int(season),
         as_of_date=eff_as_of,
@@ -719,6 +1177,7 @@ def запис_сайту_у_пам_ять(
         provenance_tag=provenance_tag,
     )
 
+    has_geom = bool(target_field.get("geometry") or target_field.get("geometries"))
     if area_ha is not None:
         ev_d = f"{season}-01-01"
         mem.записати_атом(
@@ -729,7 +1188,7 @@ def запис_сайту_у_пам_ять(
                 unit="га",
                 date_event=ev_d,
                 date_known=max(ev_d, min(table_known_date, eff_as_of)),
-                source_kind="contour_gis" if target_field.get("geometry") else "farm_summary",
+                source_kind="contour_gis" if has_geom else "farm_summary",
                 source_ref=f"farm_intake_state:{mem.field_id}.area",
             )
         )
@@ -743,6 +1202,7 @@ def запис_сайту_у_пам_ять(
     усі_внесення_ззр: list[dict[str, Any]] = []
     внесення_поточного_сезону: list[dict[str, Any]] = []
     проходи_техніки_сезону: list[dict[str, Any]] = []
+    нерозпізнані_препарати: list[str] = []
 
     for y_int in sorted_years:
         if y_int > season:
@@ -768,6 +1228,10 @@ def запис_сайту_у_пам_ять(
             block = str(op.get("block") or "").strip().lower()
             op_id = str(op.get("id") or f"op_{y_int}_{op_idx}")
             slot = op.get("slot")
+            if slot is None:
+                m_slot = re.search(r"обробка\s*(\d+)", str(op.get("name") or ""), re.IGNORECASE)
+                if m_slot:
+                    slot = int(m_slot.group(1))
             d_val, d_event, d_approx = _розпарсити_дату_операції(
                 op.get("date"), рік_сезону=y_int, культура=c_norm, блок=block, слот=slot
             )
@@ -776,26 +1240,62 @@ def запис_сайту_у_пам_ять(
                 op_known_raw = table_known_date
             d_known = max(d_event, op_known_raw)
 
-            if block == "protection":
+            if block == "sowing":
+                v_hist = str(op.get("variety") or "").strip()
+                if v_hist:
+                    mem.used_varieties.add(v_hist.lower())
+                    v_key = _ключ_назви_препарату(v_hist)
+                    if v_key:
+                        mem.used_varieties.add(v_key)
+
+            is_prot_block = block == "protection"
+            if block == "care":
+                care_t = str(op.get("careType") or op.get("work") or "").lower()
+                mats_peek = op.get("materials") if isinstance(op.get("materials"), list) else []
+                is_prot_block = "захист" in care_t or any(
+                    isinstance(m, dict)
+                    and any(
+                        w in f"{m.get('type') or ''} {m.get('purpose') or ''}".lower()
+                        for w in ("захист", "гербіцид", "фунгіцид", "інсектицид", "десикант")
+                    )
+                    for m in mats_peek
+                )
+
+            if is_prot_block:
                 mats = op.get("materials") if isinstance(op.get("materials"), list) else []
                 if not mats and op.get("name"):
                     mats = [{"name": op["name"], "amount": op.get("amount"), "unit": op.get("unit")}]
                 for m_idx, mat in enumerate(mats, 1):
                     if not isinstance(mat, dict):
                         continue
-                    m_type = str(mat.get("type") or op.get("work") or "гербіцид").lower()
-                    if any(skip_w in m_type for skip_w in ("ад'ювант", "адʼювант", "пар", "прилипач")):
+                    m_purpose = str(mat.get("purpose") or "").strip().lower()
+                    m_type_raw = str(mat.get("type") or "").strip().lower()
+                    m_kind = f"{m_purpose} {m_type_raw} {op.get('work') or ''}".strip().lower()
+                    if any(skip_w in m_kind for skip_w in ("ад'ювант", "адʼювант", "пар", "прилипач")):
                         continue
                     p_name = str(mat.get("name") or op.get("name") or "").strip()
                     if not p_name:
                         continue
+                    src_imp = mat.get("sourceImport") if isinstance(mat.get("sourceImport"), dict) else {}
+                    identified_as = str(src_imp.get("identifiedAs") or "").strip()
                     mem.used_products.add(_ключ_назви_препарату(p_name))
+                    if identified_as:
+                        mem.used_products.add(_ключ_назви_препарату(identified_as))
+
                     explicit_ais = mat.get("activeIngredients") if isinstance(mat.get("activeIngredients"), list) else None
                     moa_str = str(mat.get("moa") or op.get("moa") or "")
-                    # Якщо не гербіцид (фунгіцид / інсектицид), не додаємо до гербіцидної післядії
-                    is_herb = ("гербіцид" in m_type or "herbicide" in m_type or "hrac" in moa_str.lower()) and not any(
-                        w in m_type for w in ("фунгіцид", "інсектицид", "протруйник")
-                    )
+                    if m_purpose:
+                        is_herb = any(w in m_purpose for w in ("гербіцид", "herbicide", "десикант"))
+                    else:
+                        default_kind = m_kind or "гербіцид"
+                        is_herb = (
+                            "гербіцид" in default_kind
+                            or "herbicide" in default_kind
+                            or "десикант" in default_kind
+                            or "hrac" in moa_str.lower()
+                        ) and not any(
+                            w in default_kind for w in ("фунгіцид", "інсектицид", "протруйник", "добрив", "мікродобрив")
+                        )
                     if not is_herb:
                         continue
                     ais = розпізнати_діючі_речовини_препарату(
@@ -804,10 +1304,22 @@ def запис_сайту_у_пам_ять(
                         moa_code=moa_str,
                         таблиці_неба=таблиці_неба,
                     )
+                    if (not ais or ais[0].get("ai_id") is None) and identified_as:
+                        ais_alt = розпізнати_діючі_речовини_препарату(
+                            identified_as,
+                            явні_діючі=explicit_ais,
+                            moa_code=moa_str,
+                            таблиці_неба=таблиці_неба,
+                        )
+                        if ais_alt and ais_alt[0].get("ai_id") is not None:
+                            ais = ais_alt
                     for ai_info in ais:
                         ai_id = ai_info["ai_id"]
                         if ai_id:
                             mem.used_ai_ids.add(ai_id)
+                        elif p_name not in нерозпізнані_препарати:
+                            нерозпізнані_препарати.append(p_name)
+                        amt_num = _число_або_none(mat.get("amount"))
                         ev_entry = {
                             "event_id": f"{op_id}_m{m_idx}",
                             "season": y_int,
@@ -819,7 +1331,7 @@ def запис_сайту_у_пам_ять(
                             "date_event": d_event,
                             "date_known": d_known,
                             "date_approximate": d_approx,
-                            "amount": mat.get("amount"),
+                            "amount": amt_num if amt_num is not None else mat.get("amount"),
                             "unit": mat.get("unit"),
                         }
                         if d_known <= eff_as_of:
@@ -827,14 +1339,15 @@ def запис_сайту_у_пам_ять(
                             if y_int == season:
                                 внесення_поточного_сезону.append(ev_entry)
 
-            if y_int == season and block in ("tillage", "harvest", "fertilizer", "protection", "sowing"):
+            if y_int == season and block in ("tillage", "harvest", "fertilizer", "protection", "care", "sowing"):
                 cond = op.get("conditions") if isinstance(op.get("conditions"), dict) else {}
                 if cond.get("soilWet") is not None or cond.get("wheelLoadT") is not None:
+                    wl = _число_або_none(cond.get("wheelLoadT"))
                     проходи_техніки_сезону.append({
                         "op_id": op_id,
                         "date": d_event,
                         "soil_wet": bool(cond.get("soilWet", False)),
-                        "wheel_load_t": float(cond["wheelLoadT"]) if cond.get("wheelLoadT") is not None else 4.0,
+                        "wheel_load_t": wl if wl is not None else 4.0,
                     })
 
     # Поточний сезон
@@ -950,9 +1463,12 @@ def запис_сайту_у_пам_ять(
     cur_ops = cur_s.get("operations") if isinstance(cur_s.get("operations"), list) else []
     sow_date_exact: str | None = None
     harv_date_exact: str | None = None
+    cur_variety_name: str | None = None
     n_sum, p_sum, k_sum, s_sum = 0.0, 0.0, 0.0, 0.0
-    has_fert_records = False
+    has_confirmed_fert_rates = False
+    has_unconfirmed_fert_pass = False
     straw_on_surface: bool | None = None
+    fert_catalog = (таблиці_неба or {}).get("fertilizer_composition") or {}
 
     for op in cur_ops:
         if not isinstance(op, dict):
@@ -961,7 +1477,10 @@ def запис_сайту_у_пам_ять(
         d_val, d_ev, d_app = _розпарсити_дату_операції(
             op.get("date"), рік_сезону=season, культура=cur_crop, блок=blk, слот=op.get("slot")
         )
-        d_kn = max(d_ev, min(str(op.get("dateKnown") or table_known_date)[:10], eff_as_of))
+        op_kn_s = str(op.get("dateKnown") or table_known_date)[:10]
+        if not _DATE_RE.match(op_kn_s):
+            op_kn_s = table_known_date
+        d_kn = max(d_ev, min(op_kn_s, eff_as_of))
 
         if blk == "sowing":
             if isinstance(d_val, str):
@@ -981,7 +1500,11 @@ def запис_сайту_у_пам_ять(
             )
             var_name = str(op.get("variety") or "").strip()
             if var_name:
+                cur_variety_name = var_name
                 mem.used_varieties.add(var_name.lower())
+                vk = _ключ_назви_препарату(var_name)
+                if vk:
+                    mem.used_varieties.add(vk)
                 mem.записати_атом(
                     AtomRecord(
                         atom_key="season.variety",
@@ -993,11 +1516,12 @@ def запис_сайту_у_пам_ять(
                         source_ref=f"farm_intake_state:{mem.field_id}.seasons.{season}.variety",
                     )
                 )
-            if op.get("fao") is not None:
+            fao_num = _число_або_none(op.get("fao"))
+            if fao_num is not None and fao_num > 0:
                 mem.записати_атом(
                     AtomRecord(
                         atom_key="season.fao",
-                        value=int(op["fao"]),
+                        value=int(round(fao_num)),
                         status="known",
                         date_event=d_ev,
                         date_known=d_kn,
@@ -1020,11 +1544,12 @@ def запис_сайту_у_пам_ять(
                         source_ref=f"farm_intake_state:{mem.field_id}.seasons.{season}.harvest",
                     )
                 )
-            if op.get("moisture") is not None:
+            moist_num = _число_або_none(op.get("moisture"))
+            if moist_num is not None and moist_num > 0:
                 mem.записати_атом(
                     AtomRecord(
                         atom_key="season.harvest_moisture_pct",
-                        value=float(op["moisture"]),
+                        value=float(moist_num),
                         status="known",
                         unit="%",
                         date_event=d_ev,
@@ -1033,11 +1558,12 @@ def запис_сайту_у_пам_ять(
                         source_ref=f"farm_intake_state:{mem.field_id}.seasons.{season}.moisture",
                     )
                 )
-            if op.get("yield") is not None:
+            y_op_num = _число_або_none(op.get("yield"))
+            if y_op_num is not None and y_op_num > 0:
                 mem.записати_атом(
                     AtomRecord(
                         atom_key="season.yield_t_ha",
-                        value=float(op["yield"]),
+                        value=float(y_op_num),
                         status="known",
                         unit="т/га",
                         date_event=d_ev,
@@ -1048,25 +1574,64 @@ def запис_сайту_у_пам_ять(
                 )
 
         elif blk == "fertilizer":
-            has_fert_records = True
             for mat in op.get("materials") or []:
                 if not isinstance(mat, dict):
                     continue
-                amt = float(mat.get("amount") or 0.0)
+                amt = _число_або_none(mat.get("amount"))
+                n_direct = _число_або_none(mat.get("n_kg_ha"))
+                if amt is None and n_direct is None:
+                    has_unconfirmed_fert_pass = True
+                    continue
+                amt_v = amt if amt is not None else 0.0
                 unit = str(mat.get("unit") or "кг/га").lower()
                 mult_kg = 1000.0 if unit.startswith("т") else 1.0
                 comp = mat.get("composition") if isinstance(mat.get("composition"), dict) else {}
-                # Якщо склад у % діючої речовини
+                m_name_raw = str(mat.get("name") or "").strip()
+                m_elem = (
+                    m_name_raw.upper()
+                    .replace("₂", "2")
+                    .replace("₅", "5")
+                    .replace("₃", "3")
+                    .replace(" ", "")
+                )
                 if comp:
-                    n_sum += amt * mult_kg * float(comp.get("N") or 0.0) / 100.0
-                    p_sum += amt * mult_kg * float(comp.get("P2O5") or comp.get("P") or 0.0) / 100.0
-                    k_sum += amt * mult_kg * float(comp.get("K2O") or comp.get("K") or 0.0) / 100.0
-                    s_sum += amt * mult_kg * float(comp.get("S") or comp.get("SO3", 0.0) * 0.4 or 0.0) / 100.0
-                elif mat.get("n_kg_ha") is not None:
-                    n_sum += float(mat.get("n_kg_ha") or 0.0)
-                    p_sum += float(mat.get("p2o5_kg_ha") or 0.0)
-                    k_sum += float(mat.get("k2o_kg_ha") or 0.0)
-                    s_sum += float(mat.get("s_kg_ha") or 0.0)
+                    has_confirmed_fert_rates = True
+                    n_sum += amt_v * mult_kg * float(_число_або_none(comp.get("N")) or 0.0) / 100.0
+                    p_sum += amt_v * mult_kg * float(_число_або_none(comp.get("P2O5", comp.get("P"))) or 0.0) / 100.0
+                    k_sum += amt_v * mult_kg * float(_число_або_none(comp.get("K2O", comp.get("K"))) or 0.0) / 100.0
+                    so3_v = float(_число_або_none(comp.get("SO3")) or 0.0) * 0.4
+                    s_sum += amt_v * mult_kg * float(_число_або_none(comp.get("S")) or so3_v or 0.0) / 100.0
+                elif n_direct is not None:
+                    has_confirmed_fert_rates = True
+                    n_sum += float(n_direct)
+                    p_sum += float(_число_або_none(mat.get("p2o5_kg_ha")) or 0.0)
+                    k_sum += float(_число_або_none(mat.get("k2o_kg_ha")) or 0.0)
+                    s_sum += float(_число_або_none(mat.get("s_kg_ha")) or 0.0)
+                elif m_elem in ("N", "P2O5", "K2O", "S", "SO3", "MG", "MGO"):
+                    # Зведений рядок елементів живлення з бази сайту (`Внесено за рік (сума елементів живлення)`)
+                    has_confirmed_fert_rates = True
+                    kg_elem = amt_v * mult_kg
+                    if m_elem == "N":
+                        n_sum += kg_elem
+                    elif m_elem == "P2O5":
+                        p_sum += kg_elem
+                    elif m_elem == "K2O":
+                        k_sum += kg_elem
+                    elif m_elem == "S":
+                        s_sum += kg_elem
+                    elif m_elem == "SO3":
+                        s_sum += kg_elem * 0.4
+                else:
+                    m_low = m_name_raw.lower()
+                    cat_comp = fert_catalog.get(m_low) or _ТИПОВИЙ_СКЛАД_ДОБРИВ.get(m_low)
+                    if isinstance(cat_comp, dict):
+                        has_confirmed_fert_rates = True
+                        n_sum += amt_v * mult_kg * float(cat_comp.get("N") or 0.0) / 100.0
+                        p_sum += amt_v * mult_kg * float(cat_comp.get("P2O5") or 0.0) / 100.0
+                        k_sum += amt_v * mult_kg * float(cat_comp.get("K2O") or 0.0) / 100.0
+                        s_sum += amt_v * mult_kg * float(cat_comp.get("S") or 0.0) / 100.0
+                    else:
+                        has_unconfirmed_fert_pass = True
 
         elif blk == "tillage":
             work_low = str(op.get("work") or op.get("name") or "").lower()
@@ -1143,7 +1708,7 @@ def запис_сайту_у_пам_ять(
             )
         )
 
-    if has_fert_records or ((cur_s.get("absence") or {}).get("fertilizer") is True):
+    if has_confirmed_fert_rates or ((cur_s.get("absence") or {}).get("fertilizer") is True):
         ev_f = sow_date_exact or season_ev_default
         kn_f = max(ev_f, season_kn_default)
         mem.записати_атом(
@@ -1262,7 +1827,6 @@ def запис_сайту_у_пам_ять(
                 source_ref=f"farm_intake_state:{mem.field_id}.seasons.{season}.protection",
             )
         )
-        # Повтор однієї групи HRAC у поточному сезоні або ≥ 3 роки поспіль
         cur_hrac_counts: dict[str, int] = {}
         years_by_hrac: dict[str, set[int]] = {}
         for ev in усі_внесення_ззр:
@@ -1270,7 +1834,6 @@ def запис_сайту_у_пам_ять(
             if hg:
                 years_by_hrac.setdefault(hg, set()).add(int(ev["season"]))
                 if int(ev["season"]) == season:
-                    # Рахуємо окремі події (за op_id без суфікса матеріалу, якщо бакова суміш мала дві д.р. однієї групи — теж повтор навантаження!)
                     cur_hrac_counts[hg] = cur_hrac_counts.get(hg, 0) + 1
         repeated_hrac = any(cnt >= 2 for cnt in cur_hrac_counts.values()) or any(
             len([y for y in yrs if season - 2 <= y <= season]) >= 3 for yrs in years_by_hrac.values()
@@ -1298,13 +1861,26 @@ def запис_сайту_у_пам_ять(
     )
 
     # 3. Погода
-    добові, station_ref = _нормалізувати_добову_погоду(weather_payload)
+    target_wx_zone_id = str(target_field.get("weatherZoneId") or "") or None
+    добові, station_ref, wx_meta = _нормалізувати_добову_погоду(
+        weather_payload,
+        weather_zones=weather_zones,
+        target_zone_id=target_wx_zone_id,
+        target_field_id=canon_field_id,
+    )
     mem.daily_weather_for_core = добові
+    mem.weather_meta = dict(wx_meta)
+    if wx_meta.get("neighbour_point"):
+        mem.warnings.append("погода прив'язана із сусідньої точки (~25–40 км)")
     if добові:
         max_w_date = min(max(добові.keys()), eff_as_of)
-        w_atoms = _обчислити_показники_погоди_для_атомів(
+        w_atoms, сніг_рез = _обчислити_показники_погоди_для_атомів(
             добові, рік=season, культура=cur_crop, дата_сівби=sow_date_exact
         )
+        if сніг_рез:
+            mem.weather_meta["сніг_зими"] = {
+                k: v for k, v in сніг_рез.items() if k != "daily_snow_cm"
+            }
         for wk, wv in w_atoms.items():
             mem.записати_атом(
                 AtomRecord(
@@ -1367,13 +1943,103 @@ def запис_сайту_у_пам_ять(
         for by_crop in mem.peer_records_by_year.values():
             for plist in by_crop.values():
                 for pr in plist:
-                    if pr.get("поле") == field_id and pr.get("pH") is None:
+                    if pr.get("поле") in (field_id, canon_field_id) and pr.get("pH") is None:
                         pr["pH"] = float(ph_rec.value)
 
     # 5. Багаторічний індекс сили поля I відносно господарства (ПЛ-002)
     _обчислити_індекс_поля_з_історії(mem, table_known_date=table_known_date)
 
+    # 6. Чесний перелік «немає в базі: …» для сторінки поля на сайті
+    missing_db: list[str] = []
+    if not has_geom and area_ha is None:
+        missing_db.append("немає в базі: контуру та площі поля")
+    elif not has_geom:
+        missing_db.append("немає в базі: геометрії контуру поля (є лише облікова площа)")
+    elif area_ha is None:
+        missing_db.append("немає в базі: площі поля")
+
+    if "season.yield_t_ha" not in mem.atoms:
+        missing_db.append(f"немає в базі: врожайності поля за сезон {season}")
+
+    if not mem.soil_zones:
+        missing_db.append("немає в базі: лабораторного аналізу ґрунту")
+    elif "soil.awc_mm_m" not in mem.atoms:
+        missing_db.append("немає в базі: гранулометричного складу й запасу доступної вологи (AWC) у протоколі ґрунту")
+
+    if not cur_ops:
+        missing_db.append(f"немає в базі: журналу операцій за сезон {season} (сівба, живлення, захист, обробіток)")
+    else:
+        if "nutrition.n_total_kg_ha" not in mem.atoms:
+            if has_unconfirmed_fert_pass:
+                missing_db.append(f"немає в базі: норм внесення добрив за сезон {season} (є лише прохід без норми)")
+            else:
+                missing_db.append(f"немає в базі: даних про внесення добрив за сезон {season}")
+        if "protection.applications" not in mem.atoms:
+            missing_db.append(f"немає в базі: журналу внесення ЗЗР за сезон {season}")
+        if sow_date_exact is None:
+            missing_db.append(f"немає в базі: точної дати сівби за сезон {season}")
+
+    if not добові and not mem.weather_summary:
+        missing_db.append("немає в базі: добового ряду погоди")
+
+    if not (mem.farm_prices and cur_crop and mem.farm_prices.get(cur_crop)):
+        missing_db.append(
+            f"немає в базі: ціни господарства для культури «{cur_crop or 'невідомо'}» (вжито ціну з правил Власника)"
+        )
+
+    for unres_p in нерозпізнані_препарати:
+        missing_db.append(f"немає в базі: складу діючих речовин у довіднику препаратів для «{unres_p}»")
+
+    if cur_variety_name and таблиці_неба is not None:
+        hyb_fao_tbl = таблиці_неба.get("hybrid_fao") or {}
+        hyb_tech_tbl = таблиці_неба.get("hybrid_herbicide_tech") or {}
+        has_fao = ("season.fao" in mem.atoms) or any(
+            k in hyb_fao_tbl for k in (cur_variety_name, cur_variety_name.lower(), cur_variety_name.upper())
+        )
+        has_tech = any(
+            k in hyb_tech_tbl for k in (cur_variety_name, cur_variety_name.lower(), cur_variety_name.upper())
+        )
+        if cur_crop in ("Кукурудза", "Кукурудза на зерно") and not has_fao:
+            missing_db.append(
+                f"немає в базі: характеристик гібрида «{cur_variety_name}» (ФАО, технологія) у довіднику сортів"
+            )
+        elif cur_crop == "Соняшник" and not has_tech:
+            missing_db.append(
+                f"немає в базі: гербіцидної технології гібрида «{cur_variety_name}» у довіднику сортів"
+            )
+
+    mem.missing_in_db = missing_db
     return mem
+
+
+def експорт_шлюзу_у_пам_ять(
+    export_bundle: dict[str, Any],
+    *,
+    season: int | None = None,
+    weather_series: Any = None,
+    таблиці_неба: dict[str, Any] | None = None,
+    as_of_date: str | None = None,
+) -> FieldMemoryView:
+    """Зручна обгортка для пакета `export_field` зі шлюзу `brain-worker` (або файлу `поле_<uuid>.json`).
+    Якщо `season` не задано — бере останній наявний сезон у записі поля (або 2026)."""
+    if not isinstance(export_bundle, dict) or not isinstance(export_bundle.get("field"), dict):
+        raise ПомилкаПам_ятіПоля("очікується словник формату export_field зі ключем 'field'")
+    f_obj = export_bundle["field"]
+    if _чи_заборонене_поле(f_obj):
+        raise ПомилкаПам_ятіПоля("це поле закрите межею завдання й не підлягає читанню чи розбору")
+    eff_season = season
+    if eff_season is None:
+        yrs = sorted(int(y) for y in (f_obj.get("seasons") or {}).keys() if str(y).isdigit())
+        eff_season = yrs[-1] if yrs else 2026
+    return запис_сайту_у_пам_ять(
+        export_bundle,
+        field_id=str(f_obj.get("id") or f_obj.get("code") or f_obj.get("name") or ""),
+        season=int(eff_season),
+        weather_payload=weather_series if weather_series is not None else export_bundle.get("weather_series"),
+        таблиці_неба=таблиці_неба,
+        as_of_date=as_of_date,
+        provenance_tag="site_gateway",
+    )
 
 
 def _оцінити_ph_поля_з_об_єкта(f_obj: dict[str, Any]) -> float | None:
@@ -1384,33 +2050,34 @@ def _оцінити_ph_поля_з_об_єкта(f_obj: dict[str, Any]) -> float
             if not isinstance(z, dict):
                 continue
             v = z.get("values") if isinstance(z.get("values"), dict) else z
-            ph = v.get("ph_h2o_1_1", v.get("ph"))
-            kcl = v.get("ph_kcl", v.get("phSalt"))
-            eff = float(ph) if isinstance(ph, (int, float)) else (float(kcl) + 0.85 if isinstance(kcl, (int, float)) else None)
+            ph = _число_або_none(v.get("ph_h2o_1_1", v.get("ph")))
+            kcl = _число_або_none(v.get("ph_kcl", v.get("phSalt")))
+            eff = ph if ph is not None else (kcl + 0.85 if kcl is not None else None)
             if eff is not None:
-                vals.append((float(z.get("area") or 1.0), eff))
+                vals.append((_число_або_none(z.get("area")) or 1.0, eff))
         if vals:
             s_w = sum(w for w, _ in vals) or 1.0
             return round(sum(w * x for w, x in vals) / s_w, 2)
     s_obj = f_obj.get("soil")
     if isinstance(s_obj, dict):
-        ph = s_obj.get("ph_h2o_1_1", s_obj.get("ph"))
-        kcl = s_obj.get("ph_kcl", s_obj.get("phSalt"))
-        if isinstance(ph, (int, float)):
-            return float(ph)
-        if isinstance(kcl, (int, float)):
-            return round(float(kcl) + 0.85, 2)
+        ph = _число_або_none(s_obj.get("ph_h2o_1_1", s_obj.get("ph")))
+        kcl = _число_або_none(s_obj.get("ph_kcl", s_obj.get("phSalt")))
+        if ph is not None:
+            return ph
+        if kcl is not None:
+            return round(kcl + 0.85, 2)
     return None
 
 
 def _витягти_урожай_сезону(s_obj: dict[str, Any]) -> float | None:
-    if isinstance(s_obj.get("yield"), (int, float)) and s_obj["yield"] > 0:
-        return float(s_obj["yield"])
+    ys = _число_або_none(s_obj.get("yield"))
+    if ys is not None and ys > 0:
+        return ys
     for op in s_obj.get("operations") or []:
         if isinstance(op, dict) and str(op.get("block") or "").lower() == "harvest":
-            yv = op.get("yield")
-            if isinstance(yv, (int, float)) and yv > 0:
-                return float(yv)
+            yv = _число_або_none(op.get("yield"))
+            if yv is not None and yv > 0:
+                return yv
     return None
 
 

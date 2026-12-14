@@ -79,6 +79,8 @@ def _обчислити_місяців_події(ev_date: Any, target_sow_date:
         return None
     if m_val.значення is not None:
         return round(float(m_val.значення), 2)
+    if m_val.нижня is not None:
+        return round(float(m_val.нижня), 2)
     return None
 
 

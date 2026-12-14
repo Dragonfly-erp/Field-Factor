@@ -1,0 +1,1256 @@
+# -*- coding: utf-8 -*-
+"""Клієнт шлюзу `brain-worker` та обробник черги `brain_job` (Крок 1 пакту «мозок поля», завдання 2).
+
+Підтримує:
+  • зчитування секрету пристрою з `%USERPROFILE%\\.fieldfactor\\brain_device.key` через Windows DPAPI
+    (`CryptUnprotectData` + `LocalFree`) без жодного друку секрету й без службового ключа бази на комп'ютері;
+  • HTTP-клієнт шлюзу `ШлюзМозкуHTTP` (заголовок `X-FieldFactor-Device`, дії `bindings`, `export_field`,
+    `weather_series`, `reference`, `owner_rules`, `claim`, `write_run`, `finish`);
+  • збирання Неба та `snapshot_sha256` СУТО з наборів `reference` і `owner_rules` шлюзу (без читання
+    локальних файлів довідників комп'ютера);
+  • двоступеневий вибірковий розворот загальних завдань `brain_job` (`organization_id = NULL` + `trigger_ref`):
+      1) змінене дане → зачеплені механізми й профілі Неба за зворотним індексом;
+      2) зачеплені механізми й тригер → ЛИШЕ ті прив'язані поля, які використовують це правило, препарат,
+         діючу речовину або гібрид;
+  • окрему команду «перерахувати всі прив'язані поля» (`перерахувати_всі_прив_язані`) для першого наповнення `brain_run`;
+  • підставний шлюз у пам'яті `ПідставнийШлюзЗіЗнімка` поверх локального вивантаження `знімок_бази` для
+    автоматичних наскрізних перевірок без мережі.
+"""
+from __future__ import annotations
+
+import argparse
+import copy
+import ctypes
+import ctypes.wintypes as wt
+import datetime
+import hashlib
+import json
+import os
+import pathlib
+import re
+import sys
+import urllib.error
+import urllib.request
+from typing import Any, Protocol
+
+from app.core.мозок import пам_ять as ПМ
+from app.core.мозок import правила_власника as ПВ
+from app.core.мозок import розбір as РЗ
+from app.core.мозок import ротація_ворота as РВ
+from app.core.мозок import схема_механізму as СМ
+
+АДРЕСА_ШЛЮЗУ_ТИПОВА = "https://wcgcikeeovzrjedgmrjp.supabase.co/functions/v1/brain-worker"
+МАКС_ЛІМІТ_ДОВІДНИКА = 5000
+
+НАБОРИ_ДОВІДНИКІВ: tuple[str, ...] = (
+    "препарати",
+    "склад_препаратів",
+    "реєстрація_препаратів",
+    "діючі_речовини",
+    "механізми_дії",
+    "сорти",
+    "інтервали_сівозміни",
+    "культури",
+    "культури_реєстру",
+    "фази_розвитку",
+    "суми_температур",
+    "пороги",
+    "шкідливі_обєкти",
+    "добрива",
+    "правила_резистентності",
+    "вікна_вибірковості",
+    "типи_ґрунтів",
+    "методи_аналізу",
+    "агрозони",
+    "метеоточки",
+    "стрес_за_фазами",
+    "поглинання_за_фазами",
+    "календар_культур",
+    "мінералізація_ОР",
+    "одиниці_виміру",
+    "одиниці",
+)
+
+НАБОРИ_ТРИГЕРА_ПРЕПАРАТІВ: frozenset[str] = frozenset({
+    "препарати",
+    "склад_препаратів",
+    "діючі_речовини",
+    "інтервали_сівозміни",
+    "механізми_дії",
+})
+НАБОРИ_ТРИГЕРА_ГІБРИДІВ: frozenset[str] = frozenset({"сорти"})
+
+_HEX64_RE = re.compile(r"^[0-9a-fA-F]{64}$")
+
+
+class ПомилкаШлюзуМозку(RuntimeError):
+    """Помилка доступу до ключа пристрою або виклику шлюзу `brain-worker`."""
+
+
+class _DATA_BLOB(ctypes.Structure):
+    _fields_ = [("cbData", wt.DWORD), ("pbData", ctypes.POINTER(ctypes.c_char))]
+
+
+def _шлях_ключа_пристрою_типовий() -> pathlib.Path:
+    home = os.environ.get("USERPROFILE") or os.path.expanduser("~")
+    return pathlib.Path(home) / ".fieldfactor" / "brain_device.key"
+
+
+def прочитати_секрет_пристрою(шлях_ключа: str | pathlib.Path | None = None) -> str:
+    """Розшифровує 64-шістнадцятковий секрет пристрою з `brain_device.key` через Windows DPAPI.
+    Ніколи не друкує секрет і не створює новий ключ мовчки під час роботи черги."""
+    key_path = pathlib.Path(шлях_ключа) if шлях_ключа is not None else _шлях_ключа_пристрою_типовий()
+    if not key_path.exists():
+        raise ПомилкаШлюзуМозку(f"файл ключа пристрою не знайдено: {key_path}")
+    if os.name != "nt" or not hasattr(ctypes, "windll"):
+        raise ПомилкаШлюзуМозку("розшифрування ключа пристрою через DPAPI підтримується лише у Windows")
+
+    encrypted = key_path.read_bytes()
+    if not encrypted:
+        raise ПомилкаШлюзуМозку("файл ключа пристрою порожній")
+
+    crypt32 = ctypes.windll.crypt32
+    kernel32 = ctypes.windll.kernel32
+    buf = ctypes.create_string_buffer(encrypted, len(encrypted))
+    src = _DATA_BLOB(len(encrypted), ctypes.cast(buf, ctypes.POINTER(ctypes.c_char)))
+    dst = _DATA_BLOB()
+    # CRYPTPROTECT_UI_FORBIDDEN = 0x1
+    ok = crypt32.CryptUnprotectData(ctypes.byref(src), None, None, None, None, 0x1, ctypes.byref(dst))
+    if not ok:
+        raise ПомилкаШлюзуМозку("Windows DPAPI не зміг розшифрувати ключ пристрою")
+    try:
+        raw_bytes = ctypes.string_at(dst.pbData, dst.cbData)
+    finally:
+        if dst.pbData:
+            kernel32.LocalFree(dst.pbData)
+
+    secret = raw_bytes.decode("utf-8", errors="strict").strip()
+    if not _HEX64_RE.match(secret):
+        raise ПомилкаШлюзуМозку("розшифрований секрет пристрою має некоректний формат (очікується 64 шістнадцяткові символи)")
+    return secret.lower()
+
+
+def відбиток_ключа_пристрою(шлях_ключа: str | pathlib.Path | None = None) -> str:
+    """Повертає відкритий SHA-256 відбиток секрету пристрою (для звірки в `brain_device`)."""
+    sec = прочитати_секрет_пристрою(шлях_ключа)
+    return hashlib.sha256(sec.encode("utf-8")).hexdigest()
+
+
+class КлієнтШлюзуМозку(Protocol):
+    """Протокол шлюзу `brain-worker` (реальний HTTP або підставний зі знімка бази)."""
+
+    def викликати(self, action: str, payload: dict[str, Any] | None = None) -> Any: ...
+
+
+class ШлюзМозкуHTTP:
+    """HTTP-клієнт функції бази `brain-worker` із заголовком `X-FieldFactor-Device`."""
+
+    def __init__(
+        self,
+        *,
+        url: str | None = None,
+        device_secret: str | None = None,
+        шлях_ключа: str | pathlib.Path | None = None,
+        timeout_sec: int = 180,
+    ) -> None:
+        self.url = (url or os.environ.get("FF_BRAIN_WORKER_URL") or АДРЕСА_ШЛЮЗУ_ТИПОВА).strip()
+        self._secret = device_secret.strip().lower() if isinstance(device_secret, str) and device_secret.strip() else None
+        self._key_path = шлях_ключа
+        self.timeout_sec = int(timeout_sec)
+
+    def _отримати_секрет(self) -> str:
+        if self._secret:
+            if not _HEX64_RE.match(self._secret):
+                raise ПомилкаШлюзуМозку("переданий device_secret має містити 64 шістнадцяткові символи")
+            return self._secret
+        self._secret = прочитати_секрет_пристрою(self._key_path)
+        return self._secret
+
+    def викликати(self, action: str, payload: dict[str, Any] | None = None) -> Any:
+        body = json.dumps({"action": action, "payload": payload or {}}, ensure_ascii=False).encode("utf-8")
+        req = urllib.request.Request(
+            self.url,
+            data=body,
+            headers={
+                "Content-Type": "application/json",
+                "X-FieldFactor-Device": self._отримати_секрет(),
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout_sec) as resp:
+                raw = resp.read().decode("utf-8")
+                return json.loads(raw) if raw.strip() else {}
+        except urllib.error.HTTPError as exc:
+            err_txt = exc.read().decode("utf-8", errors="replace")[:400]
+            raise ПомилкаШлюзуМозку(f"шлюз brain-worker відповів HTTP {exc.code} на дію {action!r}: {err_txt}") from None
+        except urllib.error.URLError as exc:
+            raise ПомилкаШлюзуМозку(f"немає зв'язку зі шлюзом brain-worker ({action!r}): {exc.reason}") from None
+
+    def bindings(self) -> list[dict[str, Any]]:
+        res = self.викликати("bindings", {})
+        if isinstance(res, list):
+            return res
+        if isinstance(res, dict) and isinstance(res.get("bindings"), list):
+            return res["bindings"]
+        return []
+
+    def export_field(self, organization_id: str, field_id: str) -> dict[str, Any]:
+        res = self.викликати("export_field", {"organization_id": organization_id, "field_id": field_id})
+        if not isinstance(res, dict):
+            raise ПомилкаШлюзуМозку(f"неочікувана відповідь export_field для {field_id!r}")
+        return res
+
+    def weather_series(self, organization_id: str, zone_id: str) -> dict[str, Any]:
+        res = self.викликати("weather_series", {"organization_id": organization_id, "zone_id": zone_id})
+        return res if isinstance(res, dict) else {"zone_id": zone_id, "csv": ""}
+
+    def reference(self, dataset: str, *, offset: int = 0, limit: int = МАКС_ЛІМІТ_ДОВІДНИКА) -> dict[str, Any]:
+        eff_limit = max(1, min(int(limit), МАКС_ЛІМІТ_ДОВІДНИКА))
+        res = self.викликати("reference", {"dataset": dataset, "offset": int(offset), "limit": eff_limit})
+        if isinstance(res, list):
+            return {"rows": res}
+        return res if isinstance(res, dict) else {"rows": []}
+
+    def owner_rules(self) -> list[dict[str, Any]]:
+        res = self.викликати("owner_rules", {})
+        if isinstance(res, list):
+            return res
+        if isinstance(res, dict) and isinstance(res.get("rules"), list):
+            return res["rules"]
+        return []
+
+    def claim(self) -> dict[str, Any] | None:
+        res = self.викликати("claim", {})
+        if not res:
+            return None
+        if isinstance(res, dict):
+            if "job" in res:
+                return res["job"] if isinstance(res["job"], dict) else None
+            if res.get("id") is not None:
+                return res
+        return None
+
+    def write_run(self, payload: dict[str, Any]) -> dict[str, Any]:
+        res = self.викликати("write_run", payload)
+        return res if isinstance(res, dict) else {"ok": True}
+
+    def finish(self, job_id: int, *, message: str | None = None, problem: str | None = None) -> dict[str, Any]:
+        pl: dict[str, Any] = {"job_id": int(job_id)}
+        if problem is not None:
+            pl["problem"] = str(problem)
+        elif message is not None:
+            pl["message"] = str(message)
+        res = self.викликати("finish", pl)
+        return res if isinstance(res, dict) else {"ok": True}
+
+
+def завантажити_всі_довідники_зі_шлюзу(
+    шлюз: КлієнтШлюзуМозку,
+    *,
+    набори: tuple[str, ...] | list[str] = НАБОРИ_ДОВІДНИКІВ,
+    page_limit: int = МАКС_ЛІМІТ_ДОВІДНИКА,
+) -> dict[str, list[dict[str, Any]]]:
+    """Вивантажує всі набори `reference` зі шлюзу сторінками по `<= 5000` рядків."""
+    eff_limit = max(1, min(int(page_limit), МАКС_ЛІМІТ_ДОВІДНИКА))
+    out: dict[str, list[dict[str, Any]]] = {}
+    for ds in набори:
+        rows_all: list[dict[str, Any]] = []
+        offset = 0
+        while True:
+            resp = шлюз.викликати("reference", {"dataset": ds, "offset": offset, "limit": eff_limit})
+            page_rows = resp if isinstance(resp, list) else (resp.get("rows") if isinstance(resp, dict) else [])
+            if not isinstance(page_rows, list) or not page_rows:
+                break
+            rows_all.extend(page_rows)
+            offset += len(page_rows)
+            if len(page_rows) < eff_limit:
+                break
+        out[ds] = rows_all
+    return out
+
+
+class ОбробникЧергиМозку:
+    """Обробник черги `brain_job` через шлюз `brain-worker`.
+
+    Збирає Небо (`snapshot_sha256`) СУТО з даних шлюзу (`reference` + `owner_rules`) і виконує
+    вибірковий перерахунок зачеплених прив'язаних полів за двоступеневим зворотним покажчиком.
+    """
+
+    def __init__(
+        self,
+        шлюз: КлієнтШлюзуМозку,
+        *,
+        default_season: int = 2026,
+        as_of_date: str | None = None,
+    ) -> None:
+        self.шлюз = шлюз
+        self.default_season = int(default_season)
+        self.as_of_date = as_of_date
+        self._довідники_шлюзу: dict[str, list[dict[str, Any]]] | None = None
+        self._правила: ПВ.РеєстрПравилВласника | None = None
+        self._небо: СМ.ЗібранеНебо | None = None
+        self._експорти_полів: dict[tuple[str, str], dict[str, Any]] = {}
+        self.журнал_виконання: list[dict[str, Any]] = []
+
+    @property
+    def небо(self) -> СМ.ЗібранеНебо:
+        if self._небо is None:
+            self.оновити_знання_зі_шлюзу(оновити_довідники=True, оновити_правила=True)
+        assert self._небо is not None
+        return self._небо
+
+    @property
+    def правила(self) -> ПВ.РеєстрПравилВласника:
+        if self._правила is None:
+            self.оновити_знання_зі_шлюзу(оновити_довідники=False, оновити_правила=True)
+        assert self._правила is not None
+        return self._правила
+
+    def оновити_знання_зі_шлюзу(
+        self,
+        *,
+        оновити_довідники: bool = True,
+        оновити_правила: bool = True,
+        лише_набори: list[str] | set[str] | None = None,
+    ) -> СМ.ЗібранеНебо:
+        """Синхронізує `owner_rules` та `reference` зі шлюзу і перезбирає Небо з новим `snapshot_sha256`."""
+        if оновити_правила or self._правила is None:
+            raw_rules = self.шлюз.викликати("owner_rules", {})
+            rows_rules = (
+                raw_rules
+                if isinstance(raw_rules, list)
+                else (raw_rules.get("rules") if isinstance(raw_rules, dict) and isinstance(raw_rules.get("rules"), list) else [])
+            )
+            if rows_rules:
+                self._правила = ПВ.РеєстрПравилВласника.зі_рядків_бази(rows_rules)
+            else:
+                # До накатування міграції 01_seed_brain_owner_rules.sql таблиця порожня — беремо базові правила пакета
+                self._правила = ПВ.РеєстрПравилВласника.завантажити_типові()
+
+        if self._довідники_шлюзу is None:
+            self._довідники_шлюзу = завантажити_всі_довідники_зі_шлюзу(self.шлюз)
+        elif оновити_довідники:
+            цільові = tuple(ds for ds in НАБОРИ_ДОВІДНИКІВ if (not лише_набори or ds in лише_набори))
+            оновлені = завантажити_всі_довідники_зі_шлюзу(self.шлюз, набори=цільові)
+            self._довідники_шлюзу.update(оновлені)
+
+        self._небо = СМ.завантажити_небо_зі_шлюзу(
+            self._довідники_шлюзу,
+            owner_rules=self._правила.для_таблиць_рушія(),
+        )
+        return self._небо
+
+    def _прив_язки(self) -> list[dict[str, Any]]:
+        raw = self.шлюз.викликати("bindings", {})
+        items = raw if isinstance(raw, list) else (raw.get("bindings") if isinstance(raw, dict) else [])
+        out: list[dict[str, Any]] = []
+        for b in items or []:
+            if not isinstance(b, dict):
+                continue
+            org_id = str(b.get("organization_id") or "").strip()
+            fid = str(b.get("field_id") or "").strip()
+            if not org_id or not fid or ПМ._чи_заборонене_поле(fid):
+                continue
+            out.append({"organization_id": org_id, "field_id": fid, "farm": b.get("farm")})
+        return out
+
+    def _отримати_експорт_поля(self, org_id: str, field_id: str, *, примусово: bool = False) -> dict[str, Any]:
+        key = (org_id, field_id)
+        if not примусово and key in self._експорти_полів:
+            return self._експорти_полів[key]
+        bundle = self.шлюз.викликати("export_field", {"organization_id": org_id, "field_id": field_id})
+        if not isinstance(bundle, dict) or not isinstance(bundle.get("field"), dict):
+            raise ПомилкаШлюзуМозку(f"шлюз повернув некоректний export_field для {org_id}/{field_id}")
+        if ПМ._чи_заборонене_поле(bundle["field"]):
+            raise ПомилкаШлюзуМозку("спроба експорту закритого межею поля заблокована")
+        if not bundle.get("weather_series"):
+            wx_series: list[dict[str, Any]] = []
+            for z in bundle.get("weather_zones") or []:
+                if not isinstance(z, dict):
+                    continue
+                zid = str(z.get("zone_id") or z.get("id") or "").strip()
+                z_fields = z.get("fields")
+                z_fields_json = json.dumps(z_fields, ensure_ascii=False) if z_fields else ""
+                if zid and (not z_fields or field_id in z_fields_json):
+                    ws = self.шлюз.викликати("weather_series", {"organization_id": org_id, "zone_id": zid})
+                    if isinstance(ws, dict) and ws.get("csv"):
+                        wx_series.append(ws)
+            bundle["weather_series"] = wx_series
+        self._експорти_полів[key] = bundle
+        return bundle
+
+    def _побудувати_пам_ять(self, org_id: str, field_id: str, season: int, *, примусово_експорт: bool = False) -> ПМ.FieldMemoryView:
+        bundle = self._отримати_експорт_поля(org_id, field_id, примусово=примусово_експорт)
+        return ПМ.експорт_шлюзу_у_пам_ять(
+            bundle,
+            season=int(season),
+            таблиці_неба=self.небо.таблиці_для_рушія(),
+            as_of_date=self.as_of_date,
+        )
+
+    def _записати_профіль(
+        self,
+        mem: ПМ.FieldMemoryView,
+        profile: str,
+        *,
+        job_id: int | None = None,
+    ) -> dict[str, Any]:
+        if profile == "розбір_сезону":
+            calc = РЗ.розібрати_сезон_поля(mem, sky=self.небо, реєстр_правил=self.правила)
+        elif profile == "ротація":
+            calc = РВ.оцінити_ворота_сівозміни(mem, sky=self.небо, target_season=mem.season + 1)
+        else:
+            raise ValueError(f"непідтримуваний профіль для запису в brain_run: {profile!r}")
+
+        write_payload = {
+            "organization_id": mem.organization_id,
+            "field_id": mem.field_id,
+            "season": int(mem.season),
+            "profile": profile,
+            "page": calc["page"],
+            "why": calc["why"],
+            "snapshot_sha256": self.небо.snapshot_sha256,
+            "code_version": РЗ.ВЕРСІЯ_МОЗКУ,
+            "as_of_date": mem.as_of_date,
+            "memory_revision": int(mem.memory_revision),
+            "job_id": job_id,
+        }
+        resp = self.шлюз.викликати("write_run", write_payload)
+        return {
+            "organization_id": mem.organization_id,
+            "field_id": mem.field_id,
+            "field_name": mem.field_name,
+            "season": int(mem.season),
+            "profile": profile,
+            "snapshot_sha256": self.небо.snapshot_sha256,
+            "code_version": РЗ.ВЕРСІЯ_МОЗКУ,
+            "gateway_response": resp,
+        }
+
+    def перерахувати_всі_прив_язані(
+        self,
+        *,
+        season: int | None = None,
+        profiles: tuple[str, ...] = ("розбір_сезону", "ротація"),
+    ) -> dict[str, Any]:
+        """Команда «перерахувати всі прив'язані поля» для першого наповнення `brain_run`."""
+        self.оновити_знання_зі_шлюзу(оновити_довідники=True, оновити_правила=True)
+        bindings = self._прив_язки()
+        eff_season = int(season or self.default_season)
+        записані: list[dict[str, Any]] = []
+
+        for b in bindings:
+            mem = self._побудувати_пам_ять(b["organization_id"], b["field_id"], eff_season, примусово_експорт=True)
+            for prof in profiles:
+                rec = self._записати_профіль(mem, prof, job_id=None)
+                записані.append(rec)
+
+        підсумок = {
+            "дія": "перерахувати_всі_прив_язані",
+            "сезон": eff_season,
+            "прив_язаних_полів": len(bindings),
+            "записано_прогонів": len(записані),
+            "snapshot_sha256": self.небо.snapshot_sha256,
+            "code_version": РЗ.ВЕРСІЯ_МОЗКУ,
+            "прогони": записані,
+        }
+        self.журнал_виконання.append(підсумок)
+        return підсумок
+
+    def _збагатити_trigger_ref_із_довідників(self, trigger_ref: dict[str, Any]) -> dict[str, Any]:
+        """Доповнює `trigger_ref` (який від SQL-тригера може містити лише `dataset` і `rec_id`)
+        назвами препаратів, діючих речовин і гібридів зі свіжозавантажених довідників шлюзу."""
+        out = copy.deepcopy(trigger_ref)
+        if not self._довідники_шлюзу:
+            return out
+
+        prep_by_id = {
+            str(r.get("rec_id")): (r.get("data") or {})
+            for r in (self._довідники_шлюзу.get("препарати") or [])
+            if isinstance(r, dict) and r.get("rec_id")
+        }
+        ai_by_id = {
+            str(r.get("rec_id")): (r.get("data") or {})
+            for r in (self._довідники_шлюзу.get("діючі_речовини") or [])
+            if isinstance(r, dict) and r.get("rec_id")
+        }
+        sklad_by_id = {
+            str(r.get("rec_id")): (r.get("data") or {})
+            for r in (self._довідники_шлюзу.get("склад_препаратів") or [])
+            if isinstance(r, dict) and r.get("rec_id")
+        }
+        inter_by_id = {
+            str(r.get("rec_id")): (r.get("data") or {})
+            for r in (self._довідники_шлюзу.get("інтервали_сівозміни") or [])
+            if isinstance(r, dict) and r.get("rec_id")
+        }
+        sorty_by_id = {
+            str(r.get("rec_id")): (r.get("data") or {})
+            for r in (self._довідники_шлюзу.get("сорти") or [])
+            if isinstance(r, dict) and r.get("rec_id")
+        }
+
+        def _enrich_one(item: dict[str, Any]) -> None:
+            ds = str(item.get("dataset") or "")
+            rid = str(item.get("rec_id") or "")
+            if not ds or not rid:
+                return
+            if ds == "препарати" and rid in prep_by_id:
+                nm = prep_by_id[rid].get("назва")
+                if nm:
+                    item.setdefault("product", nm)
+            elif ds == "склад_препаратів" and rid in sklad_by_id:
+                sk = sklad_by_id[rid]
+                p_rid = str(sk.get("препарат") or sk.get("препарат_rec_id") or "")
+                a_rid = str(sk.get("речовина") or sk.get("діюча_речовина_rec_id") or "")
+                if p_rid in prep_by_id and prep_by_id[p_rid].get("назва"):
+                    item.setdefault("product", prep_by_id[p_rid]["назва"])
+                if a_rid in ai_by_id:
+                    ad = ai_by_id[a_rid]
+                    ae = ad.get("назва_англ") or ad.get("active_en") or ad.get("назва")
+                    if ae:
+                        item.setdefault("ai_id", str(ae).strip().lower())
+            elif ds == "діючі_речовини" and rid in ai_by_id:
+                ad = ai_by_id[rid]
+                ae = ad.get("назва_англ") or ad.get("active_en") or ad.get("назва")
+                if ae:
+                    item.setdefault("ai_id", str(ae).strip().lower())
+                if ad.get("назва"):
+                    item.setdefault("aliases", [str(ad["назва"]).strip().lower()])
+            elif ds == "інтервали_сівозміни" and rid in inter_by_id:
+                idn = inter_by_id[rid]
+                sub = str(idn.get("речовина") or idn.get("active_en") or "")
+                if sub in ai_by_id:
+                    ad = ai_by_id[sub]
+                    ae = ad.get("назва_англ") or ad.get("active_en") or ad.get("назва")
+                    if ae:
+                        item.setdefault("ai_id", str(ae).strip().lower())
+                elif sub:
+                    item.setdefault("ai_id", sub.strip().lower())
+            elif ds == "сорти" and rid in sorty_by_id:
+                sd = sorty_by_id[rid]
+                if sd.get("назва"):
+                    item.setdefault("variety", sd["назва"])
+
+        _enrich_one(out)
+        for sub_it in out.get("items") or []:
+            if isinstance(sub_it, dict):
+                _enrich_one(sub_it)
+        return out
+
+    def _визначити_зачеплені_профілі_й_поля(
+        self,
+        *,
+        reason: str,
+        trigger_ref: dict[str, Any],
+        target_season: int,
+    ) -> tuple[list[tuple[ПМ.FieldMemoryView, tuple[str, ...]]], list[tuple[str, str]]]:
+        """Двоступеневий зворотний покажчик для загального `brain_job` (`organization_id = NULL`):
+          Ступінь 1: `trigger_ref` → ключі інвалідації → зачеплені механізми Неба → зачеплені профілі (`розбір_сезону`, `ротація`);
+          Ступінь 2: перевірка кожного прив'язаного поля проти зміненого правила / препарату / д.р. / гібрида."""
+        trigger_ref = self._збагатити_trigger_ref_із_довідників(trigger_ref)
+        r_low = reason.strip().lower()
+        datasets: set[str] = set()
+        if isinstance(trigger_ref.get("dataset"), str):
+            datasets.add(trigger_ref["dataset"])
+        for ds_i in trigger_ref.get("datasets") or []:
+            if isinstance(ds_i, str):
+                datasets.add(ds_i)
+        for it in trigger_ref.get("items") or []:
+            if isinstance(it, dict) and isinstance(it.get("dataset"), str):
+                datasets.add(it["dataset"])
+
+        is_rule = r_low in ("правило", "owner_rule", "rule") or ("rule_id" in trigger_ref and not datasets)
+        is_hybrid = (
+            r_low in ("гібрид", "сорт", "hybrid", "variety", "сорти")
+            or bool(datasets & НАБОРИ_ТРИГЕРА_ГІБРИДІВ and not (datasets & НАБОРИ_ТРИГЕРА_ПРЕПАРАТІВ))
+        )
+        is_product = (
+            r_low in ("препарат", "діюча_речовина", "product", "active_ingredient", "reference")
+            or bool(datasets & НАБОРИ_ТРИГЕРА_ПРЕПАРАТІВ)
+        )
+
+        # Ступінь 1: ключі інвалідації → зачеплені механізми → профілі `brain_run`
+        inv_keys: set[str] = set()
+        rule_id = str(trigger_ref.get("rule_id") or "").strip()
+        цільові_культури_ціни: set[str] = set()
+
+        if is_rule and rule_id:
+            inv_keys.add(f"rule:{rule_id}")
+            цільові_культури_ціни = {к for к, р_ід in ПВ.КУЛЬТУРА_ДО_ПРАВИЛА_ЦІНИ.items() if р_ід == rule_id}
+        elif is_hybrid:
+            inv_keys.update({"ref:hybrid_fao", "ref:hybrid_herbicide_tech"})
+        elif is_product:
+            inv_keys.update({
+                "ref:ai_carryover_group",
+                "ref:ai_crop_hard_months",
+                "ref:ai_crop_cond_months",
+                "ref:ai_tech_tolerance",
+            })
+
+        зачеплені_мех = self.небо.зачеплені_механізми(inv_keys) if inv_keys else set(self.небо.mechanisms_by_id.keys())
+        if is_rule and rule_id:
+            for m in self.небо.mechanisms:
+                if f"owner_rules:{rule_id}" in m["response_refs"]:
+                    зачеплені_мех.add(m["id"])
+
+        дозволені_профілі_run = ("розбір_сезону", "ротація")
+        профілі_мех = {
+            prof
+            for mid in зачеплені_мех
+            for prof in self.небо.mechanisms_by_id[mid]["profiles"]
+            if prof in дозволені_профілі_run
+        }
+        if цільові_культури_ціни or (is_rule and rule_id.startswith(("ВЛ-ВАПНО-", "ВЛ-РІВНОЦІННІСТЬ-", "ВЛ-СУШІННЯ-", "ВЛ-N-MAX-"))):
+            профілі_мех.add("розбір_сезону")
+        if is_product:
+            профілі_мех.update({"розбір_сезону", "ротація"})
+        if is_hybrid and not профілі_мех:
+            профілі_мех.add("розбір_сезону")
+
+        впорядковані_профілі = tuple(p for p in дозволені_профілі_run if p in профілі_мех)
+
+        # Ступінь 2: перевірка прив'язаних полів
+        зачеплені_поля: list[tuple[ПМ.FieldMemoryView, tuple[str, ...]]] = []
+        недоторкані_поля: list[tuple[str, str]] = []
+
+        for b in self._прив_язки():
+            org_id, fid = b["organization_id"], b["field_id"]
+            mem = self._побудувати_пам_ять(org_id, fid, target_season, примусово_експорт=False)
+            if not впорядковані_профілі:
+                недоторкані_поля.append((org_id, fid))
+                continue
+
+            if is_rule and rule_id:
+                if цільові_культури_ціни:
+                    c_f = mem.факт("season.crop")
+                    залежить = bool(c_f and str(c_f.value) in цільові_культури_ціни)
+                elif rule_id.startswith("ВЛ-ВАПНО-"):
+                    залежить = mem.факт("soil.ph_h2o") is not None
+                elif rule_id.startswith("ВЛ-N-MAX-"):
+                    залежить = mem.факт("nutrition.n_total_kg_ha") is not None
+                elif rule_id.startswith("ВЛ-СУШІННЯ-"):
+                    c_f = mem.факт("season.crop")
+                    залежить = bool(c_f and str(c_f.value) in ("Кукурудза", "Кукурудза на зерно"))
+                else:
+                    залежить = True
+                # Якщо змінилося правило вапнування / ціни / сушіння / стелі N — оновлюємо лише ті профілі, де воно бере участь
+                профілі_поля = tuple(
+                    p for p in впорядковані_профілі
+                    if not (p == "ротація" and (цільові_культури_ціни or rule_id.startswith(("ВЛ-СУШІННЯ-", "ВЛ-N-MAX-", "ВЛ-ВАПНО-ЦІНА-", "ВЛ-ВАПНО-ВНЕСЕННЯ-", "ВЛ-ВАПНО-МАКС-", "ВЛ-ВАПНО-МІН-"))))
+                )
+            elif is_hybrid or is_product:
+                залежить = mem.залежить_від_сутності(trigger_ref)
+                профілі_поля = впорядковані_профілі
+            else:
+                залежить = True
+                профілі_поля = впорядковані_профілі
+
+            if залежить and профілі_поля:
+                зачеплені_поля.append((mem, профілі_поля))
+            else:
+                недоторкані_поля.append((org_id, fid))
+
+        return зачеплені_поля, недоторкані_поля
+
+    def обробити_одне_завдання(self) -> dict[str, Any] | None:
+        """Забирає одне завдання через `claim`, виконує вибірковий перерахунок, записує `write_run` і закриває `finish`."""
+        raw_claim = self.шлюз.викликати("claim", {})
+        job: dict[str, Any] | None = None
+        if isinstance(raw_claim, dict):
+            if "job" in raw_claim:
+                job = raw_claim["job"] if isinstance(raw_claim["job"], dict) else None
+            elif raw_claim.get("id") is not None:
+                job = raw_claim
+        if not job:
+            return None
+
+        job_id = int(job["id"])
+        reason = str(job.get("reason") or "вручну")
+        trigger_ref = job.get("trigger_ref") if isinstance(job.get("trigger_ref"), dict) else {}
+        org_id = str(job.get("organization_id") or "").strip() or None
+        field_id = str(job.get("field_id") or "").strip() or None
+        target_season = int(job.get("season") or self.default_season)
+        req_profile = str(job.get("profile") or "").strip() or None
+
+        try:
+            # Оновлюємо правила та/або змінені набори довідників зі шлюзу перед перерахунком
+            ds_to_refresh: set[str] = set()
+            if isinstance(trigger_ref.get("dataset"), str):
+                ds_to_refresh.add(trigger_ref["dataset"])
+            for ds_i in trigger_ref.get("datasets") or []:
+                if isinstance(ds_i, str):
+                    ds_to_refresh.add(ds_i)
+            for it in trigger_ref.get("items") or []:
+                if isinstance(it, dict) and isinstance(it.get("dataset"), str):
+                    ds_to_refresh.add(it["dataset"])
+
+            r_low = reason.strip().lower()
+            refresh_rules = r_low in ("правило", "owner_rule", "rule", "вручну", "manual") or "rule_id" in trigger_ref
+            refresh_refs = bool(ds_to_refresh) or r_low in ("препарат", "гібрид", "сорт", "product", "hybrid", "active_ingredient", "reference")
+            if refresh_refs and not ds_to_refresh:
+                ds_to_refresh = set(НАБОРИ_ТРИГЕРА_ПРЕПАРАТІВ | НАБОРИ_ТРИГЕРА_ГІБРИДІВ)
+
+            self.оновити_знання_зі_шлюзу(
+                оновити_довідники=refresh_refs,
+                оновити_правила=refresh_rules,
+                лише_набори=ds_to_refresh if ds_to_refresh else None,
+            )
+
+            записані_прогони: list[dict[str, Any]] = []
+            недоторкані: list[tuple[str, str]] = []
+
+            if org_id and field_id:
+                if ПМ._чи_заборонене_поле(field_id):
+                    raise ПомилкаШлюзуМозку("завдання вказує на закрите межею поле")
+                mem = self._побудувати_пам_ять(org_id, field_id, target_season, примусово_експорт=True)
+                profs = (req_profile,) if req_profile in ("розбір_сезону", "ротація") else ("розбір_сезону", "ротація")
+                for prof in profs:
+                    записані_прогони.append(self._записати_профіль(mem, prof, job_id=job_id))
+            else:
+                зачеплені, недоторкані = self._визначити_зачеплені_профілі_й_поля(
+                    reason=reason,
+                    trigger_ref=trigger_ref,
+                    target_season=target_season,
+                )
+                for mem, profs in зачеплені:
+                    eff_profs = tuple(p for p in profs if (not req_profile or p == req_profile))
+                    for prof in eff_profs:
+                        записані_прогони.append(self._записати_профіль(mem, prof, job_id=job_id))
+
+            зачеплені_назви = sorted({r["field_name"] for r in записані_прогони})
+            msg = (
+                f"готово: перераховано {len(записані_прогони)} прогонів на {len(зачеплені_назви)} полях "
+                f"({', '.join(зачеплені_назви) if зачеплені_назви else 'жодне привʼязане поле не зачеплене'}); "
+                f"недоторканих полів: {len(недоторкані)}"
+            )
+            self.шлюз.викликати("finish", {"job_id": job_id, "message": msg})
+            підсумок = {
+                "job_id": job_id,
+                "reason": reason,
+                "trigger_ref": copy.deepcopy(trigger_ref),
+                "status": "готово",
+                "recalculated_runs": записані_прогони,
+                "recalculated_fields": sorted({(r["organization_id"], r["field_id"]) for r in записані_прогони}),
+                "untouched_fields": недоторкані,
+                "snapshot_sha256": self.небо.snapshot_sha256,
+                "message": msg,
+            }
+            self.журнал_виконання.append(підсумок)
+            return підсумок
+        except Exception as exc:
+            prob = f"{type(exc).__name__}: {exc}"
+            self.шлюз.викликати("finish", {"job_id": job_id, "problem": prob})
+            підсумок_пом = {
+                "job_id": job_id,
+                "reason": reason,
+                "trigger_ref": copy.deepcopy(trigger_ref),
+                "status": "помилка",
+                "problem": prob,
+            }
+            self.журнал_виконання.append(підсумок_пом)
+            raise
+
+    def обробити_чергу(self, *, макс_завдань: int = 50) -> list[dict[str, Any]]:
+        """Вичерпує всі наявні завдання `brain_job` у черзі (до `макс_завдань`)."""
+        виконані: list[dict[str, Any]] = []
+        for _ in range(max(1, int(макс_завдань))):
+            res = self.обробити_одне_завдання()
+            if res is None:
+                break
+            виконані.append(res)
+        return виконані
+
+
+class ПідставнийШлюзЗіЗнімка:
+    """Повноцінний підставний шлюз `brain-worker` у пам'яті поверх локальної теки `знімок_бази`.
+
+    Точно відтворює:
+      • усі 8 дій шлюзу (`bindings`, `export_field`, `weather_series`, `reference`, `owner_rules`,
+        `claim`, `write_run`, `finish`);
+      • незмінну таблицю `brain_run` та подання `brain_field_latest`;
+      • дії адміністратора на тестовому сайті (`сайт_оновити_правило_власника`, `сайт_додати_препарат`,
+        `сайт_додати_гібрид`) із записом історії `brain_owner_rule_history` («було → стало») та
+        злиттям (коалесценцією) тригерів `reference_records` в ОДНЕ завдання `brain_job`.
+    Жодного файлу на диску не змінює і до мережі не звертається.
+    """
+
+    def __init__(
+        self,
+        тека_знімка: str | pathlib.Path,
+        *,
+        засіяти_типові_правила_якщо_порожньо: bool = True,
+    ) -> None:
+        self.тека_знімка = pathlib.Path(тека_знімка)
+        if not self.тека_знімка.exists():
+            raise FileNotFoundError(f"теку знімка бази не знайдено: {self.тека_знімка}")
+
+        self._bindings: list[dict[str, Any]] = []
+        self._exports: dict[tuple[str, str], dict[str, Any]] = {}
+        self._weather_by_org_zone: dict[tuple[str, str], dict[str, Any]] = {}
+        self.reference_datasets: dict[str, list[dict[str, Any]]] = {}
+        self.owner_rules_table: dict[str, dict[str, Any]] = {}
+        self.owner_rule_history: list[dict[str, Any]] = []
+        self.brain_jobs: list[dict[str, Any]] = []
+        self.brain_runs: list[dict[str, Any]] = []
+        self.brain_field_latest: dict[tuple[str, str, int, str], dict[str, Any]] = {}
+        self.журнал_запитів_шлюзу: list[tuple[str, dict[str, Any]]] = []
+
+        self._завантажити_поля_зі_знімка()
+        self._завантажити_довідники_зі_знімка()
+        self._завантажити_правила_зі_знімка(засіяти_типові_правила_якщо_порожньо)
+
+    def _завантажити_поля_зі_знімка(self) -> None:
+        for fp in sorted(self.тека_знімка.glob("поле_*.json")):
+            bundle = json.loads(fp.read_text(encoding="utf-8"))
+            f_obj = bundle.get("field") or {}
+            if ПМ._чи_заборонене_поле(f_obj):
+                continue
+            org_obj = bundle.get("organization") or {}
+            org_id = str(org_obj.get("id") or "")
+            fid = str(f_obj.get("id") or "")
+            if not org_id or not fid:
+                continue
+            for ws in bundle.get("weather_series") or []:
+                if isinstance(ws, dict) and ws.get("zone_id"):
+                    self._weather_by_org_zone[(org_id, str(ws["zone_id"]))] = copy.deepcopy(ws)
+            # Імітуємо реальний `export_field`, де `weather_series` запитується окремою дією `weather_series`
+            bundle_no_csv = {k: copy.deepcopy(v) for k, v in bundle.items() if k != "weather_series"}
+            self._exports[(org_id, fid)] = bundle_no_csv
+            self._bindings.append({
+                "organization_id": org_id,
+                "field_id": fid,
+                "farm": str(org_obj.get("name") or ""),
+            })
+
+    def _завантажити_довідники_зі_знімка(self) -> None:
+        ref_dir = self.тека_знімка / "довідники"
+        for ds in НАБОРИ_ДОВІДНИКІВ:
+            p = ref_dir / f"{ds}.json"
+            self.reference_datasets[ds] = json.loads(p.read_text(encoding="utf-8")) if p.exists() else []
+
+    def _завантажити_правила_зі_знімка(self, засіяти_якщо_порожньо: bool) -> None:
+        p_db = self.тека_знімка / "правила_власника_з_бази.json"
+        rows = json.loads(p_db.read_text(encoding="utf-8")) if p_db.exists() else []
+        if not rows and засіяти_якщо_порожньо:
+            типові = ПВ.РеєстрПравилВласника.завантажити_типові()
+            for r in типові.для_таблиць_рушія().values():
+                rid = r["rule_id"]
+                is_prov = bool(r.get("provisional"))
+                self.owner_rules_table[rid] = {
+                    "rule_id": rid,
+                    "title": r["title"],
+                    "value": copy.deepcopy(r["value"]),
+                    "unit": r["unit"],
+                    "said_on": r["said_on"],
+                    "source": r["source"],
+                    "effective_from": r.get("effective_from") or r["said_on"],
+                    "status": "кандидат" if is_prov else "чинне",
+                    "revision": int(r.get("revision") or 1),
+                    "updated_at": "2026-12-15T00:00:00+00:00",
+                }
+        else:
+            for r in rows:
+                if isinstance(r, dict) and r.get("rule_id"):
+                    self.owner_rules_table[str(r["rule_id"])] = copy.deepcopy(r)
+
+    def викликати(self, action: str, payload: dict[str, Any] | None = None) -> Any:
+        pl = copy.deepcopy(payload or {})
+        self.журнал_запитів_шлюзу.append((action, pl))
+
+        if action == "bindings":
+            return copy.deepcopy(self._bindings)
+
+        if action == "export_field":
+            key = (str(pl.get("organization_id") or ""), str(pl.get("field_id") or ""))
+            if key not in self._exports:
+                raise ПомилкаШлюзуМозку(f"поле {key} не прив'язане до цього пристрою")
+            return copy.deepcopy(self._exports[key])
+
+        if action == "weather_series":
+            key = (str(pl.get("organization_id") or ""), str(pl.get("zone_id") or ""))
+            return copy.deepcopy(self._weather_by_org_zone.get(key) or {"zone_id": key[1], "csv": ""})
+
+        if action == "reference":
+            ds = str(pl.get("dataset") or "")
+            off = max(0, int(pl.get("offset") or 0))
+            lim = max(1, min(int(pl.get("limit") or МАКС_ЛІМІТ_ДОВІДНИКА), МАКС_ЛІМІТ_ДОВІДНИКА))
+            all_rows = [r for r in (self.reference_datasets.get(ds) or []) if not r.get("archived")]
+            slice_rows = copy.deepcopy(all_rows[off : off + lim])
+            return {"rows": slice_rows, "count": len(all_rows)}
+
+        if action == "owner_rules":
+            return [copy.deepcopy(v) for _, v in sorted(self.owner_rules_table.items())]
+
+        if action == "claim":
+            for j in self.brain_jobs:
+                if j["status"] == "чекає":
+                    j["status"] = "рахується"
+                    j["started_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+                    return {"job": copy.deepcopy(j)}
+            return {"job": None}
+
+        if action == "write_run":
+            run_id = len(self.brain_runs) + 1
+            row = {
+                "id": run_id,
+                "organization_id": str(pl["organization_id"]),
+                "field_id": str(pl["field_id"]),
+                "season": int(pl["season"]),
+                "profile": str(pl["profile"]),
+                "page": copy.deepcopy(pl["page"]),
+                "why": copy.deepcopy(pl["why"]),
+                "snapshot_sha256": str(pl["snapshot_sha256"]),
+                "code_version": str(pl["code_version"]),
+                "as_of_date": str(pl.get("as_of_date") or ""),
+                "memory_revision": int(pl.get("memory_revision") or 1),
+                "job_id": pl.get("job_id"),
+                "created_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            }
+            self.brain_runs.append(row)
+            latest_key = (row["organization_id"], row["field_id"], row["season"], row["profile"])
+            self.brain_field_latest[latest_key] = copy.deepcopy(row)
+            return {"run_id": run_id}
+
+        if action == "finish":
+            jid = int(pl["job_id"])
+            for j in self.brain_jobs:
+                if int(j["id"]) == jid:
+                    j["finished_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+                    if pl.get("problem"):
+                        j["status"] = "помилка"
+                        j["message"] = str(pl["problem"])
+                    else:
+                        j["status"] = "готово"
+                        j["message"] = str(pl.get("message") or "готово")
+                    return {"ok": True}
+            raise ПомилкаШлюзуМозку(f"завдання brain_job #{jid} не знайдено")
+
+        raise ПомилкаШлюзуМозку(f"невідома дія шлюзу: {action!r}")
+
+    def _поставити_або_злити_глобальне_завдання(self, reason: str, item_ref: dict[str, Any]) -> dict[str, Any]:
+        """Точно відтворює SQL-тригер коалесценції `brain_job`: якщо в черзі ВЖЕ є завдання
+        в стані `чекає` з `organization_id IS NULL` і тією самою причиною `reason` — дописує
+        змінений запис у `trigger_ref`, НЕ плодячи дублікатів завдань."""
+        now_iso = datetime.datetime.now(datetime.timezone.utc).isoformat()
+        for j in self.brain_jobs:
+            if j["status"] == "чекає" and j["organization_id"] is None and j["reason"] == reason:
+                tref = j["trigger_ref"]
+                items = tref.setdefault("items", [])
+                items.append(copy.deepcopy(item_ref))
+                ds_set = set(tref.get("datasets") or [])
+                if item_ref.get("dataset"):
+                    ds_set.add(str(item_ref["dataset"]))
+                if ds_set:
+                    tref["datasets"] = sorted(ds_set)
+                for k_merge in ("product", "ai_id", "variety", "rule_id"):
+                    if item_ref.get(k_merge) and not tref.get(k_merge):
+                        tref[k_merge] = item_ref[k_merge]
+                return copy.deepcopy(j)
+
+        tref_new = copy.deepcopy(item_ref)
+        tref_new["items"] = [copy.deepcopy(item_ref)]
+        if item_ref.get("dataset"):
+            tref_new["datasets"] = [str(item_ref["dataset"])]
+        new_job = {
+            "id": len(self.brain_jobs) + 1,
+            "organization_id": None,
+            "field_id": None,
+            "season": None,
+            "reason": reason,
+            "trigger_ref": tref_new,
+            "status": "чекає",
+            "created_at": now_iso,
+            "started_at": None,
+            "finished_at": None,
+            "message": None,
+        }
+        self.brain_jobs.append(new_job)
+        return copy.deepcopy(new_job)
+
+    def сайт_оновити_правило_власника(
+        self,
+        rule_id: str,
+        new_value: Any,
+        *,
+        said_on: str | None = None,
+        source: str | None = None,
+    ) -> dict[str, Any]:
+        """Імітує форму редагування `brain_owner_rule` адміністратором на тестовому сайті."""
+        if rule_id not in self.owner_rules_table:
+            raise KeyError(f"правило {rule_id!r} відсутнє в brain_owner_rule")
+        cur = self.owner_rules_table[rule_id]
+        old_val = copy.deepcopy(cur["value"])
+        if old_val == new_value and (said_on is None or said_on == cur["said_on"]):
+            return {"changed": False, "rule": copy.deepcopy(cur), "history": None, "job": None}
+
+        now_iso = datetime.datetime.now(datetime.timezone.utc).isoformat()
+        new_rev = int(cur.get("revision") or 1) + 1
+        cur["value"] = copy.deepcopy(new_value)
+        if said_on:
+            cur["said_on"] = said_on
+        if source:
+            cur["source"] = source
+        # Якщо Власник сам затвердив ціну на сайті — знімаємо статус кандидата
+        if cur.get("status") == "кандидат" and source and "Власник" in source:
+            cur["status"] = "чинне"
+        cur["revision"] = new_rev
+        cur["updated_at"] = now_iso
+
+        hist_row = {
+            "id": len(self.owner_rule_history) + 1,
+            "rule_id": rule_id,
+            "revision": new_rev,
+            "value_before": old_val,
+            "value_after": copy.deepcopy(new_value),
+            "changed_at": now_iso,
+        }
+        self.owner_rule_history.append(hist_row)
+        job = self._поставити_або_злити_глобальне_завдання(
+            "правило",
+            {
+                "rule_id": rule_id,
+                "revision": new_rev,
+                "value_before": old_val,
+                "value_after": copy.deepcopy(new_value),
+            },
+        )
+        return {"changed": True, "rule": copy.deepcopy(cur), "history": copy.deepcopy(hist_row), "job": job}
+
+    def _upsert_reference_record(self, dataset: str, rec_id: str, data: dict[str, Any], *, source_flag: str = "admin_brain") -> dict[str, Any]:
+        rows = self.reference_datasets.setdefault(dataset, [])
+        row_obj = {
+            "rec_id": rec_id,
+            "data": copy.deepcopy(data),
+            "archived": False,
+            "source_flag": source_flag,
+        }
+        for i, existing in enumerate(rows):
+            if str(existing.get("rec_id") or "") == rec_id:
+                rows[i] = row_obj
+                break
+        else:
+            rows.append(row_obj)
+        reason = "гібрид" if dataset == "сорти" else "препарат"
+        tref: dict[str, Any] = {"dataset": dataset, "rec_id": rec_id}
+        if dataset == "сорти":
+            tref["variety"] = data.get("назва")
+            tref["crop"] = data.get("культура_назва")
+        elif dataset == "препарати":
+            tref["product"] = data.get("назва")
+        elif dataset == "діючі_речовини":
+            tref["ai_id"] = str(data.get("назва_англ") or data.get("active_en") or "").strip().lower()
+            if data.get("назва"):
+                tref["aliases"] = [str(data["назва"]).strip().lower()]
+        return self._поставити_або_злити_глобальне_завдання(reason, tref)
+
+    def сайт_додати_препарат(
+        self,
+        *,
+        назва: str,
+        діюча_речовина_en: str,
+        діюча_речовина_ua: str | None = None,
+        концентрація_г_л: float | None = None,
+        група_дії_hrac: str | None = None,
+        група_післядії: str = "ЗХ-001",
+        післядія_місяців: dict[str, float | int] | None = None,
+        препаративна_форма: str = "К.С.",
+        тип_препарату: str = "Гербіциди",
+    ) -> dict[str, Any]:
+        """Імітує форму «Додати препарат (д.р., г/л, група дії, післядія)» на тестовому сайті (`reference_records`)
+        у точній українській схемі наборів `діючі_речовини`, `механізми_дії`, `препарати`, `склад_препаратів`, `інтервали_сівозміни`."""
+        p_clean = назва.strip()
+        ai_en = діюча_речовина_en.strip().lower()
+        ai_ua = (діюча_речовина_ua or ai_en).strip()
+        slug_p = hashlib.sha1(p_clean.lower().encode("utf-8")).hexdigest()[:12]
+        slug_ai = hashlib.sha1(ai_en.encode("utf-8")).hexdigest()[:12]
+
+        ai_rec_id = f"діючі_речовини-admin-{slug_ai}"
+        moa_rec_id = f"механізми_дії-admin-{slug_ai}"
+        prod_rec_id = f"препарати-admin-{slug_p}"
+        comp_rec_id = f"склад_препаратів-admin-{slug_p}-{slug_ai}"
+
+        if група_дії_hrac:
+            hrac_code = str(група_дії_hrac).strip()
+            self._upsert_reference_record(
+                "механізми_дії",
+                moa_rec_id,
+                {
+                    "класифікація": "HRAC",
+                    "код": hrac_code,
+                    "назва": f"HRAC {hrac_code}",
+                    "джерело_мозку": True,
+                },
+            )
+        self._upsert_reference_record(
+            "діючі_речовини",
+            ai_rec_id,
+            {
+                "назва": ai_ua,
+                "назва_укр": ai_ua,
+                "назва_англ": ai_en,
+                "active_en": ai_en,
+                "hrac_group": str(група_дії_hrac).strip() if група_дії_hrac else None,
+                "механізми": [moa_rec_id] if група_дії_hrac else [],
+                "група_післядії": група_післядії,
+                "джерело_мозку": True,
+            },
+        )
+        job = self._upsert_reference_record(
+            "препарати",
+            prod_rec_id,
+            {
+                "назва": p_clean,
+                "тип": тип_препарату,
+                "препаративна_форма": препаративна_форма,
+                "діючі_речовини_текст": f"{ai_ua}, {концентрація_г_л or ''} г/л".strip(", "),
+                "джерело_мозку": True,
+            },
+        )
+        self._upsert_reference_record(
+            "склад_препаратів",
+            comp_rec_id,
+            {
+                "препарат": prod_rec_id,
+                "речовина": ai_rec_id,
+                "назва_як_написано": ai_ua,
+                "вміст": концентрація_г_л,
+                "одиниця": "г/л",
+                "джерело_мозку": True,
+            },
+        )
+        for crop_ua, months_v in (післядія_місяців or {}).items():
+            c_slug = hashlib.sha1(crop_ua.lower().encode("utf-8")).hexdigest()[:8]
+            job = self._upsert_reference_record(
+                "інтервали_сівозміни",
+                f"інтервали_сівозміни-admin-{slug_ai}-{c_slug}",
+                {
+                    "речовина": ai_rec_id,
+                    "наступна_культура": crop_ua,
+                    "інтервал_міс_мін": float(months_v),
+                    "інтервал_умовний_міс": float(months_v),
+                    "група_післядії": група_післядії,
+                    "джерело_мозку": True,
+                },
+            )
+        return {"prod_rec_id": prod_rec_id, "ai_rec_id": ai_rec_id, "job": job}
+
+    def сайт_додати_гібрид(
+        self,
+        *,
+        назва: str,
+        культура: str,
+        фао: int | None = None,
+        технологія: str | None = None,
+        заявник: str | None = None,
+    ) -> dict[str, Any]:
+        """Імітує форму «Додати гібрид (культура, ФАО, технологія)» на тестовому сайті (`reference_records`)."""
+        v_clean = назва.strip()
+        slug_v = hashlib.sha1(f"{культура}:{v_clean}".lower().encode("utf-8")).hexdigest()[:12]
+        rec_id = f"сорти-admin-{slug_v}"
+        ознаки: dict[str, Any] = {"культура_каталогу": культура}
+        if фао is not None:
+            ознаки["фао"] = int(фао)
+        if технологія:
+            ознаки["технологія_гербіциду"] = технологія.strip()
+        job = self._upsert_reference_record(
+            "сорти",
+            rec_id,
+            {
+                "назва": v_clean,
+                "культура_назва": культура,
+                "заявник": заявник or "Внесено через адмінку тестового сайту",
+                "ознаки": ознаки,
+            },
+        )
+        return {"rec_id": rec_id, "job": job}
+
+    def отримати_brain_field_latest(
+        self,
+        organization_id: str,
+        field_id: str,
+        *,
+        season: int | None = None,
+    ) -> dict[str, dict[str, Any]]:
+        """Повертає останні `brain_run` за профілями поля (аналог SQL view `brain_field_latest`)."""
+        out: dict[str, dict[str, Any]] = {}
+        for (org, fid, seas, prof), row in self.brain_field_latest.items():
+            if org == organization_id and fid == field_id and (season is None or seas == int(season)):
+                if prof not in out or int(row["id"]) > int(out[prof]["id"]):
+                    out[prof] = copy.deepcopy(row)
+        return out
+
+
+def _cli() -> int:
+    parser = argparse.ArgumentParser(
+        description="Обробник черги мозку поля через шлюз brain-worker (Крок 1 пакту 14.12.2026)"
+    )
+    grp = parser.add_mutually_exclusive_group(required=True)
+    grp.add_argument("--черга", action="store_true", help="Обробити всі наявні завдання brain_job із черги шлюзу")
+    grp.add_argument("--усі", action="store_true", help="Перерахувати всі прив'язані поля для першого наповнення brain_run")
+    grp.add_argument("--відбиток", action="store_true", help="Показати лише SHA-256 відбиток ключа пристрою")
+    parser.add_argument("--сезон", type=int, default=2026, help="Сезон розбору (типово 2026)")
+    parser.add_argument("--ключ", type=str, default=None, help="Нетиповий шлях до brain_device.key")
+    parser.add_argument("--шлюз-url", type=str, default=None, help="Нетипова адреса функції brain-worker")
+    parser.add_argument(
+        "--знімок",
+        type=str,
+        default=None,
+        help="Запустити без мережі на підставному шлюзі з локальної теки знімка бази",
+    )
+    args = parser.parse_args()
+
+    if args.відбиток:
+        print(відбиток_ключа_пристрою(args.ключ))
+        return 0
+
+    if args.знімок:
+        gw: КлієнтШлюзуМозку = ПідставнийШлюзЗіЗнімка(args.знімок)
+    else:
+        gw = ШлюзМозкуHTTP(url=args.шлюз_url, шлях_ключа=args.ключ)
+
+    worker = ОбробникЧергиМозку(gw, default_season=args.сезон)
+    if args.усі:
+        res = worker.перерахувати_всі_прив_язані(season=args.сезон)
+        print(
+            json.dumps(
+                {
+                    "дія": res["дія"],
+                    "сезон": res["сезон"],
+                    "прив_язаних_полів": res["прив_язаних_полів"],
+                    "записано_прогонів": res["записано_прогонів"],
+                    "snapshot_sha256": res["snapshot_sha256"],
+                    "code_version": res["code_version"],
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 0
+
+    done = worker.обробити_чергу()
+    print(
+        json.dumps(
+            {
+                "оброблено_завдань": len(done),
+                "завдання": [
+                    {
+                        "job_id": d["job_id"],
+                        "reason": d["reason"],
+                        "status": d["status"],
+                        "message": d.get("message"),
+                        "snapshot_sha256": d.get("snapshot_sha256"),
+                    }
+                    for d in done
+                ],
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(_cli())
