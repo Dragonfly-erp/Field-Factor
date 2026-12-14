@@ -98,6 +98,7 @@ def дощ_для_мірила(добові, культура, рік):
 
 
 РЯДИ = {"P": "precipitation_sum (mm)", "дощ": "rain_sum (mm)", "T": "temperature_2m_mean (°C)",
+        "Tmax": "temperature_2m_max (°C)", "Tmin": "temperature_2m_min (°C)",
         "Tґ": "soil_temperature_0_to_7cm_mean (°C)", "ET0": "et0_fao_evapotranspiration (mm)"}
 
 
