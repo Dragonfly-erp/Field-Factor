@@ -157,6 +157,9 @@ class Пілот(unittest.TestCase):
         if not os.path.isdir(тека):
             print("\nNOT RUN: приватних атомів немає — пілотну частину не перевірено")
             self.skipTest("NOT RUN: немає приватних даних")
+        if not os.path.isdir(os.path.join(ПРИВАТНЕ, "_screen03_history")):
+            print("\nNOT RUN: немає архіву збережених оцінок старої програми (_screen03_history) — пілотну частину не перевірено")
+            self.skipTest("NOT RUN: немає архіву збережених оцінок")
         from app.core.напрями import api as A
         поля = sorted(ф[:-5] for ф in os.listdir(тека) if not ф.startswith("_"))[::25]
         перевірено = 0

@@ -117,7 +117,8 @@ class Зміст(unittest.TestCase):
         self.assertEqual(факт, "0 років поспіль")
 
 
-@unittest.skipUnless(os.path.isdir(os.path.join(ПІЛОТ, "Агроінвест")), "даних пілота на цій машині немає")
+@unittest.skipUnless(os.path.isdir(os.path.join(ПІЛОТ, "Агроінвест")) and os.path.isdir(os.path.join(ПІЛОТ, "_screen03_history")),
+                     "NOT RUN: немає даних пілота або архіву збережених оцінок старої програми (_screen03_history) — це не PASS")
 class Пілот(unittest.TestCase):
     def test_архів_і_пам_ять_дають_один_кошик(self):
         """Архів оцінок зберігає ключі за абеткою, виробник — у своєму порядку: кошик мусить бути той самий."""

@@ -96,7 +96,8 @@ class Висновки(unittest.TestCase):
             shutil.rmtree(корінь, ignore_errors=True)
 
 
-@unittest.skipUnless(os.path.isdir(os.path.join(ПІЛОТ, "Агроінвест", П.ТЕКА_АТОМІВ)), "даних пілота на цій машині немає")
+@unittest.skipUnless(os.path.isdir(os.path.join(ПІЛОТ, "Агроінвест", П.ТЕКА_АТОМІВ)) and os.path.isdir(os.path.join(ПІЛОТ, "_screen03_history")),
+                     "NOT RUN: немає даних пілота або архіву збережених оцінок старої програми (_screen03_history) — це не PASS")
 class НульоваРізниця(unittest.TestCase):
     """Шість полиць з кошика (атоми після запису й читання) ті самі, що зі свіжого збирання."""
 
