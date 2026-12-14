@@ -1,0 +1,175 @@
+﻿{
+  "tests": [
+    {
+      "name": "1_ЖВ-001_кислотність_true_unknown_conflict",
+      "ok": true,
+      "true": {
+        "id": "ЖВ-001",
+        "name": "Кисле поле забирає врожай щороку — вапно перша дія",
+        "role": "causal_loss",
+        "profile": "розбір_сезону",
+        "state": "true",
+        "gate_state": null,
+        "read_atoms": [
+          "soil.H_exchangeable_pct",
+          "soil.pH_H2O",
+          "soil.pH_KCl"
+        ],
+        "missing": [],
+        "conflicts": [],
+        "matched_items": []
+      },
+      "unknown": {
+        "id": "ЖВ-001",
+        "name": "Кисле поле забирає врожай щороку — вапно перша дія",
+        "role": "causal_loss",
+        "profile": "розбір_сезону",
+        "state": "unknown",
+        "gate_state": null,
+        "read_atoms": [
+          "soil.H_exchangeable_pct",
+          "soil.pH_H2O",
+          "soil.pH_KCl"
+        ],
+        "missing": [
+          "atom:soil.H_exchangeable_pct",
+          "atom:soil.pH_KCl",
+          "atom:soil.pH_H2O"
+        ],
+        "conflicts": [],
+        "matched_items": []
+      },
+      "conflict": {
+        "id": "ЖВ-001",
+        "name": "Кисле поле забирає врожай щороку — вапно перша дія",
+        "role": "causal_loss",
+        "profile": "розбір_сезону",
+        "state": "conflict",
+        "gate_state": null,
+        "read_atoms": [
+          "soil.H_exchangeable_pct",
+          "soil.pH_H2O",
+          "soil.pH_KCl"
+        ],
+        "missing": [],
+        "conflicts": [
+          "atom:soil.pH_H2O"
+        ],
+        "matched_items": []
+      }
+    },
+    {
+      "name": "2_E01_спільна_дія",
+      "ok": true,
+      "triggered": {
+        "id": "E01",
+        "name": "Волога під час проїзду × маса на колесо → глибина ущільнення",
+        "role": "causal_loss",
+        "profile": "розбір_сезону",
+        "state": "true",
+        "gate_state": null,
+        "read_atoms": [
+          "machinery.wheel_load_t",
+          "soil.clay_pct",
+          "soil.moisture_at_pass_state",
+          "weather.rain_5d_before_pass_mm"
+        ],
+        "missing": [],
+        "conflicts": [],
+        "matched_items": []
+      },
+      "missing_wheel_load": {
+        "id": "E01",
+        "name": "Волога під час проїзду × маса на колесо → глибина ущільнення",
+        "role": "causal_loss",
+        "profile": "розбір_сезону",
+        "state": "unknown",
+        "gate_state": null,
+        "read_atoms": [
+          "machinery.wheel_load_t",
+          "soil.clay_pct",
+          "soil.moisture_at_pass_state",
+          "weather.rain_5d_before_pass_mm"
+        ],
+        "missing": [
+          "atom:machinery.wheel_load_t"
+        ],
+        "conflicts": [],
+        "matched_items": []
+      }
+    },
+    {
+      "name": "3_ЖВ-059_перевага_поля_Ж6",
+      "ok": true,
+      "confirmed": {
+        "id": "ЖВ-059",
+        "name": "Поле довело, що йому вистачає (накопичена родючість · перевага поля Ж6)",
+        "role": "causal_advantage",
+        "profile": "розбір_сезону",
+        "state": "true",
+        "gate_state": null,
+        "read_atoms": [
+          "advantage.barrier_accounting_ok",
+          "advantage.barrier_no_tech_favoritism",
+          "advantage.barrier_not_in_benchmark",
+          "advantage.barrier_weather_separated",
+          "history.distinct_crops_count",
+          "history.field_index_I",
+          "history.seasons_count",
+          "soil.K_class",
+          "soil.P_class"
+        ],
+        "missing": [],
+        "conflicts": [],
+        "matched_items": []
+      },
+      "rejected_tech_favoritism": {
+        "id": "ЖВ-059",
+        "name": "Поле довело, що йому вистачає (накопичена родючість · перевага поля Ж6)",
+        "role": "causal_advantage",
+        "profile": "розбір_сезону",
+        "state": "false",
+        "gate_state": null,
+        "read_atoms": [
+          "advantage.barrier_accounting_ok",
+          "advantage.barrier_no_tech_favoritism",
+          "advantage.barrier_not_in_benchmark",
+          "advantage.barrier_weather_separated",
+          "history.distinct_crops_count",
+          "history.field_index_I",
+          "history.seasons_count",
+          "soil.K_class",
+          "soil.P_class"
+        ],
+        "missing": [],
+        "conflicts": [],
+        "matched_items": []
+      }
+    },
+    {
+      "name": "4_ЗХ-001_динаміка_нової_д_р_в_обидва_боки",
+      "ok": true,
+      "dirty_fields": [
+        "Поле_А"
+      ],
+      "before_rotation_gate": "ДОПУСТИМО",
+      "after_rotation_gate": "ЗАБОРОНЕНО",
+      "after_diagnosis_state": "true"
+    },
+    {
+      "name": "5_ЗХ-004_жорсткі_ворота_і_новий_гібрид",
+      "ok": true,
+      "conventional_hybrid_gate": "ЗАБОРОНЕНО",
+      "new_clearfield_hybrid_gate": "ДОПУСТИМО"
+    },
+    {
+      "name": "6_захист_від_знання_заднім_числом",
+      "ok": true
+    }
+  ],
+  "summary": {
+    "total_tests": 6,
+    "passed": 6,
+    "mechanisms_executed": 5
+  }
+}
