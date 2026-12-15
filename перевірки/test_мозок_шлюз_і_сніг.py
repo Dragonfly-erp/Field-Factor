@@ -236,13 +236,31 @@ class TestШлюзІВибірковаЧергаНаЗнімкуБази(unittes
             page = latest["розбір_сезону"]["page"]
             wx_src = page["поле"]["погода_джерело"]
             # Перевіряємо інваріант сірих осей радарів (жодного нуля там, де немає даних!)
-            for rad_key in ("стан_поля", "увага_управління"):
+            for rad_key in ("стан_поля", "увага_управління", "причини_втрат"):
+                self.assertIn(rad_key, page["два_радари"])
                 for axis in page["два_радари"][rad_key]["осі"]:
                     if axis["сіра_вісь"]:
                         self.assertIsNone(axis["бал"])
                         self.assertEqual(axis["стан"], "немає даних")
                     else:
                         self.assertGreater(axis["бал"], 0)
+            self.assertTrue(len(page["особливості_поля"]) >= 1)
+            self.assertEqual(len(page["деталізація_планування"]), 6)
+            self.assertIn("відсоток", page["повнота_даних"])
+
+            # Коло 1, п.1–3: «кожна гривня один раз» — керовані причини складаються в розрив без залишку, погода окремо
+            pv = page["два_радари"]["причини_втрат"]
+            if pv["розрив_грн_га"] is not None:
+                керовані = [ax for ax in pv["осі"] if ax["код"] != "втрата_погода"]
+                self.assertAlmostEqual(sum(float(ax["грн_га"] or 0.0) for ax in керовані), float(pv["розрив_грн_га"]), places=0)
+                self.assertAlmostEqual(float(pv["сума_керованих_причин_грн_га"]), float(page["сила_поля"]["розрив_до_мірила"]["грн_га"]), places=0)
+            # Коло 1, п.6: на екрані немає внутрішніх кодів і ключів довідників
+            import re as _re
+            показ = [ax["пояснення"] for r in page["два_радари"].values() if isinstance(r, dict) for ax in r.get("осі") or []]
+            показ += [q["питання"] for q in page["три_питання"]] + [f["текст"] for f in page["особливості_поля"]]
+            показ += [a["назва"] for a in page["три_дії"]] + [a["опис"] or "" for a in page["три_дії"]]
+            for s in показ:
+                self.assertIsNone(_re.search(r"ref:|\([A-ZА-ЯІЇЄҐ]{1,3}-?\d{1,3}\)|soil_campaign|\b[А-ЯІЇЄҐ]{2}-\d{3}\b", s or ""), s)
 
             if wx_src.get("neighbour_point") is True:
                 field_neighbour_control = (b, page)
@@ -346,6 +364,30 @@ class TestШлюзІВибірковаЧергаНаЗнімкуБази(unittes
         # Контрольне поле залишилось ПОВНІСТЮ недоторканим протягом усіх трьох змін (лише 2 початкові прогони)
         ctrl_runs = [r for r in self.gw.brain_runs if r["field_id"] == b_ctrl["field_id"]]
         self.assertEqual(len(ctrl_runs), 2)
+
+    def test_невідкрите_поле_в_черзі_та_додаткова_тека_господарства(self) -> None:
+        # Завдання для поля, не відкритого обробнику, закривається з людською проблемою «поле не відкрите обробнику»
+        bindings = self.gw.викликати("bindings", {})
+        org_id = bindings[0]["organization_id"]
+        self.gw.brain_jobs.append({
+            "id": 9001,
+            "organization_id": org_id,
+            "field_id": "00000000-0000-0000-0000-000000000999",
+            "season": 2026,
+            "reason": "вручну",
+            "status": "чекає",
+        })
+        with self.assertRaises(ШЧ.ПомилкаШлюзуМозку):
+            self.worker.обробити_одне_завдання()
+        self.assertEqual(self.worker.журнал_виконання[-1]["problem"], "поле не відкрите обробнику")
+
+        extra_dir = _ШЛЯХ_ЗНІМКА_ТИПОВИЙ / "Альянс_усі_поля"
+        if extra_dir.exists():
+            gw_full = ШЧ.ПідставнийШлюзЗіЗнімка(
+                _ШЛЯХ_ЗНІМКА_ТИПОВИЙ,
+                додаткові_теки_господарств=[extra_dir],
+            )
+            self.assertGreaterEqual(len(gw_full.викликати("bindings", {})), 250)
 
 
 if __name__ == "__main__":

@@ -704,6 +704,9 @@ class ОбробникЧергиМозку:
             if org_id and field_id:
                 if ПМ._чи_заборонене_поле(field_id):
                     raise ПомилкаШлюзуМозку("завдання вказує на закрите межею поле")
+                прив_ключі = {(str(b.get("organization_id") or ""), str(b.get("field_id") or "")) for b in self._прив_язки()}
+                if (org_id, field_id) not in прив_ключі:
+                    raise ПомилкаШлюзуМозку("поле не відкрите обробнику")
                 mem = self._побудувати_пам_ять(org_id, field_id, target_season, примусово_експорт=True)
                 profs = (req_profile,) if req_profile in ("розбір_сезону", "ротація") else ("розбір_сезону", "ротація")
                 for prof in profs:
@@ -740,7 +743,7 @@ class ОбробникЧергиМозку:
             self.журнал_виконання.append(підсумок)
             return підсумок
         except Exception as exc:
-            prob = f"{type(exc).__name__}: {exc}"
+            prob = "поле не відкрите обробнику" if (isinstance(exc, ПомилкаШлюзуМозку) and "поле не відкрите обробнику" in str(exc)) else f"{type(exc).__name__}: {exc}"
             self.шлюз.викликати("finish", {"job_id": job_id, "problem": prob})
             підсумок_пом = {
                 "job_id": job_id,
@@ -781,6 +784,7 @@ class ПідставнийШлюзЗіЗнімка:
         тека_знімка: str | pathlib.Path,
         *,
         засіяти_типові_правила_якщо_порожньо: bool = True,
+        додаткові_теки_господарств: list[str | pathlib.Path] | tuple[str | pathlib.Path, ...] | None = None,
     ) -> None:
         self.тека_знімка = pathlib.Path(тека_знімка)
         if not self.тека_знімка.exists():
@@ -798,6 +802,8 @@ class ПідставнийШлюзЗіЗнімка:
         self.журнал_запитів_шлюзу: list[tuple[str, dict[str, Any]]] = []
 
         self._завантажити_поля_зі_знімка()
+        for extra in (додаткові_теки_господарств or ()):
+            self._завантажити_додаткову_теку_господарства(pathlib.Path(extra))
         self._завантажити_довідники_зі_знімка()
         self._завантажити_правила_зі_знімка(засіяти_типові_правила_якщо_порожньо)
 
@@ -823,6 +829,41 @@ class ПідставнийШлюзЗіЗнімка:
                 "field_id": fid,
                 "farm": str(org_obj.get("name") or ""),
             })
+
+    def _завантажити_додаткову_теку_господарства(self, тека: pathlib.Path) -> None:
+        """Завантажує розкладену теку господарства (спільне.json + погода.json + поля/поле_*.json)."""
+        if not тека.exists():
+            raise FileNotFoundError(f"теку господарства не знайдено: {тека}")
+        спільне = json.loads((тека / "спільне.json").read_text(encoding="utf-8"))
+        org_obj = спільне.get("organization") or {}
+        org_id = str(org_obj.get("id") or "")
+        if not org_id:
+            return
+        wx_path = тека / "погода.json"
+        if wx_path.exists():
+            wx_raw = json.loads(wx_path.read_text(encoding="utf-8"))
+            wx_items = wx_raw if isinstance(wx_raw, list) else (wx_raw.values() if isinstance(wx_raw, dict) else [])
+            for ws in wx_items:
+                if isinstance(ws, dict) and ws.get("zone_id"):
+                    self._weather_by_org_zone[(org_id, str(ws["zone_id"]))] = copy.deepcopy(ws)
+        seen_keys = set(self._exports.keys())
+        for fp in sorted((тека / "поля").glob("поле_*.json")):
+            f_obj = json.loads(fp.read_text(encoding="utf-8"))
+            if ПМ._чи_заборонене_поле(f_obj):
+                continue
+            fid = str(f_obj.get("id") or "")
+            if not fid:
+                continue
+            bundle = dict(спільне)
+            bundle["field"] = f_obj
+            self._exports[(org_id, fid)] = bundle
+            if (org_id, fid) not in seen_keys:
+                seen_keys.add((org_id, fid))
+                self._bindings.append({
+                    "organization_id": org_id,
+                    "field_id": fid,
+                    "farm": str(org_obj.get("name") or ""),
+                })
 
     def _завантажити_довідники_зі_знімка(self) -> None:
         ref_dir = self.тека_знімка / "довідники"

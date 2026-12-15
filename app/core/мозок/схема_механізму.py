@@ -86,6 +86,7 @@ _ДОДАТКОВІ_ВЛАСНИКИ_ШЛЯХУ = frozenset({
 })
 
 _ID_RE = re.compile(r"^[A-Za-zА-ЯІЇЄҐа-яіїєґ0-9_.-]{2,32}$")
+_LAW_REF_RE = re.compile(r"^(ЯДРО|DEC)-[А-ЯІЇЄҐA-Z0-9-]+$")
 _ЗАБОРОНЕНІ_КЛЮЧІ_КРИВИХ = frozenset({
     "response_curve",
     "loss_table",
@@ -244,6 +245,12 @@ def перевірити_запис_механізму(mech: Any) -> dict[str, A
         raise ПомилкаСхемиМеханізму(f"некоректний id механізму: {mid!r}")
     if not isinstance(mech["name"], str) or len(mech["name"].strip()) < 5:
         raise ПомилкаСхемиМеханізму(f"[{mid}] поле 'name' має містити щонайменше 5 символів")
+
+    law_ref = mech.get("law_ref")
+    if not isinstance(law_ref, str) or not _LAW_REF_RE.match(law_ref.strip()):
+        raise ПомилкаСхемиМеханізму(
+            f"[{mid}] обов'язкове поле 'law_ref' має бути стабільним ключем ЯДРО-… або DEC-…, отримано {law_ref!r}"
+        )
 
     tier = mech["tier"]
     if tier not in ДОЗВОЛЕНІ_РІВНІ:
@@ -1052,6 +1059,7 @@ def обгорнути_неформалізовані_картки_неба(
         результат.append({
             "id": cid,
             "name": назва,
+            "law_ref": f"ЯДРО-{площини[0]}-{cid}",
             "source_card_origin": "app/core/лічильник_ядра/дані/карта_залежностей.json",
             "tier": "soft_textbook",
             "role": "observation",
@@ -1070,3 +1078,33 @@ def обгорнути_неформалізовані_картки_неба(
             "version": "1.0.0",
         })
     return результат
+
+
+def перевірити_джерела_таблиць(шлях: pathlib.Path | None = None) -> dict[str, dict[str, str]]:
+    """Звіряє маніфест `table_sources` у пакеті Неба (`механізми_30.json`):
+    кожна таблиця з `reference_tables` мусить мати `law_ref`, існуюче першоджерело і збіжний `source_sha256`."""
+    target = шлях or _ШЛЯХ_МЕХАНІЗМІВ_30
+    bundle = json.loads(target.read_text(encoding="utf-8"))
+    ref_tables = bundle.get("reference_tables") or {}
+    t_sources = bundle.get("table_sources") or {}
+    if not isinstance(t_sources, dict):
+        raise ПомилкаСхемиМеханізму("у пакеті Неба бракує словника 'table_sources'")
+    for tname in ref_tables:
+        meta = t_sources.get(tname)
+        if not isinstance(meta, dict):
+            raise ПомилкаСхемиМеханізму(f"для таблиці reference_tables.{tname} відсутній запис у table_sources")
+        src_rel = str(meta.get("source") or "").strip()
+        lref = str(meta.get("law_ref") or "").strip()
+        sha_exp = str(meta.get("source_sha256") or "").strip()
+        if not _LAW_REF_RE.match(lref):
+            raise ПомилкаСхемиМеханізму(f"таблиця {tname}: некоректний law_ref {lref!r}")
+        src_p = _КОРІНЬ_ПРОЄКТУ / src_rel
+        if not src_rel or not src_p.exists():
+            raise ПомилкаСхемиМеханізму(f"таблиця {tname}: першоджерело не знайдено на диску ({src_rel!r})")
+        # Відбиток змісту, а не закінчень рядків: на Windows git дає CRLF, у сховищі й копіях — LF.
+        sha_actual = hashlib.sha256(src_p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+        if sha_actual != sha_exp:
+            raise ПомилкаСхемиМеханізму(
+                f"таблиця {tname}: змінився відбиток першоджерела {src_rel} ({sha_actual[:12]} != {sha_exp[:12]})"
+            )
+    return t_sources

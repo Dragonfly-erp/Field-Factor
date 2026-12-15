@@ -152,6 +152,7 @@ class ТестСхемиІ30Механізмів(unittest.TestCase):
         база = {
             "id": "МХ-ТЕСТ-1",
             "name": "Перевірочний запис механізму",
+            "law_ref": "ЯДРО-В8-ТЕСТ-1",
             "tier": "hard",
             "role": "decision_rule",
             "evidence_type": "М",
@@ -493,6 +494,36 @@ class ТестПравилВласникаПам_ятіТаРотації(unitte
         ризик_соняшник = РГ.ризик(кт, кт["поля"][0], {2026: "Пшениця озима"}, 2027, "Соняшник")
         self.assertEqual(ризик_соняшник["рівень"], "заборона")
         self.assertTrue(any(s.get("код") == "післядія" for s in ризик_соняшник["ситуації"]))
+
+    def test_адреса_закону_та_першоджерела_чисел_спільного_рішення(self):
+        """Спільне рішення 14.12 (п. 4): кожен механізм і кожне правило Власника має `law_ref` (`ЯДРО-…` / `DEC-…`),
+        а кожна таблиця `reference_tables` звірена з першоджерелом за SHA-256."""
+        from app.core.мозок import перевірити_запис_правила, схема_механізму as СМ
+
+        небо = завантажити_небо_типове()
+        self.assertEqual(len(небо.mechanisms), 30)
+        for m in небо.mechanisms:
+            self.assertRegex(m["law_ref"], r"^(ЯДРО|DEC)-[А-ЯІЇЄҐA-Z0-9-]+$")
+
+        # Без law_ref механізм відхиляється
+        bad_m = dict(небо.mechanisms[0])
+        bad_m.pop("law_ref", None)
+        with self.assertRaises(ПомилкаСхемиМеханізму):
+            перевірити_запис_механізму(bad_m)
+
+        правила = РеєстрПравилВласника.завантажити_типові()
+        усі_п = правила.для_таблиць_рушія()
+        self.assertEqual(len(усі_п), 20)
+        for rid, rec in усі_п.items():
+            self.assertRegex(rec["law_ref"], r"^(ЯДРО|DEC)-[А-ЯІЇЄҐA-Z0-9-]+$", msg=rid)
+
+        bad_r = dict(next(iter(усі_п.values())))
+        bad_r.pop("law_ref", None)
+        with self.assertRaises(ПомилкаПравилаВласника):
+            перевірити_запис_правила(bad_r)
+
+        t_sources = СМ.перевірити_джерела_таблиць()
+        self.assertEqual(len(t_sources), 19)
 
 
 if __name__ == "__main__":

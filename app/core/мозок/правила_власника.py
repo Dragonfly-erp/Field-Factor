@@ -24,6 +24,7 @@ from app.core.мозок import рушій as Р
 
 _ШЛЯХ_ПРАВИЛ = pathlib.Path(__file__).resolve().parent / "дані" / "правила_власника.json"
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_LAW_REF_RE = re.compile(r"^(ЯДРО|DEC)-[А-ЯІЇЄҐA-Z0-9-]+$")
 
 ДОЗВОЛЕНІ_КАТЕГОРІЇ_ТВЕРДИХ = frozenset({
     "money",
@@ -78,6 +79,7 @@ def перевірити_запис_правила(rec: dict[str, Any]) -> dict[
     обов = (
         "rule_id",
         "title",
+        "law_ref",
         "value",
         "unit",
         "tier",
@@ -97,6 +99,11 @@ def перевірити_запис_правила(rec: dict[str, Any]) -> dict[
         raise ПомилкаПравилаВласника(f"некоректний rule_id: {rid!r}")
     if not isinstance(rec["title"], str) or len(rec["title"].strip()) < 5:
         raise ПомилкаПравилаВласника(f"[{rid}] коротка назва правила")
+    law_ref = rec.get("law_ref")
+    if not isinstance(law_ref, str) or not _LAW_REF_RE.match(law_ref.strip()):
+        raise ПомилкаПравилаВласника(
+            f"[{rid}] обов'язкове поле 'law_ref' має бути стабільним ключем ЯДРО-… або DEC-…, отримано {law_ref!r}"
+        )
     if not isinstance(rec["unit"], str) or not rec["unit"].strip():
         raise ПомилкаПравилаВласника(f"[{rid}] порожня одиниця виміру 'unit'")
 
@@ -214,6 +221,7 @@ class РеєстрПравилВласника:
                 **основа,
                 "rule_id": rid,
                 "title": str(row.get("title") or основа.get("title") or rid),
+                "law_ref": str(row.get("law_ref") or основа.get("law_ref") or f"DEC-{rid}"),
                 "value": copy.deepcopy(row["value"]) if "value" in row else основа.get("value"),
                 "unit": unit,
                 "tier": tier,

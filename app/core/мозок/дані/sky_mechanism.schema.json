@@ -7,6 +7,7 @@
   "required": [
     "id",
     "name",
+    "law_ref",
     "tier",
     "role",
     "evidence_type",
@@ -31,6 +32,10 @@
     "name": {
       "type": "string",
       "minLength": 5
+    },
+    "law_ref": {
+      "type": "string",
+      "pattern": "^(ЯДРО|DEC)-[А-ЯІЇЄҐA-Z0-9-]+$"
     },
     "source_card_origin": {
       "type": "string"
