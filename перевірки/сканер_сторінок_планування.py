@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Сканер сторінок планування: «один мозок» на фронті (план 16.12.2026, п. 6).
+"""Сканер робочих екранів кабінету (планування, картка поля, бюджет, ресурси): «один мозок» на фронті (план 16.12.2026, п. 6).
 
 Правило: сторінка кабінету (JS/PHP) лише ПОКАЗУЄ те, що дав мозок поля. Агрономічні числа, пресети,
 межі часток, формули радарів, списки культур-хазяїв і клієнтський автопідбір у сторінці заборонені:
@@ -29,7 +29,7 @@ from pathlib import Path
     КОРІНЬ.parent / "FieldFactor_сайт" / "код",
     КОРІНЬ.parent / "FieldFactor_сайт_Antigravity" / "код",
 ]
-ВІДБІР = re.compile(r"^planning[-_].*\.(js|php)$|^planning\.php$", re.IGNORECASE)
+ВІДБІР = re.compile(r"^(planning|field-card|field-factor|budget|resources|brain)[-_.].*\.(js|php)$|^(planning|field-card|field-factor|budget|resources)\.(js|php)$", re.IGNORECASE)
 
 ПРАВИЛА = [
     ("запасне число", re.compile(r"(\|\||\?\?)\s*\d{2,}(?![\d.]*\s*%?\s*\*)"), "ПОМИЛКА",
