@@ -243,7 +243,7 @@ def _знайти_тарифи_збирання(op_rates: list[dict[str, Any]]) 
     for r in (op_rates or []):
         if not isinstance(r, dict):
             continue
-        nm = str(r.get("operation") or r.get("назва") or "").lower()
+        nm = str(r.get("operation") or r.get("name") or r.get("назва") or "").lower()
         rate = _fnum(r.get("rate_uah_ha") if r.get("rate_uah_ha") is not None else r.get("rate"))
         fuel = _fnum(r.get("fuel_l_ha"))
         if any(k in nm for k in ("підряд", "найма", "contractor", "послуг")) and any(k in nm for k in ("збиран", "комбайн", "намолот", "harvest")):
@@ -375,18 +375,35 @@ class ЗбиранняРозвязувач(РБ.БазовийРозвязува
         # Очікувана врожайність (із crop_plan або медіана історії поля; не вигадуємо якщо взагалі немає)
         yield_t = _fnum(kwargs.get("урожай_т_га") if kwargs.get("урожай_т_га") is not None else crop_coup.get("expected_yield_t_ha"))
         if yield_t is None and memory.yield_history:
-            yvals = [
-                float(y["yield_t_ha"])
-                for y in memory.yield_history.values()
-                if isinstance(y, dict) and _fnum(y.get("yield_t_ha")) is not None
-            ]
-            if yvals:
-                yvals.sort()
-                yield_t = yvals[len(yvals) // 2]
+            k_low = культура.lower()
+            same_y: list[float] = []
+            any_y: list[float] = []
+            for y in memory.yield_history.values():
+                if not isinstance(y, dict):
+                    continue
+                yv = _fnum(y.get("урожай_т_га") if y.get("урожай_т_га") is not None else y.get("yield_t_ha"))
+                if yv is None or yv <= 0:
+                    continue
+                any_y.append(yv)
+                yc = str(y.get("культура") or y.get("crop") or "").lower()
+                if yc and (k_low in yc or yc in k_low):
+                    same_y.append(yv)
+            chosen_y = same_y or any_y
+            if chosen_y:
+                chosen_y.sort()
+                yield_t = chosen_y[len(chosen_y) // 2]
 
         # Ціна зерна з farm_prices або з реєстру правил Власника (ВЛ-ЦІНА-*)
         ціна_інфо = реєстр_правил.ціна_культури(культура, memory.farm_prices or {})
-        ціна_т_num = _fnum(ціна_інфо[0] if isinstance(ціна_інфо, (tuple, list)) and ціна_інфо else ціна_інфо)
+        ціна_т_num = _fnum(
+            ціна_інфо.get("ціна_грн_т")
+            if isinstance(ціна_інфо, dict)
+            else (ціна_інфо[0] if isinstance(ціна_інфо, (tuple, list)) and ціна_інфо else ціна_інфо)
+        )
+        if yield_t is None and ціна_т_num and ціна_т_num > 0:
+            rot_rev = _fnum(crop_coup.get("expected_revenue_uah_ha"))
+            if rot_rev is not None and rot_rev > 0:
+                yield_t = round(rot_rev / ціна_т_num, 2)
 
         базис_вол = float(правила_зб["базис_вологості"].get(ckey, 14.0))
         dead_day, is_winter_next, dead_desc = _дедлайн_під_наступну(наступна_культура)
@@ -422,11 +439,12 @@ class ЗбиранняРозвязувач(РБ.БазовийРозвязува
                 if lrec.get("етап_власник") == "збирання" and _fnum(lrec.get("початково_грн_га")):
                     втрати_містка += float(lrec["початково_грн_га"])
 
-        off_budget = bool(
-            kwargs["off_budget"]
-            if "off_budget" in kwargs
-            else правила_зб["поза_бюджетом_за_замовчуванням"]
-        )
+        if "off_budget" in kwargs:
+            off_budget = bool(kwargs["off_budget"])
+        elif "include_ops_in_budget" in kwargs:
+            off_budget = not bool(kwargs["include_ops_in_budget"])
+        else:
+            off_budget = bool(правила_зб["поза_бюджетом_за_замовчуванням"])
         відстань_км = _fnum(kwargs.get("відстань_до_сушарки_км"))
 
         return {
@@ -881,12 +899,18 @@ class ЗбиранняРозвязувач(РБ.БазовийРозвязува
 
         if cross_ctx.loss_remaining_by_id and not ріш["блокуючі_правила"]:
             for lid, lrec in list(cross_ctx.loss_remaining_by_id.items()):
-                if lrec.get("етап_власник") == "збирання":
+                if lrec.get("етап_власник") == "збирання" or str(lid).startswith("loss_harv"):
                     cross_ctx.зафіксувати_закриття_втрати(
                         lid,
                         етап="збирання",
                         опис=f"Режим «{ріш['назва_варіанта']}» закриває втрати перестою й сушіння",
                     )
+        зв_закр_зб = cross_ctx.зведення_закриття_для_етапу(
+            "збирання",
+            попередні_мітки=("ротація", "посів", "живлення", "захист", "обробіток"),
+        )
+        обраний["закриття_втрат_поля"] = зв_закр_зб
+        результат["закриття_втрат_поля"] = зв_закр_зб
 
         cross_ctx.опублікувати_стик(
             "harvest_and_release_window",

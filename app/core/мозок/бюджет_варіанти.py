@@ -79,10 +79,14 @@ def _зібрати_статті_з_контексту(
     out_s6 = (cross_ctx.stage_outputs.get("збирання") if cross_ctx else None) or {}
     money_c = (cross_ctx.couplings.get("operations_resources_money").value if (cross_ctx and cross_ctx.couplings.get("operations_resources_money")) else None) or {}
 
-    def _top_dec(stage_out: dict[str, Any]) -> dict[str, Any]:
+    def _top_var(stage_out: dict[str, Any]) -> dict[str, Any]:
         vs = stage_out.get("варіанти") or []
-        return (vs[0].get("рішення_етапу") or {}) if vs and isinstance(vs[0], dict) else {}
+        return vs[0] if vs and isinstance(vs[0], dict) else {}
 
+    def _top_dec(stage_out: dict[str, Any]) -> dict[str, Any]:
+        return _top_var(stage_out).get("рішення_етапу") or {}
+
+    var_s3 = _top_var(out_s3)
     dec_s2 = _top_dec(out_s2)
     dec_s3 = _top_dec(out_s3)
     dec_s4 = _top_dec(out_s4)
@@ -92,9 +96,68 @@ def _зібрати_статті_з_контексту(
     # Прямі матеріали (у грн/га) — дозволяємо також явну передачу через kwargs["статті_грн_га"] для незалежного тесту/порівняння
     ov = kwargs.get("статті_грн_га") if isinstance(kwargs.get("статті_грн_га"), dict) else {}
 
-    seed_ha = _fnum(ov.get("насіння") if "насіння" in ov else (dec_s2.get("вартість_насіння_грн_га") if dec_s2.get("вартість_насіння_грн_га") is not None else money_c.get("seed_cost_uah_ha")))
-    fert_ha = _fnum(ov.get("добрива") if "добрива" in ov else (dec_s3.get("вартість_добрив_грн_га") if dec_s3.get("вартість_добрив_грн_га") is not None else money_c.get("fertilizer_cost_uah_ha")))
-    lime_ha = _fnum(ov.get("вапно") if "вапно" in ov else (dec_s3.get("вартість_вапна_грн_га") if dec_s3.get("вартість_вапна_грн_га") is not None else money_c.get("lime_cost_uah_ha")))
+    seed_ha = _fnum(
+        ov.get("насіння")
+        if "насіння" in ov
+        else (
+            dec_s2.get("вартість_насіння_грн_га")
+            if dec_s2.get("вартість_насіння_грн_га") is not None
+            else (
+                money_c.get("seed_cost_uah_ha")
+                if money_c.get("seed_cost_uah_ha") is not None
+                else money_c.get("sowing_cost_uah_ha")
+            )
+        )
+    )
+
+    # Розділяємо мінеральні добрива і меліорант (вапно) з реальних дій S3 без подвійного рахунку (W0 Г1)
+    s3_actions = [a for a in (var_s3.get("дії") or []) if isinstance(a, dict)]
+    s3_lime_costs: list[float] = []
+    s3_mineral_costs: list[float] = []
+    s3_mineral_unpriced = False
+    for a3 in s3_actions:
+        is_lime_a = (a3.get("спосіб_внесення") == "liming" or a3.get("етап_сезону") == "осінь_меліорація")
+        c_a = _fnum(a3.get("вартість_добрива_грн_га"))
+        if is_lime_a:
+            if c_a is not None:
+                s3_lime_costs.append(c_a)
+        else:
+            if c_a is not None:
+                s3_mineral_costs.append(c_a)
+            elif _fnum(a3.get("фіз_норма_кг_га")):
+                s3_mineral_unpriced = True
+
+    lime_ha_from_s3 = round(sum(s3_lime_costs), 2) if s3_lime_costs else None
+    fert_ha_from_s3: float | None = None
+    if s3_mineral_costs:
+        fert_ha_from_s3 = round(sum(s3_mineral_costs), 2)
+    elif not s3_mineral_unpriced and dec_s3.get("вартість_живлення_грн_га") is not None:
+        raw_n3 = _fnum(dec_s3.get("вартість_живлення_грн_га"))
+        if raw_n3 is not None:
+            fert_ha_from_s3 = round(max(0.0, raw_n3 - (lime_ha_from_s3 or 0.0)), 2)
+    elif dec_s3.get("вартість_добрив_грн_га") is not None:
+        fert_ha_from_s3 = _fnum(dec_s3.get("вартість_добрив_грн_га"))
+    elif money_c.get("fertilizer_cost_uah_ha") is not None:
+        fert_ha_from_s3 = _fnum(money_c.get("fertilizer_cost_uah_ha"))
+    elif money_c.get("nutrition_cost_uah_ha") is not None:
+        raw_nm = _fnum(money_c.get("nutrition_cost_uah_ha"))
+        if raw_nm is not None:
+            fert_ha_from_s3 = round(max(0.0, raw_nm - (lime_ha_from_s3 or 0.0)), 2)
+
+    fert_ha = _fnum(ov.get("добрива")) if "добрива" in ov else fert_ha_from_s3
+    lime_ha = (
+        _fnum(ov.get("вапно"))
+        if "вапно" in ov
+        else (
+            lime_ha_from_s3
+            if lime_ha_from_s3 is not None
+            else (
+                _fnum(dec_s3.get("вартість_вапна_грн_га"))
+                if dec_s3.get("вартість_вапна_грн_га") is not None
+                else _fnum(money_c.get("lime_cost_uah_ha"))
+            )
+        )
+    )
     prot_base_ha = _fnum(ov.get("захист_база") if "захист_база" in ov else (dec_s4.get("базова_вартість_грн_га") if dec_s4.get("базова_вартість_грн_га") is not None else money_c.get("protection_base_cost_uah_ha")))
     prot_res_ha = _fnum(ov.get("захист_резерв") if "захист_резерв" in ov else (dec_s4.get("умовна_вартість_грн_га") if dec_s4.get("умовна_вартість_грн_га") is not None else money_c.get("protection_conditional_cost_uah_ha")))
 
@@ -114,8 +177,16 @@ def _зібрати_статті_з_контексту(
         oh_items = {}
         overhead_ha = None
 
-    # Міст втрат поля сумарно по S1..S6 (неадитивно з маржею!)
+    # Міст втрат поля сумарно по S1..S6 (неадитивно з різницею, закон Ж6; суворо <= початковий розрив!)
     closed_by_stage: dict[str, float] = {}
+    stage_labels = {
+        "ротація": "1. Ротація",
+        "посів": "2. Посів",
+        "живлення": "3. Живлення й вапнування",
+        "захист": "4. Захист",
+        "обробіток": "5. Обробіток",
+        "збирання": "6. Збирання",
+    }
     for st_name, st_out in (
         ("ротація", (cross_ctx.stage_outputs.get("ротація") if cross_ctx else None) or {}),
         ("посів", out_s2),
@@ -124,37 +195,109 @@ def _зібрати_статті_з_контексту(
         ("обробіток", out_s5),
         ("збирання", out_s6),
     ):
-        vs = st_out.get("варіанти") or []
-        if vs and isinstance(vs[0], dict):
-            z_blk = vs[0].get("закриття_втрат_поля") or {}
+        z_blk = st_out.get("закриття_втрат_поля")
+        if not isinstance(z_blk, dict):
+            vs = st_out.get("варіанти") or []
+            if vs and isinstance(vs[0], dict):
+                z_blk = vs[0].get("закриття_втрат_поля")
+        if isinstance(z_blk, dict):
             zv = _fnum(z_blk.get("закрито_грн_га"))
             if zv is not None and zv > 0:
                 closed_by_stage[st_name] = round(zv, 2)
+
+    # Прямий аудит із `cross_ctx.loss_remaining_by_id` (гарантія: 0 подвійного рахунку, sum_closed <= initial_gap!)
+    loss_map = (getattr(cross_ctx, "loss_remaining_by_id", None) if cross_ctx else None) or {}
+    initial_gap_ha: float | None = None
+    closed_from_map_by_stage: dict[str, dict[str, Any]] = {}
+    confs_rank = {"висока": 3, "середня": 2, "низька": 1}
+    confs_found: list[str] = []
+    if loss_map:
+        init_vals = [float(r["початково_грн_га"]) for r in loss_map.values() if isinstance(r, dict) and isinstance(r.get("початково_грн_га"), (int, float))]
+        initial_gap_ha = round(sum(init_vals), 0) if init_vals else 0.0
+        for lid, r in loss_map.items():
+            if not isinstance(r, dict):
+                continue
+            own = r.get("закрито_етапом")
+            c_val = float(r.get("закрито_грн_га") or 0.0)
+            if own and c_val > 0:
+                p_init = float(r.get("початково_грн_га") or c_val)
+                share_r = min(1.0, c_val / p_init) if p_init > 0 else 1.0
+                # Вилка оцінки закриття (пропорційно частці закриття; без вигадування!)
+                raw_fork = r.get("вилка_грн_га")
+                if isinstance(raw_fork, (list, tuple)) and len(raw_fork) == 2 and all(isinstance(x, (int, float)) for x in raw_fork):
+                    f_lo = round(min(float(raw_fork[0]), c_val) * share_r if float(raw_fork[0]) <= p_init else c_val * 0.80, 0)
+                    f_hi = round(min(float(raw_fork[1]), p_init) * share_r if float(raw_fork[1]) <= p_init else min(p_init, c_val * 1.15), 0)
+                else:
+                    f_lo, f_hi = round(c_val * 0.80, 0), round(min(p_init, c_val * 1.15), 0)
+                conf_r = str(r.get("упевненість") or "середня")
+                confs_found.append(conf_r)
+                ent = closed_from_map_by_stage.setdefault(
+                    str(own),
+                    {"етап": str(own), "назва": stage_labels.get(str(own), str(own)), "знято_грн_га": 0.0, "вилка_мін": 0.0, "вилка_макс": 0.0, "упевненість": conf_r, "причини": []},
+                )
+                ent["знято_грн_га"] = round(ent["знято_грн_га"] + c_val, 0)
+                ent["вилка_мін"] = round(ent["вилка_мін"] + f_lo, 0)
+                ent["вилка_макс"] = round(ent["вилка_макс"] + f_hi, 0)
+                if confs_rank.get(conf_r, 0) < confs_rank.get(ent["упевненість"], 3):
+                    ent["упевненість"] = conf_r
+                ent["причини"].append({
+                    "loss_id": str(lid),
+                    "назва": r.get("назва"),
+                    "знято_грн_га": round(c_val, 0),
+                    "пояснення": r.get("пояснення_закриття") or "",
+                    "окупність_рахується": r.get("окупність_рахується", True),
+                })
+        # Синхронізуємо `closed_by_stage` із єдиним джерелом `loss_remaining_by_id`
+        closed_by_stage = {k: v["знято_грн_га"] for k, v in closed_from_map_by_stage.items() if v["знято_грн_га"] > 0}
 
     # Фізичні позиції для відомості закупівель (зібрані з S2..S6)
     proc_items: list[dict[str, Any]] = []
     area_ha = float(memory.area_ha or 0.0)
     if dec_s2.get("гібрид") or dec_s2.get("сорт"):
+        s2_qty = _fnum(dec_s2.get("посівних_одиниць_усього")) or (round(area_ha * 1.0, 1) if area_ha else None)
+        s2_unit_price = round((seed_ha * area_ha) / s2_qty, 2) if (seed_ha is not None and s2_qty and s2_qty > 0 and area_ha > 0) else None
         proc_items.append({
             "категорія": "насіння",
             "закупівля": "база",
             "назва": str(dec_s2.get("гібрид") or dec_s2.get("сорт")),
             "одиниця": "п.о.",
-            "кількість": _fnum(dec_s2.get("посівних_одиниць_усього")) or (round(area_ha * 1.0, 1) if area_ha else None),
+            "кількість": s2_qty,
+            "ціна_грн": s2_unit_price,
             "вартість_грн_га": seed_ha,
             "місяць_оплати": "02",
         })
-    if dec_s3.get("вапно_т_га") and _fnum(dec_s3.get("вапно_т_га")):
-        lt = float(dec_s3["вапно_т_га"])
-        proc_items.append({
-            "категорія": "меліоранти",
-            "закупівля": "база",
-            "назва": "Меліорант (вапно / дефекат)",
-            "одиниця": "т",
-            "кількість": round(lt * area_ha, 1) if area_ha else None,
-            "вартість_грн_га": lime_ha,
-            "місяць_оплати": "10_prev",
-        })
+    if s3_actions:
+        for a3 in s3_actions:
+            nm3 = str(a3.get("продукт") or "").strip()
+            qty_t = _fnum(a3.get("потреба_т"))
+            if qty_t is None and _fnum(a3.get("фіз_норма_кг_га")) and area_ha > 0:
+                qty_t = round((float(a3["фіз_норма_кг_га"]) / 1000.0) * area_ha, 2)
+            if not nm3 or not qty_t:
+                continue
+            is_lime_a = (a3.get("спосіб_внесення") == "liming" or a3.get("етап_сезону") == "осінь_меліорація")
+            proc_items.append({
+                "категорія": "меліоранти" if is_lime_a else "добрива",
+                "закупівля": "база",
+                "назва": nm3,
+                "одиниця": "т",
+                "кількість": round(qty_t, 2),
+                "ціна_грн": _fnum(a3.get("ціна_грн_т")),
+                "вартість_грн_га": _fnum(a3.get("вартість_добрива_грн_га")),
+                "місяць_оплати": "10_prev" if (is_lime_a or "осінь" in str(a3.get("етап_сезону") or "")) else "03",
+            })
+    elif dec_s3.get("вапно_перший_прохід_т_га") or dec_s3.get("вапно_т_га"):
+        lt = float(_fnum(dec_s3.get("вапно_перший_прохід_т_га")) or _fnum(dec_s3.get("вапно_т_га")) or 0.0)
+        if lt > 0:
+            proc_items.append({
+                "категорія": "меліоранти",
+                "закупівля": "база",
+                "назва": "Меліорант (вапно / дефекат)",
+                "одиниця": "т",
+                "кількість": round(lt * area_ha, 1) if area_ha else None,
+                "ціна_грн": round(lime_ha / lt, 2) if (lime_ha is not None and lt > 0) else None,
+                "вартість_грн_га": lime_ha,
+                "місяць_оплати": "10_prev",
+            })
     for z in (dec_s4.get("заходи_5") or []):
         if not isinstance(z, dict):
             continue
@@ -168,11 +311,12 @@ def _зібрати_статті_з_контексту(
                 "назва": str(nm),
                 "одиниця": str(z.get("одиниця") or "л").replace("/га", ""),
                 "кількість": round(norm * area_ha, 1),
-                "вартість_грн_га": _fnum(z.get("вартість_препарату_грн_га")),
+                "ціна_грн": _fnum(pr.get("ціна_господарства")),
+                "вартість_грн_га": _fnum(z.get("вартість_препарату_грн_га") if z.get("вартість_препарату_грн_га") is not None else z.get("вартість_грн_га")),
                 "місяць_оплати": "03" if z.get("режим") != "резерв" else "05",
             })
 
-    # Віднімаємо залишки складу господарства (`farm_resources`)
+    # Віднімаємо залишки складу господарства (`farm_resources`) і рахуємо реальну економію складу
     stock_by_name: dict[str, float] = {}
     for fr in (kwargs.get("farm_resources") or []):
         if not isinstance(fr, dict):
@@ -182,11 +326,17 @@ def _зібрати_статті_з_контексту(
         if nm_l and st_q is not None and st_q > 0:
             stock_by_name[nm_l] = stock_by_name.get(nm_l, 0.0) + st_q
 
+    stock_savings_uah = 0.0
     for item in proc_items:
         sk = stock_by_name.get(item["назва"].strip().lower(), 0.0)
         item["залишок_на_складі"] = round(sk, 2)
         if item["кількість"] is not None:
+            used_sk = min(float(item["кількість"]), sk)
             item["докупити"] = round(max(0.0, float(item["кількість"]) - sk), 2)
+            if used_sk > 0 and item.get("ціна_грн") is not None:
+                stock_savings_uah += used_sk * float(item["ціна_грн"])
+            if item.get("ціна_грн") is not None:
+                item["сума_докупівлі_грн"] = round(item["докупити"] * float(item["ціна_грн"]), 0)
         else:
             item["докупити"] = None
 
@@ -202,6 +352,10 @@ def _зібрати_статті_з_контексту(
         "загальні_грн_га": overhead_ha,
         "загальні_деталі": oh_items,
         "закрито_втрат_за_етапами": closed_by_stage,
+        "закрито_деталі_за_етапами": closed_from_map_by_stage,
+        "початкові_втрати_поля_грн_га": initial_gap_ha,
+        "упевненості_втрат": confs_found,
+        "економія_складу_грн": round(stock_savings_uah, 0),
         "відомість_закупівель": proc_items,
         "дефіцитів_технології": sum(
             len((st_out.get("ворота") or {}).get("причини") or [])
@@ -305,11 +459,39 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
         # Урожайність по 3 типах року (сухий · нормальний · вологий)
         raw_y3 = kwargs.get("врожай_3_погод") if isinstance(kwargs.get("врожай_3_погод"), dict) else {}
         base_y = _fnum(kwargs.get("урожай_т_га") if kwargs.get("урожай_т_га") is not None else crop_coup.get("expected_yield_t_ha"))
+        # Резерв 1: реальна історія врожайності поля (підтримує український ключ `урожай_т_га` і англ. `yield_t_ha`, пріоритет — та сама культура!)
         if base_y is None and memory.yield_history:
-            yvals = [float(y["yield_t_ha"]) for y in memory.yield_history.values() if isinstance(y, dict) and _fnum(y.get("yield_t_ha")) is not None]
-            if yvals:
-                yvals.sort()
-                base_y = yvals[len(yvals) // 2]
+            k_low = культура.lower()
+            same_crop_y: list[float] = []
+            any_crop_y: list[float] = []
+            for y in memory.yield_history.values():
+                if not isinstance(y, dict):
+                    continue
+                yv = _fnum(y.get("урожай_т_га") if y.get("урожай_т_га") is not None else y.get("yield_t_ha"))
+                if yv is None or yv <= 0:
+                    continue
+                any_crop_y.append(yv)
+                yc = str(y.get("культура") or y.get("crop") or "").lower()
+                if yc and (k_low in yc or yc in k_low):
+                    same_crop_y.append(yv)
+            chosen_y = same_crop_y or []
+            if chosen_y:
+                chosen_y.sort()
+                base_y = chosen_y[len(chosen_y) // 2]
+        # Резерв 2: з очікуваної виручки ротації `expected_revenue_uah_ha / price_t` (якщо культури ще не було на цьому полі!)
+        if base_y is None and price_t and price_t > 0:
+            rot_rev = _fnum(crop_coup.get("expected_revenue_uah_ha"))
+            if rot_rev is not None and rot_rev > 0:
+                base_y = round(rot_rev / price_t, 2)
+        # Резерв 3: загальна медіана врожайності поля (лише якщо культури зовсім не було й ротація без виручки)
+        if base_y is None and memory.yield_history:
+            any_y = sorted(
+                float(_fnum(y.get("урожай_т_га") if y.get("урожай_т_га") is not None else y.get("yield_t_ha")))
+                for y in memory.yield_history.values()
+                if isinstance(y, dict) and _fnum(y.get("урожай_т_га") if y.get("урожай_т_га") is not None else y.get("yield_t_ha")) is not None
+            )
+            if any_y:
+                base_y = any_y[len(any_y) // 2]
 
         yield_by_wx: dict[str, float | None] = {}
         for wx, mult in (("сухий", 0.84), ("нормальний", 1.00), ("вологий", 1.07)):
@@ -505,7 +687,96 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
             },
         )
 
-        total_closed_bridge = round(sum(ст["закрито_втрат_за_етапами"].values()), 2)
+        raw_closed_sum = round(sum(ст["закрито_втрат_за_етапами"].values()), 2)
+        init_gap_val = ст.get("початкові_втрати_поля_грн_га")
+        # Суворий інваріант W0: сума закритих втрат S1..S6 ніколи не перевищує початковий керований розрив поля!
+        total_closed_bridge = (
+            round(min(raw_closed_sum, float(init_gap_val)), 0)
+            if isinstance(init_gap_val, (int, float))
+            else round(raw_closed_sum, 0)
+        )
+        det_map = ст.get("закрито_деталі_за_етапами") or {}
+        if det_map:
+            fork_lo = round(min(total_closed_bridge, sum(float(v["вилка_мін"]) for v in det_map.values())), 0)
+            fork_hi = round(
+                min(float(init_gap_val), sum(float(v["вилка_макс"]) for v in det_map.values()))
+                if isinstance(init_gap_val, (int, float))
+                else sum(float(v["вилка_макс"]) for v in det_map.values()),
+                0,
+            )
+        elif total_closed_bridge > 0:
+            fork_lo = round(total_closed_bridge * 0.80, 0)
+            fork_hi = round(
+                min(float(init_gap_val), total_closed_bridge * 1.15)
+                if isinstance(init_gap_val, (int, float))
+                else total_closed_bridge * 1.15,
+                0,
+            )
+        else:
+            fork_lo, fork_hi = 0.0, 0.0
+
+        confs_all = ст.get("упевненості_втрат") or []
+        if not confs_all:
+            roi_conf = "середня" if total_closed_bridge > 0 else "немає даних"
+        elif "низька" in confs_all:
+            roi_conf = "низька"
+        elif "середня" in confs_all:
+            roi_conf = "середня"
+        else:
+            roi_conf = "висока"
+
+        stage_order_6 = ("ротація", "посів", "живлення", "захист", "обробіток", "збирання")
+        stage_lbl_6 = {
+            "ротація": "1. Ротація",
+            "посів": "2. Посів",
+            "живлення": "3. Живлення й вапнування",
+            "захист": "4. Захист",
+            "обробіток": "5. Обробіток",
+            "збирання": "6. Збирання",
+        }
+        roi_by_stage: list[dict[str, Any]] = []
+        for s_code in stage_order_6:
+            if s_code in det_map:
+                d_it = det_map[s_code]
+                roi_by_stage.append({
+                    "етап": s_code,
+                    "назва": d_it["назва"],
+                    "знято_грн_га": d_it["знято_грн_га"],
+                    "вилка_грн_га": [d_it["вилка_мін"], d_it["вилка_макс"]],
+                    "упевненість": d_it["упевненість"],
+                    "причини": d_it["причини"],
+                })
+            elif ст["закрито_втрат_за_етапами"].get(s_code, 0.0) > 0:
+                zv_s = round(float(ст["закрито_втрат_за_етапами"][s_code]), 0)
+                roi_by_stage.append({
+                    "етап": s_code,
+                    "назва": stage_lbl_6[s_code],
+                    "знято_грн_га": zv_s,
+                    "вилка_грн_га": [round(zv_s * 0.80, 0), round(zv_s * 1.15, 0)],
+                    "упевненість": "середня",
+                    "причини": [],
+                })
+
+        stock_sav_uah = float(ст.get("економія_складу_грн") or 0.0)
+        stock_sav_ha = round(stock_sav_uah / area_ha, 0) if (area_ha > 0 and stock_sav_uah > 0) else 0.0
+        інтелектуальна_віддача = {
+            "історичні_керовані_втрати_грн_га": init_gap_val,
+            "закрито_рішеннями_грн_га": total_closed_bridge,
+            "закрито_рішеннями_грн": round(total_closed_bridge * area_ha, 0) if area_ha > 0 else None,
+            "вилка_грн_га": [fork_lo, fork_hi] if total_closed_bridge > 0 else None,
+            "вилка_грн": [round(fork_lo * area_ha, 0), round(fork_hi * area_ha, 0)] if (total_closed_bridge > 0 and area_ha > 0) else None,
+            "упевненість": roi_conf,
+            "залишок_незакритих_втрат_грн_га": (
+                round(max(0.0, float(init_gap_val) - total_closed_bridge), 0)
+                if isinstance(init_gap_val, (int, float))
+                else None
+            ),
+            "по_етапах": roi_by_stage,
+            "економія_складу_грн": round(stock_sav_uah, 0),
+            "економія_складу_грн_га": stock_sav_ha,
+            "неадитивно_з_різницею": True,
+            "закон": "Закон Ж6: оцінка зняття втрат поля з вилкою й упевненістю; не додається до Різниця (Виручка − Витрати).",
+        }
 
         рішення_етапу = {
             "культура": ctx["культура"],
@@ -535,8 +806,11 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
             "міст_втрат_сумарно": {
                 "за_етапами_грн_га": ст["закрито_втрат_за_етапами"],
                 "разом_знято_грн_га": total_closed_bridge,
+                "вилка_грн_га": інтелектуальна_віддача["вилка_грн_га"],
+                "упевненість": roi_conf,
                 "неадитивно_з_різницею": True,
             },
+            "інтелектуальна_віддача_плану": інтелектуальна_віддача,
             "відсутні_ціни": missing_prices,
             "застосовані_правила_власника": п_бюд["rule_ids"],
         }
@@ -598,18 +872,25 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
             return
         ріш = обраний["рішення_етапу"]
         prev_m = (cross_ctx.couplings.get("operations_resources_money").value if cross_ctx.couplings.get("operations_resources_money") else None) or {}
+        all_mat_priced = not ріш["відсутні_ціни"]
         cross_ctx.опублікувати_стик(
             "operations_resources_money",
             {
                 **prev_m,
-                "budget_expected_diff_uah_ha": ріш["очікувана_різниця_грн_га"],
-                "budget_dry_diff_uah_ha": ріш["три_погоди"]["сухий"]["різниця_грн_га"],
-                "budget_normal_diff_uah_ha": ріш["три_погоди"]["нормальний"]["різниця_грн_га"],
-                "budget_wet_diff_uah_ha": ріш["три_погоди"]["вологий"]["різниця_грн_га"],
+                "expected_margin_partial_uah_ha": (
+                    ріш["очікувана_різниця_грн_га"]
+                    if (all_mat_priced and ріш["очікувана_різниця_грн_га"] is not None)
+                    else prev_m.get("expected_margin_partial_uah_ha")
+                ),
+                "budget_expected_diff_uah_ha": ріш["очікувана_різниця_грн_га"] if all_mat_priced else None,
+                "budget_dry_diff_uah_ha": ріш["три_погоди"]["сухий"]["різниця_грн_га"] if all_mat_priced else None,
+                "budget_normal_diff_uah_ha": ріш["три_погоди"]["нормальний"]["різниця_грн_га"] if all_mat_priced else None,
+                "budget_wet_diff_uah_ha": ріш["три_погоди"]["вологий"]["різниця_грн_га"] if all_mat_priced else None,
                 "budget_peak_cash_gap_uah": ріш["касовий_календар"]["пік_касового_розриву_грн"],
                 "budget_missing_prices": ріш["відсутні_ціни"],
+                "budget_intellectual_roi_uah_ha": (ріш.get("інтелектуальна_віддача_плану") or {}).get("закрито_рішеннями_грн_га"),
             },
-            status="known" if not ріш["відсутні_ціни"] else "partial",
+            status="known" if all_mat_priced else "partial",
             owner_stage="бюджет",
             version=self.версія_правил,
             provenance=("бюджет_варіанти.py", "правила_власника.json"),
@@ -637,6 +918,12 @@ def звести_бюджет_господарства(бюджети_полів
         for wx in ("сухий", "нормальний", "вологий")
     }
     закупівлі_агрег: dict[tuple[str, str, str, str], dict[str, Any]] = {}
+    віддача_га_сума = 0.0
+    віддача_мін_сума = 0.0
+    віддача_макс_сума = 0.0
+    віддача_втрати_поч_сума = 0.0
+    віддача_по_етапах: dict[str, float] = {}
+    економія_складу_разом = 0.0
 
     for b in (бюджети_полів or []):
         vs = b.get("варіанти") or []
@@ -659,24 +946,46 @@ def звести_бюджет_господарства(бюджети_полів
             суми_3_погод[wx]["можлива_грн"] += float(w.get("можлива_закупівля_грн_га") or 0.0) * ha
             суми_3_погод[wx]["витрати_усього_грн"] += float(w.get("витрати_усього_грн") or 0.0)
             суми_3_погод[wx]["різниця_грн"] += float(w.get("різниця_грн") or 0.0)
+
+        roi_f = ріш.get("інтелектуальна_віддача_плану") or {}
+        if isinstance(roi_f.get("історичні_керовані_втрати_грн_га"), (int, float)):
+            віддача_втрати_поч_сума += float(roi_f["історичні_керовані_втрати_грн_га"]) * ha
+        if isinstance(roi_f.get("закрито_рішеннями_грн_га"), (int, float)):
+            віддача_га_сума += float(roi_f["закрито_рішеннями_грн_га"]) * ha
+        fk_f = roi_f.get("вилка_грн_га")
+        if isinstance(fk_f, (list, tuple)) and len(fk_f) == 2:
+            віддача_мін_сума += float(fk_f[0] or 0.0) * ha
+            віддача_макс_сума += float(fk_f[1] or 0.0) * ha
+        for st_row in (roi_f.get("по_етапах") or []):
+            if isinstance(st_row, dict) and st_row.get("етап"):
+                sk_e = str(st_row["етап"])
+                віддача_по_етапах[sk_e] = round(віддача_по_етапах.get(sk_e, 0.0) + float(st_row.get("знято_грн_га") or 0.0) * ha, 0)
+
         for p in (ріш.get("відомість_закупівель") or []):
             key = (str(p.get("категорія")), str(p.get("закупівля")), str(p.get("назва")), str(p.get("одиниця")))
+            sk_val = p.get("залишок_на_складі") if p.get("залишок_на_складі") is not None else p.get("на_складі")
             if key not in закупівлі_агрег:
                 закупівлі_агрег[key] = copy.deepcopy(p)
+                if sk_val is not None:
+                    закупівлі_агрег[key]["залишок_на_складі"] = sk_val
+                    закупівлі_агрег[key]["на_складі"] = sk_val
             else:
                 if p.get("кількість") is not None:
                     закупівлі_агрег[key]["кількість"] = round(float(закупівлі_агрег[key].get("кількість") or 0.0) + float(p["кількість"]), 2)
-                if p.get("на_складі") is not None and закупівлі_агрег[key].get("на_складі") is None:
-                    закупівлі_агрег[key]["на_складі"] = p.get("на_складі")
+                if sk_val is not None and закупівлі_агрег[key].get("залишок_на_складі") is None:
+                    закупівлі_агрег[key]["залишок_на_складі"] = sk_val
+                    закупівлі_агрег[key]["на_складі"] = sk_val
 
     # Перерахунок «докупити» на рівні господарства (щоб склад не віднімався двічі для різних полів)
     for row in закупівлі_агрег.values():
         if row.get("кількість") is not None:
             qty = float(row["кількість"])
-            stock = float(row.get("на_складі") or 0.0)
+            stock = float(row.get("залишок_на_складі") if row.get("залишок_на_складі") is not None else (row.get("на_складі") or 0.0))
+            used_stock = min(qty, stock)
             row["докупити"] = round(max(0.0, qty - stock), 2)
             if row.get("ціна_грн") is not None:
                 row["сума_докупівлі_грн"] = round(row["докупити"] * float(row["ціна_грн"]), 0)
+                економія_складу_разом += used_stock * float(row["ціна_грн"])
 
     for wx in суми_3_погод:
         for k in суми_3_погод[wx]:
@@ -687,4 +996,14 @@ def звести_бюджет_господарства(бюджети_полів
         "три_погоди_господарства": суми_3_погод,
         "поля_без_контуру": поля_без_контуру,
         "зведена_відомість_закупівель": list(закупівлі_агрег.values()),
+        "інтелектуальна_віддача_господарства": {
+            "історичні_керовані_втрати_грн": round(віддача_втрати_поч_сума, 0),
+            "закрито_рішеннями_грн": round(min(віддача_га_сума, віддача_втрати_поч_сума) if віддача_втрати_поч_сума > 0 else віддача_га_сума, 0),
+            "закрито_рішеннями_грн_га": round((min(віддача_га_сума, віддача_втрати_поч_сума) if віддача_втрати_поч_сума > 0 else віддача_га_сума) / включені_га, 0) if включені_га > 0 else 0.0,
+            "вилка_грн": [round(віддача_мін_сума, 0), round(віддача_макс_сума, 0)] if віддача_га_сума > 0 else None,
+            "по_етапах_грн": віддача_по_етапах,
+            "економія_складу_грн": round(економія_складу_разом, 0),
+            "неадитивно_з_різницею": True,
+            "закон": "Закон Ж6: оцінка зняття втрат поля з вилкою; не додається до Різниця (Виручка − Витрати).",
+        },
     }

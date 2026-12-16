@@ -131,21 +131,41 @@ def відфільтрувати_та_ранжувати_парето(
 class МенеджерПланування:
     """Оркестратор крос-солверного пайплайна `S1..S7` із селективним DAG-перерахунком та Парето-оптимізацією."""
 
+    _ЗАРЕЗЕРВОВАНІ_КЛЮЧІ_ВИКОНАННЯ: frozenset[str] = frozenset({
+        "cross_ctx",
+        "target_season",
+        "сценарій_погоди",
+        "реєстр_правил",
+        "розбір_поля",
+    })
+
     def __init__(
         self,
         *,
         override_solvers: dict[КП.StageId, РБ.БазовийРозвязувач] | None = None,
         max_rounds: int = 3,
         реєстр_правил: ПВ.РеєстрПравилВласника | None = None,
+        extra_kwargs: dict[str, Any] | None = None,
     ) -> None:
         self.solvers = типові_солвери_7()
         if override_solvers:
             self.solvers.update(override_solvers)
         self.max_rounds = max(1, min(int(max_rounds), 3))
         self.реєстр_правил = реєстр_правил
+        raw_ex = extra_kwargs if isinstance(extra_kwargs, dict) else {}
+        self._розбір_поля_зовнішній: dict[str, Any] | None = (
+            raw_ex.get("розбір_поля") if isinstance(raw_ex.get("розбір_поля"), dict) else None
+        )
+        # Прокидаємо ресурси, техніку, тарифи робіт і загальні витрати господарства у всі 7 солверів S1..S7 (W0 Г1)
+        self.extra_kwargs: dict[str, Any] = {
+            k: v for k, v in raw_ex.items() if k not in self._ЗАРЕЗЕРВОВАНІ_КЛЮЧІ_ВИКОНАННЯ
+        }
 
     def _додаткові_параметри_виконання(self) -> dict[str, Any]:
-        return {"реєстр_правил": self.реєстр_правил} if self.реєстр_правил is not None else {}
+        out = dict(self.extra_kwargs)
+        if self.реєстр_правил is not None:
+            out["реєстр_правил"] = self.реєстр_правил
+        return out
 
     def _отримати_пакети_8(
         self,
@@ -155,6 +175,12 @@ class МенеджерПланування:
     ) -> dict[str, Any]:
         if isinstance(analysis_packets_8, dict) and analysis_packets_8:
             return analysis_packets_8
+        if isinstance(self.extra_kwargs.get("analysis_packets_8"), dict) and self.extra_kwargs["analysis_packets_8"]:
+            return self.extra_kwargs["analysis_packets_8"]
+        if isinstance(self._розбір_поля_зовнішній, dict):
+            p8 = (self._розбір_поля_зовнішній.get("page") or {}).get("пакети_планування_8") or self._розбір_поля_зовнішній.get("пакети_планування_8")
+            if isinstance(p8, dict) and p8:
+                return p8
         if memory.season and (memory.yield_history or memory.soil_zones or memory.crop_history):
             try:
                 from app.core.мозок import розбір as РЗ
@@ -380,9 +406,23 @@ class МенеджерПланування:
                         причини_блоку.append(str(msg_g))
 
             m_coup = (ctx_w.couplings.get("operations_resources_money").value if ctx_w.couplings.get("operations_resources_money") else None) or {}
-            if isinstance(m_coup.get("expected_margin_partial_uah_ha"), (int, float)):
-                # Чесна маржа з відомих цін без зашитого фіксованого wx_mult (ризик погоди враховується у стабільності й осях)
-                margins_wx.append(float(m_coup["expected_margin_partial_uah_ha"]))
+            wx_diff_key = {
+                "сухий": "budget_dry_diff_uah_ha",
+                "нормальний": "budget_normal_diff_uah_ha",
+                "вологий": "budget_wet_diff_uah_ha",
+            }.get(wx, "budget_normal_diff_uah_ha")
+            bud_missing = m_coup.get("budget_missing_prices")
+            wx_diff = None
+            # Фаза 0 + W0: ніколи не рахуємо «маржу» з порожніх (нульових) витрат, коли бракує прямих цін матеріалів!
+            if not bud_missing:
+                wx_diff = m_coup.get(wx_diff_key)
+                if not isinstance(wx_diff, (int, float)):
+                    wx_diff = m_coup.get("budget_expected_diff_uah_ha")
+            if not isinstance(wx_diff, (int, float)):
+                wx_diff = m_coup.get("expected_margin_partial_uah_ha")
+            if isinstance(wx_diff, (int, float)):
+                # Чесна різниця (Виручка − Витрати) по погоді з S7 Бюджет або повних цін S2..S4 (W0 Г4)
+                margins_wx.append(float(wx_diff))
 
         ctx_norm = by_wx["нормальний"]
         зв_р1_норм, зв_р2_норм = radars_by_wx["нормальний"]
@@ -648,25 +688,11 @@ def оцінити_пайплайн_технології(
     **kwargs: Any,
 ) -> dict[str, Any]:
     """Точка входу профілю «пайплайн_технології» для `розбір.py` та `шлюз_і_черга.py`.
-    kwargs (farm_resources, farm_machines, machine_models, op_rates, fertilizer_catalog) —
-    ціни, склад, техніка і тарифи робіт господарства: передаються розв'язувачам посіву, живлення й захисту (16.12.2026)."""
+    Усі ресурси, техніка, тарифи робіт і загальні витрати господарства (farm_resources, farm_machines,
+    machine_models, op_rates, fertilizer_catalog, загальні_витрати_грн_га, include_ops_in_budget)
+    прокидаються через `МенеджерПланування.extra_kwargs` у всі 7 солверів S1..S7 (W0 Г1)."""
     реєстр_правил = kwargs.get("реєстр_правил") if isinstance(kwargs.get("реєстр_правил"), ПВ.РеєстрПравилВласника) else None
-    менеджер = МенеджерПланування(реєстр_правил=реєстр_правил)
-    if kwargs:
-        class _ЕтапЗРесурсами:
-            def __init__(self, inner: Any, extra: dict[str, Any]) -> None:
-                self._inner, self._extra = inner, extra
-
-            def виконати(self, *a: Any, **kw: Any) -> Any:
-                return self._inner.виконати(*a, **{**self._extra, **kw})
-
-            def __getattr__(self, name: str) -> Any:
-                return getattr(self._inner, name)
-
-        extra_kw = dict(kwargs)
-        for st_key in ("ротація", "посів", "живлення", "захист", "обробіток", "збирання", "бюджет"):
-            if st_key in менеджер.solvers:
-                менеджер.solvers[st_key] = _ЕтапЗРесурсами(менеджер.solvers[st_key], extra_kw)
+    менеджер = МенеджерПланування(реєстр_правил=реєстр_правил, extra_kwargs=kwargs)
     return менеджер.спланувати_поле_3d(
         memory,
         target_season=target_season,

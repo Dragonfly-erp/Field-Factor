@@ -84,6 +84,56 @@ from app.core.мозок import схема_механізму as СМ
 })
 НАБОРИ_ТРИГЕРА_ГІБРИДІВ: frozenset[str] = frozenset({"сорти"})
 
+УСІ_ПРОФІЛІ_ЗАПИСУ: tuple[str, ...] = (
+    "розбір_сезону",
+    "ротація",
+    "ротація_варіанти",
+    "посів",
+    "посів_варіанти",
+    "живлення",
+    "живлення_варіанти",
+    "захист_варіанти",
+    "обробіток_варіанти",
+    "збирання_варіанти",
+    "бюджет_варіанти",
+    "пайплайн_технології",
+)
+
+ПРОФІЛІ_ПОВНОГО_СЕЗОНУ: tuple[str, ...] = (
+    "розбір_сезону",
+    "ротація",
+    "посів",
+    "живлення",
+    "пайплайн_технології",
+    "ротація_варіанти",
+    "посів_варіанти",
+    "живлення_варіанти",
+    "захист_варіанти",
+    "обробіток_варіанти",
+    "збирання_варіанти",
+    "бюджет_варіанти",
+)
+
+
+def _розгорнути_запитані_профілі(
+    req_profile: str | None,
+    trigger_ref: dict[str, Any] | None,
+) -> tuple[str, ...] | None:
+    """Повертає впорядкований кортеж валідних профілів для запису в `brain_run` (W0 Г2)."""
+    tref = trigger_ref if isinstance(trigger_ref, dict) else {}
+    raw_list = tref.get("profiles")
+    if isinstance(raw_list, (list, tuple)) and raw_list:
+        valid = tuple(p for p in raw_list if isinstance(p, str) and p in УСІ_ПРОФІЛІ_ЗАПИСУ)
+        if valid:
+            return valid
+    goal = str(tref.get("goal") or "").strip()
+    target = (req_profile or "").strip() or goal
+    if target == "повний_сезон":
+        return ПРОФІЛІ_ПОВНОГО_СЕЗОНУ
+    if target in УСІ_ПРОФІЛІ_ЗАПИСУ:
+        return (target,)
+    return None
+
 _HEX64_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 
 
@@ -450,9 +500,17 @@ class ОбробникЧергиМозку:
         profile: str,
         *,
         job_id: int | None = None,
+        job_cache: dict[tuple[str, str, int, str], Any] | None = None,
     ) -> dict[str, Any]:
+        cache_dict = job_cache if isinstance(job_cache, dict) else {}
+        field_key = (mem.organization_id, mem.field_id, int(mem.season))
+        res_kw = self._ресурси_для_живлення(mem.organization_id)
+        cached_rozbir = cache_dict.get((*field_key, "розбір_сезону"))
+        cached_pipe_ctx = cache_dict.get((*field_key, "_pipe_norm_ctx"))
+
         if profile == "розбір_сезону":
             calc = РЗ.розібрати_сезон_поля(mem, sky=self.небо, реєстр_правил=self.правила)
+            cache_dict[(*field_key, "розбір_сезону")] = calc
         elif profile == "ротація":
             calc = РВ.оцінити_ворота_сівозміни(mem, sky=self.небо, target_season=mem.season + 1)
         elif profile == "ротація_варіанти":
@@ -461,6 +519,7 @@ class ОбробникЧергиМозку:
                 target_season=mem.season + 1,
                 snapshot_sha256=self.небо.snapshot_sha256,
                 реєстр_правил=self.правила,
+                cross_ctx=cached_pipe_ctx,
             )
         elif profile == "посів":
             calc = ПП.оцінити_правила_посіву(mem, target_season=mem.season + 1, snapshot_sha256=self.небо.snapshot_sha256)
@@ -473,15 +532,18 @@ class ОбробникЧергиМозку:
                 target_season=mem.season + 1,
                 snapshot_sha256=self.небо.snapshot_sha256,
                 реєстр_правил=self.правила,
-                **self._ресурси_для_живлення(mem.organization_id),
+                розбір_поля=cached_rozbir,
+                **res_kw,
             )
+            cache_dict[(*field_key, "пайплайн_технології")] = calc
         elif profile == "посів_варіанти":
             from app.core.мозок import посів_варіанти as ПВар
             calc = ПВар.оцінити_варіанти_посіву(
                 mem,
                 target_season=mem.season + 1,
                 реєстр_правил=self.правила,
-                **self._ресурси_для_живлення(mem.organization_id),
+                cross_ctx=cached_pipe_ctx,
+                **res_kw,
             )
         elif profile == "живлення_варіанти":
             from app.core.мозок import живлення_варіанти as ЖВар
@@ -489,7 +551,8 @@ class ОбробникЧергиМозку:
                 mem,
                 target_season=mem.season + 1,
                 реєстр_правил=self.правила,
-                **self._ресурси_для_живлення(mem.organization_id),
+                cross_ctx=cached_pipe_ctx,
+                **res_kw,
             )
         elif profile == "захист_варіанти":
             from app.core.мозок import захист_варіанти as ЗВар
@@ -497,7 +560,8 @@ class ОбробникЧергиМозку:
                 mem,
                 target_season=mem.season + 1,
                 реєстр_правил=self.правила,
-                **self._ресурси_для_живлення(mem.organization_id),
+                cross_ctx=cached_pipe_ctx,
+                **res_kw,
             )
         elif profile == "обробіток_варіанти":
             from app.core.мозок import обробіток_варіанти as ОВар
@@ -505,7 +569,8 @@ class ОбробникЧергиМозку:
                 mem,
                 target_season=mem.season + 1,
                 реєстр_правил=self.правила,
-                **self._ресурси_для_живлення(mem.organization_id),
+                cross_ctx=cached_pipe_ctx,
+                **res_kw,
             )
         elif profile == "збирання_варіанти":
             from app.core.мозок import збирання_варіанти as ЗбВар
@@ -513,15 +578,32 @@ class ОбробникЧергиМозку:
                 mem,
                 target_season=mem.season + 1,
                 реєстр_правил=self.правила,
-                **self._ресурси_для_живлення(mem.organization_id),
+                cross_ctx=cached_pipe_ctx,
+                **res_kw,
             )
         elif profile == "бюджет_варіанти":
             from app.core.мозок import бюджет_варіанти as БВар
-            calc = БВар.оцінити_бюджет_поля(
+            from app.core.мозок import менеджер_планування as МПл
+            # Для повного бюджету з усіма статтями S1..S6 та мостом втрат проганяємо пайплайн, якщо контексту ще немає (W0)
+            if cached_pipe_ctx is None:
+                mgr_b = МПл.МенеджерПланування(
+                    реєстр_правил=self.правила,
+                    extra_kwargs={**res_kw, **({"розбір_поля": cached_rozbir} if cached_rozbir else {})},
+                )
+                run_n = mgr_b.прогнати_сценарій_поля(
+                    mem,
+                    target_season=mem.season + 1,
+                    weather_scenario="нормальний",
+                    snapshot_sha256=self.небо.snapshot_sha256,
+                )
+                cached_pipe_ctx = run_n["базовий_контекст"]
+                cache_dict[(*field_key, "_pipe_norm_ctx")] = cached_pipe_ctx
+            calc = (cached_pipe_ctx.stage_outputs.get("бюджет") if cached_pipe_ctx else None) or БВар.оцінити_бюджет_поля(
                 mem,
                 target_season=mem.season + 1,
                 реєстр_правил=self.правила,
-                **self._ресурси_для_живлення(mem.organization_id),
+                cross_ctx=cached_pipe_ctx,
+                **res_kw,
             )
         else:
             raise ValueError(f"непідтримуваний профіль для запису в brain_run: {profile!r}")
@@ -826,6 +908,8 @@ class ОбробникЧергиМозку:
 
             записані_прогони: list[dict[str, Any]] = []
             недоторкані: list[tuple[str, str]] = []
+            job_cache: dict[tuple[str, str, int, str], Any] = {}
+            explicit_profs = _розгорнути_запитані_профілі(req_profile, trigger_ref)
 
             if org_id and field_id:
                 if ПМ._чи_заборонене_поле(field_id):
@@ -834,9 +918,29 @@ class ОбробникЧергиМозку:
                 if (org_id, field_id) not in прив_ключі:
                     raise ПомилкаШлюзуМозку("поле не відкрите обробнику")
                 mem = self._побудувати_пам_ять(org_id, field_id, target_season, примусово_експорт=True)
-                profs = (req_profile,) if req_profile in ("розбір_сезону", "ротація", "ротація_варіанти", "посів", "посів_варіанти", "живлення", "живлення_варіанти", "захист_варіанти", "обробіток_варіанти", "збирання_варіанти", "бюджет_варіанти", "пайплайн_технології") else ("розбір_сезону", "ротація")
+                profs = explicit_profs or ("розбір_сезону", "ротація")
                 for prof in profs:
-                    записані_прогони.append(self._записати_профіль(mem, prof, job_id=job_id))
+                    записані_прогони.append(self._записати_профіль(mem, prof, job_id=job_id, job_cache=job_cache))
+            elif org_id and not field_id:
+                # Масове завдання на конкретне господарство (W0 Г2): підтримуємо всі 12 профілів і `повний_сезон`,
+                # суворо фільтруємо за `org_id` та опційним `trigger_ref.field_ids`, не чіпаючи інші господарства!
+                req_fids = trigger_ref.get("field_ids")
+                sel_fids = {str(x).strip() for x in req_fids if str(x).strip()} if (isinstance(req_fids, list) and req_fids) else None
+                farm_profs = explicit_profs or ("розбір_сезону", "ротація")
+                for b in self._прив_язки():
+                    b_org, b_fid = str(b.get("organization_id") or ""), str(b.get("field_id") or "")
+                    if b_org != org_id:
+                        недоторкані.append((b_org, b_fid))
+                        continue
+                    if ПМ._чи_заборонене_поле(b_fid):
+                        недоторкані.append((b_org, b_fid))
+                        continue
+                    if sel_fids is not None and b_fid not in sel_fids:
+                        недоторкані.append((b_org, b_fid))
+                        continue
+                    mem = self._побудувати_пам_ять(b_org, b_fid, target_season, примусово_експорт=True)
+                    for prof in farm_profs:
+                        записані_прогони.append(self._записати_профіль(mem, prof, job_id=job_id, job_cache=job_cache))
             else:
                 зачеплені, недоторкані = self._визначити_зачеплені_профілі_й_поля(
                     reason=reason,
@@ -844,9 +948,12 @@ class ОбробникЧергиМозку:
                     target_season=target_season,
                 )
                 for mem, profs in зачеплені:
-                    eff_profs = tuple(p for p in profs if (not req_profile or p == req_profile))
+                    if explicit_profs:
+                        eff_profs = explicit_profs
+                    else:
+                        eff_profs = tuple(p for p in profs if (not req_profile or p == req_profile))
                     for prof in eff_profs:
-                        записані_прогони.append(self._записати_профіль(mem, prof, job_id=job_id))
+                        записані_прогони.append(self._записати_профіль(mem, prof, job_id=job_id, job_cache=job_cache))
 
             зачеплені_назви = sorted({r["field_name"] for r in записані_прогони})
             msg = (
@@ -925,6 +1032,7 @@ class ПідставнийШлюзЗіЗнімка:
         self.brain_jobs: list[dict[str, Any]] = []
         self.brain_runs: list[dict[str, Any]] = []
         self.brain_field_latest: dict[tuple[str, str, int, str], dict[str, Any]] = {}
+        self.farm_resources_by_org: dict[str, dict[str, Any]] = {}
         self.журнал_запитів_шлюзу: list[tuple[str, dict[str, Any]]] = []
 
         self._завантажити_поля_зі_знімка()
@@ -1030,7 +1138,11 @@ class ПідставнийШлюзЗіЗнімка:
             return copy.deepcopy(self._bindings)
 
         if action == "farm_resources":
-            return {"resources": [], "machines": []}
+            org_k = str(pl.get("organization_id") or "")
+            stored = self.farm_resources_by_org.get(org_k)
+            if isinstance(stored, dict):
+                return copy.deepcopy(stored)
+            return {"resources": [], "machines": [], "op_rates": []}
 
         if action == "write_rotation_snapshots":
             return {"written": len(pl.get("snapshots") or {})}

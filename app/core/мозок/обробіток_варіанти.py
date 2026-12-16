@@ -540,7 +540,7 @@ def _знайти_тариф_і_пальне(
         hit_r = next(
             (
                 r for r in (op_rates or [])
-                if isinstance(r, dict) and k in str(r.get("operation") or r.get("назва") or "").lower()
+                if isinstance(r, dict) and k in str(r.get("operation") or r.get("name") or r.get("назва") or "").lower()
             ),
             None,
         )
@@ -704,11 +704,12 @@ class ОбробітокРозвязувач(РБ.БазовийРозвязув
                 if lrec.get("етап_власник") == "обробіток" and _fnum(lrec.get("початково_грн_га")):
                     втрати_містка += float(lrec["початково_грн_га"])
 
-        off_budget = bool(
-            kwargs["off_budget"]
-            if "off_budget" in kwargs
-            else правила_обр["поза_бюджетом_за_замовчуванням"]
-        )
+        if "off_budget" in kwargs:
+            off_budget = bool(kwargs["off_budget"])
+        elif "include_ops_in_budget" in kwargs:
+            off_budget = not bool(kwargs["include_ops_in_budget"])
+        else:
+            off_budget = bool(правила_обр["поза_бюджетом_за_замовчуванням"])
 
         return {
             "memory": memory,
@@ -1269,12 +1270,18 @@ class ОбробітокРозвязувач(РБ.БазовийРозвязув
 
         if cross_ctx.loss_remaining_by_id and not ріш["блокуючі_правила"]:
             for lid, lrec in list(cross_ctx.loss_remaining_by_id.items()):
-                if lrec.get("етап_власник") == "обробіток":
+                if lrec.get("етап_власник") == "обробіток" or str(lid).startswith(("loss_till", "loss_phys")):
                     cross_ctx.зафіксувати_закриття_втрати(
                         lid,
                         етап="обробіток",
                         опис=f"Система «{ріш['назва_системи']}» закриває втрати вологи й структури",
                     )
+        зв_закр_обр = cross_ctx.зведення_закриття_для_етапу(
+            "обробіток",
+            попередні_мітки=("ротація", "посів", "живлення", "захист"),
+        )
+        обраний["закриття_втрат_поля"] = зв_закр_обр
+        результат["закриття_втрат_поля"] = зв_закр_обр
 
         prev_res = (cross_ctx.couplings.get("residue_and_tillage_state").value if cross_ctx.couplings.get("residue_and_tillage_state") else None) or {}
         cross_ctx.опублікувати_стик(

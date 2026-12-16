@@ -539,7 +539,7 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
         allowed_mfrs_raw = kwargs.get("allowed_manufacturers")
         allowed_mfrs = {str(x).strip().lower() for x in allowed_mfrs_raw if str(x).strip()} if isinstance(allowed_mfrs_raw, (list, set, tuple)) else None
 
-        # Міст «Аналітика -> Захист» (пакети_планування_8 з розбору поля)
+        # Міст «Аналітика -> Захист» (`пакети_планування_8` або `cross_ctx.loss_remaining_by_id`)
         пакети_8 = kwargs.get("analysis_packets_8") or (getattr(cross_ctx, "analysis_packets_8", None) if cross_ctx else None) or {}
         втрати_містка = 0.0
         for p_item in (пакети_8.get("втрати_для_планування") or []):
@@ -551,6 +551,14 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
                 val = p_item.get("втрата_грн_га")
                 if isinstance(val, (int, float)):
                     втрати_містка += float(val)
+        if втрати_містка == 0.0 and cross_ctx and getattr(cross_ctx, "loss_remaining_by_id", None):
+            for lid, lrec in cross_ctx.loss_remaining_by_id.items():
+                if not isinstance(lrec, dict):
+                    continue
+                if lrec.get("етап_власник") == "захист" or str(lid).startswith("loss_prot"):
+                    rem_v = lrec.get("залишок_грн_га") if lrec.get("залишок_грн_га") is not None else lrec.get("грн_га")
+                    if isinstance(rem_v, (int, float)) and rem_v > 0:
+                        втрати_містка += float(rem_v)
 
         реєстр_правил = kwargs.get("реєстр_правил") if isinstance(kwargs.get("реєстр_правил"), ПВ.РеєстрПравилВласника) else ПВ.РеєстрПравилВласника.завантажити_типові()
         правила_зах = реєстр_правил.правила_захисту()
@@ -920,7 +928,11 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
             ),
             default=0.25,
         )
-        залишковий_шо = round(max(0.08, raw_peak_sho * (1.0 - min(0.60, avg_cov_pct / 160.0))), 3)
+        sow_c_eff = ctx.get("sow_coup") or {}
+        has_gen_trait = bool(sow_c_eff.get("genetic_traits"))
+        has_seed_trt_eff = bool(sow_c_eff.get("seed_treatment"))
+        genetic_bonus = (0.12 if has_gen_trait else 0.0) + (0.06 if has_seed_trt_eff else 0.0)
+        залишковий_шо = round(max(0.08, raw_peak_sho * (1.0 - min(0.60, avg_cov_pct / 160.0)) - genetic_bonus), 3)
         moa_press = float(резист["ризик_бал"]) if резист["статус"] == "known" else None
         carry_risk = 0.90 if (післядія["вердикт_воріт"] == "ЗАБОРОНЕНО" or any("Післядія t+1" in b for b in блокуючі_правила)) else (0.52 if післядія["вердикт_воріт"] == "УМОВНО" else 0.16)
         phyto_risk = 0.80 if блокуючі_правила else (0.36 if попередження_правила else 0.14)
@@ -1159,7 +1171,7 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
             )
 
         наявні_ознаки = list(sow_c.get("genetic_traits") or [])
-        if not наявні_ознаки:
+        if not наявні_ознаки and not sow_c.get("seed_treatment"):
             for r in небо_оц["ризики"]:
                 lat_l = str(r.get("латина") or "").lower()
                 nm_l = str(r.get("назва") or "").lower()
@@ -1270,6 +1282,29 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
         if not обраний:
             return
         ріш = обраний["рішення_етапу"]
+        # Закриття втрат поля етапом S4 Захист без подвійного рахунку (W0 Г3)
+        avg_cov_val = float(ріш.get("середнє_покриття_шо_відс") or 0.0)
+        if cross_ctx.loss_remaining_by_id and not ріш.get("блокуючі_правила") and avg_cov_val > 0.0:
+            cov_share = min(1.0, avg_cov_val / 100.0)
+            for lid, lrec in list(cross_ctx.loss_remaining_by_id.items()):
+                if not isinstance(lrec, dict):
+                    continue
+                if lrec.get("етап_власник") == "захист" or str(lid).startswith("loss_prot"):
+                    rem = lrec.get("залишок_грн_га")
+                    if isinstance(rem, (int, float)) and rem > 0:
+                        taken_req = round(float(rem) * cov_share, 0)
+                        cross_ctx.зафіксувати_закриття_втрати(
+                            lid,
+                            етап="захист",
+                            знято_грн_га=taken_req,
+                            опис=f"Програма захисту ({avg_cov_val:.0f}% покриття ШО, SDHI {ріш.get('sdhi_внесень', 0)}/{ріш.get('sdhi_макс_сезон', 1)}) закриває втрати від ШО",
+                        )
+        зв_закр_зах = cross_ctx.зведення_закриття_для_етапу(
+            "захист",
+            попередні_мітки=("ротація", "посів", "живлення"),
+        )
+        обраний["закриття_втрат_поля"] = зв_закр_зах
+        результат["закриття_втрат_поля"] = зв_закр_зах
         prev_phyto = (cross_ctx.couplings.get("phytosanitary_state").value if cross_ctx.couplings.get("phytosanitary_state") else None) or {}
         cross_ctx.опублікувати_стик(
             "phytosanitary_state",
