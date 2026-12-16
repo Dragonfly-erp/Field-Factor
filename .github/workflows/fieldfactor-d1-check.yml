@@ -649,3 +649,9 @@ jobs:
           "перевірки/test_ротація_одне_правило.py" "перевірки/test_модель_строку.py" "перевірки/test_живлення_зон.py"
           "перевірки/test_ціни_схема.py" "перевірки/test_ціна_правда_й_метод.py" "перевірки/test_невідоме_не_нуль.py"
           "перевірки/test_підсумок_поля.py"
+      - name: Owner's law checks without private data (document limits, journal = base, core guard, page scanner) (16.12)
+        run: |
+          python -X utf8 -B перевірки/межі_документів.py
+          python -X utf8 -B перевірки/журнал_база.py
+          python -X utf8 -B перевірки/ядро_сторож.py
+          python -X utf8 -B перевірки/test_сканер_сторінок_планування.py
