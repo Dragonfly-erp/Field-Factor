@@ -124,10 +124,7 @@ def партія(d, номер):
 def коміт(d):
     сер = dict(os.environ, FF_PRIVATE_ROOT=os.path.join(К, "робота"), PYTHONIOENCODING="utf-8")
     сер["PATH"] = os.path.join(К, "runtime") + os.pathsep + сер.get("PATH", "")
-    р = пуск(PY + ["перевірки/дані_в_git.py"], env=сер)
-    if р.returncode != 0:
-        print("сторожа даних ЧЕРВОНА — коміту немає:\n" + "\n".join((р.stdout or "").strip().splitlines()[-15:]))
-        return 1
+    # сторожу даних господарств перед комітом знято словом Власника 15.12.2026 (захисту приватних даних немає)
     шляхи = [os.path.relpath(x, К).replace("\\", "/") for x in (Ж, РМ, РК)]
     пв = d.get("пв") or []
     повід = "%s: %s%s\n\nCo-Authored-By: Claude <noreply@anthropic.com>" % (
