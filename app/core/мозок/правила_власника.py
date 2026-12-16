@@ -447,3 +447,55 @@ class РеєстрПравилВласника:
                 "ВЛ-ВАПНО-ВНЕСЕННЯ-ГА",
             ],
         }
+
+    def правила_захисту(self) -> dict[str, Any]:
+        """Повертає чинні тверді закони Власника для етапу S4 «Захист» із `brain_owner_rule` (DEC-223)."""
+        raw_imi = self._правила["ВЛ-ЗАХИСТ-ЗАБОРОНА-ІМІ"]["value"] if "ВЛ-ЗАХИСТ-ЗАБОРОНА-ІМІ" in self._правила else []
+        if isinstance(raw_imi, (list, tuple)):
+            imi_markers = tuple(str(x).strip().lower() for x in raw_imi if str(x).strip())
+        elif raw_imi:
+            imi_markers = tuple(s.strip().lower() for s in str(raw_imi).split(",") if s.strip())
+        else:
+            imi_markers = ()
+
+        raw_sdhi = self._правила["ВЛ-ЗАХИСТ-SDHI-МАКС-СЕЗОН"]["value"] if "ВЛ-ЗАХИСТ-SDHI-МАКС-СЕЗОН" in self._правила else 1
+        sdhi_max = int(raw_sdhi) if isinstance(raw_sdhi, (int, float)) and not isinstance(raw_sdhi, bool) else 1
+
+        raw_sun = self._правила["ВЛ-ЗАХИСТ-СОНЯШНИК-ҐРУНТОВИЙ"]["value"] if "ВЛ-ЗАХИСТ-СОНЯШНИК-ҐРУНТОВИЙ" in self._правила else True
+        sunflower_soil_required = bool(raw_sun)
+
+        raw_t1 = self._правила["ВЛ-ЗАХИСТ-ПШЕНИЦЯ-T1-БАЗА"]["value"] if "ВЛ-ЗАХИСТ-ПШЕНИЦЯ-T1-БАЗА" in self._правила else {}
+        if isinstance(raw_t1, dict):
+            t1_always_base = bool(raw_t1.get("t1_always_base", True))
+            t2_normal_planned = bool(raw_t1.get("t2_normal_planned", True))
+            no_prob_mult = bool(raw_t1.get("no_probability_multiply", True))
+        else:
+            t1_always_base = bool(raw_t1)
+            t2_normal_planned = True
+            no_prob_mult = True
+
+        raw_hrac = self._правила["ВЛ-ЗАХИСТ-HRAC-ПОВТОРИ-СЕЗОН"]["value"] if "ВЛ-ЗАХИСТ-HRAC-ПОВТОРИ-СЕЗОН" in self._правила else {}
+        if isinstance(raw_hrac, dict):
+            hrac_moderate_from = max(1, int(raw_hrac.get("moderate_from", 2)))
+            hrac_high_from = max(hrac_moderate_from + 1, int(raw_hrac.get("high_from", 3)))
+        else:
+            hrac_moderate_from = 2
+            hrac_high_from = 3
+
+        return {
+            "заборонені_маркери": imi_markers,
+            "sdhi_макс_сезон": sdhi_max,
+            "соняшник_ґрунтовий_обов_язковий": sunflower_soil_required,
+            "пшениця_t1_завжди_база": t1_always_base,
+            "пшениця_t2_план_нормальний_рік": t2_normal_planned,
+            "не_множити_на_ймовірність": no_prob_mult,
+            "hrac_помірний_від": hrac_moderate_from,
+            "hrac_високий_від": hrac_high_from,
+            "rule_ids": [
+                "ВЛ-ЗАХИСТ-ЗАБОРОНА-ІМІ",
+                "ВЛ-ЗАХИСТ-SDHI-МАКС-СЕЗОН",
+                "ВЛ-ЗАХИСТ-СОНЯШНИК-ҐРУНТОВИЙ",
+                "ВЛ-ЗАХИСТ-ПШЕНИЦЯ-T1-БАЗА",
+                "ВЛ-ЗАХИСТ-HRAC-ПОВТОРИ-СЕЗОН",
+            ],
+        }

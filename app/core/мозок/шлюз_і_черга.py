@@ -433,7 +433,10 @@ class ОбробникЧергиМозку:
         """Рахує 4 пресети ротації господарства (міграція 08) і пише їх у `planning_farm_rotation_snapshots`
         через шлюз (дія write_rotation_snapshots). Сторінка «Ротація» перемикає пресети з бази миттєво (16.12)."""
         знімки = РВар.побудувати_знімки_ротації_4_пресетів(
-            memories, target_season=target_season, snapshot_sha256=self.небо.snapshot_sha256
+            memories,
+            target_season=target_season,
+            snapshot_sha256=self.небо.snapshot_sha256,
+            реєстр_правил=self.правила,
         )
         if not знімки:
             return {"written": 0}
@@ -453,23 +456,49 @@ class ОбробникЧергиМозку:
         elif profile == "ротація":
             calc = РВ.оцінити_ворота_сівозміни(mem, sky=self.небо, target_season=mem.season + 1)
         elif profile == "ротація_варіанти":
-            calc = РВар.оцінити_варіанти_ротації(mem, target_season=mem.season + 1, snapshot_sha256=self.небо.snapshot_sha256)
+            calc = РВар.оцінити_варіанти_ротації(
+                mem,
+                target_season=mem.season + 1,
+                snapshot_sha256=self.небо.snapshot_sha256,
+                реєстр_правил=self.правила,
+            )
         elif profile == "посів":
             calc = ПП.оцінити_правила_посіву(mem, target_season=mem.season + 1, snapshot_sha256=self.небо.snapshot_sha256)
         elif profile == "живлення":
             calc = ЖПр.оцінити_правила_живлення(mem, target_season=mem.season + 1, snapshot_sha256=self.небо.snapshot_sha256)
         elif profile == "пайплайн_технології":
             from app.core.мозок import менеджер_планування as МПл
-            calc = МПл.оцінити_пайплайн_технології(mem, target_season=mem.season + 1, snapshot_sha256=self.небо.snapshot_sha256, **self._ресурси_для_живлення(mem.organization_id))
+            calc = МПл.оцінити_пайплайн_технології(
+                mem,
+                target_season=mem.season + 1,
+                snapshot_sha256=self.небо.snapshot_sha256,
+                реєстр_правил=self.правила,
+                **self._ресурси_для_живлення(mem.organization_id),
+            )
         elif profile == "посів_варіанти":
             from app.core.мозок import посів_варіанти as ПВар
-            calc = ПВар.оцінити_варіанти_посіву(mem, target_season=mem.season + 1, **self._ресурси_для_живлення(mem.organization_id))
+            calc = ПВар.оцінити_варіанти_посіву(
+                mem,
+                target_season=mem.season + 1,
+                реєстр_правил=self.правила,
+                **self._ресурси_для_живлення(mem.organization_id),
+            )
         elif profile == "живлення_варіанти":
             from app.core.мозок import живлення_варіанти as ЖВар
-            calc = ЖВар.оцінити_варіанти_живлення(mem, target_season=mem.season + 1, **self._ресурси_для_живлення(mem.organization_id))
+            calc = ЖВар.оцінити_варіанти_живлення(
+                mem,
+                target_season=mem.season + 1,
+                реєстр_правил=self.правила,
+                **self._ресурси_для_живлення(mem.organization_id),
+            )
         elif profile == "захист_варіанти":
             from app.core.мозок import захист_варіанти as ЗВар
-            calc = ЗВар.оцінити_варіанти_захисту(mem, target_season=mem.season + 1, **self._ресурси_для_живлення(mem.organization_id))
+            calc = ЗВар.оцінити_варіанти_захисту(
+                mem,
+                target_season=mem.season + 1,
+                реєстр_правил=self.правила,
+                **self._ресурси_для_живлення(mem.organization_id),
+            )
         else:
             raise ValueError(f"непідтримуваний профіль для запису в brain_run: {profile!r}")
 

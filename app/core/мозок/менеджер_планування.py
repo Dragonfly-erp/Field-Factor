@@ -15,6 +15,7 @@ from app.core.мозок import контекст_плану as КП
 from app.core.мозок import небо_ротації as НР
 from app.core.мозок import пам_ять as ПМ
 from app.core.мозок import посів_варіанти as ПВар
+from app.core.мозок import правила_власника as ПВ
 from app.core.мозок import радари_етапів as РЕ
 from app.core.мозок import розвязувач_база as РБ
 from app.core.мозок import ротація_варіанти as РВар
@@ -144,11 +145,16 @@ class МенеджерПланування:
         *,
         override_solvers: dict[КП.StageId, РБ.БазовийРозвязувач] | None = None,
         max_rounds: int = 3,
+        реєстр_правил: ПВ.РеєстрПравилВласника | None = None,
     ) -> None:
         self.solvers = типові_солвери_7()
         if override_solvers:
             self.solvers.update(override_solvers)
         self.max_rounds = max(1, min(int(max_rounds), 3))
+        self.реєстр_правил = реєстр_правил
+
+    def _додаткові_параметри_виконання(self) -> dict[str, Any]:
+        return {"реєстр_правил": self.реєстр_правил} if self.реєстр_правил is not None else {}
 
     def _отримати_пакети_8(
         self,
@@ -161,7 +167,7 @@ class МенеджерПланування:
         if memory.season and (memory.yield_history or memory.soil_zones or memory.crop_history):
             try:
                 from app.core.мозок import розбір as РЗ
-                res = РЗ.розібрати_сезон_поля(memory)
+                res = РЗ.розібрати_сезон_поля(memory, реєстр_правил=self.реєстр_правил)
                 return ((res.get("page") or {}).get("пакети_планування_8") or {})
             except Exception:
                 return {}
@@ -213,9 +219,10 @@ class МенеджерПланування:
         пакети_8 = self._отримати_пакети_8(memory, analysis_packets_8=None)
         ctx_base.ініціалізувати_втрати_з_розбору(пакети_8)
 
+        дод_кв = self._додаткові_параметри_виконання()
         лічильник_запусків_база: dict[КП.StageId, int] = {st: 0 for st in КП.УСІ_ЕТАПИ_7}
         for st in КП.УСІ_ЕТАПИ_7:
-            self.solvers[st].виконати(memory, cross_ctx=ctx_base, target_season=рік_плану, сценарій_погоди=weather_scenario)
+            self.solvers[st].виконати(memory, cross_ctx=ctx_base, target_season=рік_плану, сценарій_погоди=weather_scenario, **дод_кв)
             лічильник_запусків_база[st] += 1
 
         self._збирати_активні_сигнали(ctx_base)
@@ -280,6 +287,7 @@ class МенеджерПланування:
                             cross_ctx=branch_ctx,
                             target_season=рік_плану,
                             сценарій_погоди=weather_scenario,
+                            **дод_кв,
                         )
                         branch_counts[st_sub] += 1
 
@@ -350,7 +358,13 @@ class МенеджерПланування:
                     pre_normal_ctx.analysis_packets_8 if pre_normal_ctx is not None else self._отримати_пакети_8(memory)
                 )
                 for st in КП.УСІ_ЕТАПИ_7:
-                    self.solvers[st].виконати(memory, cross_ctx=ctx_w, target_season=рік_плану, сценарій_погоди=wx)
+                    self.solvers[st].виконати(
+                        memory,
+                        cross_ctx=ctx_w,
+                        target_season=рік_плану,
+                        сценарій_погоди=wx,
+                        **self._додаткові_параметри_виконання(),
+                    )
                 self._збирати_активні_сигнали(ctx_w)
 
             by_wx[wx] = ctx_w
@@ -645,7 +659,8 @@ def оцінити_пайплайн_технології(
     """Точка входу профілю «пайплайн_технології» для `розбір.py` та `шлюз_і_черга.py`.
     kwargs (farm_resources, farm_machines, machine_models, op_rates, fertilizer_catalog) —
     ціни, склад, техніка і тарифи робіт господарства: передаються розв'язувачам посіву, живлення й захисту (16.12.2026)."""
-    менеджер = МенеджерПланування()
+    реєстр_правил = kwargs.get("реєстр_правил") if isinstance(kwargs.get("реєстр_правил"), ПВ.РеєстрПравилВласника) else None
+    менеджер = МенеджерПланування(реєстр_правил=реєстр_правил)
     if kwargs:
         class _ЕтапЗРесурсами:
             def __init__(self, inner: Any, extra: dict[str, Any]) -> None:
@@ -658,7 +673,7 @@ def оцінити_пайплайн_технології(
                 return getattr(self._inner, name)
 
         extra_kw = dict(kwargs)
-        for st_key in ("посів", "живлення", "захист"):
+        for st_key in ("ротація", "посів", "живлення", "захист"):
             if st_key in менеджер.solvers:
                 менеджер.solvers[st_key] = _ЕтапЗРесурсами(менеджер.solvers[st_key], extra_kw)
     return менеджер.спланувати_поле_3d(
