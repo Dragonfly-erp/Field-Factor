@@ -446,17 +446,79 @@ class ОбробникЧергиМозку:
 
     def _побудувати_пам_ять(self, org_id: str, field_id: str, season: int, *, примусово_експорт: bool = False) -> ПМ.FieldMemoryView:
         bundle = self._отримати_експорт_поля(org_id, field_id, примусово=примусово_експорт)
-        return ПМ.експорт_шлюзу_у_пам_ять(
+        mem = ПМ.експорт_шлюзу_у_пам_ять(
             bundle,
             season=int(season),
             таблиці_неба=self.небо.таблиці_для_рушія(),
             as_of_date=self.as_of_date,
         )
+        # Прокидаємо ціни реалізації продукції (`farm_resource`, kind='product') у пам'ять поля,
+        # щоб усі солвери (ротація, посів, живлення, збирання, бюджет) бачили ціни господарства (17.12).
+        prod_prices = self._ціни_продукції_господарства(org_id)
+        if prod_prices:
+            merged_prices = dict(prod_prices)
+            for k_ex, v_ex in (mem.farm_prices or {}).items():
+                if isinstance(v_ex, (int, float)) and not isinstance(v_ex, bool) and float(v_ex) > 0:
+                    merged_prices[k_ex] = float(v_ex)
+            mem.farm_prices = merged_prices
+        return mem
+
+    @staticmethod
+    def _зібрати_загальні_витрати_з_рядків(
+        cost_items: list[dict[str, Any]],
+        target_season: int | None = None,
+    ) -> dict[str, float]:
+        """Агрегує рядки `farm_cost_item` у словник `{стаття: грн_га}` (без дублювання років; 0 рядків -> {})."""
+        by_art: dict[str, tuple[int, int, float]] = {}
+        for row in cost_items or []:
+            if not isinstance(row, dict):
+                continue
+            art = str(row.get("article") or row.get("name") or "").strip()
+            raw_v = row.get("uah_per_ha")
+            if not art or not isinstance(raw_v, (int, float)) or isinstance(raw_v, bool) or float(raw_v) <= 0:
+                continue
+            yr = int(row.get("year") or 0) if str(row.get("year") or "").isdigit() else 0
+            is_exact = 1 if (target_season is not None and yr == int(target_season)) else 0
+            prev = by_art.get(art)
+            if prev is None or (is_exact, yr) > (prev[0], prev[1]):
+                by_art[art] = (is_exact, yr, round(float(raw_v), 2))
+        return {art: val for art, (_, _, val) in by_art.items()}
+
+    @staticmethod
+    def _зібрати_ціни_продукції_з_ресурсів(resources: list[dict[str, Any]]) -> dict[str, float]:
+        """Витягує ціни продукції (`kind='product'`) із `farm_resource` (пріоритет рядків господарства над глобальними)."""
+        picked: dict[str, tuple[int, float]] = {}
+        for r in resources or []:
+            if not isinstance(r, dict):
+                continue
+            if str(r.get("kind") or "").strip().lower() != "product":
+                continue
+            nm = str(r.get("name") or "").strip()
+            raw_p = r.get("price_uah") if r.get("price_uah") is not None else r.get("price")
+            if not nm or not isinstance(raw_p, (int, float)) or isinstance(raw_p, bool) or float(raw_p) <= 0:
+                continue
+            prio = 1 if r.get("organization_id") else 0
+            p_val = float(raw_p)
+            keys = {nm}
+            norm_nm = ПМ.нормалізувати_культуру(nm)
+            if norm_nm:
+                keys.add(norm_nm)
+            for k in keys:
+                prev = picked.get(k)
+                if prev is None or prio >= prev[0]:
+                    picked[k] = (prio, p_val)
+        return {k: v for k, (_, v) in picked.items()}
+
+    def _ціни_продукції_господарства(self, organization_id: str) -> dict[str, float]:
+        self._ресурси_для_живлення(organization_id)
+        кеш_цін = self.__dict__.setdefault("_кеш_цін_продукції", {})
+        return dict(кеш_цін.get(organization_id) or {})
 
     def _ресурси_для_живлення(self, organization_id: str) -> dict[str, Any]:
-        """Ціни добрив, склад і техніка господарства зі шлюзу (дія farm_resources, лише читання; 16.12).
-        Немає відповіді — порожньо: мозок тоді чесно пише «ціна не вказана»."""
+        """Ціни ресурсів, склад, техніка, тарифи й загальні витрати господарства зі шлюзу (дія farm_resources; 17.12).
+        Немає відповіді — порожньо: мозок тоді чесно пише «ціна не вказана» / «не вказано»."""
         кеш = self.__dict__.setdefault("_кеш_ресурсів", {})
+        кеш_цін = self.__dict__.setdefault("_кеш_цін_продукції", {})
         if organization_id not in кеш:
             try:
                 r = self.шлюз.викликати("farm_resources", {"organization_id": organization_id}) or {}
@@ -475,12 +537,20 @@ class ОбробникЧергиМозку:
                     if mm.get("model_id") and назва_за_id.get(str(mm["model_id"])):
                         mm["model_name"] = назва_за_id[str(mm["model_id"])]
                     машини.append(mm)
-            кеш[organization_id] = {
-                "farm_resources": list(r.get("resources") or []),
+            resources_list = list(r.get("resources") or [])
+            cost_items = list(r.get("cost_items") or r.get("farm_cost_items") or [])
+            oh_map = self._зібрати_загальні_витрати_з_рядків(cost_items)
+            кеш_цін[organization_id] = self._зібрати_ціни_продукції_з_ресурсів(resources_list)
+            entry: dict[str, Any] = {
+                "farm_resources": resources_list,
                 "farm_machines": машини,
                 "machine_models": моделі,
                 "op_rates": list(r.get("op_rates") or []),
+                "farm_cost_items": cost_items,
             }
+            if oh_map:
+                entry["загальні_витрати_грн_га"] = oh_map
+            кеш[organization_id] = entry
         return кеш[organization_id]
 
     def записати_знімки_ротації_господарства(
@@ -492,11 +562,13 @@ class ОбробникЧергиМозку:
     ) -> dict[str, Any]:
         """Рахує 4 пресети ротації господарства (міграція 08) і пише їх у `planning_farm_rotation_snapshots`
         через шлюз (дія write_rotation_snapshots). Сторінка «Ротація» перемикає пресети з бази миттєво (16.12)."""
+        res_kw = self._ресурси_для_живлення(organization_id)
         знімки = РВар.побудувати_знімки_ротації_4_пресетів(
             memories,
             target_season=target_season,
             snapshot_sha256=self.небо.snapshot_sha256,
             реєстр_правил=self.правила,
+            farm_resources=res_kw.get("farm_resources"),
         )
         if not знімки:
             return {"written": 0}
@@ -530,6 +602,7 @@ class ОбробникЧергиМозку:
                 snapshot_sha256=self.небо.snapshot_sha256,
                 реєстр_правил=self.правила,
                 cross_ctx=cached_pipe_ctx,
+                farm_resources=res_kw.get("farm_resources"),
             )
         elif profile == "посів":
             calc = ПП.оцінити_правила_посіву(mem, target_season=mem.season + 1, snapshot_sha256=self.небо.snapshot_sha256)
@@ -1152,7 +1225,7 @@ class ПідставнийШлюзЗіЗнімка:
             stored = self.farm_resources_by_org.get(org_k)
             if isinstance(stored, dict):
                 return copy.deepcopy(stored)
-            return {"resources": [], "machines": [], "op_rates": []}
+            return {"resources": [], "machines": [], "op_rates": [], "cost_items": []}
 
         if action == "write_rotation_snapshots":
             return {"written": len(pl.get("snapshots") or {})}

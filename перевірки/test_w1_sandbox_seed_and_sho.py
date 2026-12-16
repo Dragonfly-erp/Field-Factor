@@ -148,6 +148,69 @@ class TestW1SandboxSeedAndSho(unittest.TestCase):
         self.assertIsNotNone(norm_m["harvest_direct_cost_uah_ha"])
         self.assertGreater(norm_m["budget_intellectual_roi_uah_ha"], 3500.0)
 
+    def test_03_run1_fixes_farm_cost_items_and_product_prices_in_rotation_and_budget(self) -> None:
+        """Правка після Прогону №1: `farm_cost_item` доходить у Бюджет (10 450 грн/га), а `farm_resource(kind='product')` — у Ротацію й Бюджет."""
+        seed_txt = SEED_SQL.read_text(encoding="utf-8")
+        res_rows = _parse_seed_resources(seed_txt)
+        op_rows = _parse_seed_op_rates(seed_txt)
+        # Перевіряємо пріоритет ціни господарства (8100 грн/т на кукурудзу замість 7500)
+        res_custom = copy.deepcopy(res_rows)
+        for r in res_custom:
+            if r["kind"] == "product" and r["name"] == "Кукурудза":
+                r["price_uah"] = 8100.0
+                r["organization_id"] = "sandbox-org"
+
+        cost_items_4 = [
+            {"article": "Оренда землі (паї)", "cost_group": "fixed", "year": 2027, "uah_per_ha": 6500.0},
+            {"article": "Адміністративні та податки", "cost_group": "fixed", "year": 2027, "uah_per_ha": 2200.0},
+            {"article": "Страхування та фінансування", "cost_group": "fixed", "year": 2027, "uah_per_ha": 800.0},
+            {"article": "Логістика до елеватора", "cost_group": "variable", "year": 2027, "uah_per_ha": 950.0},
+        ]
+
+        gw = ШЧ.ПідставнийШлюзЗіЗнімка(ЗНІМОК)
+        obr = ШЧ.ОбробникЧергиМозку(gw)
+        obr.оновити_знання_зі_шлюзу(оновити_довідники=True, оновити_правила=True)
+        agro_b = next(b for b in obr._прив_язки() if "4ad23e55" in b["field_id"])
+        org_id = agro_b["organization_id"]
+        gw.farm_resources_by_org[org_id] = {
+            "resources": res_custom,
+            "machines": [],
+            "op_rates": op_rows,
+            "cost_items": cost_items_4,
+        }
+
+        mem = obr._побудувати_пам_ять(org_id, agro_b["field_id"], 2025)
+        self.assertEqual(mem.farm_prices.get("Кукурудза"), 8100.0)
+
+        # Записуємо ротацію_варіанти та бюджет_варіанти через _записати_профіль
+        jcache: dict = {}
+        obr._записати_профіль(mem, "розбір_сезону", job_cache=jcache)
+        obr._записати_профіль(mem, "ротація_варіанти", job_cache=jcache)
+        obr._записати_профіль(mem, "бюджет_варіанти", job_cache=jcache)
+
+        rot_run = gw.brain_field_latest[(org_id, agro_b["field_id"], 2025, "ротація_варіанти")]
+        rot_v0 = rot_run["page"]["варіанти"][0]["рішення_етапу"]
+        self.assertIsNotNone(rot_v0.get("очікувана_виручка_грн_га"))
+        self.assertGreater(float(rot_v0["очікувана_виручка_грн_га"]), 0.0)
+        if rot_v0.get("культура_сезону") == "Кукурудза":
+            self.assertEqual(float((rot_v0.get("ціна_культури") or {}).get("ціна_грн_т")), 8100.0)
+
+        bud_run = gw.brain_field_latest[(org_id, agro_b["field_id"], 2025, "бюджет_варіанти")]
+        bud_dec = bud_run["page"]["варіанти"][0]["рішення_етапу"]
+        self.assertEqual(bud_dec["статті_матеріалів_грн_га"]["загальні"], 10450.0)
+        self.assertEqual(len(bud_dec.get("загальні_витрати_деталі") or {}), 4)
+        self.assertEqual(bud_dec["три_погоди"]["нормальний"]["загальні_витрати_грн_га"], 10450.0)
+
+        # Контроль чесності: якщо `cost_items` порожній — `загальні` лишається None («не вказано»)
+        gw2 = ШЧ.ПідставнийШлюзЗіЗнімка(ЗНІМОК)
+        obr2 = ШЧ.ОбробникЧергиМозку(gw2)
+        obr2.оновити_знання_зі_шлюзу(оновити_довідники=True, оновити_правила=True)
+        gw2.farm_resources_by_org[org_id] = {"resources": res_rows, "machines": [], "op_rates": op_rows, "cost_items": []}
+        mem2 = obr2._побудувати_пам_ять(org_id, agro_b["field_id"], 2025)
+        obr2._записати_профіль(mem2, "бюджет_варіанти", job_cache={})
+        bud_dec2 = gw2.brain_field_latest[(org_id, agro_b["field_id"], 2025, "бюджет_варіанти")]["page"]["варіанти"][0]["рішення_етапу"]
+        self.assertIsNone(bud_dec2["статті_матеріалів_грн_га"]["загальні"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

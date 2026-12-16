@@ -61,7 +61,11 @@ def _побудувати_опори_врожаю_культур(
         if not cr:
             continue
         y_rec = урожаї.get(yr)
-        yv = y_rec.get("yield_t_ha") if isinstance(y_rec, dict) else y_rec
+        yv = (
+            (y_rec.get("урожай_т_га") if y_rec.get("урожай_т_га") is not None else y_rec.get("yield_t_ha"))
+            if isinstance(y_rec, dict)
+            else y_rec
+        )
         if isinstance(yv, (int, float)) and not isinstance(yv, bool) and float(yv) > 0:
             for cand in культури:
                 if НР._збіг_культури(str(cr), str(cand)):
@@ -158,7 +162,15 @@ def _ключ_кешу_добору(
             "fid": str(field_id),
             "ts": int(target_season),
             "ch": sorted((str(k), str(v)) for k, v in (crop_history or {}).items()),
-            "yh": sorted((str(k), v.get("yield_t_ha") if isinstance(v, dict) else v) for k, v in (yield_history or {}).items()),
+            "yh": sorted(
+                (
+                    str(k),
+                    (v.get("урожай_т_га") if v.get("урожай_т_га") is not None else v.get("yield_t_ha"))
+                    if isinstance(v, dict)
+                    else v,
+                )
+                for k, v in (yield_history or {}).items()
+            ),
             "fp": sorted((str(k), v) for k, v in (farm_prices or {}).items()),
             "cul": sorted(str(c) for c in cultures),
             "lim": sorted((str(k), list(v)) for k, v in (limits or {}).items()),
@@ -364,12 +376,29 @@ class РотаціяРозвязувач(РБ.БазовийРозвязувач
                 {
                     "рік": int(yr),
                     "культура": crop,
-                    "урожай_т_га": (урожаї.get(yr) or {}).get("yield_t_ha") if isinstance(урожаї.get(yr), dict) else None,
+                    "урожай_т_га": (
+                        (урожаї.get(yr) or {}).get("урожай_т_га")
+                        if (урожаї.get(yr) or {}).get("урожай_т_га") is not None
+                        else (урожаї.get(yr) or {}).get("yield_t_ha")
+                    )
+                    if isinstance(урожаї.get(yr), dict)
+                    else None,
                 }
                 for yr, crop in sorted(історія.items())
                 if crop
             ]
             сирі_ціни = dict(kwargs.get("ціни") or memory.farm_prices or {})
+            for fr in (kwargs.get("farm_resources") or []):
+                if not isinstance(fr, dict) or str(fr.get("kind") or "").strip().lower() != "product":
+                    continue
+                nm_p = str(fr.get("name") or "").strip()
+                raw_p = fr.get("price_uah") if fr.get("price_uah") is not None else fr.get("price")
+                if nm_p and isinstance(raw_p, (int, float)) and not isinstance(raw_p, bool) and float(raw_p) > 0:
+                    norm_p = ПМ.нормалізувати_культуру(nm_p) or nm_p
+                    if fr.get("organization_id") or norm_p not in сирі_ціни:
+                        сирі_ціни[norm_p] = float(raw_p)
+                    if fr.get("organization_id") or nm_p not in сирі_ціни:
+                        сирі_ціни[nm_p] = float(raw_p)
             звичні = dict(kwargs.get("звичний_ц_га") or {})
             базові_культури = list(kwargs.get("культури") or _типові_культури_варіантів())
             культури_5 = [
@@ -888,6 +917,7 @@ def побудувати_знімки_ротації_4_пресетів(
     weather_scenario: КП.WeatherScenario = "нормальний",
     snapshot_sha256: str = "",
     реєстр_правил: ПВ.РеєстрПравилВласника | None = None,
+    farm_resources: list[dict[str, Any]] | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Рахує для господарства всі 4 пресети Власника (`planning_farm_rotation_snapshots`, міграція 08).
 
@@ -916,6 +946,7 @@ def побудувати_знімки_ротації_4_пресетів(
             snapshot_sha256=snapshot_sha256,
             сценарій_погоди=weather_scenario,
             реєстр_правил=реєстр,
+            farm_resources=farm_resources,
             constraint_patch={"exclude_crops": list(exclude_crops), "area_limits": area_limits or {}},
         )
         per_field_cands[m.field_id] = res.get("варіанти") or []

@@ -165,14 +165,31 @@ def _зібрати_статті_з_контексту(
     harv_ops_ha = _fnum(ov.get("збирання_роботи") if "збирання_роботи" in ov else (dec_s6.get("прямі_витрати_грн_га") if dec_s6.get("прямі_витрати_грн_га") is not None else money_c.get("harvest_direct_cost_uah_ha")))
     drying_ha = _fnum(ov.get("сушіння") if "сушіння" in ov else (dec_s6.get("вартість_сушіння_грн_га") if dec_s6.get("вартість_сушіння_грн_га") is not None else money_c.get("harvest_drying_cost_uah_ha")))
 
-    # Загальні витрати господарства (оренда, адмін, страхування, фінансування) — ЛИШЕ якщо передано господарством!
+    # Загальні витрати господарства (оренда, адмін, страхування, фінансування, логістика) — ЛИШЕ якщо передано господарством!
     raw_oh = kwargs.get("загальні_витрати_грн_га")
-    if isinstance(raw_oh, dict):
-        oh_items = {k: _fnum(v) for k, v in raw_oh.items() if _fnum(v) is not None}
+    if isinstance(raw_oh, dict) and raw_oh:
+        oh_items = {k: _fnum(v) for k, v in raw_oh.items() if _fnum(v) is not None and _fnum(v) > 0}
         overhead_ha: float | None = round(sum(oh_items.values()), 2) if oh_items else None
     elif _fnum(raw_oh) is not None:
         oh_items = {"разом": float(raw_oh)}
         overhead_ha = round(float(raw_oh), 2)
+    elif isinstance(kwargs.get("farm_cost_items"), list) and kwargs["farm_cost_items"]:
+        target_yr = kwargs.get("target_season")
+        by_art: dict[str, tuple[int, int, float]] = {}
+        for row in kwargs["farm_cost_items"]:
+            if not isinstance(row, dict):
+                continue
+            art = str(row.get("article") or row.get("name") or "").strip()
+            val = _fnum(row.get("uah_per_ha"))
+            if not art or val is None or val <= 0:
+                continue
+            yr = int(row.get("year") or 0) if str(row.get("year") or "").isdigit() else 0
+            exact = 1 if (target_yr is not None and yr == int(target_yr)) else 0
+            prev = by_art.get(art)
+            if prev is None or (exact, yr) > (prev[0], prev[1]):
+                by_art[art] = (exact, yr, round(val, 2))
+        oh_items = {k: v for k, (_, _, v) in by_art.items()}
+        overhead_ha = round(sum(oh_items.values()), 2) if oh_items else None
     else:
         oh_items = {}
         overhead_ha = None
@@ -448,8 +465,24 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
         # Чи є контур у поля (DEC-129 п. 3: поля без контуру — окремим списком, не в суму господарства!)
         has_contour = bool(kwargs.get("має_контур", float(memory.area_ha or 0.0) > 0.0))
 
-        # Ціна продукції (одна на всі 3 типи року, з ПДВ — DEC-186)
-        ціна_інфо = реєстр_правил.ціна_культури(культура, memory.farm_prices or {})
+        # Ціна продукції (одна на всі 3 типи року, з ПДВ — DEC-186; пріоритет farm_resource kind='product' і memory.farm_prices)
+        eff_farm_prices: dict[str, float] = {}
+        for fr in (kwargs.get("farm_resources") or []):
+            if not isinstance(fr, dict) or str(fr.get("kind") or "").strip().lower() != "product":
+                continue
+            nm_p = str(fr.get("name") or "").strip()
+            p_v = _fnum(fr.get("price_uah") if fr.get("price_uah") is not None else fr.get("price"))
+            if nm_p and p_v is not None and p_v > 0:
+                norm_p = ПМ.нормалізувати_культуру(nm_p) or nm_p
+                if fr.get("organization_id") or norm_p not in eff_farm_prices:
+                    eff_farm_prices[norm_p] = p_v
+                if fr.get("organization_id") or nm_p not in eff_farm_prices:
+                    eff_farm_prices[nm_p] = p_v
+        for k_m, v_m in (memory.farm_prices or {}).items():
+            v_f = _fnum(v_m)
+            if v_f is not None and v_f > 0:
+                eff_farm_prices[k_m] = v_f
+        ціна_інфо = реєстр_правил.ціна_культури(культура, eff_farm_prices)
         price_t = _fnum(
             ціна_інфо.get("ціна_грн_т")
             if isinstance(ціна_інфо, dict)
@@ -795,6 +828,7 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
                 "захист_резерв": ст["захист_резерв_грн_га"],
                 "загальні": ст["загальні_грн_га"],
             },
+            "загальні_витрати_деталі": ст["загальні_деталі"],
             "точка_беззбитковості": {
                 "врожай_т_га": be_yield,
                 "ціна_грн_т": be_price,
