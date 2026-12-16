@@ -513,7 +513,7 @@ class ТестПравилВласникаПам_ятіТаРотації(unitte
 
         правила = РеєстрПравилВласника.завантажити_типові()
         усі_п = правила.для_таблиць_рушія()
-        self.assertEqual(len(усі_п), 29)
+        self.assertEqual(len(усі_п), 32)
         for rid, rec in усі_п.items():
             self.assertRegex(rec["law_ref"], r"^(ЯДРО|DEC)-[А-ЯІЇЄҐA-Z0-9-]+$", msg=rid)
 

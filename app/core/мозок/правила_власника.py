@@ -538,3 +538,38 @@ class РеєстрПравилВласника:
                 "ВЛ-ОБРОБІТОК-ОБЛІК-РОБІТ",
             ],
         }
+
+    def правила_збирання(self) -> dict[str, Any]:
+        """Повертає чинні тверді закони Власника для етапу S6 «Збирання» із `brain_owner_rule`
+        (включно з наявними `ВЛ-СУШІННЯ-ВЛАСНА` і `ВЛ-СУШІННЯ-ЕЛЕВАТОР`)."""
+        own_dry = float(self._правила["ВЛ-СУШІННЯ-ВЛАСНА"]["value"]) if "ВЛ-СУШІННЯ-ВЛАСНА" in self._правила else 80.0
+        elev_dry = float(self._правила["ВЛ-СУШІННЯ-ЕЛЕВАТОР"]["value"]) if "ВЛ-СУШІННЯ-ЕЛЕВАТОР" in self._правила else 160.0
+
+        raw_basis = self._правила["ВЛ-ЗБИРАННЯ-БАЗИС-ВОЛОГОСТІ"]["value"] if "ВЛ-ЗБИРАННЯ-БАЗИС-ВОЛОГОСТІ" in self._правила else {}
+        basis_map = {str(k).lower(): float(v) for k, v in raw_basis.items()} if isinstance(raw_basis, dict) else {
+            "кукурудза": 14.0, "пшениця": 14.0, "ячмінь": 14.0, "горох": 14.0, "соняшник": 8.0, "ріпак": 8.0, "соя": 12.0,
+        }
+
+        raw_wet = self._правила["ВЛ-ЗБИРАННЯ-ВОЛОГИЙ-ҐРУНТ-ЗЕРНОВОЗ"]["value"] if "ВЛ-ЗБИРАННЯ-ВОЛОГИЙ-ҐРУНТ-ЗЕРНОВОЗ" in self._правила else {}
+        wet_cfg = raw_wet if isinstance(raw_wet, dict) else {}
+
+        raw_cost = self._правила["ВЛ-ЗБИРАННЯ-ОБЛІК-РОБІТ"]["value"] if "ВЛ-ЗБИРАННЯ-ОБЛІК-РОБІТ" in self._правила else {}
+        cost_cfg = raw_cost if isinstance(raw_cost, dict) else {}
+
+        return {
+            "сушіння_власна_грн_т_п": own_dry,
+            "сушіння_елеватор_грн_т_п": elev_dry,
+            "базис_вологості": basis_map,
+            "заборона_зерновоза_у_вологе_поле": bool(wet_cfg.get("forbid_truck_in_wet_field", True)),
+            "приріст_темпу_бункера_відс": float(wet_cfg.get("chaser_bin_pace_boost_pct", 24.0)),
+            "поза_бюджетом_за_замовчуванням": bool(cost_cfg.get("off_budget_default", False)),
+            "брати_тариф_господарства": bool(cost_cfg.get("use_farm_operation_rate", True)),
+            "очищення_грн_т_відс": float(cost_cfg.get("cleaning_uah_ton_pct", 31.0)),
+            "rule_ids": [
+                "ВЛ-СУШІННЯ-ВЛАСНА",
+                "ВЛ-СУШІННЯ-ЕЛЕВАТОР",
+                "ВЛ-ЗБИРАННЯ-БАЗИС-ВОЛОГОСТІ",
+                "ВЛ-ЗБИРАННЯ-ВОЛОГИЙ-ҐРУНТ-ЗЕРНОВОЗ",
+                "ВЛ-ЗБИРАННЯ-ОБЛІК-РОБІТ",
+            ],
+        }
