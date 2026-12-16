@@ -237,7 +237,7 @@ def _оцінити_сумісність_техніки(
                 kind = str(h.get("kind") or "").lower()
                 if "рідк" in kind or "liquid" in kind:
                     l_cnt += 1
-                elif "сух" in kind or "dry" in kind or "добр" in kind or "gran" in kind:
+                elif "сух" in kind or "твер" in kind or "dry" in kind or "добр" in kind or "gran" in kind:
                     d_cnt += 1
             if not hoppers:
                 d_cnt = int(fm.get("dry_hoppers") or (1 if fm.get("has_fert_hopper", True) else 0))

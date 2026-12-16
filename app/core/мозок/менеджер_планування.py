@@ -644,11 +644,27 @@ def оцінити_пайплайн_технології(
     snapshot_sha256: str = "",
     **kwargs: Any,
 ) -> dict[str, Any]:
-    """Точка входу профілю «пайплайн_технології» для `розбір.py` та `шлюз_і_черга.py`."""
-    return МенеджерПланування().спланувати_поле_3d(
+    """Точка входу профілю «пайплайн_технології» для `розбір.py` та `шлюз_і_черга.py`.
+    kwargs (farm_resources, farm_machines, machine_models, fertilizer_catalog) — ціни, склад і техніка господарства:
+    передаються лише розв'язувачу живлення (16.12.2026)."""
+    менеджер = МенеджерПланування()
+    if kwargs:
+        внутрішній = менеджер.solvers["живлення"]
+
+        class _ЖивленняЗРесурсами:
+            def __init__(self, inner: Any, extra: dict[str, Any]) -> None:
+                self._inner, self._extra = inner, extra
+
+            def виконати(self, *a: Any, **kw: Any) -> Any:
+                return self._inner.виконати(*a, **{**self._extra, **kw})
+
+            def __getattr__(self, name: str) -> Any:
+                return getattr(self._inner, name)
+
+        менеджер.solvers["живлення"] = _ЖивленняЗРесурсами(внутрішній, dict(kwargs))
+    return менеджер.спланувати_поле_3d(
         memory,
         target_season=target_season,
         farm_preset=farm_preset,
         snapshot_sha256=snapshot_sha256,
-        **kwargs,
     )

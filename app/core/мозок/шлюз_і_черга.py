@@ -393,6 +393,53 @@ class ОбробникЧергиМозку:
             as_of_date=self.as_of_date,
         )
 
+    def _ресурси_для_живлення(self, organization_id: str) -> dict[str, Any]:
+        """Ціни добрив, склад і техніка господарства зі шлюзу (дія farm_resources, лише читання; 16.12).
+        Немає відповіді — порожньо: мозок тоді чесно пише «ціна не вказана»."""
+        кеш = self.__dict__.setdefault("_кеш_ресурсів", {})
+        if organization_id not in кеш:
+            try:
+                r = self.шлюз.викликати("farm_resources", {"organization_id": organization_id}) or {}
+            except Exception:
+                r = {}
+            моделі = [
+                (x.get("data") or {}) | {"rec_id": x.get("rec_id")}
+                for x in (getattr(self, "_довідники_шлюзу", None) or {}).get("моделі_техніки") or []
+                if isinstance(x, dict)
+            ]
+            назва_за_id = {str(m.get("rec_id")): m.get("name") for m in моделі}
+            машини = []
+            for m in r.get("machines") or []:
+                if isinstance(m, dict):
+                    mm = dict(m)
+                    if mm.get("model_id") and назва_за_id.get(str(mm["model_id"])):
+                        mm["model_name"] = назва_за_id[str(mm["model_id"])]
+                    машини.append(mm)
+            кеш[organization_id] = {
+                "farm_resources": list(r.get("resources") or []),
+                "farm_machines": машини,
+                "machine_models": моделі,
+            }
+        return кеш[organization_id]
+
+    def записати_знімки_ротації_господарства(
+        self,
+        organization_id: str,
+        memories: list[ПМ.FieldMemoryView],
+        *,
+        target_season: int | None = None,
+    ) -> dict[str, Any]:
+        """Рахує 4 пресети ротації господарства (міграція 08) і пише їх у `planning_farm_rotation_snapshots`
+        через шлюз (дія write_rotation_snapshots). Сторінка «Ротація» перемикає пресети з бази миттєво (16.12)."""
+        знімки = РВар.побудувати_знімки_ротації_4_пресетів(
+            memories, target_season=target_season, snapshot_sha256=self.небо.snapshot_sha256
+        )
+        if not знімки:
+            return {"written": 0}
+        return self.шлюз.викликати(
+            "write_rotation_snapshots", {"organization_id": organization_id, "snapshots": знімки}
+        )
+
     def _записати_профіль(
         self,
         mem: ПМ.FieldMemoryView,
@@ -412,13 +459,13 @@ class ОбробникЧергиМозку:
             calc = ЖПр.оцінити_правила_живлення(mem, target_season=mem.season + 1, snapshot_sha256=self.небо.snapshot_sha256)
         elif profile == "пайплайн_технології":
             from app.core.мозок import менеджер_планування as МПл
-            calc = МПл.оцінити_пайплайн_технології(mem, target_season=mem.season + 1, snapshot_sha256=self.небо.snapshot_sha256)
+            calc = МПл.оцінити_пайплайн_технології(mem, target_season=mem.season + 1, snapshot_sha256=self.небо.snapshot_sha256, **self._ресурси_для_живлення(mem.organization_id))
         elif profile == "посів_варіанти":
             from app.core.мозок import посів_варіанти as ПВар
             calc = ПВар.оцінити_варіанти_посіву(mem, target_season=mem.season + 1)
         elif profile == "живлення_варіанти":
             from app.core.мозок import живлення_варіанти as ЖВар
-            calc = ЖВар.оцінити_варіанти_живлення(mem, target_season=mem.season + 1)
+            calc = ЖВар.оцінити_варіанти_живлення(mem, target_season=mem.season + 1, **self._ресурси_для_живлення(mem.organization_id))
         elif profile == "захист_варіанти":
             from app.core.мозок import захист_варіанти as ЗВар
             calc = ЗВар.оцінити_варіанти_захисту(mem, target_season=mem.season + 1)
@@ -927,6 +974,12 @@ class ПідставнийШлюзЗіЗнімка:
 
         if action == "bindings":
             return copy.deepcopy(self._bindings)
+
+        if action == "farm_resources":
+            return {"resources": [], "machines": []}
+
+        if action == "write_rotation_snapshots":
+            return {"written": len(pl.get("snapshots") or {})}
 
         if action == "export_field":
             key = (str(pl.get("organization_id") or ""), str(pl.get("field_id") or ""))
