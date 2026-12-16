@@ -75,6 +75,24 @@ _TABLE1_ENR: list[tuple[float, tuple[float, float, float]]] = [
 
 _SMALL_GRAINS = {"Пшениця озима", "Пшениця яра", "Ячмінь", "Ячмінь ярий", "Ячмінь озимий"}
 
+# Винос K2O на 1 т урожаю (кг K2O/т) строго з Table 28 (PDF с. 124 / друк. 121):
+# Corn: 0.29 lb/bu (56 lb/bu -> 5.18 кг/т); Wheat: 0.35 lb/bu (60 lb/bu -> 5.83 кг/т);
+# Barley: 0.35 lb/bu (48 lb/bu -> 7.29 кг/т); Soybeans: 1.45 lb/bu (60 lb/bu -> 24.17 кг/т);
+# Canola: 2.37 lb/bu (50 lb/bu -> 47.40 кг/т); Sunflowers: 1.10 lb/cwt (100 lb -> 11.00 кг/т);
+# Горох відсутній у Table 28 -> None (винос не вигадуємо).
+_TABLE28_K2O_REMOVAL_KG_T: dict[str, float] = {
+    "Кукурудза": 5.18,
+    "Пшениця озима": 5.83,
+    "Пшениця яра": 5.83,
+    "Ячмінь": 7.29,
+    "Ячмінь ярий": 7.29,
+    "Ячмінь озимий": 7.29,
+    "Соя": 24.17,
+    "Соняшник": 11.00,
+    "Ріпак озимий": 47.40,
+    "Ріпак ярий": 47.40,
+}
+
 
 def _p_rating_idx(p_bray: float | None, p_olsen: float | None) -> int | None:
     """PDF с. 30–31: Bray P1 (0-8 VL, 9-17 L, 18-26 M, 27-39 H, 40+ VH); Olsen (0-3, 4-7, 8-13, 14-22, 22+)."""
@@ -156,7 +174,7 @@ def розрахунок_зони(
         lb = 0.0 if (стратегія == "Достатність" and p_idx >= 3) else base_lb
         елементи["P2O5"] = {"норма": round(lb * _LB_ACRE_TO_KG_HA, 1), "стан": "пораховано", "джерело": "Midwest Labs Table 5 (PDF с. 34)"}
 
-    # 3. K2O за Table 8 BCSR (PDF с. 50) та прикладом PDF с. 49 ((ціль - факт) × 2.4 lb K2O/ac)
+    # 3. K2O за Table 8 BCSR (PDF с. 50) + приклад PDF с. 49: (ціль - факт) × 2.4 + винос урожаєм (Table 28, PDF с. 124)
     k_ppm = зона.get("K")
     cec = зона.get("CEC")
     if k_ppm is None or cec is None:
@@ -167,22 +185,32 @@ def розрахунок_зони(
             елементи["K2O"] = {"норма": None, "стан": "невідомо", "чому": f"ЄКО={cec} поза межами Table 8 (4–50 meq/100g)"}
         else:
             k_high_ppm, k_norm_ppm = targets
+            k_rem_per_t = _TABLE28_K2O_REMOVAL_KG_T.get(культура)
+            rem_kg_ha = (float(мірило_т_га) * k_rem_per_t) if (k_rem_per_t is not None) else 0.0
             if стратегія == "Достатність":
-                # PDF с. 51: для колосових на зерно достатньо 80–90% бажаного рівня
+                # PDF с. 51: для колосових на зерно достатньо 80–90% бажаного рівня (тільки добудова, без виносу)
                 target_k = k_norm_ppm * (0.85 if культура in _SMALL_GRAINS else 1.0)
                 col_name = "Normal×0.85 (PDF 51)" if культура in _SMALL_GRAINS else "Normal"
+                def_k_ppm = max(0.0, target_k - float(k_ppm))
+                dose_k_kg = def_k_ppm * 2.4 * _LB_ACRE_TO_KG_HA
+                src_k = f"Midwest Labs Table 8 PDF 50 ({col_name}={target_k:.1f} ppm при CEC={cec}) × 2.4"
             elif стратегія == "Підтримання":
+                # Приклад PDF с. 49: (Normal - K_ppm) × 2.4 + винос K2O урожаєм (Table 28, PDF с. 124)
                 target_k = k_norm_ppm
-                col_name = "Normal"
+                def_k_ppm = max(0.0, target_k - float(k_ppm))
+                dose_k_kg = def_k_ppm * 2.4 * _LB_ACRE_TO_KG_HA + rem_kg_ha
+                rem_txt = f"+ винос {rem_kg_ha:.1f} кг/га (Table 28 PDF 124)" if k_rem_per_t is not None else "(винос у Table 28 відсутній)"
+                src_k = f"Midwest Labs PDF 49 + Table 8 PDF 50 (Normal={target_k:.1f} ppm при CEC={cec}) {rem_txt}"
             else:
                 target_k = k_high_ppm
-                col_name = "High"
-            def_k_ppm = max(0.0, target_k - float(k_ppm))
-            dose_k_lb = def_k_ppm * 2.4  # PDF с. 49: Conversion ppm K to lbs/acre K2O (× 2.4)
+                def_k_ppm = max(0.0, target_k - float(k_ppm))
+                dose_k_kg = def_k_ppm * 2.4 * _LB_ACRE_TO_KG_HA + rem_kg_ha
+                rem_txt = f"+ винос {rem_kg_ha:.1f} кг/га (Table 28 PDF 124)" if k_rem_per_t is not None else "(винос у Table 28 відсутній)"
+                src_k = f"Midwest Labs PDF 49 + Table 8 PDF 50 (High={target_k:.1f} ppm при CEC={cec}) {rem_txt}"
             елементи["K2O"] = {
-                "норма": round(dose_k_lb * _LB_ACRE_TO_KG_HA, 1),
+                "норма": round(dose_k_kg, 1),
                 "стан": "пораховано",
-                "джерело": f"Midwest Labs Table 8 PDF 50 ({col_name}={target_k:.1f} ppm при CEC={cec}) × 2.4",
+                "джерело": src_k,
             }
 
     # 4. S (PDF с. 38 межі + Table 7 PDF с. 42)

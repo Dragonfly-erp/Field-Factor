@@ -37,13 +37,18 @@ class TestЖивленняТриНовіМетодикиТаСтеляN(unittest
 
     def test_midwest_labs_table5_table7_bcsr(self) -> None:
         # Bray P=8 (VL -> 140 lb/ac = 156.9 кг/га); S=3 (VL 0–3 ppm -> 20 lb/ac = 22.4 кг/га; 4 ppm -> L 15 lb/ac)
-        # Table 8 (PDF 50): CEC=20, Normal K = 195 ppm, при K=145 -> (195-145)*2.4*1.12085 = 134.5 кг K2O/га (PDF 49 приклад!)
+        # Table 8 (PDF 50) + PDF 49 приклад + Table 28 (PDF 124):
+        # CEC=20, Normal K=195 ppm, K=145 -> добудова (195-145)*2.4*1.12085 = 134.5 кг K2O/га
+        # + винос Corn 9.0 т/га * 5.18 = 46.6 кг/га -> 181.1 кг/га; для Сої (3.0 т/га * 24.17 = 72.5) -> 207.0 кг/га
         зона = {"OM": 3.0, "P_bray": 8.0, "K": 145.0, "CEC": 20.0, "S": 3.0}
-        res = MWL.розрахунок_зони(зона, "Кукурудза", 9.0, стратегія="Підтримання")["елементи"]
-        self.assertIsNone(res["N"]["норма"])
-        self.assertAlmostEqual(res["P2O5"]["норма"], 156.9, places=1)
-        self.assertAlmostEqual(res["S"]["норма"], 22.4, places=1)
-        self.assertAlmostEqual(res["K2O"]["норма"], 134.5, places=1)
+        res_corn = MWL.розрахунок_зони(зона, "Кукурудза", 9.0, стратегія="Підтримання")["елементи"]
+        res_soy = MWL.розрахунок_зони(зона, "Соя", 3.0, стратегія="Підтримання")["елементи"]
+        self.assertIsNone(res_corn["N"]["норма"])
+        self.assertAlmostEqual(res_corn["P2O5"]["норма"], 156.9, places=1)
+        self.assertAlmostEqual(res_corn["S"]["норма"], 22.4, places=1)
+        self.assertAlmostEqual(res_corn["K2O"]["норма"], 181.1, places=1)
+        self.assertAlmostEqual(res_soy["K2O"]["норма"], 207.0, places=1)
+        self.assertNotEqual(res_corn["K2O"]["норма"], res_soy["K2O"]["норма"])
         self.assertEqual(MWL._s_rating_idx(4.0), 1)  # Low (4–7), не VL!
 
     def test_kansas_mf2586_som_credit_та_пороги(self) -> None:

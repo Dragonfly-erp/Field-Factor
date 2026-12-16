@@ -419,6 +419,7 @@ class ОбробникЧергиМозку:
                 "farm_resources": list(r.get("resources") or []),
                 "farm_machines": машини,
                 "machine_models": моделі,
+                "op_rates": list(r.get("op_rates") or []),
             }
         return кеш[organization_id]
 
@@ -462,13 +463,13 @@ class ОбробникЧергиМозку:
             calc = МПл.оцінити_пайплайн_технології(mem, target_season=mem.season + 1, snapshot_sha256=self.небо.snapshot_sha256, **self._ресурси_для_живлення(mem.organization_id))
         elif profile == "посів_варіанти":
             from app.core.мозок import посів_варіанти as ПВар
-            calc = ПВар.оцінити_варіанти_посіву(mem, target_season=mem.season + 1)
+            calc = ПВар.оцінити_варіанти_посіву(mem, target_season=mem.season + 1, **self._ресурси_для_живлення(mem.organization_id))
         elif profile == "живлення_варіанти":
             from app.core.мозок import живлення_варіанти as ЖВар
             calc = ЖВар.оцінити_варіанти_живлення(mem, target_season=mem.season + 1, **self._ресурси_для_живлення(mem.organization_id))
         elif profile == "захист_варіанти":
             from app.core.мозок import захист_варіанти as ЗВар
-            calc = ЗВар.оцінити_варіанти_захисту(mem, target_season=mem.season + 1)
+            calc = ЗВар.оцінити_варіанти_захисту(mem, target_season=mem.season + 1, **self._ресурси_для_живлення(mem.organization_id))
         else:
             raise ValueError(f"непідтримуваний профіль для запису в brain_run: {profile!r}")
 

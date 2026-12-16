@@ -376,10 +376,8 @@ class МенеджерПланування:
 
             m_coup = (ctx_w.couplings.get("operations_resources_money").value if ctx_w.couplings.get("operations_resources_money") else None) or {}
             if isinstance(m_coup.get("expected_margin_partial_uah_ha"), (int, float)):
-                # Коригуємо очікувану маржу на погодну чутливість ризику у відповідному сценарії
-                wx_mult = 0.84 if wx == "сухий" else (1.00 if wx == "нормальний" else 1.05)
-                adj_m = float(m_coup["expected_margin_partial_uah_ha"]) * wx_mult * (1.0 - 0.25 * peaks_wx[wx])
-                margins_wx.append(adj_m)
+                # Чесна маржа з відомих цін без зашитого фіксованого wx_mult (ризик погоди враховується у стабільності й осях)
+                margins_wx.append(float(m_coup["expected_margin_partial_uah_ha"]))
 
         ctx_norm = by_wx["нормальний"]
         зв_р1_норм, зв_р2_норм = radars_by_wx["нормальний"]
@@ -645,13 +643,11 @@ def оцінити_пайплайн_технології(
     **kwargs: Any,
 ) -> dict[str, Any]:
     """Точка входу профілю «пайплайн_технології» для `розбір.py` та `шлюз_і_черга.py`.
-    kwargs (farm_resources, farm_machines, machine_models, fertilizer_catalog) — ціни, склад і техніка господарства:
-    передаються лише розв'язувачу живлення (16.12.2026)."""
+    kwargs (farm_resources, farm_machines, machine_models, op_rates, fertilizer_catalog) —
+    ціни, склад, техніка і тарифи робіт господарства: передаються розв'язувачам посіву, живлення й захисту (16.12.2026)."""
     менеджер = МенеджерПланування()
     if kwargs:
-        внутрішній = менеджер.solvers["живлення"]
-
-        class _ЖивленняЗРесурсами:
+        class _ЕтапЗРесурсами:
             def __init__(self, inner: Any, extra: dict[str, Any]) -> None:
                 self._inner, self._extra = inner, extra
 
@@ -661,7 +657,10 @@ def оцінити_пайплайн_технології(
             def __getattr__(self, name: str) -> Any:
                 return getattr(self._inner, name)
 
-        менеджер.solvers["живлення"] = _ЖивленняЗРесурсами(внутрішній, dict(kwargs))
+        extra_kw = dict(kwargs)
+        for st_key in ("посів", "живлення", "захист"):
+            if st_key in менеджер.solvers:
+                менеджер.solvers[st_key] = _ЕтапЗРесурсами(менеджер.solvers[st_key], extra_kw)
     return менеджер.спланувати_поле_3d(
         memory,
         target_season=target_season,

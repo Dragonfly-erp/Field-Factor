@@ -29,7 +29,7 @@ from app.core.мозок import радари_етапів as РЕ
 from app.core.мозок import розвязувач_база as РБ
 from app.core.мозок import ротація_варіанти as РВар
 
-ВЕРСІЯ_МОДУЛЯ = "захист_варіанти/1.0-v5"
+ВЕРСІЯ_МОДУЛЯ = "захист_варіанти/1.1-v5"
 
 
 def _підібрати_сумісні_заходи_шо(
@@ -135,6 +135,8 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
             "res_coup": res_coup,
             "phyto_coup": phyto_coup,
             "patch": patch,
+            "farm_resources": list(kwargs.get("farm_resources") or []),
+            "op_rates": list(kwargs.get("op_rates") or []),
         }
 
     def визначити_потреби(self, ctx: dict[str, Any]) -> list[dict[str, Any]]:
@@ -398,14 +400,47 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
             },
         )
 
-        prot_cost_base = round(1400.0 + 650.0 * min(4, len(заходи)), 0)
-        prot_cost_cond = round(prot_cost_base + (850.0 if ctx["сценарій_погоди"] == "вологий" else 350.0), 0)
+        # Жодних вигаданих цін ЗЗР (Фаза 0 п. 3а): рахуємо лише за реальними цінами з farm_resources; немає цін -> None
+        res_pest_by_nm = {
+            str(x.get("name") or x.get("назва") or "").strip().lower(): x
+            for x in (ctx.get("farm_resources") or [])
+            if isinstance(x, dict) and str(x.get("kind") or "").lower() in ("", "pesticide", "ззр", "захист")
+        }
+        spray_rate_ha = None
+        for r_op in (ctx.get("op_rates") or []):
+            if isinstance(r_op, dict) and "обприск" in str(r_op.get("operation") or "").lower():
+                rv = r_op.get("rate_uah_ha")
+                if isinstance(rv, (int, float)):
+                    spray_rate_ha = float(rv)
+                    break
+
+        priced_ops: list[float] = []
+        for z in заходи:
+            prods = z.get("зареєстровані_препарати_бд") or []
+            p_hit = None
+            for p_item in prods:
+                p_nm = str(p_item.get("назва") if isinstance(p_item, dict) else p_item).strip().lower()
+                if p_nm in res_pest_by_nm:
+                    p_hit = res_pest_by_nm[p_nm]
+                    break
+            if p_hit is not None:
+                pv = p_hit.get("price_uah_ha") if isinstance(p_hit.get("price_uah_ha"), (int, float)) else None
+                if pv is not None:
+                    priced_ops.append(float(pv) + float(spray_rate_ha or 0.0))
+
+        all_priced = bool(заходи) and (len(priced_ops) == len(заходи))
+        prot_cost_base: float | None = round(sum(priced_ops), 2) if all_priced else None
+        prot_cost_cond: float | None = None
+        prot_price_status = "повна" if all_priced else ("часткова (бракує цін ЗЗР)" if priced_ops else "ціна не вказана")
 
         радар_2 = РЕ.побудувати_радар_цінності(
             "захист",
             {
                 "агрономічна_відповідність_полю": {"значення": 0.15 if ворота["стан"] == КР.НЕПРИДАТНО else round(1.0 - залишковий_шо * 0.75, 3), "статус": "known"},
-                "економічна_ефективність_маржа": {"значення": round(max(0.20, 0.88 - (prot_cost_base / 12000.0)), 3), "статус": "partial"},
+                "економічна_ефективність_маржа": {
+                    "значення": round(max(0.20, 0.88 - (prot_cost_base / 12000.0)), 3) if prot_cost_base is not None else None,
+                    "статус": "known" if prot_cost_base is not None else "unknown",
+                },
                 "стійкість_у_3_погодах": {"значення": round(1.0 - wx_window_risk * 0.75, 3), "статус": "known"},
                 "спадкова_користь_t3": {"значення": 0.82 if not заблок_moa else 0.58, "статус": "known"},
                 "технологічна_здійсненність": {"значення": 0.12 if ворота["стан"] == КР.НЕПРИДАТНО else 0.85, "статус": "known"},
@@ -422,12 +457,13 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
             "заходи_програми": заходи,
             "базова_вартість_грн_га": prot_cost_base,
             "умовна_вартість_грн_га": prot_cost_cond,
+            "статус_ціни": prot_price_status,
         }
 
         вар = КР.варіант(
             ід=f"prot_{к}_{ctx['сценарій_погоди']}_{len(заходи)}ops",
             назва=f"Захист «{к}»: {len(заходи)} цільових заходів із реєстру БД (MoA-фільтр: {len(заблок_moa)} груп)",
-            логіка=f"Післядія: {післядія['вердикт_воріт']}; відсіяно соло-MoA повторів: {відфільтровано_moa}",
+            логіка=f"Післядія: {післядія['вердикт_воріт']}; відсіяно соло-MoA повторів: {відфільтровано_moa}; ціна: {prot_price_status}",
             дії=[{"тип": "захист", **z} for z in заходи] or [{"тип": "захист", "ціль_шо": "базовий гербіцидний контроль", "культура": к}],
             потреби=потреби,
             перевірки=[
@@ -440,7 +476,10 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
                     джерело="app/core/мозок/небо_ротації.py + правила_резистентності.json",
                 )
             ],
-            гроші_=КР.гроші(базова=prot_cost_base, можлива=prot_cost_cond),
+            гроші_=КР.гроші(
+                базова=float(prot_cost_base) if prot_cost_base is not None else 0.0,
+                можлива=float(prot_cost_cond) if prot_cost_cond is not None else (float(prot_cost_base) if prot_cost_base is not None else 0.0),
+            ),
             переваги=[f"Підібрано зареєстровані д.р./препарати БД із ротацією MoA (відсіяно повторів: {відфільтровано_moa})"],
             стан="потребує перевірки" if (ворота["стан"] == КР.НЕПРИДАТНО or сигнали) else "узгоджено",
         )
@@ -495,23 +534,37 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
             provenance=("захист_варіанти.py", "небо_ротації.py"),
         )
         prev_money = (cross_ctx.couplings.get("operations_resources_money").value if cross_ctx.couplings.get("operations_resources_money") else None) or {}
-        sow_cost = float(prev_money.get("sowing_cost_uah_ha") or 0.0)
+        sow_cost = prev_money.get("sowing_cost_uah_ha")
         nutr_cost = prev_money.get("nutrition_cost_uah_ha")
-        prot_cost = float(ріш["базова_вартість_грн_га"])
-        total_direct = round(sow_cost + float(nutr_cost or 0.0) + prot_cost, 0)
+        prot_cost = ріш.get("базова_вартість_грн_га")
+        missing_prices = [
+            st_lbl for st_lbl, val in (("посів", sow_cost), ("живлення", nutr_cost), ("захист", prot_cost))
+            if not isinstance(val, (int, float))
+        ]
+        known_costs = [float(x) for x in (sow_cost, nutr_cost, prot_cost) if isinstance(x, (int, float))]
+        total_direct_known = round(sum(known_costs), 2) if known_costs else None
+        all_s2_s4_priced = len(missing_prices) == 0
         rev_ha = ((cross_ctx.couplings.get("crop_plan").value if cross_ctx.couplings.get("crop_plan") else None) or {}).get("expected_revenue_uah_ha")
-        exp_margin = round(float(rev_ha) - total_direct, 0) if isinstance(rev_ha, (int, float)) else None
+        exp_margin = (
+            round(float(rev_ha) - float(total_direct_known), 0)
+            if (isinstance(rev_ha, (int, float)) and total_direct_known is not None and all_s2_s4_priced)
+            else None
+        )
 
         cross_ctx.опублікувати_стик(
             "operations_resources_money",
             {
                 **prev_money,
                 "protection_base_cost_uah_ha": prot_cost,
-                "protection_conditional_cost_uah_ha": float(ріш["умовна_вартість_грн_га"]),
-                "total_direct_cost_s2_s4_uah_ha": total_direct,
+                "protection_conditional_cost_uah_ha": ріш.get("умовна_вартість_грн_га"),
+                "protection_price_status": ріш.get("статус_ціни"),
+                "total_direct_cost_s2_s4_uah_ha": total_direct_known if all_s2_s4_priced else None,
+                "partial_direct_cost_s2_s4_uah_ha": total_direct_known,
+                "all_s2_s4_priced": all_s2_s4_priced,
+                "missing_price_stages": missing_prices,
                 "expected_margin_partial_uah_ha": exp_margin,
             },
-            status="partial",
+            status="known" if (exp_margin is not None) else "partial",
             owner_stage="захист",
             version=self.версія_правил,
             provenance=("захист_варіанти.py",),

@@ -811,11 +811,16 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
             },
         )
 
-        # Ціна вапна за ВЛ-ВАПНО-ЦІНА (тільки для меліоранту; мінеральні добрива — ЛИШЕ з farm_resources!)
-        try:
-            lime_rule_price = _fnum(ПВ.РеєстрПравилВласника.завантажити_типові().значення("ВЛ-ВАПНО-ЦІНА"))
-        except KeyError:
-            lime_rule_price = None
+        # Ціна вапна за ВЛ-ВАПНО-ЦІНА-Т (тільки для меліоранту; мінеральні добрива — ЛИШЕ з farm_resources!)
+        lime_rule_price = None
+        reg_rules = ПВ.РеєстрПравилВласника.завантажити_типові()
+        for rk in ("ВЛ-ВАПНО-ЦІНА-Т", "ВЛ-ВАПНО-ЦІНА"):
+            try:
+                lime_rule_price = _fnum(reg_rules.значення(rk))
+                if lime_rule_price is not None:
+                    break
+            except KeyError:
+                continue
 
         area_ha = float(ctx["memory"].area_ha or 100.0)
         enforce_salt = bool(patch.get("enforce_salt_cap", True))

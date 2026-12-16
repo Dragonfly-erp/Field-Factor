@@ -350,13 +350,13 @@
     "Цукрові буряки",
     "Ріпак озимий",
     "Ріпак ярий",
-    "Ячмінь",
-    "Горох",
     "Кукурудза",
     "Соя",
+    "Горох",
     "Горох посівний",
     "сорго зернове й віникове, суданська трава, дикі сорго й Johnson grass (резервуар і синхронізатор)",
     "Сорго зернове",
+    "Ячмінь",
     "нут (Cicer arietinum), інші Cicer",
     "Нут"
    ],
@@ -148495,19 +148495,9 @@
     "E9"
    ],
    "хазяї_культури": [
-    "Соя",
-    "Соняшник"
+    "Соя"
    ],
-   "значущість_за_культурою": {
-    "Соняшник": {
-     "рівень": "помірний",
-     "ранг": 12,
-     "в_українському_переліку": true,
-     "числовий_P0": null,
-     "статус_P0": "частково",
-     "джерело": "DN: абз. 1093"
-    }
-   },
+   "значущість_за_культурою": {},
    "головні_7_культур": true,
    "буряни_хазяї": {
     "види": [
@@ -148573,8 +148563,7 @@
     "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8496822/",
     "https://www.sciencedirect.com/topics/agricultural-and-biological-sciences/tetranychus-cinnabarinus",
     "European and Mediterranean Plant Protection Organization (EPPO) — EPPO Global Database — коди EPPO (gd.eppo.int), звірено 08.11.2026 (2026",
-    "NDSU E1143-26; IOR_soja_doradcy_2020.pdf, p. 89",
-    "DN: абз. 1093"
+    "NDSU E1143-26; IOR_soja_doradcy_2020.pdf, p. 89"
    ],
    "провенанс_полів": {
     "латина": {
@@ -151443,9 +151432,7 @@
    "хазяї_культури": [
     "Ріпак",
     "Ріпак озимий",
-    "Ріпак ярий",
-    "Ячмінь",
-    "Горох"
+    "Ріпак ярий"
    ],
    "значущість_за_культурою": {
     "Ріпак озимий": {
@@ -151463,22 +151450,6 @@
      "числовий_P0": null,
      "статус_P0": "частково",
      "джерело": "патчі_шкідливі_обєкти.json:шкідливі_обєкти-19bb9fb525e0.основний_для_культур"
-    },
-    "Ячмінь": {
-     "рівень": "помірний",
-     "ранг": 12,
-     "в_українському_переліку": true,
-     "числовий_P0": null,
-     "статус_P0": "частково",
-     "джерело": "IORb: табл. 22, PDF с. 88"
-    },
-    "Горох": {
-     "рівень": "помірний",
-     "ранг": 12,
-     "в_українському_переліку": true,
-     "числовий_P0": null,
-     "статус_P0": "частково",
-     "джерело": "IORg: табл. 14, PDF с. 61"
     }
    },
    "головні_7_культур": true,
@@ -151542,9 +151513,7 @@
    ],
    "регіон": "Україна (степ / лісостеп / Полісся)",
    "джерела": [
-    "IOR_jeczmien_doradcy_2017.pdf, PDF p. 103",
-    "IORb: табл. 22, PDF с. 88",
-    "IORg: табл. 14, PDF с. 61"
+    "IOR_jeczmien_doradcy_2017.pdf, PDF p. 103"
    ],
    "провенанс_полів": {
     "латина": {
@@ -152999,8 +152968,7 @@
     "Пшениця яра",
     "Ячмінь озимий",
     "Ячмінь ярий",
-    "Кукурудза",
-    "Соняшник"
+    "Кукурудза"
    ],
    "значущість_за_культурою": {
     "Пшениця озима": {
@@ -153042,14 +153010,6 @@
      "числовий_P0": null,
      "статус_P0": "частково",
      "джерело": "патчі_шкідливі_обєкти.json:шкідливі_обєкти-20b3fb080fe8.основний_для_культур"
-    },
-    "Соняшник": {
-     "рівень": "помірний",
-     "ранг": 12,
-     "в_українському_переліку": true,
-     "числовий_P0": null,
-     "статус_P0": "частково",
-     "джерело": "DN: абз. 1081; IORs: табл. 7, PDF с. 56"
     }
    },
    "головні_7_культур": true,
@@ -153119,8 +153079,7 @@
     "https://www.ndsu.edu/agriculture/extension/publications/fusarium-head-blight-scab-small-grains",
     "European and Mediterranean Plant Protection Organization (EPPO) — EPPO Global Database — коди EPPO (gd.eppo.int), звірено 08.11.2026 (2026",
     "Розділ 05 «Захист» ред. 2.0 §4.5.2 — погодний драйвер обʼєкта (2026",
-    "CPN-3002 2026, PDF p. 1–2; AHDB WB DMG 2019, p. 39",
-    "DN: абз. 1081; IORs: табл. 7, PDF с. 56"
+    "CPN-3002 2026, PDF p. 1–2; AHDB WB DMG 2019, p. 39"
    ],
    "провенанс_полів": {
     "латина": {
@@ -156429,19 +156388,9 @@
    ],
    "хазяї_культури": [
     "Соняшник",
-    "Соя",
-    "Кукурудза"
+    "Соя"
    ],
-   "значущість_за_культурою": {
-    "Кукурудза": {
-     "рівень": "помірний",
-     "ранг": 12,
-     "в_українському_переліку": true,
-     "числовий_P0": null,
-     "статус_P0": "частково",
-     "джерело": "IORk: табл. 29, PDF с. 144; текст 7.1, PDF с. 145"
-    }
-   },
+   "значущість_за_культурою": {},
    "головні_7_культур": true,
    "буряни_хазяї": {
     "види": [
@@ -156507,8 +156456,7 @@
     "https://biocontrol.ucr.edu/western-flower-thrips",
     "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7318653/",
     "European and Mediterranean Plant Protection Organization (EPPO) — EPPO Global Database — коди EPPO (gd.eppo.int), звірено 08.11.2026 (2026",
-    "NDSU E1143-26",
-    "IORk: табл. 29, PDF с. 144; текст 7.1, PDF с. 145"
+    "NDSU E1143-26"
    ],
    "провенанс_полів": {
     "латина": {
@@ -158240,7 +158188,6 @@
     "Кукурудза",
     "Соняшник",
     "Соя",
-    "Ячмінь",
     "Горох"
    ],
    "значущість_за_культурою": {
@@ -158267,14 +158214,6 @@
      "числовий_P0": null,
      "статус_P0": "частково",
      "джерело": "патчі_шкідливі_обєкти.json:шкідливі_обєкти-30ac454713ca.основний_для_культур"
-    },
-    "Ячмінь": {
-     "рівень": "помірний",
-     "ранг": 12,
-     "в_українському_переліку": true,
-     "числовий_P0": null,
-     "статус_P0": "частково",
-     "джерело": "IORb: табл. 22, PDF с. 88"
     },
     "Горох": {
      "рівень": "помірний",
@@ -158347,7 +158286,6 @@
    "регіон": "Україна (степ / лісостеп / Полісся)",
    "джерела": [
     "IOR_jeczmien_doradcy_2017.pdf, PDF p. 103",
-    "IORb: табл. 22, PDF с. 88",
     "IORg: табл. 14, PDF с. 61"
    ],
    "провенанс_полів": {
@@ -165911,8 +165849,7 @@
     "E9"
    ],
    "хазяї_культури": [
-    "Пшениця озима",
-    "Ячмінь"
+    "Пшениця озима"
    ],
    "значущість_за_культурою": {
     "Пшениця озима": {
@@ -165922,14 +165859,6 @@
      "числовий_P0": null,
      "статус_P0": "частково",
      "джерело": "патчі_шкідливі_обєкти.json:шкідливі_обєкти-4ae77f73f8c8.основний_для_культур"
-    },
-    "Ячмінь": {
-     "рівень": "помірний",
-     "ранг": 12,
-     "в_українському_переліку": true,
-     "числовий_P0": null,
-     "статус_P0": "частково",
-     "джерело": "DN: абз. 562–569"
     }
    },
    "головні_7_культур": true,
@@ -166026,8 +165955,7 @@
    "джерела": [
     "European and Mediterranean Plant Protection Organization (EPPO) — EPPO Global Database — коди EPPO (gd.eppo.int), звірено 08.11.2026 (2026",
     "Власник FieldFactor — Бур'яни, хвороби, шкідники — довідник Власника 02.02.2026 (пакет «захист_*») (2026",
-    "Виведено з атомів (З-9, DEC-150) атоми: lambda-cyhalothrin × Anisoplia austriaca",
-    "DN: абз. 562–569"
+    "Виведено з атомів (З-9, DEC-150) атоми: lambda-cyhalothrin × Anisoplia austriaca"
    ],
    "провенанс_полів": {
     "латина": {
@@ -166125,8 +166053,7 @@
    "хазяї_культури": [
     "Ріпак",
     "Ріпак озимий",
-    "Ріпак ярий",
-    "Горох"
+    "Ріпак ярий"
    ],
    "значущість_за_культурою": {
     "Ріпак озимий": {
@@ -166144,14 +166071,6 @@
      "числовий_P0": null,
      "статус_P0": "частково",
      "джерело": "патчі_шкідливі_обєкти.json:шкідливі_обєкти-4c93ded5f70a.основний_для_культур"
-    },
-    "Горох": {
-     "рівень": "помірний",
-     "ранг": 12,
-     "в_українському_переліку": true,
-     "числовий_P0": null,
-     "статус_P0": "частково",
-     "джерело": "IORg: табл. 14, PDF с. 61"
     }
    },
    "головні_7_культур": true,
@@ -166215,8 +166134,7 @@
    ],
    "регіон": "Україна (степ / лісостеп / Полісся)",
    "джерела": [
-    "IOR_pszenica_doradcy_2017.pdf, PDF p. 84, 117",
-    "IORg: табл. 14, PDF с. 61"
+    "IOR_pszenica_doradcy_2017.pdf, PDF p. 84, 117"
    ],
    "провенанс_полів": {
     "латина": {
@@ -166312,8 +166230,7 @@
     "E9"
    ],
    "хазяї_культури": [
-    "Пшениця озима",
-    "Горох"
+    "Пшениця озима"
    ],
    "значущість_за_культурою": {
     "Пшениця озима": {
@@ -166323,14 +166240,6 @@
      "числовий_P0": null,
      "статус_P0": "частково",
      "джерело": "патчі_шкідливі_обєкти.json:шкідливі_обєкти-4cca8122bfae.основний_для_культур"
-    },
-    "Горох": {
-     "рівень": "помірний",
-     "ранг": 12,
-     "в_українському_переліку": true,
-     "числовий_P0": null,
-     "статус_P0": "частково",
-     "джерело": "IORg: табл. 14, PDF с. 61"
     }
    },
    "головні_7_культур": true,
@@ -166427,8 +166336,7 @@
    "джерела": [
     "European and Mediterranean Plant Protection Organization (EPPO) — EPPO Global Database — коди EPPO (gd.eppo.int), звірено 08.11.2026 (2026",
     "Власник FieldFactor — Бур'яни, хвороби, шкідники — довідник Власника 02.02.2026 (пакет «захист_*») (2026",
-    "Виведено з атомів (З-9, DEC-150) атоми: lambda-cyhalothrin × Psammotettix striatus",
-    "IORg: табл. 14, PDF с. 61"
+    "Виведено з атомів (З-9, DEC-150) атоми: lambda-cyhalothrin × Psammotettix striatus"
    ],
    "провенанс_полів": {
     "латина": {
@@ -184334,7 +184242,8 @@
     "E9"
    ],
    "хазяї_культури": [
-    "Пшениця озима"
+    "Пшениця озима",
+    "Ячмінь"
    ],
    "значущість_за_культурою": {
     "Пшениця озима": {
@@ -184344,6 +184253,14 @@
      "числовий_P0": null,
      "статус_P0": "частково",
      "джерело": "IORw: табл. 31 PDF с. 98; текст PDF с. 100"
+    },
+    "Ячмінь": {
+     "рівень": "помірний",
+     "ранг": 12,
+     "в_українському_переліку": true,
+     "числовий_P0": null,
+     "статус_P0": "частково",
+     "джерело": "IORb: табл. 22, PDF с. 88"
     }
    },
    "головні_7_культур": true,
@@ -184432,7 +184349,8 @@
     "European and Mediterranean Plant Protection Organization (EPPO) — EPPO Global Database — коди EPPO (gd.eppo.int), звірено 08.11.2026 (2026",
     "Власник FieldFactor — Бур'яни, хвороби, шкідники — довідник Власника 02.02.2026 (пакет «захист_*») (2026",
     "Виведено з атомів (З-9, DEC-150) атоми: clothianidin × Delia coarctata",
-    "IORw: табл. 31 PDF с. 98; текст PDF с. 100"
+    "IORw: табл. 31 PDF с. 98; текст PDF с. 100",
+    "IORb: табл. 22, PDF с. 88"
    ],
    "провенанс_полів": {
     "латина": {
@@ -214425,6 +214343,174 @@
    }
   },
   {
+   "id": "небо_38_ba0985b7b6",
+   "назва": "Трипси на кукурудзі",
+   "латина": "Thripidae (Frankliniella tenuicornis, Haplothrips aculeatus тощо)",
+   "латинські_таксони": [
+    "Thripidae (Frankliniella tenuicornis",
+    "Haplothrips aculeatus тощо)"
+   ],
+   "eppo": "не з'ясовано",
+   "тип": "шкідник",
+   "тип_детально": "комаха_жуки_надземні",
+   "група_виживання": "мігруючий_або_поліфаг",
+   "вісь_радара": "мігруючі_шкідники",
+   "cluster_id": null,
+   "релевантні_канали": [
+    "E2",
+    "E3",
+    "E5",
+    "E7",
+    "E8",
+    "E9"
+   ],
+   "хазяї_культури": [
+    "Кукурудза"
+   ],
+   "значущість_за_культурою": {
+    "Кукурудза": {
+     "рівень": "помірний",
+     "ранг": 12,
+     "в_українському_переліку": true,
+     "числовий_P0": null,
+     "статус_P0": "частково",
+     "джерело": "IORk: табл. 29, PDF с. 144; текст 7.1, PDF с. 145"
+    }
+   },
+   "головні_7_культур": true,
+   "буряни_хазяї": {
+    "види": [
+     "хрестоцвіті бур'яни Sinapis/Raphanus/Thlaspi",
+     "дикі злаки Poaceae (Oulema)"
+    ],
+    "джерело": "IOR_rzepak_doradcy_2019.pdf, PDF p. 170–196"
+   },
+   "роки_виживання": {
+    "мін": 0,
+    "макс": 1,
+    "річний_спад": 0.85,
+    "структура": "імаго зимують під підстилкою лісосмуг і узбіч",
+    "джерело": "IOR_rzepak_doradcy_2019.pdf, PDF p. 195–196 (Tabela 37); AHDB IRAG3 2022"
+   },
+   "погода_умови": {
+    "сприятливий_сценарій": "сухий",
+    "тригер": "Сонячна суха тепла погода T > 12–15 °C",
+    "джерело": "IOR_rzepak_doradcy_2019.pdf, PDF p. 195–196 (Tabela 37); AHDB IRAG3 2022"
+   },
+   "ґрунт_умови": {
+    "pH_умова": "не діє",
+    "волога_текстура": "сухий грудкуватий шар уповільнює сходи й посилює шкоду блішок",
+    "джерело": "IOR_rzepak_doradcy_2019.pdf, PDF p. 170"
+   },
+   "агротехніка": {
+    "обробіток": "Дружні сходи у вологе ложе, інсектицидне протруєння, ротація IRAC (резистентність квіткоїда до IRAC 3A)",
+    "джерело": "AHDB IRAG3 2022, PDF p. 2 (Table 1)"
+   },
+   "ландшафт": {
+    "відстань_перенесення": "Міграція з лісосмуг і торішніх полів 0.5–15 км",
+    "джерело": "AHDB IRAG3 2022"
+   },
+   "стійкість_сортів": {
+    "статус": "Гібриди з високою стартовою енергією росту",
+    "джерело": "IOR_rzepak_doradcy_2019.pdf, PDF p. 170"
+   },
+   "шкодочинність_і_поріг": {
+    "поріг_ЕПШ": "не з'ясовано",
+    "джерело_порогу": "не з'ясовано",
+    "втрати_врожаю_відс": {
+     "мін": 10,
+     "макс": 50,
+     "джерело": "IOR_rzepak_doradcy_2019.pdf, PDF p. 170–196"
+    }
+   },
+   "механізм_шкоди": "не з'ясовано",
+   "обстеження_і_фази": {
+    "моніторинг": "не з'ясовано",
+    "bbch": "не з'ясовано"
+   },
+   "заходи": [
+    {
+     "речовина": "acetamiprid (IRAC 4A), indoxacarb (IRAC 22A), tau-fluvalinate / etofenprox (IRAC 3A)",
+     "оцінка": "висока за ЕПШ",
+     "джерело": "AHDB IRAG3 2022, PDF p. 2–3"
+    }
+   ],
+   "регіон": "Україна (степ / лісостеп / Полісся)",
+   "джерела": [
+    "IORk: табл. 29, PDF с. 144; текст 7.1, PDF с. 145"
+   ],
+   "провенанс_полів": {
+    "латина": {
+     "origin_layer": "verified_literature",
+     "source_ref": "IORk: табл. 29, PDF с. 144; текст 7.1, PDF с. 145"
+    },
+    "eppo": {
+     "origin_layer": "unknown",
+     "source_ref": "у джерелі В_відсутні не деталізовано"
+    },
+    "група_виживання": {
+     "origin_layer": "verified_literature",
+     "source_ref": "IORk: табл. 29, PDF с. 144; текст 7.1, PDF с. 145"
+    },
+    "вісь_радара": {
+     "origin_layer": "verified_literature",
+     "source_ref": "IORk: табл. 29, PDF с. 144; текст 7.1, PDF с. 145"
+    },
+    "хазяї_культури": {
+     "origin_layer": "verified_literature",
+     "source_ref": "IORk: табл. 29, PDF с. 144; текст 7.1, PDF с. 145"
+    },
+    "буряни_хазяї": {
+     "origin_layer": "taxon_family_prior",
+     "source_ref": "гільдія:комаха_жуки_надземні (джерело В_відсутні: IORk: табл. 29, PDF с. 144; текст 7.1, PDF с. 145)"
+    },
+    "роки_виживання": {
+     "origin_layer": "taxon_family_prior",
+     "source_ref": "гільдія:комаха_жуки_надземні (джерело В_відсутні: IORk: табл. 29, PDF с. 144; текст 7.1, PDF с. 145)"
+    },
+    "погода_умови": {
+     "origin_layer": "taxon_family_prior",
+     "source_ref": "гільдія:комаха_жуки_надземні (джерело В_відсутні: IORk: табл. 29, PDF с. 144; текст 7.1, PDF с. 145)"
+    },
+    "ґрунт_умови": {
+     "origin_layer": "taxon_family_prior",
+     "source_ref": "гільдія:комаха_жуки_надземні (джерело В_відсутні: IORk: табл. 29, PDF с. 144; текст 7.1, PDF с. 145)"
+    },
+    "агротехніка": {
+     "origin_layer": "taxon_family_prior",
+     "source_ref": "гільдія:комаха_жуки_надземні (джерело В_відсутні: IORk: табл. 29, PDF с. 144; текст 7.1, PDF с. 145)"
+    },
+    "ландшафт": {
+     "origin_layer": "taxon_family_prior",
+     "source_ref": "гільдія:комаха_жуки_надземні (джерело В_відсутні: IORk: табл. 29, PDF с. 144; текст 7.1, PDF с. 145)"
+    },
+    "стійкість_сортів": {
+     "origin_layer": "taxon_family_prior",
+     "source_ref": "гільдія:комаха_жуки_надземні (джерело В_відсутні: IORk: табл. 29, PDF с. 144; текст 7.1, PDF с. 145)"
+    },
+    "шкодочинність_і_поріг": {
+     "origin_layer": "unknown",
+     "source_ref": "у джерелі В_відсутні не деталізовано"
+    },
+    "механізм_шкоди": {
+     "origin_layer": "unknown",
+     "source_ref": "у джерелі В_відсутні не деталізовано"
+    },
+    "обстеження_і_фази": {
+     "origin_layer": "unknown",
+     "source_ref": "у джерелі В_відсутні не деталізовано"
+    },
+    "заходи": {
+     "origin_layer": "taxon_family_prior",
+     "source_ref": "гільдія:комаха_жуки_надземні (джерело В_відсутні: IORk: табл. 29, PDF с. 144; текст 7.1, PDF с. 145)"
+    },
+    "джерела": {
+     "origin_layer": "verified_literature",
+     "source_ref": "IORk: табл. 29, PDF с. 144; текст 7.1, PDF с. 145"
+    }
+   }
+  },
+  {
    "id": "небо_38_de3cbdcd75",
    "назва": "Італійський прус, мароканська сарана (стадні саранові)",
    "латина": "Calliptamus italicus; Dociostaurus maroccanus",
@@ -217789,6 +217875,173 @@
     "джерела": {
      "origin_layer": "verified_literature",
      "source_ref": "IORb: PDF с. 67; WDV (2025)"
+    }
+   }
+  },
+  {
+   "id": "небо_38_96d2b66e92",
+   "назва": "Цикадки на горосі",
+   "латина": "Cicadellidae",
+   "латинські_таксони": [
+    "Cicadellidae"
+   ],
+   "eppo": "не з'ясовано",
+   "тип": "шкідник",
+   "тип_детально": "комаха_жуки_надземні",
+   "група_виживання": "мігруючий_або_поліфаг",
+   "вісь_радара": "мігруючі_шкідники",
+   "cluster_id": null,
+   "релевантні_канали": [
+    "E2",
+    "E3",
+    "E5",
+    "E7",
+    "E8",
+    "E9"
+   ],
+   "хазяї_культури": [
+    "Горох"
+   ],
+   "значущість_за_культурою": {
+    "Горох": {
+     "рівень": "помірний",
+     "ранг": 12,
+     "в_українському_переліку": true,
+     "числовий_P0": null,
+     "статус_P0": "частково",
+     "джерело": "IORg: табл. 14, PDF с. 61"
+    }
+   },
+   "головні_7_культур": true,
+   "буряни_хазяї": {
+    "види": [
+     "хрестоцвіті бур'яни Sinapis/Raphanus/Thlaspi",
+     "дикі злаки Poaceae (Oulema)"
+    ],
+    "джерело": "IOR_rzepak_doradcy_2019.pdf, PDF p. 170–196"
+   },
+   "роки_виживання": {
+    "мін": 0,
+    "макс": 1,
+    "річний_спад": 0.85,
+    "структура": "імаго зимують під підстилкою лісосмуг і узбіч",
+    "джерело": "IOR_rzepak_doradcy_2019.pdf, PDF p. 195–196 (Tabela 37); AHDB IRAG3 2022"
+   },
+   "погода_умови": {
+    "сприятливий_сценарій": "сухий",
+    "тригер": "Сонячна суха тепла погода T > 12–15 °C",
+    "джерело": "IOR_rzepak_doradcy_2019.pdf, PDF p. 195–196 (Tabela 37); AHDB IRAG3 2022"
+   },
+   "ґрунт_умови": {
+    "pH_умова": "не діє",
+    "волога_текстура": "сухий грудкуватий шар уповільнює сходи й посилює шкоду блішок",
+    "джерело": "IOR_rzepak_doradcy_2019.pdf, PDF p. 170"
+   },
+   "агротехніка": {
+    "обробіток": "Дружні сходи у вологе ложе, інсектицидне протруєння, ротація IRAC (резистентність квіткоїда до IRAC 3A)",
+    "джерело": "AHDB IRAG3 2022, PDF p. 2 (Table 1)"
+   },
+   "ландшафт": {
+    "відстань_перенесення": "Міграція з лісосмуг і торішніх полів 0.5–15 км",
+    "джерело": "AHDB IRAG3 2022"
+   },
+   "стійкість_сортів": {
+    "статус": "Гібриди з високою стартовою енергією росту",
+    "джерело": "IOR_rzepak_doradcy_2019.pdf, PDF p. 170"
+   },
+   "шкодочинність_і_поріг": {
+    "поріг_ЕПШ": "не з'ясовано",
+    "джерело_порогу": "не з'ясовано",
+    "втрати_врожаю_відс": {
+     "мін": 10,
+     "макс": 50,
+     "джерело": "IOR_rzepak_doradcy_2019.pdf, PDF p. 170–196"
+    }
+   },
+   "механізм_шкоди": "не з'ясовано",
+   "обстеження_і_фази": {
+    "моніторинг": "не з'ясовано",
+    "bbch": "не з'ясовано"
+   },
+   "заходи": [
+    {
+     "речовина": "acetamiprid (IRAC 4A), indoxacarb (IRAC 22A), tau-fluvalinate / etofenprox (IRAC 3A)",
+     "оцінка": "висока за ЕПШ",
+     "джерело": "AHDB IRAG3 2022, PDF p. 2–3"
+    }
+   ],
+   "регіон": "Україна (степ / лісостеп / Полісся)",
+   "джерела": [
+    "IORg: табл. 14, PDF с. 61"
+   ],
+   "провенанс_полів": {
+    "латина": {
+     "origin_layer": "verified_literature",
+     "source_ref": "IORg: табл. 14, PDF с. 61"
+    },
+    "eppo": {
+     "origin_layer": "unknown",
+     "source_ref": "у джерелі В_відсутні не деталізовано"
+    },
+    "група_виживання": {
+     "origin_layer": "verified_literature",
+     "source_ref": "IORg: табл. 14, PDF с. 61"
+    },
+    "вісь_радара": {
+     "origin_layer": "verified_literature",
+     "source_ref": "IORg: табл. 14, PDF с. 61"
+    },
+    "хазяї_культури": {
+     "origin_layer": "verified_literature",
+     "source_ref": "IORg: табл. 14, PDF с. 61"
+    },
+    "буряни_хазяї": {
+     "origin_layer": "taxon_family_prior",
+     "source_ref": "гільдія:комаха_жуки_надземні (джерело В_відсутні: IORg: табл. 14, PDF с. 61)"
+    },
+    "роки_виживання": {
+     "origin_layer": "taxon_family_prior",
+     "source_ref": "гільдія:комаха_жуки_надземні (джерело В_відсутні: IORg: табл. 14, PDF с. 61)"
+    },
+    "погода_умови": {
+     "origin_layer": "taxon_family_prior",
+     "source_ref": "гільдія:комаха_жуки_надземні (джерело В_відсутні: IORg: табл. 14, PDF с. 61)"
+    },
+    "ґрунт_умови": {
+     "origin_layer": "taxon_family_prior",
+     "source_ref": "гільдія:комаха_жуки_надземні (джерело В_відсутні: IORg: табл. 14, PDF с. 61)"
+    },
+    "агротехніка": {
+     "origin_layer": "taxon_family_prior",
+     "source_ref": "гільдія:комаха_жуки_надземні (джерело В_відсутні: IORg: табл. 14, PDF с. 61)"
+    },
+    "ландшафт": {
+     "origin_layer": "taxon_family_prior",
+     "source_ref": "гільдія:комаха_жуки_надземні (джерело В_відсутні: IORg: табл. 14, PDF с. 61)"
+    },
+    "стійкість_сортів": {
+     "origin_layer": "taxon_family_prior",
+     "source_ref": "гільдія:комаха_жуки_надземні (джерело В_відсутні: IORg: табл. 14, PDF с. 61)"
+    },
+    "шкодочинність_і_поріг": {
+     "origin_layer": "unknown",
+     "source_ref": "у джерелі В_відсутні не деталізовано"
+    },
+    "механізм_шкоди": {
+     "origin_layer": "unknown",
+     "source_ref": "у джерелі В_відсутні не деталізовано"
+    },
+    "обстеження_і_фази": {
+     "origin_layer": "unknown",
+     "source_ref": "у джерелі В_відсутні не деталізовано"
+    },
+    "заходи": {
+     "origin_layer": "taxon_family_prior",
+     "source_ref": "гільдія:комаха_жуки_надземні (джерело В_відсутні: IORg: табл. 14, PDF с. 61)"
+    },
+    "джерела": {
+     "origin_layer": "verified_literature",
+     "source_ref": "IORg: табл. 14, PDF с. 61"
     }
    }
   },
@@ -229404,11 +229657,11 @@
  "coverage_4_layers_all": {
   "латина": {
    "db_snapshot": 371,
-   "verified_literature": 28,
+   "verified_literature": 30,
    "taxon_family_prior": 0,
    "unknown": 0,
-   "db_snapshot_%": 93.0,
-   "verified_literature_%": 7.0,
+   "db_snapshot_%": 92.5,
+   "verified_literature_%": 7.5,
    "taxon_family_prior_%": 0.0,
    "unknown_%": 0.0,
    "verified_species_%": 100.0
@@ -229417,94 +229670,94 @@
    "db_snapshot": 291,
    "verified_literature": 5,
    "taxon_family_prior": 0,
-   "unknown": 103,
-   "db_snapshot_%": 72.9,
-   "verified_literature_%": 1.3,
+   "unknown": 105,
+   "db_snapshot_%": 72.6,
+   "verified_literature_%": 1.2,
    "taxon_family_prior_%": 0.0,
-   "unknown_%": 25.8,
-   "verified_species_%": 74.2
+   "unknown_%": 26.2,
+   "verified_species_%": 73.8
   },
   "група_виживання": {
    "db_snapshot": 0,
-   "verified_literature": 50,
+   "verified_literature": 52,
    "taxon_family_prior": 349,
    "unknown": 0,
    "db_snapshot_%": 0.0,
-   "verified_literature_%": 12.5,
-   "taxon_family_prior_%": 87.5,
+   "verified_literature_%": 13.0,
+   "taxon_family_prior_%": 87.0,
    "unknown_%": 0.0,
-   "verified_species_%": 12.5
+   "verified_species_%": 13.0
   },
   "вісь_радара": {
    "db_snapshot": 0,
-   "verified_literature": 50,
+   "verified_literature": 52,
    "taxon_family_prior": 349,
    "unknown": 0,
    "db_snapshot_%": 0.0,
-   "verified_literature_%": 12.5,
-   "taxon_family_prior_%": 87.5,
+   "verified_literature_%": 13.0,
+   "taxon_family_prior_%": 87.0,
    "unknown_%": 0.0,
-   "verified_species_%": 12.5
+   "verified_species_%": 13.0
   },
   "хазяї_культури": {
    "db_snapshot": 308,
-   "verified_literature": 28,
+   "verified_literature": 30,
    "taxon_family_prior": 33,
    "unknown": 30,
-   "db_snapshot_%": 77.2,
-   "verified_literature_%": 7.0,
-   "taxon_family_prior_%": 8.3,
+   "db_snapshot_%": 76.8,
+   "verified_literature_%": 7.5,
+   "taxon_family_prior_%": 8.2,
    "unknown_%": 7.5,
-   "verified_species_%": 84.2
+   "verified_species_%": 84.3
   },
   "буряни_хазяї": {
    "db_snapshot": 0,
    "verified_literature": 22,
-   "taxon_family_prior": 376,
+   "taxon_family_prior": 378,
    "unknown": 1,
    "db_snapshot_%": 0.0,
    "verified_literature_%": 5.5,
-   "taxon_family_prior_%": 94.2,
-   "unknown_%": 0.3,
+   "taxon_family_prior_%": 94.3,
+   "unknown_%": 0.2,
    "verified_species_%": 5.5
   },
   "роки_виживання": {
    "db_snapshot": 0,
    "verified_literature": 13,
-   "taxon_family_prior": 384,
+   "taxon_family_prior": 386,
    "unknown": 2,
    "db_snapshot_%": 0.0,
-   "verified_literature_%": 3.3,
-   "taxon_family_prior_%": 96.2,
+   "verified_literature_%": 3.2,
+   "taxon_family_prior_%": 96.3,
    "unknown_%": 0.5,
-   "verified_species_%": 3.3
+   "verified_species_%": 3.2
   },
   "погода_умови": {
    "db_snapshot": 234,
    "verified_literature": 39,
-   "taxon_family_prior": 124,
+   "taxon_family_prior": 126,
    "unknown": 2,
-   "db_snapshot_%": 58.6,
-   "verified_literature_%": 9.8,
-   "taxon_family_prior_%": 31.1,
+   "db_snapshot_%": 58.4,
+   "verified_literature_%": 9.7,
+   "taxon_family_prior_%": 31.4,
    "unknown_%": 0.5,
-   "verified_species_%": 68.4
+   "verified_species_%": 68.1
   },
   "ґрунт_умови": {
    "db_snapshot": 0,
    "verified_literature": 32,
-   "taxon_family_prior": 366,
+   "taxon_family_prior": 368,
    "unknown": 1,
    "db_snapshot_%": 0.0,
    "verified_literature_%": 8.0,
-   "taxon_family_prior_%": 91.7,
-   "unknown_%": 0.3,
+   "taxon_family_prior_%": 91.8,
+   "unknown_%": 0.2,
    "verified_species_%": 8.0
   },
   "агротехніка": {
    "db_snapshot": 0,
    "verified_literature": 64,
-   "taxon_family_prior": 333,
+   "taxon_family_prior": 335,
    "unknown": 2,
    "db_snapshot_%": 0.0,
    "verified_literature_%": 16.0,
@@ -229515,7 +229768,7 @@
   "ландшафт": {
    "db_snapshot": 0,
    "verified_literature": 16,
-   "taxon_family_prior": 381,
+   "taxon_family_prior": 383,
    "unknown": 2,
    "db_snapshot_%": 0.0,
    "verified_literature_%": 4.0,
@@ -229526,92 +229779,92 @@
   "стійкість_сортів": {
    "db_snapshot": 0,
    "verified_literature": 47,
-   "taxon_family_prior": 350,
+   "taxon_family_prior": 352,
    "unknown": 2,
    "db_snapshot_%": 0.0,
-   "verified_literature_%": 11.8,
-   "taxon_family_prior_%": 87.7,
+   "verified_literature_%": 11.7,
+   "taxon_family_prior_%": 87.8,
    "unknown_%": 0.5,
-   "verified_species_%": 11.8
+   "verified_species_%": 11.7
   },
   "шкодочинність_і_поріг": {
    "db_snapshot": 242,
    "verified_literature": 12,
    "taxon_family_prior": 118,
-   "unknown": 27,
-   "db_snapshot_%": 60.7,
+   "unknown": 29,
+   "db_snapshot_%": 60.3,
    "verified_literature_%": 3.0,
-   "taxon_family_prior_%": 29.6,
-   "unknown_%": 6.8,
-   "verified_species_%": 63.7
+   "taxon_family_prior_%": 29.4,
+   "unknown_%": 7.2,
+   "verified_species_%": 63.3
   },
   "механізм_шкоди": {
    "db_snapshot": 262,
    "verified_literature": 5,
    "taxon_family_prior": 109,
-   "unknown": 23,
-   "db_snapshot_%": 65.7,
-   "verified_literature_%": 1.3,
-   "taxon_family_prior_%": 27.3,
-   "unknown_%": 5.8,
-   "verified_species_%": 66.9
+   "unknown": 25,
+   "db_snapshot_%": 65.3,
+   "verified_literature_%": 1.2,
+   "taxon_family_prior_%": 27.2,
+   "unknown_%": 6.2,
+   "verified_species_%": 66.6
   },
   "обстеження_і_фази": {
    "db_snapshot": 269,
    "verified_literature": 4,
    "taxon_family_prior": 0,
-   "unknown": 126,
-   "db_snapshot_%": 67.4,
+   "unknown": 128,
+   "db_snapshot_%": 67.1,
    "verified_literature_%": 1.0,
    "taxon_family_prior_%": 0.0,
-   "unknown_%": 31.6,
-   "verified_species_%": 68.4
+   "unknown_%": 31.9,
+   "verified_species_%": 68.1
   },
   "заходи": {
    "db_snapshot": 0,
    "verified_literature": 92,
-   "taxon_family_prior": 299,
+   "taxon_family_prior": 301,
    "unknown": 8,
    "db_snapshot_%": 0.0,
-   "verified_literature_%": 23.1,
-   "taxon_family_prior_%": 74.9,
+   "verified_literature_%": 22.9,
+   "taxon_family_prior_%": 75.1,
    "unknown_%": 2.0,
-   "verified_species_%": 23.1
+   "verified_species_%": 22.9
   },
   "джерела": {
    "db_snapshot": 302,
-   "verified_literature": 68,
+   "verified_literature": 70,
    "taxon_family_prior": 29,
    "unknown": 0,
-   "db_snapshot_%": 75.7,
-   "verified_literature_%": 17.0,
-   "taxon_family_prior_%": 7.3,
+   "db_snapshot_%": 75.3,
+   "verified_literature_%": 17.5,
+   "taxon_family_prior_%": 7.2,
    "unknown_%": 0.0,
-   "verified_species_%": 92.7
+   "verified_species_%": 92.8
   },
   "_разом": {
-   "карток": 399,
-   "клітинок": 6783,
+   "карток": 401,
+   "клітинок": 6817,
    "db_snapshot": 2279,
-   "verified_literature": 575,
-   "taxon_family_prior": 3600,
-   "unknown": 329,
-   "db_snapshot_%": 33.6,
-   "verified_literature_%": 8.5,
-   "taxon_family_prior_%": 53.1,
+   "verified_literature": 585,
+   "taxon_family_prior": 3616,
+   "unknown": 337,
+   "db_snapshot_%": 33.4,
+   "verified_literature_%": 8.6,
+   "taxon_family_prior_%": 53.0,
    "unknown_%": 4.9,
-   "verified_species_%": 42.1,
+   "verified_species_%": 42.0,
    "with_taxon_prior_%": 95.1
   }
  },
  "coverage_4_layers_main7": {
   "латина": {
    "db_snapshot": 287,
-   "verified_literature": 28,
+   "verified_literature": 30,
    "taxon_family_prior": 0,
    "unknown": 0,
-   "db_snapshot_%": 91.1,
-   "verified_literature_%": 8.9,
+   "db_snapshot_%": 90.5,
+   "verified_literature_%": 9.5,
    "taxon_family_prior_%": 0.0,
    "unknown_%": 0.0,
    "verified_species_%": 100.0
@@ -229620,83 +229873,83 @@
    "db_snapshot": 218,
    "verified_literature": 5,
    "taxon_family_prior": 0,
-   "unknown": 92,
-   "db_snapshot_%": 69.2,
+   "unknown": 94,
+   "db_snapshot_%": 68.8,
    "verified_literature_%": 1.6,
    "taxon_family_prior_%": 0.0,
-   "unknown_%": 29.2,
-   "verified_species_%": 70.8
+   "unknown_%": 29.7,
+   "verified_species_%": 70.3
   },
   "група_виживання": {
    "db_snapshot": 0,
-   "verified_literature": 49,
+   "verified_literature": 51,
    "taxon_family_prior": 266,
    "unknown": 0,
    "db_snapshot_%": 0.0,
-   "verified_literature_%": 15.6,
-   "taxon_family_prior_%": 84.4,
+   "verified_literature_%": 16.1,
+   "taxon_family_prior_%": 83.9,
    "unknown_%": 0.0,
-   "verified_species_%": 15.6
+   "verified_species_%": 16.1
   },
   "вісь_радара": {
    "db_snapshot": 0,
-   "verified_literature": 49,
+   "verified_literature": 51,
    "taxon_family_prior": 266,
    "unknown": 0,
    "db_snapshot_%": 0.0,
-   "verified_literature_%": 15.6,
-   "taxon_family_prior_%": 84.4,
+   "verified_literature_%": 16.1,
+   "taxon_family_prior_%": 83.9,
    "unknown_%": 0.0,
-   "verified_species_%": 15.6
+   "verified_species_%": 16.1
   },
   "хазяї_культури": {
    "db_snapshot": 252,
-   "verified_literature": 28,
+   "verified_literature": 30,
    "taxon_family_prior": 32,
    "unknown": 3,
-   "db_snapshot_%": 80.0,
-   "verified_literature_%": 8.9,
-   "taxon_family_prior_%": 10.2,
-   "unknown_%": 1.0,
-   "verified_species_%": 88.9
+   "db_snapshot_%": 79.5,
+   "verified_literature_%": 9.5,
+   "taxon_family_prior_%": 10.1,
+   "unknown_%": 0.9,
+   "verified_species_%": 89.0
   },
   "буряни_хазяї": {
    "db_snapshot": 0,
    "verified_literature": 21,
-   "taxon_family_prior": 293,
+   "taxon_family_prior": 295,
    "unknown": 1,
    "db_snapshot_%": 0.0,
-   "verified_literature_%": 6.7,
-   "taxon_family_prior_%": 93.0,
+   "verified_literature_%": 6.6,
+   "taxon_family_prior_%": 93.1,
    "unknown_%": 0.3,
-   "verified_species_%": 6.7
+   "verified_species_%": 6.6
   },
   "роки_виживання": {
    "db_snapshot": 0,
    "verified_literature": 13,
-   "taxon_family_prior": 300,
+   "taxon_family_prior": 302,
    "unknown": 2,
    "db_snapshot_%": 0.0,
    "verified_literature_%": 4.1,
-   "taxon_family_prior_%": 95.2,
+   "taxon_family_prior_%": 95.3,
    "unknown_%": 0.6,
    "verified_species_%": 4.1
   },
   "погода_умови": {
    "db_snapshot": 166,
    "verified_literature": 33,
-   "taxon_family_prior": 114,
+   "taxon_family_prior": 116,
    "unknown": 2,
-   "db_snapshot_%": 52.7,
-   "verified_literature_%": 10.5,
-   "taxon_family_prior_%": 36.2,
+   "db_snapshot_%": 52.4,
+   "verified_literature_%": 10.4,
+   "taxon_family_prior_%": 36.6,
    "unknown_%": 0.6,
-   "verified_species_%": 63.2
+   "verified_species_%": 62.8
   },
   "ґрунт_умови": {
    "db_snapshot": 0,
    "verified_literature": 30,
-   "taxon_family_prior": 284,
+   "taxon_family_prior": 286,
    "unknown": 1,
    "db_snapshot_%": 0.0,
    "verified_literature_%": 9.5,
@@ -229707,158 +229960,158 @@
   "агротехніка": {
    "db_snapshot": 0,
    "verified_literature": 58,
-   "taxon_family_prior": 255,
+   "taxon_family_prior": 257,
    "unknown": 2,
    "db_snapshot_%": 0.0,
-   "verified_literature_%": 18.4,
-   "taxon_family_prior_%": 81.0,
+   "verified_literature_%": 18.3,
+   "taxon_family_prior_%": 81.1,
    "unknown_%": 0.6,
-   "verified_species_%": 18.4
+   "verified_species_%": 18.3
   },
   "ландшафт": {
    "db_snapshot": 0,
    "verified_literature": 16,
-   "taxon_family_prior": 297,
+   "taxon_family_prior": 299,
    "unknown": 2,
    "db_snapshot_%": 0.0,
-   "verified_literature_%": 5.1,
+   "verified_literature_%": 5.0,
    "taxon_family_prior_%": 94.3,
    "unknown_%": 0.6,
-   "verified_species_%": 5.1
+   "verified_species_%": 5.0
   },
   "стійкість_сортів": {
    "db_snapshot": 0,
    "verified_literature": 41,
-   "taxon_family_prior": 272,
+   "taxon_family_prior": 274,
    "unknown": 2,
    "db_snapshot_%": 0.0,
-   "verified_literature_%": 13.0,
-   "taxon_family_prior_%": 86.3,
+   "verified_literature_%": 12.9,
+   "taxon_family_prior_%": 86.4,
    "unknown_%": 0.6,
-   "verified_species_%": 13.0
+   "verified_species_%": 12.9
   },
   "шкодочинність_і_поріг": {
    "db_snapshot": 186,
    "verified_literature": 11,
    "taxon_family_prior": 92,
-   "unknown": 26,
-   "db_snapshot_%": 59.0,
+   "unknown": 28,
+   "db_snapshot_%": 58.7,
    "verified_literature_%": 3.5,
-   "taxon_family_prior_%": 29.2,
-   "unknown_%": 8.3,
-   "verified_species_%": 62.5
+   "taxon_family_prior_%": 29.0,
+   "unknown_%": 8.8,
+   "verified_species_%": 62.1
   },
   "механізм_шкоди": {
    "db_snapshot": 190,
    "verified_literature": 5,
    "taxon_family_prior": 97,
-   "unknown": 23,
-   "db_snapshot_%": 60.3,
+   "unknown": 25,
+   "db_snapshot_%": 59.9,
    "verified_literature_%": 1.6,
-   "taxon_family_prior_%": 30.8,
-   "unknown_%": 7.3,
-   "verified_species_%": 61.9
+   "taxon_family_prior_%": 30.6,
+   "unknown_%": 7.9,
+   "verified_species_%": 61.5
   },
   "обстеження_і_фази": {
    "db_snapshot": 196,
    "verified_literature": 4,
    "taxon_family_prior": 0,
-   "unknown": 115,
-   "db_snapshot_%": 62.2,
+   "unknown": 117,
+   "db_snapshot_%": 61.8,
    "verified_literature_%": 1.3,
    "taxon_family_prior_%": 0.0,
-   "unknown_%": 36.5,
-   "verified_species_%": 63.5
+   "unknown_%": 36.9,
+   "verified_species_%": 63.1
   },
   "заходи": {
    "db_snapshot": 0,
    "verified_literature": 88,
-   "taxon_family_prior": 219,
+   "taxon_family_prior": 221,
    "unknown": 8,
    "db_snapshot_%": 0.0,
-   "verified_literature_%": 27.9,
-   "taxon_family_prior_%": 69.5,
+   "verified_literature_%": 27.8,
+   "taxon_family_prior_%": 69.7,
    "unknown_%": 2.5,
-   "verified_species_%": 27.9
+   "verified_species_%": 27.8
   },
   "джерела": {
    "db_snapshot": 225,
-   "verified_literature": 62,
+   "verified_literature": 64,
    "taxon_family_prior": 28,
    "unknown": 0,
-   "db_snapshot_%": 71.4,
-   "verified_literature_%": 19.7,
-   "taxon_family_prior_%": 8.9,
+   "db_snapshot_%": 71.0,
+   "verified_literature_%": 20.2,
+   "taxon_family_prior_%": 8.8,
    "unknown_%": 0.0,
-   "verified_species_%": 91.1
+   "verified_species_%": 91.2
   },
   "_разом": {
-   "карток": 315,
-   "клітинок": 5355,
+   "карток": 317,
+   "клітинок": 5389,
    "db_snapshot": 1720,
-   "verified_literature": 541,
-   "taxon_family_prior": 2815,
-   "unknown": 279,
-   "db_snapshot_%": 32.1,
-   "verified_literature_%": 10.1,
-   "taxon_family_prior_%": 52.6,
-   "unknown_%": 5.2,
-   "verified_species_%": 42.2,
-   "with_taxon_prior_%": 94.8
+   "verified_literature": 551,
+   "taxon_family_prior": 2831,
+   "unknown": 287,
+   "db_snapshot_%": 31.9,
+   "verified_literature_%": 10.2,
+   "taxon_family_prior_%": 52.5,
+   "unknown_%": 5.3,
+   "verified_species_%": 42.1,
+   "with_taxon_prior_%": 94.7
   }
  },
  "coverage_4_layers_sig7": {
   "латина": {
-   "db_snapshot": 209,
-   "verified_literature": 28,
+   "db_snapshot": 207,
+   "verified_literature": 30,
    "taxon_family_prior": 0,
    "unknown": 0,
-   "db_snapshot_%": 88.2,
-   "verified_literature_%": 11.8,
+   "db_snapshot_%": 87.3,
+   "verified_literature_%": 12.7,
    "taxon_family_prior_%": 0.0,
    "unknown_%": 0.0,
    "verified_species_%": 100.0
   },
   "eppo": {
-   "db_snapshot": 152,
+   "db_snapshot": 150,
    "verified_literature": 5,
    "taxon_family_prior": 0,
-   "unknown": 80,
-   "db_snapshot_%": 64.1,
+   "unknown": 82,
+   "db_snapshot_%": 63.3,
    "verified_literature_%": 2.1,
    "taxon_family_prior_%": 0.0,
-   "unknown_%": 33.8,
-   "verified_species_%": 66.2
+   "unknown_%": 34.6,
+   "verified_species_%": 65.4
   },
   "група_виживання": {
    "db_snapshot": 0,
-   "verified_literature": 47,
-   "taxon_family_prior": 190,
+   "verified_literature": 49,
+   "taxon_family_prior": 188,
    "unknown": 0,
    "db_snapshot_%": 0.0,
-   "verified_literature_%": 19.8,
-   "taxon_family_prior_%": 80.2,
+   "verified_literature_%": 20.7,
+   "taxon_family_prior_%": 79.3,
    "unknown_%": 0.0,
-   "verified_species_%": 19.8
+   "verified_species_%": 20.7
   },
   "вісь_радара": {
    "db_snapshot": 0,
-   "verified_literature": 47,
-   "taxon_family_prior": 190,
+   "verified_literature": 49,
+   "taxon_family_prior": 188,
    "unknown": 0,
    "db_snapshot_%": 0.0,
-   "verified_literature_%": 19.8,
-   "taxon_family_prior_%": 80.2,
+   "verified_literature_%": 20.7,
+   "taxon_family_prior_%": 79.3,
    "unknown_%": 0.0,
-   "verified_species_%": 19.8
+   "verified_species_%": 20.7
   },
   "хазяї_культури": {
-   "db_snapshot": 174,
-   "verified_literature": 28,
+   "db_snapshot": 172,
+   "verified_literature": 30,
    "taxon_family_prior": 32,
    "unknown": 3,
-   "db_snapshot_%": 73.4,
-   "verified_literature_%": 11.8,
+   "db_snapshot_%": 72.6,
+   "verified_literature_%": 12.7,
    "taxon_family_prior_%": 13.5,
    "unknown_%": 1.3,
    "verified_species_%": 85.2
@@ -229886,15 +230139,15 @@
    "verified_species_%": 5.1
   },
   "погода_умови": {
-   "db_snapshot": 94,
+   "db_snapshot": 92,
    "verified_literature": 31,
-   "taxon_family_prior": 110,
+   "taxon_family_prior": 112,
    "unknown": 2,
-   "db_snapshot_%": 39.7,
+   "db_snapshot_%": 38.8,
    "verified_literature_%": 13.1,
-   "taxon_family_prior_%": 46.4,
+   "taxon_family_prior_%": 47.3,
    "unknown_%": 0.8,
-   "verified_species_%": 52.7
+   "verified_species_%": 51.9
   },
   "ґрунт_умови": {
    "db_snapshot": 0,
@@ -229941,37 +230194,37 @@
    "verified_species_%": 9.7
   },
   "шкодочинність_і_поріг": {
-   "db_snapshot": 134,
+   "db_snapshot": 132,
    "verified_literature": 4,
    "taxon_family_prior": 74,
-   "unknown": 25,
-   "db_snapshot_%": 56.5,
+   "unknown": 27,
+   "db_snapshot_%": 55.7,
    "verified_literature_%": 1.7,
    "taxon_family_prior_%": 31.2,
-   "unknown_%": 10.5,
-   "verified_species_%": 58.2
+   "unknown_%": 11.4,
+   "verified_species_%": 57.4
   },
   "механізм_шкоди": {
-   "db_snapshot": 117,
+   "db_snapshot": 115,
    "verified_literature": 5,
    "taxon_family_prior": 92,
-   "unknown": 23,
-   "db_snapshot_%": 49.4,
+   "unknown": 25,
+   "db_snapshot_%": 48.5,
    "verified_literature_%": 2.1,
    "taxon_family_prior_%": 38.8,
-   "unknown_%": 9.7,
-   "verified_species_%": 51.5
+   "unknown_%": 10.5,
+   "verified_species_%": 50.6
   },
   "обстеження_і_фази": {
-   "db_snapshot": 123,
+   "db_snapshot": 121,
    "verified_literature": 4,
    "taxon_family_prior": 0,
-   "unknown": 110,
-   "db_snapshot_%": 51.9,
+   "unknown": 112,
+   "db_snapshot_%": 51.1,
    "verified_literature_%": 1.7,
    "taxon_family_prior_%": 0.0,
-   "unknown_%": 46.4,
-   "verified_species_%": 53.6
+   "unknown_%": 47.3,
+   "verified_species_%": 52.7
   },
   "заходи": {
    "db_snapshot": 0,
@@ -229985,12 +230238,12 @@
    "verified_species_%": 21.9
   },
   "джерела": {
-   "db_snapshot": 152,
-   "verified_literature": 58,
+   "db_snapshot": 150,
+   "verified_literature": 60,
    "taxon_family_prior": 27,
    "unknown": 0,
-   "db_snapshot_%": 64.1,
-   "verified_literature_%": 24.5,
+   "db_snapshot_%": 63.3,
+   "verified_literature_%": 25.3,
    "taxon_family_prior_%": 11.4,
    "unknown_%": 0.0,
    "verified_species_%": 88.6
@@ -229998,16 +230251,16 @@
   "_разом": {
    "карток": 237,
    "клітинок": 4029,
-   "db_snapshot": 1155,
-   "verified_literature": 422,
-   "taxon_family_prior": 2192,
-   "unknown": 260,
-   "db_snapshot_%": 28.7,
-   "verified_literature_%": 10.5,
+   "db_snapshot": 1139,
+   "verified_literature": 432,
+   "taxon_family_prior": 2190,
+   "unknown": 268,
+   "db_snapshot_%": 28.3,
+   "verified_literature_%": 10.7,
    "taxon_family_prior_%": 54.4,
-   "unknown_%": 6.5,
-   "verified_species_%": 39.1,
-   "with_taxon_prior_%": 93.5
+   "unknown_%": 6.7,
+   "verified_species_%": 39.0,
+   "with_taxon_prior_%": 93.3
   }
  },
  "sho_by_main_crop": {
@@ -230017,11 +230270,11 @@
    "хвороби": 27,
    "шкідники": 37,
    "буряни": 32,
-   "db_snapshot_%": 27.9,
-   "verified_literature_%": 11.9,
-   "taxon_family_prior_%": 53.6,
-   "unknown_%": 6.6,
-   "verified_species_%": 39.8
+   "db_snapshot_%": 27.0,
+   "verified_literature_%": 12.4,
+   "taxon_family_prior_%": 53.5,
+   "unknown_%": 7.1,
+   "verified_species_%": 39.4
   },
   "Пшениця озима": {
    "всього": 113,
@@ -230036,16 +230289,16 @@
    "verified_species_%": 43.9
   },
   "Соняшник": {
-   "всього": 86,
-   "значущі": 47,
-   "хвороби": 22,
-   "шкідники": 38,
+   "всього": 84,
+   "значущі": 45,
+   "хвороби": 21,
+   "шкідники": 37,
    "буряни": 26,
-   "db_snapshot_%": 32.4,
-   "verified_literature_%": 9.0,
+   "db_snapshot_%": 31.8,
+   "verified_literature_%": 9.4,
    "taxon_family_prior_%": 53.2,
-   "unknown_%": 5.4,
-   "verified_species_%": 41.4
+   "unknown_%": 5.6,
+   "verified_species_%": 41.2
   },
   "Соя": {
    "всього": 95,
@@ -230072,28 +230325,28 @@
    "verified_species_%": 42.6
   },
   "Ячмінь": {
-   "всього": 101,
-   "значущі": 49,
+   "всього": 99,
+   "значущі": 47,
    "хвороби": 33,
-   "шкідники": 36,
+   "шкідники": 34,
    "буряни": 32,
-   "db_snapshot_%": 34.7,
+   "db_snapshot_%": 35.9,
    "verified_literature_%": 6.6,
-   "taxon_family_prior_%": 54.1,
-   "unknown_%": 4.6,
-   "verified_species_%": 41.3
+   "taxon_family_prior_%": 53.2,
+   "unknown_%": 4.3,
+   "verified_species_%": 42.6
   },
   "Горох": {
-   "всього": 68,
-   "значущі": 38,
+   "всього": 66,
+   "значущі": 36,
    "хвороби": 23,
-   "шкідники": 21,
+   "шкідники": 19,
    "буряни": 24,
-   "db_snapshot_%": 34.1,
-   "verified_literature_%": 7.4,
-   "taxon_family_prior_%": 53.6,
-   "unknown_%": 5.0,
-   "verified_species_%": 41.5
+   "db_snapshot_%": 34.8,
+   "verified_literature_%": 8.3,
+   "taxon_family_prior_%": 51.8,
+   "unknown_%": 5.1,
+   "verified_species_%": 43.1
   }
  }
 }

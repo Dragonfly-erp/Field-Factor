@@ -26,7 +26,71 @@ from app.core.мозок import посів_правила as ПП
 from app.core.мозок import радари_етапів as РЕ
 from app.core.мозок import розвязувач_база as РБ
 
-ВЕРСІЯ_МОДУЛЯ = "посів_варіанти/1.0-v5"
+ВЕРСІЯ_МОДУЛЯ = "посів_варіанти/2.0-v5"
+
+
+def _fnum(v: Any) -> float | None:
+    if isinstance(v, (int, float)) and not isinstance(v, bool):
+        return float(v)
+    return None
+
+
+def _ресурси_насіння_карта(raw_res: Any) -> dict[str, dict[str, Any]]:
+    out: dict[str, dict[str, Any]] = {}
+    items: list[dict[str, Any]] = []
+    if isinstance(raw_res, dict):
+        for k, v in raw_res.items():
+            if isinstance(v, dict):
+                items.append({"name": k, **v})
+    elif isinstance(raw_res, list):
+        items = [x for x in raw_res if isinstance(x, dict)]
+    for it in items:
+        kind = str(it.get("kind") or "").lower()
+        if kind and kind not in ("seed", "насіння", "pesticide", "протруйник"):
+            continue
+        nm = str(it.get("name") or it.get("назва") or "").strip().lower()
+        if not nm:
+            continue
+        pv = _fnum(it.get("price_uah")) if _fnum(it.get("price_uah")) is not None else (_fnum(it.get("ціна_грн")) if _fnum(it.get("ціна_грн")) is not None else _fnum(it.get("price")))
+        st = _fnum(it.get("stock_t")) if _fnum(it.get("stock_t")) is not None else _fnum(it.get("залишок"))
+        ct = _fnum(it.get("contract_t")) if _fnum(it.get("contract_t")) is not None else _fnum(it.get("контракти"))
+        out[nm] = {
+            "price_uah": pv,
+            "stock": st,
+            "contract": ct,
+            "unit": str(it.get("unit") or "п.о."),
+            "src": str(it.get("src") or it.get("джерело") or "ресурси господарства"),
+        }
+    return out
+
+
+def _тариф_сівби(op_rates: list[dict[str, Any]]) -> tuple[float | None, float | None]:
+    for r in op_rates:
+        if not isinstance(r, dict):
+            continue
+        op = str(r.get("operation") or "").lower()
+        if "сів" in op or "посів" in op or "sow" in op:
+            return _fnum(r.get("rate_uah_ha")), _fnum(r.get("fuel_l_ha"))
+    return None, None
+
+
+def _сівалка_vra(farm_machines: list[dict[str, Any]], machine_models: list[dict[str, Any]]) -> tuple[bool | None, int]:
+    if not farm_machines:
+        return None, 0
+    mod_by_nm = {str(m.get("name") or "").strip().lower(): m for m in machine_models if isinstance(m, dict)}
+    planter_cnt = 0
+    vra_ok = False
+    for fm in farm_machines:
+        if not isinstance(fm, dict):
+            continue
+        op = str(fm.get("operation") or fm.get("category") or "").lower()
+        nm = str(fm.get("name") or "").lower()
+        if "сів" in op or "sow" in op or "сівалк" in nm or "planter" in nm:
+            planter_cnt += 1
+            mod = mod_by_nm.get(str(fm.get("model_name") or "").strip().lower())
+            if bool(fm.get("vra_compatible") if "vra_compatible" in fm else (mod.get("vra_compatible") if mod else False)):
+                vra_ok = True
+    return (vra_ok if planter_cnt > 0 else None), planter_cnt
 
 
 def _зсунути_дату_в_межах(дата_iso: str | None, дні: int, мін_iso: str | None, макс_iso: str | None) -> str | None:
@@ -139,6 +203,10 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
             "res_coup": res_coup,
             "patch": patch,
             "кількість_сівалок": kwargs.get("кількість_сівалок"),
+            "seed_res_map": _ресурси_насіння_карта(kwargs.get("farm_resources")),
+            "farm_machines": list(kwargs.get("farm_machines") or []),
+            "machine_models": list(kwargs.get("machine_models") or []),
+            "op_rates": list(kwargs.get("op_rates") or []),
         }
 
     def визначити_потреби(self, ctx: dict[str, Any]) -> list[dict[str, Any]]:
@@ -183,12 +251,14 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
         сцен = ctx["сценарій_погоди"]
         def_mm = float(ctx["moist_coup"].get("deep_moisture_deficit_mm") or 0.0)
 
-        н_мін = пр.get("норма_мін")
-        н_опт = пр.get("норма_оптимум")
-        н_макс = пр.get("норма_макс")
-        вікно_від = пр.get("вікно_від")
-        вікно_до = пр.get("вікно_до")
-        базова_дата = patch.get("force_sowing_date") or пр.get("оптимальна_дата")
+        nv_obj = пр.get("норма_висіву") if isinstance(пр.get("норма_висіву"), dict) else {}
+        ws_obj = пр.get("вікно_сівби") if isinstance(пр.get("вікно_сівби"), dict) else {}
+        н_мін = пр.get("норма_мін") if пр.get("норма_мін") is not None else nv_obj.get("мін")
+        н_опт = пр.get("норма_оптимум") if пр.get("норма_оптимум") is not None else nv_obj.get("оптимум")
+        н_макс = пр.get("норма_макс") if пр.get("норма_макс") is not None else nv_obj.get("макс")
+        вікно_від = пр.get("вікно_від") or ws_obj.get("від")
+        вікно_до = пр.get("вікно_до") or ws_obj.get("до")
+        базова_дата = patch.get("force_sowing_date") or пр.get("оптимальна_дата") or ws_obj.get("оптимальна_дата")
 
         # 1. Корекція строку сівби (за сигналом S4->S2 проти BYDV/WDV/Septoria)
         shift_days = int(patch.get("shift_sowing_window_days") or 0)
@@ -231,122 +301,46 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
         бункер_старту = "sow_1fert" if patch.get("require_starter_furrow_hopper") else "none"
         фао = обраний_сорт.get("фао") if обраний_сорт else None
 
-        # 4. Подвійні радари S2 Посів (6 осей Радара 1 ↓ та 7 осей Радара 2 ↑)
-        cold_risk = 0.42 if (shift_days < 0) else (0.34 if shift_days >= 14 else 0.16)
-        drought_heat_risk = (0.48 if (частка_смуги or 0.5) > 0.55 else 0.28) if сцен == "сухий" else (0.18 if сцен == "нормальний" else 0.14)
-        biotic_vuln = 0.16 if (ознаки_сорту and протруйник) else (0.28 if (ознаки_сорту or (протруйник and not early_autumn)) else (0.54 if early_autumn else 0.42))
-        density_risk = (
-            0.46 if (сцен == "сухий" and (частка_смуги or 0.5) > 0.55)
-            else (0.44 if (сцен == "вологий" and (частка_смуги or 0.5) > 0.65) else 0.16)
-        ) if частка_смуги is not None else None
-        late_mat_risk = (0.48 if (isinstance(фао, (int, float)) and float(фао) >= 360) else 0.20) if фао is not None else (0.22 if вікно_до else None)
-        planter_conflict = 0.20 if ctx.get("кількість_сівалок") else None
+        # 4. Фізична потреба насіння, реальна ціна з farm_resources (нуль вигаданих чисел!) та VRS
+        area_ha = float(ctx["memory"].area_ha or 100.0)
+        pu_obj = пр.get("посівна_одиниця") if isinstance(пр.get("посівна_одиниця"), dict) else {}
+        pu_seeds = _fnum(pu_obj.get("насінин"))
+        op_rate_ha, op_fuel_l = _тариф_сівби(ctx["op_rates"])
+        planter_vra, planter_cnt = _сівалка_vra(ctx["farm_machines"], ctx["machine_models"])
+        soil_zones_cnt = len(ctx["memory"].soil_zones or ())
+        vrs_available = bool(soil_zones_cnt >= 2 and planter_vra is True)
 
-        радар_1 = РЕ.побудувати_радар_ризиків(
-            "посів",
-            {
-                "холодний_ґрунт_і_вікно": {"значення": cold_risk, "статус": "known" if дата_сівби else "partial", "драйвери": [f"дата сівби: {дата_сівби or 'за температурою ґрунту'}"]},
-                "посуха_спека_цвітіння_gdd": {"значення": drought_heat_risk, "статус": "known", "драйвери": [f"сценарій: {сцен}", f"дефіцит профілю: {def_mm:.0f} мм"]},
-                "біотична_вразливість_сорту": {"значення": biotic_vuln, "статус": "known" if обраний_сорт else "partial", "драйвери": ознаки_сорту[:2] or ["без спеціальної генетичної стійкості"]},
-                "ризик_густоти": {"значення": density_risk, "статус": "known" if density_risk is not None else "unknown", "драйвери": [причина_густоти]},
-                "пізнє_дозрівання_і_волога": {"значення": late_mat_risk, "статус": "known" if фао is not None else ("partial" if late_mat_risk is not None else "unknown")},
-                "конфлікт_сівалок": {"значення": planter_conflict, "статус": "known" if planter_conflict is not None else "unknown"},
-            },
-        )
+        def _ціна_насіння(cand_name: str | None) -> dict[str, Any] | None:
+            rmap = ctx["seed_res_map"]
+            if not rmap:
+                return None
+            for key_try in (cand_name, к):
+                if not key_try:
+                    continue
+                low = str(key_try).strip().lower()
+                if low in rmap:
+                    return rmap[low]
+                for rk, rv in rmap.items():
+                    if len(rk) >= 4 and (rk in low or low in rk):
+                        return rv
+            return None
 
-        doc_support = round(
-            0.40
-            + (0.20 if густота is not None else 0.0)
-            + (0.20 if дата_сівби is not None else 0.0)
-            + (0.20 if обраний_сорт is not None else 0.0),
-            3,
-        )
-        радар_2 = РЕ.побудувати_радар_цінності(
-            "посів",
-            {
-                "агрономічна_відповідність_полю": {"значення": round(1.0 - max(cold_risk, biotic_vuln, density_risk or 0.2) * 0.75, 3), "статус": "known"},
-                "економічна_ефективність_маржа": {"значення": 0.76 if not patch.get("require_seed_treatment") else 0.72, "статус": "partial"},
-                "стійкість_у_3_погодах": {"значення": round(1.0 - drought_heat_risk * 0.8, 3), "статус": "known"},
-                "спадкова_користь_t3": {"значення": 0.78 if ознаки_сорту else 0.62, "статус": "partial"},
-                "технологічна_здійсненність": {"значення": 0.86 if вікно_від else 0.70, "статус": "known"},
-                "узгодженість_із_пайплайном": {"значення": 0.88 if (бункер_старту != "none" or not patch) else 0.78, "статус": "known"},
-                "доказовість_опори": {"значення": doc_support, "статус": "known"},
-            },
-        )
+        # Будуємо 1 (при примусовому патчі сорту) або 3 змістовно різні варіанти посіву
+        if patch.get("force_cultivar_rec_id") or not isinstance(н_мін, (int, float)) or not isinstance(н_макс, (int, float)):
+            variant_specs = [("Баланс", густота, причина_густоти, обраний_сорт, дата_сівби)]
+        else:
+            low_d = round(float(н_мін) + 0.20 * (float(н_макс) - float(н_мін)))
+            hi_d = round(float(н_мін) + 0.80 * (float(н_макс) - float(н_мін)))
+            early_c = next((c for c in сорти_канд if isinstance(c.get("фао"), (int, float)) and float(c["фао"]) <= 310), обраний_сорт)
+            alt_c = сорти_канд[1] if len(сорти_канд) > 1 else обраний_сорт
+            variant_specs = [
+                ("Баланс", густота, причина_густоти, обраний_сорт, дата_сівби),
+                ("Стабільний (посухостійкий)", low_d, "нижній діапазон густоти D1 під дефіцит вологи", early_c, дата_сівби),
+                ("Потенціал", hi_d, "верхній діапазон густоти D1 для поля високої сили", alt_c, дата_сівби),
+            ]
 
-        рішення_етапу = {
-            "культура": к,
-            "сорт_гібрид": обраний_сорт.get("назва") if (обраний_сорт and (req_trait or patch.get("use_resistant_cultivar"))) else None,
-            "сорт_кандидат_бд": обраний_сорт.get("назва") if обраний_сорт else None,
-            "сорт_rec_id": обраний_сорт.get("rec_id") if обраний_сорт else None,
-            "ознаки_стійкості": ознаки_сорту,
-            "фао": фао,
-            "вікно_від": вікно_від,
-            "вікно_до": вікно_до,
-            "дата_сівби": дата_сівби,
-            "рання_осіння_сівба": early_autumn,
-            "норма_насінин_га": густота,
-            "норма_мін": н_мін,
-            "норма_макс": н_макс,
-            "частка_смуги_густоти": частка_смуги,
-            "посівна_одиниця": пр.get("посівна_одиниця"),
-            "протруйник": протруйник,
-            "режим_стартового_бункера": бункер_старту,
-        }
-
-        дії = [
-            {
-                "тип": "посів",
-                "культура": к,
-                "дата_сівби": дата_сівби,
-                "норма_насінин_га": густота,
-                "сорт_гібрид": рішення_етапу["сорт_гібрид"] or рішення_етапу["сорт_кандидат_бд"],
-                "протруйник": протруйник,
-                "режим_стартового_бункера": бункер_старту,
-            }
-        ]
-        вар = КР.варіант(
-            ід=f"sow_{к}_{дата_сівби or ' soilT'}_{густота or 'na'}",
-            назва=f"Посів «{к}»: {густота or 'н/д'} нас./га, дата {дата_сівби or 'за T ґрунту'}",
-            логіка=f"{причина_густоти}; протруйник: {протруйник or 'не призначено'}",
-            дії=дії,
-            потреби=потреби,
-            перевірки=[
-                КР.перевірка(
-                    "потреба",
-                    "Відповідність вікну та густоті D1/D2",
-                    КР.НЕ_ВИЯВЛЕНО,
-                    підстава=f"Вікно: {вікно_від}..{вікно_до}; густота: {густота}",
-                    джерело="app/core/мозок/посів_правила.py",
-                )
-            ],
-            гроші_=КР.гроші(базова=3200.0 + (450.0 if протруйник else 0.0), можлива=3200.0 + (450.0 if протруйник else 0.0)),
-            переваги=[причина_густоти] + ([f"Стійкість із сорти.json: {', '.join(ознаки_сорту)}"] if ознаки_сорту else []),
-            стан="узгоджено",
-        )
-        КР.доповнити(
-            вар,
-            розвʼязувач="сівба",
-            рівень_даних=КР.рівень_даних_поля(історія=bool(ctx["memory"].crop_history), аналіз=bool(ctx["memory"].soil_zones)),
-            опори=[КР.опора("матриця посіву D1/D2 та сорти.json", КР.ДАНІ_ПОЛЯ)],
-            закриває=[],
-            відбиток="",
-            поле=ctx["memory"].field_id,
-            сезон=ctx["рік_плану"],
-        )
-        вар["рішення_етапу"] = рішення_етапу
-        вар["радар_ризиків"] = радар_1
-        вар["радар_цінності"] = радар_2
-        вар["сигнали_перегляду"] = []
-        вар["ризики"] = []
-        вар["вигоди"] = []
-        вар["що_зібрати"] = [{"канал": "парк_сівалок", "назва": "Прив'язка сівалок господарства для розрахунку навантаження"}] if planter_conflict is None else []
-        вар["обмеження_для_наступних"] = {
-            "частка_смуги_густоти": частка_смуги,
-            "режим_стартового_бункера": бункер_старту,
-            "ознаки_стійкості": ознаки_сорту,
-        }
         cross_ctx_in = ctx.get("cross_ctx")
+        bridge_sow = None
         if cross_ctx_in and getattr(cross_ctx_in, "loss_remaining_by_id", None):
             for lid, lrec in cross_ctx_in.loss_remaining_by_id.items():
                 if lrec.get("етап_власник") == "посів":
@@ -358,10 +352,166 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
                         cross_ctx_in.зафіксувати_закриття_втрати(
                             lid, етап="посів", опис=f"Гібрид із ФАО {фао} зменшує збиральну вологість і витрати сушіння"
                         )
-            вар["закриття_втрат_поля"] = cross_ctx_in.зведення_закриття_для_етапу("посів", ("ротація",))
-        else:
-            вар["закриття_втрат_поля"] = None
-        return [вар]
+            bridge_sow = cross_ctx_in.зведення_закриття_для_етапу("посів", ("ротація",))
+
+        variants_out: list[dict[str, Any]] = []
+        for idx_v, (v_label, v_dens, v_reason, v_cult, v_date) in enumerate(variant_specs):
+            v_band = (
+                round((float(v_dens) - float(н_мін)) / max(1.0, float(н_макс) - float(н_мін)), 3)
+                if (isinstance(v_dens, (int, float)) and isinstance(н_мін, (int, float)) and isinstance(н_макс, (int, float)) and н_макс > н_мін)
+                else None
+            )
+            v_fao = v_cult.get("фао") if v_cult else None
+            v_traits = list((v_cult.get("ознаки_стійкості") or {}).keys()) if (v_cult and (req_trait or patch.get("use_resistant_cultivar"))) else []
+            v_pu_ha = round(float(v_dens) / pu_seeds, 3) if (isinstance(v_dens, (int, float)) and pu_seeds and pu_seeds > 0) else None
+            v_pu_total = round(v_pu_ha * area_ha, 2) if v_pu_ha is not None else None
+            seed_res = _ціна_насіння(v_cult.get("назва") if v_cult else None)
+            seed_price_pu = seed_res["price_uah"] if seed_res else None
+            seed_cost_ha = round(v_pu_ha * seed_price_pu, 2) if (v_pu_ha is not None and seed_price_pu is not None) else None
+            sow_total_ha = (
+                round(seed_cost_ha + float(op_rate_ha or 0.0), 2)
+                if seed_cost_ha is not None
+                else None
+            )
+            price_status = (
+                "повна" if (seed_cost_ha is not None and op_rate_ha is not None)
+                else ("лише насіння (тариф сівби не вказано)" if seed_cost_ha is not None else "ціна не вказана")
+            )
+            stock_pu = seed_res["stock"] if seed_res else None
+            buy_pu = round(max(0.0, float(v_pu_total) - float(stock_pu or 0.0) - float((seed_res or {}).get("contract") or 0.0)), 2) if v_pu_total is not None else None
+
+            cold_risk = 0.42 if (shift_days < 0) else (0.34 if shift_days >= 14 else 0.16)
+            drought_heat_risk = (0.48 if (v_band or 0.5) > 0.55 else 0.28) if сцен == "сухий" else (0.18 if сцен == "нормальний" else 0.14)
+            biotic_vuln = 0.16 if (v_traits and протруйник) else (0.28 if (v_traits or (протруйник and not early_autumn)) else (0.54 if early_autumn else 0.42))
+            density_risk = (
+                0.46 if (сцен == "сухий" and (v_band or 0.5) > 0.55)
+                else (0.44 if (сцен == "вологий" and (v_band or 0.5) > 0.65) else 0.16)
+            ) if v_band is not None else None
+            late_mat_risk = (0.48 if (isinstance(v_fao, (int, float)) and float(v_fao) >= 360) else 0.20) if v_fao is not None else (0.22 if вікно_до else None)
+            planter_conflict = 0.20 if (ctx.get("кількість_сівалок") or planter_cnt > 0) else None
+
+            v_r1 = РЕ.побудувати_радар_ризиків(
+                "посів",
+                {
+                    "холодний_ґрунт_і_вікно": {"значення": cold_risk, "статус": "known" if v_date else "partial", "драйвери": [f"дата сівби: {v_date or 'за температурою ґрунту'}"]},
+                    "посуха_спека_цвітіння_gdd": {"значення": drought_heat_risk, "статус": "known", "драйвери": [f"сценарій: {сцен}", f"дефіцит профілю: {def_mm:.0f} мм"]},
+                    "біотична_вразливість_сорту": {"значення": biotic_vuln, "статус": "known" if v_cult else "partial", "драйвери": v_traits[:2] or ["без спеціальної генетичної стійкості"]},
+                    "ризик_густоти": {"значення": density_risk, "статус": "known" if density_risk is not None else "unknown", "драйвери": [v_reason]},
+                    "пізнє_дозрівання_і_волога": {"значення": late_mat_risk, "статус": "known" if v_fao is not None else ("partial" if late_mat_risk is not None else "unknown")},
+                    "конфлікт_сівалок": {"значення": planter_conflict, "статус": "known" if planter_conflict is not None else "unknown"},
+                },
+            )
+            doc_support = round(0.40 + (0.20 if v_dens is not None else 0.0) + (0.20 if v_date is not None else 0.0) + (0.20 if v_cult is not None else 0.0), 3)
+            v_r2 = РЕ.побудувати_радар_цінності(
+                "посів",
+                {
+                    "агрономічна_відповідність_полю": {"значення": round(1.0 - max(cold_risk, biotic_vuln, density_risk or 0.2) * 0.75, 3), "статус": "known"},
+                    "економічна_ефективність_маржа": {"значення": 0.76 if not patch.get("require_seed_treatment") else 0.72, "статус": "known" if sow_total_ha is not None else "partial"},
+                    "стійкість_у_3_погодах": {"значення": round(1.0 - drought_heat_risk * 0.8, 3), "статус": "known"},
+                    "спадкова_користь_t3": {"значення": 0.78 if v_traits else 0.62, "статус": "partial"},
+                    "технологічна_здійсненність": {"значення": 0.86 if вікно_від else 0.70, "статус": "known"},
+                    "узгодженість_із_пайплайном": {"значення": 0.88 if (бункер_старту != "none" or not patch) else 0.78, "статус": "known"},
+                    "доказовість_опори": {"значення": doc_support, "статус": "known"},
+                },
+            )
+
+            рішення_етапу = {
+                "культура": к,
+                "стратегія": v_label,
+                "сорт_гібрид": v_cult.get("назва") if (v_cult and (req_trait or patch.get("use_resistant_cultivar"))) else None,
+                "сорт_кандидат_бд": v_cult.get("назва") if v_cult else None,
+                "сорт_rec_id": v_cult.get("rec_id") if v_cult else None,
+                "ознаки_стійкості": v_traits,
+                "фао": v_fao,
+                "вікно_від": вікно_від,
+                "вікно_до": вікно_до,
+                "дата_сівби": v_date,
+                "рання_осіння_сівба": early_autumn,
+                "норма_насінин_га": v_dens,
+                "норма_мін": н_мін,
+                "норма_макс": н_макс,
+                "частка_смуги_густоти": v_band,
+                "посівна_одиниця": пр.get("посівна_одиниця"),
+                "норма_по_га": v_pu_ha,
+                "потреба_по": v_pu_total,
+                "залишок_складу_по": stock_pu,
+                "докупити_по": buy_pu,
+                "ціна_по_грн": seed_price_pu,
+                "вартість_насіння_грн_га": seed_cost_ha,
+                "тариф_сівби_грн_га": op_rate_ha,
+                "пальне_л_га": op_fuel_l,
+                "вартість_посіву_грн_га": sow_total_ha,
+                "статус_ціни": price_status,
+                "vrs_доступне": vrs_available,
+                "протруйник": протруйник,
+                "режим_стартового_бункера": бункер_старту,
+            }
+
+            дії = [
+                {
+                    "тип": "посів",
+                    "культура": к,
+                    "дата_сівби": v_date,
+                    "норма_насінин_га": v_dens,
+                    "норма_по_га": v_pu_ha,
+                    "сорт_гібрид": рішення_етапу["сорт_гібрид"] or рішення_етапу["сорт_кандидат_бд"],
+                    "протруйник": протруйник,
+                    "режим_стартового_бункера": бункер_старту,
+                }
+            ]
+            вар = КР.варіант(
+                ід=f"sow_{к}_{idx_v}_{v_date or 'soilT'}_{v_dens or 'na'}",
+                назва=f"{v_label} · Посів «{к}»: {v_dens or 'н/д'} нас./га, дата {v_date or 'за T ґрунту'}",
+                логіка=f"{v_reason}; протруйник: {протруйник or 'не призначено'}; ціна: {price_status}",
+                дії=дії,
+                потреби=потреби,
+                перевірки=[
+                    КР.перевірка(
+                        "потреба",
+                        "Відповідність вікну та густоті D1/D2",
+                        КР.НЕ_ВИЯВЛЕНО,
+                        підстава=f"Вікно: {вікно_від}..{вікно_до}; густота: {v_dens}",
+                        джерело="app/core/мозок/посів_правила.py",
+                    )
+                ],
+                гроші_=КР.гроші(
+                    базова=float(sow_total_ha) if sow_total_ha is not None else 0.0,
+                    можлива=float(sow_total_ha) if sow_total_ha is not None else 0.0,
+                ),
+                переваги=[v_reason] + ([f"Стійкість із сорти.json: {', '.join(v_traits)}"] if v_traits else []),
+                стан="узгоджено",
+            )
+            КР.доповнити(
+                вар,
+                розвʼязувач="сівба",
+                рівень_даних=КР.рівень_даних_поля(історія=bool(ctx["memory"].crop_history), аналіз=bool(ctx["memory"].soil_zones)),
+                опори=[КР.опора("матриця посіву D1/D2 та сорти.json", КР.ДАНІ_ПОЛЯ)],
+                закриває=[],
+                відбиток="",
+                поле=ctx["memory"].field_id,
+                сезон=ctx["рік_плану"],
+            )
+            вар["рішення_етапу"] = рішення_етапу
+            вар["радар_ризиків"] = v_r1
+            вар["радар_цінності"] = v_r2
+            вар["сигнали_перегляду"] = []
+            вар["ризики"] = []
+            вар["вигоди"] = []
+            що_зібрати = []
+            if planter_conflict is None:
+                що_зібрати.append({"канал": "парк_сівалок", "назва": "Прив'язка сівалок господарства для розрахунку навантаження"})
+            if sow_total_ha is None:
+                що_зібрати.append({"канал": "E3", "назва": "Ціна насіння у farm_resource та тариф сівби у farm_operation_rate"})
+            вар["що_зібрати"] = що_зібрати
+            вар["обмеження_для_наступних"] = {
+                "частка_смуги_густоти": v_band,
+                "режим_стартового_бункера": бункер_старту,
+                "ознаки_стійкості": v_traits,
+            }
+            вар["закриття_втрат_поля"] = bridge_sow
+            variants_out.append(вар)
+
+        return variants_out
 
     def записати_в_крос_контекст(
         self,
@@ -413,15 +563,16 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
             provenance=("посів_правила.py", "сорти.json"),
         )
         prev_money = (cross_ctx.couplings.get("operations_resources_money").value if cross_ctx.couplings.get("operations_resources_money") else None) or {}
-        sow_cost = float((обраний.get("гроші") or {}).get("базова_грн") or 3200.0)
+        sow_cost = ріш.get("вартість_посіву_грн_га")
         cross_ctx.опублікувати_стик(
             "operations_resources_money",
             {
                 **prev_money,
                 "sowing_cost_uah_ha": sow_cost,
+                "sowing_price_status": ріш.get("статус_ціни"),
                 "starter_combined_with_sowing": ріш["режим_стартового_бункера"] != "none",
             },
-            status="partial",
+            status="known" if sow_cost is not None else "partial",
             owner_stage="посів",
             version=self.версія_правил,
             provenance=("посів_варіанти.py",),

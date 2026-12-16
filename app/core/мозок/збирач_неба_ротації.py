@@ -2147,15 +2147,18 @@ def зібрати_небо_хвиля2(
         typ_u = (row38.get("тип") or "хвороба").strip()
         src_u = (row38.get("джерело_місце") or "").strip()
         state_u = (row38.get("стан_у_базі") or "").strip()
+        matched_existing = []
+        lat_norms_38 = set(_норм_лат(lat_u))
         if state_u != "відсутній":
-            # Прив'язуємо культуру до існуючої картки без стирання її даних
-            matched_existing = []
+            # Прив'язуємо культуру до існуючої картки без стирання її даних лише за збігом таксона
             for cand_title in re.findall(r":\s*([^(:]+)", state_u.replace(";", ":")):
                 hit_c = cards_by_name_low.get(_норм_ключ(cand_title.strip()))
                 if hit_c:
-                    matched_existing.append(hit_c)
+                    hit_lats = set(_норм_лат(hit_c.get("латина") or ""))
+                    if not lat_norms_38 or (lat_norms_38 & hit_lats):
+                        matched_existing.append(hit_c)
             if not matched_existing:
-                for nl38 in _норм_лат(lat_u):
+                for nl38 in lat_norms_38:
                     for sc in sho_cards:
                         if nl38 in _норм_лат(sc.get("латина") or ""):
                             matched_existing.append(sc)
@@ -2170,7 +2173,7 @@ def зібрати_небо_хвиля2(
                 )
                 if src_u and src_u not in ex_c["джерела"]:
                     ex_c["джерела"].append(src_u)
-        else:
+        if not matched_existing:
             lat_key = _норм_ключ(lat_u)
             if lat_key in _new38_by_lat:
                 nc = _new38_by_lat[lat_key]
