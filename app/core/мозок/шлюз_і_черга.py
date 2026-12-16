@@ -221,7 +221,17 @@ class ШлюзМозкуHTTP:
         return self._secret
 
     def викликати(self, action: str, payload: dict[str, Any] | None = None) -> Any:
-        body = json.dumps({"action": action, "payload": payload or {}}, ensure_ascii=False).encode("utf-8")
+        def _у_json(o: Any) -> Any:
+            # Об'єкти ядра (напр. СигналПерегляду) віддають словник; інше — помилка, а не мовчазна втрата
+            for name in ("to_dict", "у_словник"):
+                f = getattr(o, name, None)
+                if callable(f):
+                    return f()
+            if isinstance(o, (set, frozenset, tuple)):
+                return list(o)
+            raise TypeError(f"Object of type {type(o).__name__} is not JSON serializable")
+
+        body = json.dumps({"action": action, "payload": payload or {}}, ensure_ascii=False, default=_у_json).encode("utf-8")
         req = urllib.request.Request(
             self.url,
             data=body,
