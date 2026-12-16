@@ -1,0 +1,870 @@
+# -*- coding: utf-8 -*-
+"""C2.1 + Хвиля 3А (`S1 Ротація`): Профіль мозку «ротація_варіанти» за Контрактом v5 поверх `ротація_господарства.py` та `небо_ротації.py`.
+
+Не переписує математику `ротація_господарства.py` — інтегрує її у спільний `ПланКонтекстПоля`:
+  • публікує стики `crop_plan`, `soil_moisture_profile`, `nitrogen_and_fertility`, `residue_and_tillage_state`, `phytosanitary_state`;
+  • будує канонічні Радар 1 (8 осей + 14 підкласів ШО) та Радар 2 (7 осей);
+  • обробляє зворотні `СигналПерегляду` (напр. `S4 Захист -> S1 Ротація` при фізико-хімічній післядії `ЗАБОРОНЕНО` або критичному ґрунтовому інокулюмі)
+    і генерує 2–3 сумісні альтернативи через `запропонувати_альтернативи_за_сигналом`.
+"""
+from __future__ import annotations
+
+import copy
+from typing import Any
+
+from app.core import контракт_розвязувача as КР
+from app.core import ротація_господарства as РГ
+from app.core.мозок import контекст_плану as КП
+from app.core.мозок import небо_ротації as НР
+from app.core.мозок import пам_ять as ПМ
+from app.core.мозок import радари_етапів as РЕ
+from app.core.мозок import розвязувач_база as РБ
+from app.core.мозок import ротація_ворота as РВ
+
+ВЕРСІЯ_МОДУЛЯ = "ротація_варіанти/3.1-v5"
+
+_КЕШ_ДОБОРУ_РГ: dict[str, tuple[list[dict[str, Any]], Any]] = {}
+
+
+def _господарі_білої_гнилі_з_неба() -> list[str]:
+    """Витягує перелік культур-господарів спільних ґрунтових хвороб із Неба ротації (без списків на сторінці)."""
+    небо = НР.завантажити_небо()
+    за_ід = небо.get("шо_за_ід") or {}
+    if isinstance(за_ід, dict):
+        # Обираємо ґрунтову хворобу з найширшим колом культур-господарів із карток Неба
+        best_hosts: list[str] = []
+        for card in за_ід.values():
+            if not isinstance(card, dict):
+                continue
+            if card.get("тип") == "хвороба" and "ґрунт" in str(card.get("спосіб_виживання") or "").lower():
+                hosts = [str(h) for h in (card.get("хазяї") or []) if h]
+                if len(hosts) > len(best_hosts):
+                    best_hosts = hosts
+        if best_hosts:
+            return sorted(set(best_hosts))
+    for card in (небо.get("картки") or []):
+        if isinstance(card, dict) and card.get("тип") == "хвороба" and len(card.get("хазяї") or []) >= 3:
+            if "ґрунт" in str(card.get("спосіб_виживання") or "").lower():
+                return sorted({str(h) for h in card["хазяї"] if h})
+    return []
+
+
+def _ключ_кешу_добору(
+    *,
+    field_id: str,
+    target_season: int,
+    crop_history: dict[Any, Any],
+    yield_history: dict[Any, Any],
+    farm_prices: dict[Any, Any],
+    cultures: list[str],
+    limits: dict[str, Any],
+    exclude_crops: list[str],
+    force_crop: Any,
+    параметри: dict[str, Any],
+    стратегії: Any,
+    area_ha: float,
+) -> str:
+    # Не залежить від сценарію погоди чи пресета ранжування — сталий для однієї конфігурації полів/меж/цін
+    return КП.стабільний_sha256(
+        {
+            "fid": str(field_id),
+            "ts": int(target_season),
+            "ch": sorted((str(k), str(v)) for k, v in (crop_history or {}).items()),
+            "yh": sorted((str(k), v.get("yield_t_ha") if isinstance(v, dict) else v) for k, v in (yield_history or {}).items()),
+            "fp": sorted((str(k), v) for k, v in (farm_prices or {}).items()),
+            "cul": sorted(str(c) for c in cultures),
+            "lim": sorted((str(k), list(v)) for k, v in (limits or {}).items()),
+            "ex": sorted(str(e) for e in (exclude_crops or [])),
+            "fc": str(force_crop or ""),
+            "par": параметри or {},
+            "str": стратегії,
+            "ha": round(float(area_ha or 0.0), 2),
+        },
+        length=24,
+    )
+
+
+def _добір_рг_з_кешу(
+    кт: dict[str, Any],
+    *,
+    cache_key: str,
+    стратегії: Any = None,
+) -> tuple[list[dict[str, Any]], Any]:
+    hit = _КЕШ_ДОБОРУ_РГ.get(cache_key)
+    if hit is not None:
+        return copy.deepcopy(hit[0]), copy.deepcopy(hit[1])
+    пул: dict[Any, Any] = {}
+    вв, наступна, _ = РГ.добір(кт, стратегії=стратегії, пул=пул)
+    if len(_КЕШ_ДОБОРУ_РГ) >= 2048:
+        _КЕШ_ДОБОРУ_РГ.clear()
+    _КЕШ_ДОБОРУ_РГ[cache_key] = (copy.deepcopy(вв), copy.deepcopy(наступна))
+    return вв, наступна
+
+
+def _стан_року_з_неба(стан_у_часі: Any, рік: int) -> dict[str, Any]:
+    if isinstance(стан_у_часі, dict):
+        return стан_у_часі.get(рік) or стан_у_часі.get(str(рік)) or {}
+    if isinstance(стан_у_часі, list):
+        for item in стан_у_часі:
+            if isinstance(item, dict) and str(item.get("рік")) == str(рік):
+                return item
+    return {}
+
+
+def _витягти_ph_поля(mem: ПМ.FieldMemoryView) -> float | None:
+    ph_rec = mem.факт("soil.ph_h2o") if hasattr(mem, "факт") else None
+    if ph_rec is not None and isinstance(ph_rec.value, (int, float)):
+        return float(ph_rec.value)
+    if mem.soil_zones:
+        phs: list[float] = []
+        for z in mem.soil_zones:
+            raw_v = z.get("pH_H2O") if z.get("pH_H2O") is not None else (z.get("pH") if z.get("pH") is not None else z.get("ph"))
+            if isinstance(raw_v, (int, float)):
+                phs.append(float(raw_v))
+        if phs:
+            return sum(phs) / len(phs)
+    return None
+
+
+def _витягти_ор_поля(mem: ПМ.FieldMemoryView) -> float | None:
+    om_rec = mem.факт("soil.om_pct") if hasattr(mem, "факт") else None
+    if om_rec is not None and isinstance(om_rec.value, (int, float)):
+        return float(om_rec.value)
+    if mem.soil_zones:
+        oms = [float(z["OM"]) for z in mem.soil_zones if isinstance(z.get("OM"), (int, float))]
+        if oms:
+            return round(sum(oms) / len(oms), 2)
+    return None
+
+
+def _витягти_журнал_ззр(mem: ПМ.FieldMemoryView, рік_плану: int) -> list[dict[str, Any]] | None:
+    prot_atom = mem.atoms.get("protection.applications")
+    if not prot_atom or not isinstance(prot_atom.value, list):
+        return None
+    as_of = str(getattr(mem, "as_of_date", "") or "")
+    записи: list[dict[str, Any]] = []
+    for ev in prot_atom.value:
+        if not isinstance(ev, dict):
+            continue
+        d_kn = str(ev.get("date_known") or "")
+        if as_of and d_kn and d_kn > as_of:
+            continue
+        ai = ev.get("ai_id")
+        ai_str = ai if isinstance(ai, str) else ""
+        ev_yr = ev.get("season")
+        months_elapsed = max(4, (рік_плану - int(ev_yr)) * 11) if isinstance(ev_yr, int) else None
+        записи.append({
+            "речовина": ai_str,
+            "препарат": ev.get("product"),
+            "hrac_group": ev.get("hrac_group"),
+            "сезон": ev_yr,
+            "дата_події": ev.get("date_event"),
+            "місяців_до_сівби": months_elapsed,
+        })
+    return записи or None
+
+
+class РотаціяРозвязувач(РБ.БазовийРозвязувач):
+    назва_профілю = "ротація_варіанти"
+    етап_ід: КП.StageId = "ротація"
+    версія_правил = f"{ВЕРСІЯ_МОДУЛЯ}+{РГ.ВЕРСІЯ}"
+    читаю_з = ("phytosanitary_state", "harvest_and_release_window")
+    публікую_в_контекст = (
+        "crop_plan",
+        "soil_moisture_profile",
+        "nitrogen_and_fertility",
+        "residue_and_tillage_state",
+        "phytosanitary_state",
+    )
+
+    def побудувати_контекст(
+        self,
+        memory: ПМ.FieldMemoryView,
+        *,
+        cross_ctx: КП.ПланКонтекстПоля | None = None,
+        **kwargs: Any,
+    ) -> dict[str, Any]:
+        рік_плану = int(kwargs.get("target_season") or (cross_ctx.season if cross_ctx else int(memory.season) + 1))
+        patch: dict[str, Any] = {}
+        if cross_ctx and "ротація" in cross_ctx.applied_patches:
+            patch.update(cross_ctx.applied_patches["ротація"])
+        if isinstance(kwargs.get("constraint_patch"), dict):
+            patch.update(kwargs["constraint_patch"])
+
+        excl_raw = [str(c) for c in (patch.get("exclude_crops") or []) if c]
+        force_crop = patch.get("force_crop")
+
+        дані = kwargs.get("дані_планування")
+        стан = dict(kwargs.get("стан") or {})
+        if not дані:
+            історія = memory.crop_history or {}
+            урожаї = memory.yield_history or {}
+            сезони = [
+                {
+                    "рік": int(yr),
+                    "культура": crop,
+                    "урожай_т_га": (урожаї.get(yr) or {}).get("yield_t_ha") if isinstance(урожаї.get(yr), dict) else None,
+                }
+                for yr, crop in sorted(історія.items())
+                if crop
+            ]
+            ціни = dict(kwargs.get("ціни") or memory.farm_prices or {})
+            звичні = dict(kwargs.get("звичний_ц_га") or {})
+            базові_культури = list(kwargs.get("культури") or РВ.ТИПОВІ_КУЛЬТУРИ_КАНДИДАТИ)
+            культури_5 = [
+                c for c in базові_культури
+                if not any(НР._збіг_культури(c, ex) for ex in excl_raw)
+            ]
+            if force_crop and not any(НР._збіг_культури(c, force_crop) for c in культури_5):
+                культури_5.insert(0, str(force_crop))
+            if not культури_5:
+                культури_5 = базові_культури
+
+            area_ha = float(memory.area_ha or 100.0)
+            дані = {
+                "рік": рік_плану,
+                "farm": {
+                    "культури_останні_5_років": культури_5,
+                    "звичний_урожай_ц_га": звичні,
+                    "ціни_продукції_грн_т": ціни,
+                },
+                "fields": [
+                    {
+                        "ключ": memory.field_id,
+                        "поле": memory.field_name,
+                        "площа_га": area_ha,
+                        "аналіз_ґрунту": bool(memory.soil_zones),
+                        "журнал_операцій": bool(memory.atoms.get("operations.journal_present") and memory.atoms["operations.journal_present"].value),
+                        "сезони": сезони,
+                    }
+                ],
+            }
+        параметри = kwargs.get("параметри") or {}
+        відмічені = kwargs.get("відмічені")
+        кт = РГ.контекст(дані, параметри, стан=стан, відмічені=відмічені)
+        сцен = str(kwargs.get("сценарій_погоди") or (cross_ctx.weather_scenario if cross_ctx else "нормальний"))
+        return {
+            "memory": memory,
+            "cross_ctx": cross_ctx,
+            "рік_плану": рік_плану,
+            "кт": кт,
+            "культури_список": (дані.get("farm") or {}).get("культури_останні_5_років") or list(РВ.ТИПОВІ_КУЛЬТУРИ_КАНДИДАТИ),
+            "параметри_вх": параметри,
+            "стратегії": kwargs.get("стратегії"),
+            "сценарій_погоди": сцен,
+            "журнал_ззр": kwargs.get("журнал_ззр"),
+            "constraint_patch": patch,
+            "area_limits": patch.get("area_limits") or kwargs.get("area_limits") or {},
+            "force_crop": force_crop,
+            "exclude_crops": excl_raw,
+            "snapshot_sha256": kwargs.get("snapshot_sha256", ""),
+        }
+
+    def визначити_потреби(self, ctx: dict[str, Any]) -> list[dict[str, Any]]:
+        кт = ctx["кт"]
+        return [
+            КР.потреба(
+                ід="rot_plan_3y",
+                що=f"Сформувати 3-річну сівозміну ({', '.join(str(y) for y in кт['роки_плану'])})",
+                стан=КР.ОБҐРУНТОВАНО,
+                підстава="ПЛ-112 / DEC-136..138: підбір сівозміни на рік плану + 2 наступні",
+                джерела=["app/core/ротація_господарства.py"],
+            )
+        ]
+
+    def перевірити_ворота(self, ctx: dict[str, Any], потреби: list[dict[str, Any]]) -> dict[str, Any]:
+        кт = ctx["кт"]
+        if not кт.get("поля") or not кт.get("культури"):
+            return КР.ворота(КР.НЕ_ДОВЕДЕНО, "Недостатньо полів або культур для підбору сівозміни", "ротація_господарства")
+        return КР.ворота(КР.ДОПУСТИМО, "Дані для підбору сівозміни наявні", "ротація_господарства")
+
+    def оцінити_осі_та_варіанти(
+        self,
+        ctx: dict[str, Any],
+        потреби: list[dict[str, Any]],
+        ворота: dict[str, Any],
+    ) -> list[dict[str, Any]]:
+        if ворота["стан"] == КР.НЕПРИДАТНО or not ctx["кт"].get("поля"):
+            return []
+        кт = ctx["кт"]
+        mem: ПМ.FieldMemoryView = ctx["memory"]
+        cache_key = _ключ_кешу_добору(
+            field_id=mem.field_id,
+            target_season=int(ctx["рік_плану"]),
+            crop_history=mem.crop_history or {},
+            yield_history=mem.yield_history or {},
+            farm_prices=mem.farm_prices or {},
+            cultures=list(ctx.get("культури_список") or []),
+            limits=dict(ctx.get("area_limits") or {}),
+            exclude_crops=list(ctx.get("exclude_crops") or []),
+            force_crop=ctx.get("force_crop"),
+            параметри=dict(ctx.get("параметри_вх") or {}),
+            стратегії=ctx.get("стратегії"),
+            area_ha=float(mem.area_ha or 100.0),
+        )
+        вв, наступна = _добір_рг_з_кешу(кт, cache_key=cache_key, стратегії=ctx.get("стратегії"))
+        рівень_д = КР.рівень_даних_поля(
+            журнал=bool(mem.atoms.get("operations.journal_present") and mem.atoms["operations.journal_present"].value),
+            урожай=bool(mem.yield_history),
+            історія=bool(mem.crop_history),
+            аналіз=bool(mem.soil_zones),
+        )
+        макс_виручка_варіантів = max((float(РГ.стисло(в).get("виручка_грн") or 0.0) for в in вв[:3]), default=0.0)
+        ост_рік = max(mem.crop_history) if mem.crop_history else None
+        попередник = mem.crop_history.get(ост_рік) if ост_рік is not None else None
+        ph_поля = _витягти_ph_поля(mem)
+        ор_поля = _витягти_ор_поля(mem)
+        рік_плану_int = int(ctx["рік_плану"])
+        журнал_ззр = ctx.get("журнал_ззр") if ctx.get("журнал_ззр") is not None else _витягти_журнал_ззр(mem, рік_плану_int)
+        сценарій_погоди = str(ctx.get("сценарій_погоди") or "нормальний")
+        force_crop = ctx.get("force_crop")
+
+        вихід: list[dict[str, Any]] = []
+        вв_зріз = вв[:1] if ctx.get("cross_ctx") is not None else вв[:3]
+        for idx_v, в in enumerate(вв_зріз):
+            ст = РГ.стисло(в)
+            доп = в.get("допустимість") or {}
+            дії = [
+                {"тип": "сівозміна", "поле": fid, "культури": dict(crops_by_yr) if isinstance(crops_by_yr, dict) else list(crops_by_yr)}
+                for fid, crops_by_yr in (в.get("культури") or {}).items()
+            ]
+            культура_плану = None
+            планові_к: dict[int, str] = {}
+            if дії:
+                raw_к = дії[0].get("культури")
+                if isinstance(raw_к, dict):
+                    планові_к = {int(k): v for k, v in raw_к.items() if str(k).isdigit() and v}
+                elif isinstance(raw_к, list):
+                    for idx_y, yr_val in enumerate(кт["роки_плану"]):
+                        if idx_y < len(raw_к) and raw_к[idx_y]:
+                            планові_к[int(yr_val)] = raw_к[idx_y]
+                if force_crop and idx_v == 0:
+                    планові_к[рік_плану_int] = str(force_crop)
+                    дії[0]["культури"] = {str(k): v for k, v in планові_к.items()}
+                культура_плану = планові_к.get(рік_плану_int)
+
+            небо_оц = НР.оцінити_ризики_неба(
+                культура=культура_плану,
+                попередник=попередник,
+                історія=mem.crop_history or {},
+                рік_плану=рік_плану_int,
+                ph_ґрунту=ph_поля,
+                ор_відс=ор_поля,
+                журнал_ззр=журнал_ззр,
+                сценарій_погоди=сценарій_погоди,
+                роки_плану=кт["роки_плану"],
+                планові_культури=планові_к,
+            )
+            вир_вар = float(ст.get("виручка_грн") or 0.0)
+            ціна_жертви = round(max(0.0, макс_виручка_варіантів - вир_вар), 0)
+
+            # Канонічні Радар 1 (S1, 8 осей + 14 підкласів) та Радар 2 (7 осей) через `радари_етапів.py`
+            raw_r1 = dict((небо_оц["радар_ризиків"].get("осі") or {}))
+            if "ґрунтові_хвороби_і_нематоди" in raw_r1:
+                raw_r1["ґрунтові_хвороби_і_нематоди"] = {
+                    **raw_r1["ґрунтові_хвороби_і_нематоди"],
+                    "суб_осі": {k: небо_оц["радар"].get(k) for k in РЕ.ПІДОСІ_S1_РОТАЦІЯ_14},
+                }
+            радар_1 = РЕ.побудувати_радар_ризиків("ротація", raw_r1)
+
+            raw_r2 = dict((небо_оц["радар_цінності"].get("осі") or {}))
+            if вир_вар > 0 and макс_виручка_варіантів > 0:
+                econ_ratio = min(1.0, max(0.15, вир_вар / макс_виручка_варіантів * 0.85))
+                raw_r2["економічна_ефективність_маржа"] = {"значення": round(econ_ratio, 3), "статус": "partial"}
+            радар_2 = РЕ.побудувати_радар_цінності("ротація", raw_r2)
+
+            carry_verdict = небо_оц["післядія"]["вердикт_воріт"]
+            перевірки = [
+                КР.перевірка(
+                    "потреба",
+                    "Допустимість сівозміни",
+                    КР.ПІДТВЕРДЖЕНО if (доп.get("стан") not in (РГ.ДОПУСТИМИЙ, РГ.ПОМʼЯКШЕНО) or carry_verdict == "ЗАБОРОНЕНО") else КР.НЕ_ВИЯВЛЕНО,
+                    рівень="високий" if (доп.get("стан") not in (РГ.ДОПУСТИМИЙ, РГ.ПОМʼЯКШЕНО) or carry_verdict == "ЗАБОРОНЕНО") else None,
+                    підстава=f"Стан сівозміни: {доп.get('стан') or 'невідомо'}; післядія ЗЗР: {carry_verdict}",
+                    джерело="app/core/ротація_господарства.py + небо_ротації.py",
+                )
+            ]
+            вар = КР.варіант(
+                ід=str(в["ід"]) if not (force_crop and idx_v == 0) else f"{в['ід']}_alt_{force_crop}",
+                назва=str(в.get("назва") or в["ід"]) if not (force_crop and idx_v == 0) else f"Альтернатива за сигналом: {force_crop}",
+                логіка=str(в.get("логіка") or ""),
+                дії=дії,
+                потреби=потреби,
+                перевірки=перевірки,
+                гроші_=КР.гроші(базова=0.0, можлива=0.0),
+                переваги=list(ст.get("оцінка_текст") or []),
+                стан="потребує перевірки" if carry_verdict == "ЗАБОРОНЕНО" else ("узгоджено" if доп.get("стан") in (РГ.ДОПУСТИМИЙ, РГ.ПОМʼЯКШЕНО) else "потребує перевірки"),
+            )
+            КР.доповнити(
+                вар,
+                розвʼязувач="ротація",
+                рівень_даних=рівень_д,
+                опори=[КР.опора("історія культур", КР.ДАНІ_ПОЛЯ if mem.crop_history else КР.НЕВІДОМО)],
+                закриває=[],
+                відбиток=ctx.get("snapshot_sha256"),
+                поле=mem.field_id,
+                сезон=ctx["рік_плану"],
+            )
+            t0_state = _стан_року_з_неба(небо_оц["стан_у_часі"], рік_плану_int)
+            sw_nutr = t0_state.get("soil_water_nutrient_carryover") or {}
+
+            вар["рішення_етапу"] = {
+                "культура_сезону": культура_плану,
+                "план_3_роки": планові_к,
+                "попередник": попередник,
+                "вердикт_післядії": carry_verdict,
+            }
+            вар["обмеження_для_наступних"] = {
+                "заборонити_соло_moa": небо_оц["резистентність"]["заборонити_соло_групи"],
+                "дефіцит_глибокої_вологи_мм": sw_nutr.get("deep_moisture_deficit_mm"),
+                "азотний_кредит_кг_га": sw_nutr.get("N_credit_kg_ha"),
+                "солома_CN": sw_nutr.get("residue_CN"),
+                "мікоризний_статус": sw_nutr.get("mycorrhiza_status"),
+            }
+            вар["стисло"] = ст
+            вар["оцінка_осей"] = ст.get("оцінка")
+            вар["радар"] = ст.get("радар")
+            вар["радар_неба"] = небо_оц["радар"]
+            вар["радар_15_осей"] = небо_оц["радар"]
+            вар["радар_ризиків"] = радар_1
+            вар["радар_цінності"] = радар_2
+            вар["післядія"] = небо_оц["післядія"]
+            вар["резистентність"] = небо_оц["резистентність"]
+            вар["драйвери_осей"] = небо_оц["драйвери_осей"]
+            вар["ризики"] = небо_оц["ризики"]
+            вар["вигоди"] = небо_оц["вигоди"]
+            вар["сигнали_перегляду"] = []
+            вар["упевненість"] = небо_оц["упевненість"]
+            вар["упевненість_частка"] = небо_оц["упевненість_частка"]
+            вар["що_зібрати"] = небо_оц["що_зібрати"]
+            вар["передбачено_не_підключено"] = небо_оц["передбачено_не_підключено"]
+            вар["стан_у_часі"] = небо_оц["стан_у_часі"]
+            вар["кількість_релевантних_шо"] = небо_оц["кількість_релевантних_шо"]
+            вар["жертва_коня"] = {
+                "ціна_жертви_грн": ціна_жертви,
+                "чому": (
+                    f"Поле поступається {ціна_жертви:.0f} грн відносно найкращого варіанта заради стратегії «{в.get('назва')}»"
+                    if ціна_жертви > 0
+                    else "Найкраща виручка серед показаних варіантів"
+                ),
+            }
+            вар["потенційна_виручка_грн"] = ст.get("виручка_грн")
+            # Міст Розбір → Планування: чи знімає варіант ротації втрати етапу "ротація"
+            cross_ctx_in = ctx.get("cross_ctx")
+            bridge_items = []
+            tot_loss_all = 0.0
+            closed_v = 0.0
+            if cross_ctx_in and getattr(cross_ctx_in, "loss_remaining_by_id", None):
+                tot_loss_all = sum(
+                    float(r["початково_грн_га"])
+                    for r in cross_ctx_in.loss_remaining_by_id.values()
+                    if isinstance(r.get("початково_грн_га"), (int, float))
+                )
+                same_as_prev = НР._збіг_культури(культура_плану, попередник)
+                for lid, lrec in cross_ctx_in.loss_remaining_by_id.items():
+                    if lrec.get("етап_власник") == "ротація":
+                        amt = float(lrec.get("початково_грн_га") or 0.0)
+                        breaks_risk = (not same_as_prev) and (carry_verdict != "ЗАБОРОНЕНО")
+                        val_closed = amt if breaks_risk else 0.0
+                        closed_v += val_closed
+                        bridge_items.append({
+                            "loss_id": lid,
+                            "назва": lrec.get("назва"),
+                            "знято_грн_га": val_closed,
+                            "вилка_грн_га": lrec.get("вилка_грн_га"),
+                            "упевненість": lrec.get("упевненість"),
+                            "статус": (
+                                f"Ротація розриває повтор культури (знято ≈ {val_closed:.0f} грн/га)"
+                                if breaks_risk
+                                else "Втрата лишається (повтор/ризик збережено — 0 грн знято)"
+                            ),
+                        })
+            вар["закриття_втрат_поля"] = {
+                "етап": "ротація",
+                "закрито_грн_га": round(closed_v, 0) if (cross_ctx_in and cross_ctx_in.loss_remaining_by_id) else None,
+                "усього_втрат_поля_грн_га": round(tot_loss_all, 0) if (cross_ctx_in and cross_ctx_in.loss_remaining_by_id) else None,
+                "деталі": bridge_items,
+                "неадитивно_з_грошима_кроку": True,
+            }
+            вар["наступна_стратегія"] = наступна
+            вихід.append(вар)
+
+        if force_crop:
+            вихід.sort(key=lambda x: 0 if НР._збіг_культури((x.get("рішення_етапу") or {}).get("культура_сезону"), force_crop) else 1)
+        return вихід
+
+    def записати_в_крос_контекст(
+        self,
+        cross_ctx: КП.ПланКонтекстПоля,
+        ctx: dict[str, Any],
+        результат: dict[str, Any],
+    ) -> None:
+        super().записати_в_крос_контекст(cross_ctx, ctx, результат)
+        обраний = результат["варіанти"][0] if результат.get("варіанти") else None
+        if not обраний:
+            return
+        рік_п = int(ctx["рік_плану"])
+        ріш = обраний.get("рішення_етапу") or {}
+        стан_часу = обраний.get("стан_у_часі") or {}
+        if isinstance(стан_часу, list):
+            cross_ctx.state_over_time = {int(it["рік"]): it for it in стан_часу if isinstance(it, dict) and str(it.get("рік", "")).isdigit()}
+        elif isinstance(стан_часу, dict):
+            cross_ctx.state_over_time = {int(k): v for k, v in стан_часу.items() if str(k).isdigit()}
+        st_t0 = cross_ctx.state_over_time.get(рік_п) or {}
+        sw = st_t0.get("soil_water_nutrient_carryover") or {}
+        area_ha = float(ctx["memory"].area_ha or 100.0)
+        rev_total = float(обраний.get("потенційна_виручка_грн") or 0.0)
+        rev_ha = round(rev_total / max(1.0, area_ha), 0) if rev_total > 0 else None
+
+        prev_crop = ріш.get("попередник")
+        chosen_crop = ріш.get("культура_сезону")
+        breaks_rot = bool(chosen_crop and not НР._збіг_культури(chosen_crop, prev_crop) and ріш.get("вердикт_післядії") != "ЗАБОРОНЕНО")
+        if breaks_rot:
+            for lid, lrec in list((cross_ctx.loss_remaining_by_id or {}).items()):
+                if lrec.get("етап_власник") == "ротація":
+                    cross_ctx.зафіксувати_закриття_втрати(
+                        lid,
+                        етап="ротація",
+                        опис=f"Зміна культури «{prev_crop}» → «{chosen_crop}» розірвала ризик повтору",
+                    )
+        обраний["закриття_втрат_поля"] = cross_ctx.зведення_закриття_для_етапу("ротація")
+        cross_ctx.опублікувати_стик(
+            "crop_plan",
+            {
+                "crop_t": ріш.get("культура_сезону"),
+                "plan_3y": ріш.get("план_3_роки") or {},
+                "predecessor": ріш.get("попередник"),
+                "expected_revenue_uah_ha": rev_ha,
+            },
+            status="known" if ріш.get("культура_сезону") else "unknown",
+            owner_stage="ротація",
+            version=self.версія_правил,
+            provenance=("ротація_господарства.py", "небо_ротації.py"),
+        )
+        cross_ctx.опублікувати_стик(
+            "soil_moisture_profile",
+            {
+                "deep_moisture_deficit_mm": sw.get("deep_moisture_deficit_mm"),
+                "weather_scenario": ctx.get("сценарій_погоди"),
+                "predecessor": ріш.get("попередник"),
+            },
+            status="partial",
+            owner_stage="ротація",
+            version=self.версія_правил,
+            provenance=("небо_ротації.py:crop_traits",),
+        )
+        cross_ctx.опублікувати_стик(
+            "nitrogen_and_fertility",
+            {
+                "N_credit_kg_ha": sw.get("N_credit_kg_ha", 0.0),
+                "residue_CN": sw.get("residue_CN"),
+                "mycorrhiza_status": sw.get("mycorrhiza_status"),
+                "pH_trajectory": sw.get("pH_trajectory"),
+            },
+            status="partial",
+            owner_stage="ротація",
+            version=self.версія_правил,
+            provenance=("небо_ротації.py:crop_traits",),
+        )
+        cross_ctx.опублікувати_стик(
+            "residue_and_tillage_state",
+            {
+                "residue_t_ha": sw.get("residue_t_ha"),
+                "residue_CN": sw.get("residue_CN"),
+                "predecessor": ріш.get("попередник"),
+                "tillage_system": None,
+            },
+            status="partial",
+            owner_stage="ротація",
+            version=self.версія_правил,
+            provenance=("небо_ротації.py:crop_traits",),
+        )
+        cross_ctx.опублікувати_стик(
+            "phytosanitary_state",
+            {
+                "inoculum_pools": st_t0.get("inoculum_pools") or {},
+                "nematode_pools": st_t0.get("nematode_pools") or {},
+                "seedbank_pools": st_t0.get("seedbank_pools") or {},
+                "pest_pools": st_t0.get("pest_pools") or {},
+                "herbicide_residue_pools": (обраний.get("післядія") or {}).get("пули_залишків") or {},
+                "carryover_verdict": (обраний.get("післядія") or {}).get("вердикт_воріт"),
+                "blocked_solo_moa": (обраний.get("резистентність") or {}).get("заборонити_соло_групи") or [],
+                "resistance_3y": (обраний.get("резистентність") or {}).get("лічильники_3р") or {},
+            },
+            status="known" if (обраний.get("післядія") or {}).get("вердикт_воріт") != "НЕ_ВІДОМО" else "partial",
+            owner_stage="ротація",
+            version=self.версія_правил,
+            provenance=("небо_ротації.py",),
+        )
+
+    def запропонувати_альтернативи_за_сигналом(
+        self,
+        memory: ПМ.FieldMemoryView,
+        cross_ctx: КП.ПланКонтекстПоля,
+        signal: КП.СигналПерегляду,
+    ) -> list[dict[str, Any]]:
+        """Генерує 2–3 сумісні культури-альтернативи на заміну заблокованої культури (`S4 Захист -> S1 Ротація`)."""
+        patch = signal.constraint_patch or {}
+        cur_crop = ((cross_ctx.couplings.get("crop_plan") and cross_ctx.couplings["crop_plan"].value) or {}).get("crop_t")
+        excl = [str(c) for c in (patch.get("exclude_crops") or []) if c]
+        if cur_crop and not any(НР._збіг_культури(cur_crop, x) for x in excl):
+            excl.append(str(cur_crop))
+        prev_excl = (cross_ctx.applied_patches.get("ротація") or {}).get("exclude_crops") or []
+        for pe in prev_excl:
+            if pe and not any(НР._збіг_культури(pe, x) for x in excl):
+                excl.append(str(pe))
+
+        рік_п = int(cross_ctx.season)
+        ост_рік = max(memory.crop_history) if memory.crop_history else None
+        попередник = memory.crop_history.get(ост_рік) if ост_рік is not None else None
+        ph_п = _витягти_ph_поля(memory)
+        ор_п = _витягти_ор_поля(memory)
+        журнал = _витягти_журнал_ззр(memory, рік_п)
+
+        кандидати_оцінені: list[tuple[float, str, dict[str, Any]]] = []
+        for cand in РВ.ТИПОВІ_КУЛЬТУРИ_КАНДИДАТИ:
+            if any(НР._збіг_культури(cand, ex) for ex in excl):
+                continue
+            оц = НР.оцінити_ризики_неба(
+                культура=cand,
+                попередник=попередник,
+                історія=memory.crop_history or {},
+                рік_плану=рік_п,
+                ph_ґрунту=ph_п,
+                ор_відс=ор_п,
+                журнал_ззр=журнал,
+                сценарій_погоди=cross_ctx.weather_scenario,
+            )
+            верд = оц["післядія"]["вердикт_воріт"]
+            if верд == "ЗАБОРОНЕНО":
+                continue
+            штраф_умовно = 0.20 if верд == "УМОВНО" else 0.0
+            пік_біо = float((оц["радар_ризиків"]["осі"]["ґрунтові_хвороби_і_нематоди"]["значення"]) or 0.35)
+            score = round(пік_біо + штраф_умовно, 4)
+            кандидати_оцінені.append((score, cand, оц))
+
+        кандидати_оцінені.sort(key=lambda t: t[0])
+        альтернативи: list[dict[str, Any]] = []
+        for score, cand, оц in кандидати_оцінені[:3]:
+            альтернативи.append({
+                "ід": f"rot_alt_{cand}",
+                "етап_власник": "ротація",
+                "назва": f"Заміна культури на «{cand}» (післядія: {оц['післядія']['вердикт_воріт']})",
+                "пояснення": (
+                    f"За сигналом від «{signal.emitter_stage}» виключено {', '.join(excl)}; "
+                    f"культура «{cand}» проходить фізико-хімічний контроль післядії ({оц['післядія']['вердикт_воріт']}) "
+                    f"та знижує біотично-гербіцидний конфлікт."
+                ),
+                "constraint_patch": {
+                    "force_crop": cand,
+                    "exclude_crops": list(excl),
+                },
+            })
+        return альтернативи
+
+
+def побудувати_знімки_ротації_4_пресетів(
+    memories: list[ПМ.FieldMemoryView],
+    *,
+    target_season: int | None = None,
+    area_limits: dict[str, tuple[float, float]] | None = None,
+    manual_crops: dict[str, str] | None = None,
+    exclude_crops: tuple[str, ...] | list[str] = (),
+    weather_scenario: КП.WeatherScenario = "нормальний",
+    snapshot_sha256: str = "",
+) -> dict[str, dict[str, Any]]:
+    """Рахує для господарства всі 4 пресети Власника (`planning_farm_rotation_snapshots`, міграція 08).
+
+    Приймає список полів господарства (`FieldMemoryView`), мемоїзує `РГ.добір` між полями та пресетами,
+    розміщує культури в межах часток площ (`area_limits` або межі практики з `РГ.контекст`) і повертає
+    готові знімки по 4 пресетах + радар оцінки, щоб сторінка перемикала пресети миттєво без JS-розв'язувача.
+    """
+    if not memories:
+        return {}
+    рік_плану = int(target_season) if target_season is not None else int(memories[0].season) + 1
+    manual_map = dict(manual_crops or {})
+    scl_hosts = _господарі_білої_гнилі_з_неба()
+    total_ha = sum(max(0.0, float(m.area_ha or 0.0)) for m in memories if (m.area_ha or 0.0) > 0) or 1.0
+
+    # Збираємо кандидатів по кожному полю ОДИН раз (мемоїзований РГ.добір + небо)
+    per_field_cands: dict[str, list[dict[str, Any]]] = {}
+    practice_ha_by_crop: dict[str, float] = {}
+    for m in memories:
+        ha = float(m.area_ha or 0.0)
+        if ha <= 0:
+            continue
+        res = оцінити_варіанти_ротації(
+            m,
+            target_season=рік_плану,
+            snapshot_sha256=snapshot_sha256,
+            сценарій_погоди=weather_scenario,
+            constraint_patch={"exclude_crops": list(exclude_crops), "area_limits": area_limits or {}},
+        )
+        per_field_cands[m.field_id] = res.get("варіанти") or []
+        last_yr = max(m.crop_history) if m.crop_history else None
+        if last_yr and m.crop_history.get(last_yr):
+            lc = str(m.crop_history[last_yr])
+            practice_ha_by_crop[lc] = practice_ha_by_crop.get(lc, 0.0) + ha
+
+    # Якщо межі часток явно не задано — обчислюємо межі практики господарства (без зашитих JS DEF_LIMITS)
+    eff_limits: dict[str, list[float]] = {}
+    if area_limits:
+        for k, v in area_limits.items():
+            eff_limits[str(k)] = [float(v[0]), float(v[1])]
+    else:
+        for c in РВ.ТИПОВІ_КУЛЬТУРИ_КАНДИДАТИ:
+            pct = (practice_ha_by_crop.get(c, 0.0) / total_ha) * 100.0
+            eff_limits[c] = [round(max(0.0, pct * 0.5), 1), round(min(100.0, max(15.0, pct * 1.5)), 1)]
+
+    snapshots: dict[str, dict[str, Any]] = {}
+    for preset_code, p_meta in КП.ПРЕСЕТИ_ГОСПОДАРСТВА.items():
+        w_axes = p_meta["ваги_осей"]
+        alloc: dict[str, dict[str, Any]] = {}
+        area_by_crop: dict[str, float] = {c: 0.0 for c in РВ.ТИПОВІ_КУЛЬТУРИ_КАНДИДАТИ}
+        sacrifices: list[dict[str, Any]] = []
+        tot_rev = 0.0
+        rev_known_ha = 0.0
+        scl_ha = 0.0
+        risk_sum = 0.0
+
+        # Спочатку фіксуємо ручні вибори, далі — сортування полів за площею (більші спершу)
+        ordered = sorted(
+            [m for m in memories if float(m.area_ha or 0.0) > 0],
+            key=lambda x: (0 if x.field_id in manual_map else 1, -float(x.area_ha or 0.0)),
+        )
+        for m in ordered:
+            ha = float(m.area_ha or 0.0)
+            cands = per_field_cands.get(m.field_id) or []
+            chosen_var = cands[0] if cands else None
+            best_rev_var = max((float(v.get("потенційна_виручка_грн") or 0.0) for v in cands), default=0.0)
+            forced = manual_map.get(m.field_id)
+
+            best_score = -1e18
+            if forced:
+                for v in cands:
+                    c_name = (v.get("рішення_етапу") or {}).get("культура_сезону")
+                    if c_name == forced:
+                        chosen_var = v
+                        break
+            else:
+                for v in cands:
+                    ріш = v.get("рішення_етапу") or {}
+                    c_name = ріш.get("культура_сезону")
+                    if not c_name:
+                        continue
+                    r1_tot = float(((v.get("радар_ризиків") or {}).get("інтегральний_ризик") or 0.35))
+                    r2_axes = (v.get("радар_цінності") or {}).get("осі") or {}
+                    econ_val = float((r2_axes.get("економічна_ефективність_маржа") or {}).get("значення") or 0.5)
+                    pot_val = float((r2_axes.get("спадкова_користь_t3") or {}).get("значення") or (1.0 - r1_tot))
+                    stab_val = max(0.0, 1.0 - r1_tot)
+                    base_score = w_axes["гроші"] * econ_val + w_axes["стабільність"] * stab_val + w_axes["потенціал"] * pot_val
+                    # Перевірка меж площ
+                    lim = eff_limits.get(c_name, [0.0, 100.0])
+                    cur_pct = area_by_crop.get(c_name, 0.0) / total_ha * 100.0
+                    next_pct = (area_by_crop.get(c_name, 0.0) + ha) / total_ha * 100.0
+                    if next_pct > lim[1]:
+                        base_score -= 0.45
+                    elif cur_pct < lim[0]:
+                        base_score += 0.20
+                    if ріш.get("вердикт_післядії") == "ЗАБОРОНЕНО":
+                        base_score -= 1.0
+                    if base_score > best_score:
+                        best_score = base_score
+                        chosen_var = v
+
+            if chosen_var:
+                ріш = chosen_var.get("рішення_етапу") or {}
+                c_name = ріш.get("культура_сезону") or РВ.ТИПОВІ_КУЛЬТУРИ_КАНДИДАТИ[0]
+                v_rev = float(chosen_var.get("потенційна_виручка_грн") or 0.0)
+                r1_tot = float(((chosen_var.get("радар_ризиків") or {}).get("інтегральний_ризик") or 0.0))
+                area_by_crop[c_name] = area_by_crop.get(c_name, 0.0) + ha
+                if v_rev > 0:
+                    tot_rev += v_rev
+                    rev_known_ha += ha
+                if any(НР._збіг_культури(c_name, sh) for sh in scl_hosts):
+                    scl_ha += ha
+                risk_sum += r1_tot * ha
+                sacrifice = round(max(0.0, best_rev_var - v_rev), 0)
+                if sacrifice > 0:
+                    sacrifices.append({"field_id": m.field_id, "field_name": m.field_name, "crop": c_name, "sacrifice_uah": sacrifice})
+                alloc[m.field_id] = {
+                    "field_id": m.field_id,
+                    "crop": c_name,
+                    "plan_3y": ріш.get("план_3_роки") or {},
+                    "rev_uah": v_rev,
+                    "rev_uah_ha": round(v_rev / ha, 0) if (v_rev > 0 and ha > 0) else None,
+                    "carryover_verdict": ріш.get("вердикт_післядії"),
+                    "risk": round(r1_tot, 3),
+                    "manual": m.field_id in manual_map,
+                }
+            else:
+                alloc[m.field_id] = {"field_id": m.field_id, "crop": forced, "plan_3y": {}, "rev_uah": 0.0, "manual": m.field_id in manual_map}
+
+        radar_farm = {
+            "вірогідний_середній_ризик": round(risk_sum / total_ha, 3),
+            "частка_білої_гнилі_відс": round((scl_ha / total_ha) * 100.0, 1),
+            "господарі_білої_гнилі": scl_hosts,
+            "виручка_млн_грн": round(tot_rev / 1e6, 2),
+            "площа_виручки_га": round(rev_known_ha, 1),
+        }
+        snapshots[preset_code] = {
+            "target_season": рік_плану,
+            "preset_code": preset_code,
+            "preset_name": p_meta["назва"],
+            "portfolio_allocations_json": alloc,
+            "horse_sacrifice_json": sacrifices,
+            "area_resource_imbalances_json": {
+                "area_limits_pct": eff_limits,
+                "actual_pct": {c: round(ha_c / total_ha * 100.0, 1) for c, ha_c in area_by_crop.items()},
+                "total_ha": round(total_ha, 1),
+                "radar_farm": radar_farm,
+            },
+            "snapshot_sha256": snapshot_sha256 or КП.стабільний_sha256({"p": preset_code, "a": alloc, "l": eff_limits}, length=16),
+            "pipeline_version": ВЕРСІЯ_МОДУЛЯ,
+        }
+    return snapshots
+
+
+def оцінити_варіанти_ротації(
+    memory: ПМ.FieldMemoryView,
+    *,
+    target_season: int | None = None,
+    snapshot_sha256: str = "",
+    cross_ctx: КП.ПланКонтекстПоля | None = None,
+    **kwargs: Any,
+) -> dict[str, Any]:
+    """Точка входу профілю «ротація_варіанти» для `розбір.py`, `шлюз_і_черга.py` та `МенеджерПланування`."""
+    res = РотаціяРозвязувач().виконати(
+        memory,
+        cross_ctx=cross_ctx,
+        target_season=target_season,
+        snapshot_sha256=snapshot_sha256,
+        **kwargs,
+    )
+    рік_плану = int(target_season) if target_season is not None else (cross_ctx.season if cross_ctx else int(memory.season) + 1)
+    res["page"] = {
+        "field_id": memory.field_id,
+        "field_name": memory.field_name,
+        "season": int(memory.season),
+        "target_season": рік_плану,
+        "варіанти": res["варіанти"],
+        "допуск": res["допуск"],
+        "кошик": res["кошик"],
+        "радар_ризиків": res["радар_ризиків"],
+        "радар_цінності": res["радар_цінності"],
+        "пресети_господарства": КП.ПРЕСЕТИ_ГОСПОДАРСТВА,
+        "господарі_білої_гнилі": _господарі_білої_гнилі_з_неба(),
+        "закриття_втрат_поля": (res["варіанти"][0].get("закриття_втрат_поля") if res.get("варіанти") else None),
+        "версія_правил": res["версія_правил"],
+    }
+    res["why"] = {
+        "solver": {
+            "висновок": f"Підібрано {len(res['варіанти'])} варіанти сівозміни (допуск: {res['допуск']['стан']})",
+            "рівень_твердості": "hard",
+            "факти": [f"Поле: {memory.field_name}", f"Історія років: {len(memory.crop_history or {})}"],
+            "тверді_правила_й_джерела": ["app/core/ротація_господарства.py", "app/core/мозок/небо_ротації.py", "ПЛ-112"],
+            "оцінка_ШІ_не_перевірено": False,
+            "чого_бракує": [] if memory.crop_history else ["історії культур поля"],
+        }
+    }
+    return res

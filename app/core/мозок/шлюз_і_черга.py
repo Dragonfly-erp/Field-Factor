@@ -36,6 +36,9 @@ from typing import Any, Protocol
 from app.core.мозок import пам_ять as ПМ
 from app.core.мозок import правила_власника as ПВ
 from app.core.мозок import розбір as РЗ
+from app.core.мозок import живлення_правила as ЖПр
+from app.core.мозок import посів_правила as ПП
+from app.core.мозок import ротація_варіанти as РВар
 from app.core.мозок import ротація_ворота as РВ
 from app.core.мозок import схема_механізму as СМ
 
@@ -57,6 +60,7 @@ from app.core.мозок import схема_механізму as СМ
     "пороги",
     "шкідливі_обєкти",
     "добрива",
+    "моделі_техніки",
     "правила_резистентності",
     "вікна_вибірковості",
     "типи_ґрунтів",
@@ -400,6 +404,15 @@ class ОбробникЧергиМозку:
             calc = РЗ.розібрати_сезон_поля(mem, sky=self.небо, реєстр_правил=self.правила)
         elif profile == "ротація":
             calc = РВ.оцінити_ворота_сівозміни(mem, sky=self.небо, target_season=mem.season + 1)
+        elif profile == "ротація_варіанти":
+            calc = РВар.оцінити_варіанти_ротації(mem, target_season=mem.season + 1, snapshot_sha256=self.небо.snapshot_sha256)
+        elif profile == "посів":
+            calc = ПП.оцінити_правила_посіву(mem, target_season=mem.season + 1, snapshot_sha256=self.небо.snapshot_sha256)
+        elif profile == "живлення":
+            calc = ЖПр.оцінити_правила_живлення(mem, target_season=mem.season + 1, snapshot_sha256=self.небо.snapshot_sha256)
+        elif profile == "пайплайн_технології":
+            from app.core.мозок import менеджер_планування as МПл
+            calc = МПл.оцінити_пайплайн_технології(mem, target_season=mem.season + 1, snapshot_sha256=self.небо.snapshot_sha256)
         else:
             raise ValueError(f"непідтримуваний профіль для запису в brain_run: {profile!r}")
 
@@ -432,11 +445,14 @@ class ОбробникЧергиМозку:
         self,
         *,
         season: int | None = None,
-        profiles: tuple[str, ...] = ("розбір_сезону", "ротація"),
+        profiles: tuple[str, ...] = ("розбір_сезону", "ротація", "посів", "живлення"),
+        organization_id: str | None = None,
     ) -> dict[str, Any]:
         """Команда «перерахувати всі прив'язані поля» для першого наповнення `brain_run`."""
         self.оновити_знання_зі_шлюзу(оновити_довідники=True, оновити_правила=True)
         bindings = self._прив_язки()
+        if organization_id:
+            bindings = [b for b in bindings if b["organization_id"] == organization_id]
         eff_season = int(season or self.default_season)
         записані: list[dict[str, Any]] = []
 
@@ -595,7 +611,7 @@ class ОбробникЧергиМозку:
                 if f"owner_rules:{rule_id}" in m["response_refs"]:
                     зачеплені_мех.add(m["id"])
 
-        дозволені_профілі_run = ("розбір_сезону", "ротація")
+        дозволені_профілі_run = ("розбір_сезону", "ротація", "посів")
         профілі_мех = {
             prof
             for mid in зачеплені_мех
@@ -607,7 +623,7 @@ class ОбробникЧергиМозку:
         if is_product:
             профілі_мех.update({"розбір_сезону", "ротація"})
         if is_hybrid and not профілі_мех:
-            профілі_мех.add("розбір_сезону")
+            профілі_мех.update({"розбір_сезону", "посів"})
 
         впорядковані_профілі = tuple(p for p in дозволені_профілі_run if p in профілі_мех)
 
@@ -708,7 +724,7 @@ class ОбробникЧергиМозку:
                 if (org_id, field_id) not in прив_ключі:
                     raise ПомилкаШлюзуМозку("поле не відкрите обробнику")
                 mem = self._побудувати_пам_ять(org_id, field_id, target_season, примусово_експорт=True)
-                profs = (req_profile,) if req_profile in ("розбір_сезону", "ротація") else ("розбір_сезону", "ротація")
+                profs = (req_profile,) if req_profile in ("розбір_сезону", "ротація", "ротація_варіанти", "посів", "живлення", "пайплайн_технології") else ("розбір_сезону", "ротація")
                 for prof in profs:
                     записані_прогони.append(self._записати_профіль(mem, prof, job_id=job_id))
             else:
@@ -1232,6 +1248,7 @@ def _cli() -> int:
     grp.add_argument("--усі", action="store_true", help="Перерахувати всі прив'язані поля для першого наповнення brain_run")
     grp.add_argument("--відбиток", action="store_true", help="Показати лише SHA-256 відбиток ключа пристрою")
     parser.add_argument("--сезон", type=int, default=2026, help="Сезон розбору (типово 2026)")
+    parser.add_argument("--організація", type=str, default=None, help="Обмежити перерахунок (--усі) одним organization_id")
     parser.add_argument("--ключ", type=str, default=None, help="Нетиповий шлях до brain_device.key")
     parser.add_argument("--шлюз-url", type=str, default=None, help="Нетипова адреса функції brain-worker")
     parser.add_argument(
@@ -1253,7 +1270,7 @@ def _cli() -> int:
 
     worker = ОбробникЧергиМозку(gw, default_season=args.сезон)
     if args.усі:
-        res = worker.перерахувати_всі_прив_язані(season=args.сезон)
+        res = worker.перерахувати_всі_прив_язані(season=args.сезон, organization_id=args.організація)
         print(
             json.dumps(
                 {

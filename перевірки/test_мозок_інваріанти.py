@@ -192,6 +192,70 @@ class ТестІнваріантиМозку(unittest.TestCase):
                     for alias in node.names:
                         self.assertNotEqual(alias.name, "rotation")
 
+    def test_один_мозок_межа_без_причинності_і_старого_плану(self):
+        """Варіант А («Один мозок»): граф транзитивних імпортів `app/core/мозок/**`
+        (вкл. `посів_правила -> сівба_d1`) не дотягується до замороженої `причинність/`
+        та старого шляху планування (`сівба_плану`, `проблеми_полів`, `планування_атлас`, `бюджет_сервер`)."""
+        заборонені_фрагменти = (
+            "app.core.причинність",
+            "app.core.проблеми_полів",
+            "app.core.планування_атлас",
+            "app.core.бюджет_сервер",
+            "app.core.сівба_плану",
+        )
+        # Існуючі зовнішні інструменти ядра E4 (їхню внутрішню реалізацію тут не обходимо,
+        # тоді як весь `app.core.мозок.*`, `app.core.сівба_d1` і `app.core.напрями.*` обходяться повністю).
+        інструменти_e4 = frozenset({
+            "app.core.ротація_господарства",
+            "app.core.ротація_поля",
+            "app.core.живлення_книги",
+            "app.core.liming",
+        })
+        visited: set[str] = set()
+        path_map: dict[str, list[str]] = {}
+
+        def dfs(mod_name: str, trail: list[str]) -> None:
+            if mod_name in visited or mod_name in інструменти_e4:
+                return
+            p = КОРІНЬ / (mod_name.replace(".", "/") + ".py")
+            if not p.exists():
+                p_init = КОРІНЬ / mod_name.replace(".", "/") / "__init__.py"
+                if not p_init.exists():
+                    return
+                p = p_init
+            visited.add(mod_name)
+            path_map[mod_name] = trail
+            tree = ast.parse(p.read_text(encoding="utf-8"), filename=mod_name)
+            for n in ast.walk(tree):
+                next_mods: list[str] = []
+                if isinstance(n, ast.Import):
+                    for a in n.names:
+                        if a.name.startswith("app."):
+                            next_mods.append(a.name)
+                elif isinstance(n, ast.ImportFrom) and n.module and n.module.startswith("app."):
+                    next_mods.append(n.module)
+                    for a in n.names:
+                        cand = f"{n.module}.{a.name}"
+                        if (КОРІНЬ / (cand.replace(".", "/") + ".py")).exists():
+                            next_mods.append(cand)
+                for nm in next_mods:
+                    dfs(nm, trail + [nm])
+
+        for py_file in sorted((APP_CORE / "мозок").rglob("*.py")):
+            rel_mod = "app.core.мозок." + py_file.relative_to(APP_CORE / "мозок").with_suffix("").as_posix().replace("/", ".")
+            dfs(rel_mod, [rel_mod])
+
+        порушення = [
+            f"{m} (ланцюг: {' -> '.join(path_map[m])})"
+            for m in sorted(visited)
+            if any(m == bad or m.startswith(bad + ".") for bad in заборонені_фрагменти)
+        ]
+        self.assertEqual(
+            порушення,
+            [],
+            f"Порушено межу «Одного мозку»: знайдено імпорт заморожених/старих модулів: {порушення}",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -38,6 +38,9 @@ from app.core.лічильник_ядра import (
 )
 from app.core.мозок import пам_ять as ПМ
 from app.core.мозок import правила_власника as ПВ
+from app.core.мозок import живлення_правила as ЖПр
+from app.core.мозок import посів_правила as ПП
+from app.core.мозок import ротація_варіанти as РВар
 from app.core.мозок import ротація_ворота as РВ
 from app.core.мозок import рушій as Р
 from app.core.мозок import схема_механізму as СМ
@@ -646,6 +649,20 @@ def розібрати_сезон_поля(
         ціна_грн_т=ціна_грн_т,
         why_граф=why_граф,
     )
+    пакети_планування_8 = _побудувати_пакети_планування_8(
+        mem=mem,
+        культура=культура,
+        за_ід_рез=за_ід_рез,
+        книга_інф=книга_інф,
+        тягар_кисл=тягар_кисл,
+        два_радари=два_радари,
+        три_дії=три_дії,
+        індекс_I=індекс_I,
+        розрив_грн=розрив_грн,
+        мірило_центр=м_центр,
+        ціна_грн_т=ціна_грн_т,
+        правила=правила,
+    )
 
     page = {
         "поле": {
@@ -682,6 +699,7 @@ def розібрати_сезон_поля(
             "деталі": результати_механізмів,
         },
         "живлення_книги_і_вапно": книга_інф,
+        "пакети_планування_8": пакети_планування_8,
         "тотожності_ядра": тотожності,
         "застереження_входу": list(mem.warnings),
     }
@@ -1120,6 +1138,9 @@ def _побудувати_два_радари(
     # 4) Технологія (строк сівби, повтор, ФАО)
     tech_known = (sow_f is not None and sow_f.source_ref != "вікно_культури_без_журналу") or (streak_f is not None)
     tech_uah: float | None = None
+    # Частка технології, що належить кроку «Ротація» (повтор / ранній повернення культури); решта — крок «Посів»
+    # (строк сівби, сушіння пізнього гібрида). Лише розклад того самого числа по кроках планування — без нових оцінок.
+    tech_rot_s = 0.0
     if tech_known:
         tech_s = 0.0
         if (за_ід_рез.get("СВ-002") or {}).get("state") == Р.TRUE and delay_f is not None:
@@ -1127,15 +1148,18 @@ def _побудувати_два_радари(
         if (за_ід_рез.get("РТ-001") or {}).get("state") == Р.TRUE or (за_ід_рез.get("РТ-002") or {}).get("state") == Р.TRUE:
             c_f = mem.факт("season.crop")
             pct_r = 0.22 if (c_f and str(c_f.value) == "Соняшник") else 0.08
-            tech_s += round(pct_r * мірило_центр * ціна, 0)
+            tech_rot_s = round(pct_r * мірило_центр * ціна, 0)
+            tech_s += tech_rot_s
         if (за_ід_рез.get("НП-07") or {}).get("state") == Р.TRUE and правила is not None:
             m_f = mem.факт("season.harvest_moisture_pct")
             ex_m = max(0.0, float(m_f.value) - 14.0) if m_f else 6.0
             tech_s += round(мірило_центр * min(ex_m, 6.0) * float(правила.значення("ВЛ-СУШІННЯ-ЕЛЕВАТОР")), 0)
         tech_uah = round(tech_s, 0)
+        tech_raw_total = float(tech_uah or 0.0)
         tech_txt = f"технологічні втрати ≈ {tech_uah:,.0f} грн/га".replace(",", " ") if tech_uah > 0 else "критичних технологічних провалів не виявлено"
         tech_miss: list[str] = []
     else:
+        tech_raw_total = 0.0
         tech_txt, tech_miss = "журнал сівби й історія попередників відсутні", ["season.sowing_date", "season.same_crop_streak"]
 
     # 5) Захист
@@ -1175,19 +1199,51 @@ def _побудувати_два_радари(
         unk_txt = f"частина розриву без визначеної причини ≈ {unk_uah:,.0f} грн/га".replace(",", " ") if unk_uah > 0 else "розрив пояснено відомими причинами"
         unk_miss: list[str] = []
     else:
+        # Правило «кожна гривня один раз»: без факту врожаю (розрив не визначено) керовані осі причин і кроки = None;
+        # текстові факти зберігаються без виведення сум у грн.
+        if agro_known:
+            agro_txt = "виявлено чинники кислотності / живлення (без факту врожаю сума у грн не визначається)" if (agro_uah or 0) > 0 else "критичних втрат агрохімії не виявлено"
+        if phys_known:
+            phys_txt = "виявлено обмеження фізики ґрунту (без факту врожаю сума у грн не визначається)" if (phys_uah or 0) > 0 else "ознак переущільнення не виявлено"
+        if tech_known:
+            tech_txt = "виявлено технологічні чинники втрат (без факту врожаю сума у грн не визначається)" if (tech_uah or 0) > 0 else "критичних технологічних провалів не виявлено"
+        if prot_known:
+            prot_txt = "виявлено чинники захисту (без факту врожаю сума у грн не визначається)" if (prot_uah or 0) > 0 else "журнал захисту без активних втрат"
+        agro_uah = None
+        phys_uah = None
+        tech_uah = None
+        prot_uah = None
+        unk_uah = None
         unk_txt, unk_miss = "врожайність сезону ще не внесена — розрив не визначено", ["season.yield_t_ha"]
 
     def _txt_втрати(назва_втрати: str, v: float | None, текст_нуль: str) -> str:
         return f"{назва_втрати} ≈ {v:,.0f} грн/га".replace(",", " ") if (v or 0) > 0 else текст_нуль
 
-    if agro_known:
-        agro_txt = _txt_втрати("недобір від кислотності та нестачі живлення", agro_uah, "критичних втрат агрохімії не виявлено")
-    if phys_known:
-        phys_txt = _txt_втрати("обмеження фізики ґрунту", phys_uah, "ознак переущільнення не виявлено")
-    if tech_known:
-        tech_txt = _txt_втрати("технологічні втрати", tech_uah, "критичних технологічних провалів не виявлено")
-    if prot_known:
-        prot_txt = _txt_втрати("втрати від захисту", prot_uah, "журнал захисту без активних втрат")
+    if розрив_грн is not None:
+        if agro_known:
+            agro_txt = _txt_втрати("недобір від кислотності та нестачі живлення", agro_uah, "критичних втрат агрохімії не виявлено")
+        if phys_known:
+            phys_txt = _txt_втрати("обмеження фізики ґрунту", phys_uah, "ознак переущільнення не виявлено")
+        if tech_known:
+            tech_txt = _txt_втрати("технологічні втрати", tech_uah, "критичних технологічних провалів не виявлено")
+        if prot_known:
+            prot_txt = _txt_втрати("втрати від захисту", prot_uah, "журнал захисту без активних втрат")
+
+    # Розклад керованого розриву по кроках планування (ротація · посів · живлення · захист · обробіток · не з'ясовано).
+    # Ротація й посів — частки тієї самої «технології» у пропорції сирих оцінок; сума кроків = розрив без залишку.
+    tech_rot_uah: float | None = None
+    tech_sow_uah: float | None = None
+    if розрив_грн is not None and tech_uah is not None:
+        tech_rot_uah = float(round(float(tech_uah) * (tech_rot_s / tech_raw_total), 0)) if tech_raw_total > 0 else 0.0
+        tech_sow_uah = float(tech_uah) - tech_rot_uah
+    причини_за_кроками = {
+        "ротація": tech_rot_uah,
+        "посів": tech_sow_uah,
+        "живлення": agro_uah,
+        "захист": prot_uah,
+        "обробіток": phys_uah,
+        "не_зясовано": unk_uah,
+    }
 
     осі_втрат = [
         _вісь_радара("втрата_погода", "Погода · поза розривом", _втрата_у_бал(wx_loss_uah), wx_c_txt, факти=[], джерела=["app/core/лічильник_ядра/вода.py"], чого_бракує=wx_c_miss, why_граф=why_граф, грн_га=wx_loss_uah, вищий_краще=False),
@@ -1226,6 +1282,7 @@ def _побудувати_два_радари(
             "погода_поза_розривом_грн_га": wx_loss_uah,
             "перевитрата_добрив_грн_га": (перевитрата_грн or None),
             "оцінки_причин_понад_розрив_грн_га": (понад_розрив or None),
+            "за_кроками_грн_га": причини_за_кроками,
             "осі": осі_втрат,
         },
         "увага_управління": {
@@ -1870,6 +1927,239 @@ def _побудувати_деталізацію_планування(
     return кроки
 
 
+def _побудувати_пакети_планування_8(
+    *,
+    mem: ПМ.FieldMemoryView,
+    культура: str,
+    за_ід_рез: dict[str, dict[str, Any]],
+    книга_інф: dict[str, Any],
+    тягар_кисл: dict[str, Any] | None,
+    два_радари: dict[str, Any],
+    три_дії: list[dict[str, Any]],
+    індекс_I: float | None,
+    розрив_грн: float | None,
+    мірило_центр: float,
+    ціна_грн_т: float | None,
+    правила: ПВ.РеєстрПравилВласника,
+) -> dict[str, Any]:
+    """Формує 8 пакетів для планування (З.1 п.1 Ядра розбору поля):
+    втрати Ж2, переваги поля Ж6 (П1/П2а/П2б + ЖВ-059) і чесний мапінг 1→ротація, 2+3→посів,
+    4→живлення, 5→захист, 6→обробіток, 7→збирання, 8→бюджет (без подвійного рахунку).
+    """
+    pv = (два_радари or {}).get("причини_втрат") or {}
+    by_step = pv.get("за_кроками_грн_га") or {}
+    acts_by_id = {str(a.get("механізм_ід") or ""): a for a in (три_дії or [])}
+    втрати_поіменно: list[dict[str, Any]] = []
+
+    def _conf(flag_known: bool) -> str:
+        return "висока" if (flag_known and розрив_грн is not None) else ("середня" if flag_known else "низька")
+
+    # Пакет 1 -> Ротація
+    rot_val = by_step.get("ротація")
+    rt_act = (за_ід_рез.get("РТ-002") or {}).get("state") == Р.TRUE or (за_ід_рез.get("РТ-001") or {}).get("state") == Р.TRUE
+    if (isinstance(rot_val, (int, float)) and rot_val > 0) or rt_act:
+        a_rt = acts_by_id.get("РТ-002") or acts_by_id.get("РТ-001") or {}
+        v_rot = float(rot_val) if isinstance(rot_val, (int, float)) else None
+        fork_rt = a_rt.get("вилка_грн_га") or ([round(v_rot * 0.7, 0), round(v_rot * 1.3, 0)] if v_rot else None)
+        втрати_поіменно.append({
+            "loss_id": "loss_rot_monoculture",
+            "пакет": "1_ротація",
+            "етап_власник": "ротація",
+            "назва": f"Ризик повтору/попередника для «{культура}» (склеротинія / ґрунтові патогени)",
+            "грн_га": v_rot,
+            "вилка_грн_га": fork_rt,
+            "упевненість": _conf(True),
+            "окупність_рахується": True,
+        })
+
+    # Пакети 2 + 3 -> Посів (гібрид/сорт + строк і густота)
+    sow_val = by_step.get("посів")
+    sv_act = (за_ід_рез.get("СВ-002") or {}).get("state") == Р.TRUE
+    if (isinstance(sow_val, (int, float)) and sow_val > 0) or sv_act:
+        v_sow = float(sow_val) if isinstance(sow_val, (int, float)) else None
+        втрати_поіменно.append({
+            "loss_id": "loss_sow_window",
+            "пакет": "3_строк_густота",
+            "етап_власник": "посів",
+            "назва": "Втрата через пізній строк сівби або невідповідну густоту",
+            "грн_га": v_sow,
+            "вилка_грн_га": ([round(v_sow * 0.75, 0), round(v_sow * 1.25, 0)] if v_sow else None),
+            "упевненість": _conf(True),
+            "окупність_рахується": True,
+        })
+    np07_act = (за_ід_рез.get("НП-07") or {}).get("state") == Р.TRUE
+    if np07_act:
+        a_np = acts_by_id.get("НП-07") or {}
+        dry_v = a_np.get("оцінка_ефекту_грн_га")
+        втрати_поіменно.append({
+            "loss_id": "loss_sow_drying_fao",
+            "пакет": "2_гібрид_сорт",
+            "етап_власник": "посів",
+            "назва": "Надлишкові витрати на сушіння зерна через високе ФАО гібрида",
+            "грн_га": float(dry_v) if isinstance(dry_v, (int, float)) else None,
+            "вилка_грн_га": a_np.get("вилка_грн_га"),
+            "упевненість": "висока" if mem.факт("season.harvest_moisture_pct") is not None else "середня",
+            "окупність_рахується": True,
+        })
+
+    # Пакет 4 -> Живлення (P/K дефіцит, ЖВ-039, кислотність/вапно без 1-річної окупності [114])
+    nut_val = by_step.get("живлення")
+    k_act = (за_ід_рез.get("ЖВ-016") or {}).get("state") == Р.TRUE
+    p_act = (за_ід_рез.get("ЖВ-020") or {}).get("state") == Р.TRUE
+    jv1_act = (за_ід_рез.get("ЖВ-001") or {}).get("state") == Р.TRUE
+    has_soil = bool(книга_інф.get("є_аналіз"))
+    pk_part = float(nut_val) if isinstance(nut_val, (int, float)) else None
+    acid_burden_yr = float((тягар_кисл or {}).get("втрата_в_мірилі_грн_га") or 0.0) if (тягар_кисл or {}).get("втрата_в_мірилі_грн_га") else None
+    if jv1_act and acid_burden_yr and acid_burden_yr > 0:
+        # Закон Власника 30.11 [114]: меліорація без 1-річної окупності; показуємо щорічний тягар кислотності мірила
+        вап = книга_інф.get("вапнування") or {}
+        if pk_part is not None and (k_act or p_act):
+            pk_split = round(max(0.0, pk_part * 0.5), 0)
+            acid_split = round(max(0.0, pk_part - pk_split), 0)
+        else:
+            pk_split = 0.0 if pk_part is not None else None
+            acid_split = pk_part
+        втрати_поіменно.append({
+            "loss_id": "loss_nutr_acidity_lime",
+            "пакет": "4_живлення",
+            "етап_власник": "живлення",
+            "назва": "Щорічний кислотний тягар у мірилі поля (меліорація без 1-річної окупності, [114])",
+            "грн_га": acid_split if acid_split is not None else acid_burden_yr,
+            "щорічний_тягар_мірила_грн_га": acid_burden_yr,
+            "вилка_грн_га": [round(acid_burden_yr * 0.8, 0), round(acid_burden_yr * 1.2, 0)],
+            "упевненість": _conf(has_soil),
+            "окупність_рахується": False,
+            "доза_першого_проходу_т_га": вап.get("доза_першого_проходу_т_га"),
+        })
+        if (k_act or p_act) and (pk_split or 0) > 0:
+            втрати_поіменно.append({
+                "loss_id": "loss_nutr_pk_deficit",
+                "пакет": "4_живлення",
+                "етап_власник": "живлення",
+                "назва": "Дефіцит макроелементів P₂O₅ / K₂O проти книги SWAT",
+                "грн_га": pk_split,
+                "вилка_грн_га": [round(pk_split * 0.75, 0), round(pk_split * 1.25, 0)],
+                "упевненість": _conf(has_soil),
+                "окупність_рахується": True,
+            })
+    elif (isinstance(nut_val, (int, float)) and nut_val > 0) or k_act or p_act:
+        a_pk = acts_by_id.get("ЖВ-016") or acts_by_id.get("ЖВ-020") or {}
+        v_pk = float(nut_val) if isinstance(nut_val, (int, float)) else (float(a_pk["оцінка_ефекту_грн_га"]) if isinstance(a_pk.get("оцінка_ефекту_грн_га"), (int, float)) else None)
+        втрати_поіменно.append({
+            "loss_id": "loss_nutr_pk_deficit",
+            "пакет": "4_живлення",
+            "етап_власник": "живлення",
+            "назва": "Дефіцит макроелементів P₂O₅ / K₂O проти книги SWAT",
+            "грн_га": v_pk,
+            "вилка_грн_га": ([round(v_pk * 0.75, 0), round(v_pk * 1.25, 0)] if v_pk else None),
+            "упевненість": _conf(has_soil),
+            "окупність_рахується": True,
+        })
+
+    # Пакет 5 -> Захист
+    prot_val = by_step.get("захист")
+    zx6_act = (за_ід_рез.get("ЗХ-006") or {}).get("state") == Р.TRUE
+    if (isinstance(prot_val, (int, float)) and prot_val > 0) or zx6_act:
+        v_prot = float(prot_val) if isinstance(prot_val, (int, float)) else None
+        втрати_поіменно.append({
+            "loss_id": "loss_prot_hrac_pests",
+            "пакет": "5_захист",
+            "етап_власник": "захист",
+            "назва": "Втрати від хвороб / шкідників / резистентності HRAC",
+            "грн_га": v_prot,
+            "вилка_грн_га": ([round(v_prot * 0.7, 0), round(v_prot * 1.3, 0)] if v_prot else None),
+            "упевненість": _conf(mem.факт("protection.applications") is not None),
+            "окупність_рахується": True,
+        })
+
+    # Пакет 6 -> Обробіток
+    till_val = by_step.get("обробіток")
+    if isinstance(till_val, (int, float)) and till_val > 0:
+        втрати_поіменно.append({
+            "loss_id": "loss_till_compaction",
+            "пакет": "6_обробіток",
+            "етап_власник": "обробіток",
+            "назва": "Ущільнення підґрунтя / порушення водного профілю",
+            "грн_га": float(till_val),
+            "вилка_грн_га": [round(float(till_val) * 0.7, 0), round(float(till_val) * 1.3, 0)],
+            "упевненість": _conf(mem.факт("soil.compaction_mpa") is not None),
+            "окупність_рахується": True,
+        })
+
+    # Переваги поля Ж6 (П1, П2а, П2б + економія на накопиченій родючості ЖВ-059; НЕ сумуються із Ж2!)
+    p_bray_f = mem.факт("soil.p_mg_kg")
+    k_mg_f = mem.факт("soil.k_mg_kg")
+    p_hi = bool(p_bray_f and isinstance(p_bray_f.value, (int, float)) and float(p_bray_f.value) >= 35.0)
+    k_hi = bool(k_mg_f and isinstance(k_mg_f.value, (int, float)) and float(k_mg_f.value) >= 180.0)
+    needs_map = книга_інф.get("потреба_книги_кг_га") or {}
+    економія_жв059 = 0.0
+    if has_soil and not k_act and not p_act and (p_hi or k_hi):
+        if p_hi and float(needs_map.get("P2O5") or 0.0) == 0.0:
+            економія_жв059 += 1600.0
+        if k_hi and float(needs_map.get("K2O") or 0.0) == 0.0:
+            економія_жв059 += 1400.0
+
+    p1_adv = None
+    if isinstance(індекс_I, (int, float)) and float(індекс_I) >= 1.05:
+        pct_i = round((float(індекс_I) - 1.0) * 100.0, 1)
+        p1_adv = {
+            "тип": "П1",
+            "сталість_індекс_I": round(float(індекс_I), 3),
+            "опис": f"Стійка перевага всього поля (+{pct_i} % до середнього господарства)",
+            "упевненість": "середня" if len(mem.yield_history or {}) >= 3 else "попередня (<3 сезонів)",
+        }
+
+    p2_zones: list[dict[str, Any]] = []
+    if len(mem.soil_zones or []) >= 2:
+        ph_vals = [float(z.get("pH_H2O") or z.get("pH")) for z in mem.soil_zones if isinstance(z.get("pH_H2O") or z.get("pH"), (int, float))]
+        if ph_vals and max(ph_vals) - min(ph_vals) >= 0.4:
+            p2_zones.append({
+                "тип": "П2а",
+                "опис": f"Виражена контрастність зон (pH {min(ph_vals):.1f}–{max(ph_vals):.1f}) для диференційованого внесення (VRA/VRS)",
+            })
+
+    пакети = {
+        "1_ротація": {"одержувач": "ротація", "втрати": [x for x in втрати_поіменно if x["пакет"] == "1_ротація"]},
+        "2_гібрид_сорт": {"одержувач": "посів", "втрати": [x for x in втрати_поіменно if x["пакет"] == "2_гібрид_сорт"]},
+        "3_строк_густота": {"одержувач": "посів", "втрати": [x for x in втрати_поіменно if x["пакет"] == "3_строк_густота"]},
+        "4_живлення": {
+            "одержувач": "живлення",
+            "втрати": [x for x in втрати_поіменно if x["пакет"] == "4_живлення"],
+            "економія_ЖВ059_грн_га": економія_жв059,
+            "кислотний_тягар_грн_га_рік": acid_burden_yr,
+        },
+        "5_захист": {"одержувач": "захист", "втрати": [x for x in втрати_поіменно if x["пакет"] == "5_захист"]},
+        "6_обробіток": {"одержувач": "обробіток", "втрати": [x for x in втрати_поіменно if x["пакет"] == "6_обробіток"]},
+        "7_збирання": {"одержувач": "збирання", "втрати": []},
+        "8_бюджет": {
+            "одержувач": "бюджет",
+            "усього_керованих_втрат_Ж2_грн_га": round(sum(float(x["грн_га"]) for x in втрати_поіменно if isinstance(x.get("грн_га"), (int, float))), 0) if втрати_поіменно else 0.0,
+            "економія_ЖВ059_грн_га": економія_жв059,
+            "чотири_контури_несумовані": True,
+        },
+    }
+
+    return {
+        "мапінг_кроків": {
+            "1_ротація": "ротація",
+            "2_3_гібрид_строк": "посів",
+            "4_живлення": "живлення",
+            "5_захист": "захист",
+            "6_обробіток": "обробіток",
+            "7_збирання": "збирання",
+            "8_бюджет": "бюджет",
+        },
+        "втрати_поіменно": втрати_поіменно,
+        "переваги_Ж6": {
+            "П1": p1_adv,
+            "П2": p2_zones,
+            "економія_ЖВ059_грн_га": економія_жв059,
+            "примітка_закон": "Чотири контури грошей не сумуються (Ж6); П1/П2 вже в реалістичному плані поля",
+        },
+        "пакети": пакети,
+    }
+
+
 class МенеджерМозку:
     """Координатор вибіркового перерахунку полів і профілів (`brain_job` / `brain_run` у пам'яті без бази сайту).
 
@@ -1900,7 +2190,7 @@ class МенеджерМозку:
     def зареєструвати_поле(self, memory: ПМ.FieldMemoryView) -> None:
         self._поля[(memory.field_id, memory.season)] = copy.deepcopy(memory)
 
-    def запустити_все(self, profiles: tuple[str, ...] = ("розбір_сезону", "ротація")) -> dict[tuple[str, int, str], dict[str, Any]]:
+    def запустити_все(self, profiles: tuple[str, ...] = ("розбір_сезону", "ротація", "посів", "живлення")) -> dict[tuple[str, int, str], dict[str, Any]]:
         for (fid, seas), mem in self._поля.items():
             for prof in profiles:
                 self._порахувати_один(fid, seas, prof, reason="initial_run", trigger_ref={})
@@ -1926,6 +2216,24 @@ class МенеджерМозку:
             res = розібрати_сезон_поля(mem, sky=self.небо, реєстр_правил=self.правила)
         elif profile == "ротація":
             res = РВ.оцінити_ворота_сівозміни(mem, sky=self.небо, target_season=season + 1)
+        elif profile == "ротація_варіанти":
+            res = РВар.оцінити_варіанти_ротації(mem, target_season=season + 1, snapshot_sha256=self.небо.snapshot_sha256)
+        elif profile == "посів":
+            res = ПП.оцінити_правила_посіву(mem, target_season=season + 1, snapshot_sha256=self.небо.snapshot_sha256)
+        elif profile == "живлення":
+            res = ЖПр.оцінити_правила_живлення(mem, target_season=season + 1, snapshot_sha256=self.небо.snapshot_sha256)
+        elif profile == "пайплайн_технології":
+            from app.core.мозок import менеджер_планування as МПл
+            res = МПл.оцінити_пайплайн_технології(mem, target_season=season + 1, snapshot_sha256=self.небо.snapshot_sha256)
+        elif profile == "посів_варіанти":
+            from app.core.мозок import посів_варіанти as ПВар
+            res = ПВар.оцінити_варіанти_посіву(mem, target_season=season + 1)
+        elif profile == "живлення_варіанти":
+            from app.core.мозок import живлення_варіанти as ЖВар
+            res = ЖВар.оцінити_варіанти_живлення(mem, target_season=season + 1)
+        elif profile == "захист_варіанти":
+            from app.core.мозок import захист_варіанти as ЗВар
+            res = ЗВар.оцінити_варіанти_захисту(mem, target_season=season + 1)
         elif profile in ("захист", "гібрид_і_норма"):
             # Прямий запуск усіх механізмів цього профілю (напр. ЗХ-004, НП-07)
             атоми = mem.атоми_для_рушія()

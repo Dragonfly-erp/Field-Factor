@@ -220,7 +220,7 @@ class TestШлюзІВибірковаЧергаНаЗнімкуБази(unittes
         init_res = self.worker.перерахувати_всі_прив_язані(season=2026)
         bindings = self.gw.викликати("bindings", {})
         self.assertEqual(len(bindings), 3)
-        self.assertEqual(init_res["записано_прогонів"], 6)
+        self.assertEqual(init_res["записано_прогонів"], 12)
         sha_0 = init_res["snapshot_sha256"]
         self.assertEqual(len(sha_0), 64)
 
@@ -361,9 +361,19 @@ class TestШлюзІВибірковаЧергаНаЗнімкуБази(unittes
         page_soil_2 = self.gw.отримати_brain_field_latest(b_soil["organization_id"], b_soil["field_id"], season=2026)["розбір_сезону"]["page"]
         self.assertLess(page_soil_2["три_дії"][0]["вартість_заходу_грн_га"], cost_before)
 
-        # Контрольне поле залишилось ПОВНІСТЮ недоторканим протягом усіх трьох змін (лише 2 початкові прогони)
+        # Тотожність розкладу керованого розриву за кроками планування (без залишку)
+        pv2 = page_soil_2["два_радари"]["причини_втрат"]
+        by_step = pv2["за_кроками_грн_га"]
+        self.assertEqual(set(by_step.keys()), {"ротація", "посів", "живлення", "захист", "обробіток", "не_зясовано"})
+        self.assertAlmostEqual(
+            sum(float(v or 0.0) for v in by_step.values()),
+            float(pv2["розрив_грн_га"]),
+            places=0,
+        )
+
+        # Контрольне поле залишилось ПОВНІСТЮ недоторканим протягом усіх трьох змін (лише 4 початкові прогони)
         ctrl_runs = [r for r in self.gw.brain_runs if r["field_id"] == b_ctrl["field_id"]]
-        self.assertEqual(len(ctrl_runs), 2)
+        self.assertEqual(len(ctrl_runs), 4)
 
     def test_невідкрите_поле_в_черзі_та_додаткова_тека_господарства(self) -> None:
         # Завдання для поля, не відкритого обробнику, закривається з людською проблемою «поле не відкрите обробнику»
@@ -388,6 +398,151 @@ class TestШлюзІВибірковаЧергаНаЗнімкуБази(unittes
                 додаткові_теки_господарств=[extra_dir],
             )
             self.assertGreaterEqual(len(gw_full.викликати("bindings", {})), 250)
+
+        # Фільтр --організація у перерахувати_всі_прив_язані рахує лише вказане господарство
+        only_one = self.worker.перерахувати_всі_прив_язані(season=2026, profiles=("розбір_сезону",), organization_id=org_id)
+        self.assertEqual(only_one["прив_язаних_полів"], 1)
+        self.assertEqual(only_one["записано_прогонів"], 1)
+
+    def test_профіль_посів_на_знімку_та_тотожність_з_книгою_сівби(self) -> None:
+        from app.core import сівба_плану as СП
+
+        bindings = self.gw.викликати("bindings", {})
+        b0 = bindings[0]
+        self.worker.перерахувати_всі_прив_язані(
+            season=2026,
+            profiles=("посів",),
+            organization_id=b0["organization_id"],
+        )
+        latest = self.gw.отримати_brain_field_latest(b0["organization_id"], b0["field_id"], season=2026)
+        self.assertIn("посів", latest)
+        sow = latest["посів"]
+        crops = sow["page"]["культури"]
+        expected = ("Кукурудза", "Пшениця озима", "Соняшник", "Соя", "Ріпак озимий", "Горох")
+        self.assertEqual(tuple(crops.keys()), expected)
+
+        for cname in expected:
+            entry = crops[cname]
+            self.assertIn(entry["why_id"], sow["why"])
+            self.assertTrue(sow["why"][entry["why_id"]]["тверді_правила_й_джерела"])
+
+        # Тотожність з D1 / книгою сівби / посівною одиницею
+        self.assertEqual(crops["Кукурудза"]["норма_висіву"]["мін"], 55000.0)
+        self.assertEqual(crops["Кукурудза"]["норма_висіву"]["макс"], 70000.0)
+        self.assertEqual(crops["Кукурудза"]["посівна_одиниця"]["насінин"], 80000)
+        self.assertEqual(crops["Кукурудза"]["вікно_сівби"]["від"], "2027-04-25")
+        self.assertEqual(crops["Кукурудза"]["вікно_сівби"]["до"], "2027-05-05")
+
+        sm_w = СП.смуга_d1("Пшениця озима", групи=СП.група_поля("Пшениця озима", None)["групи"])
+        self.assertEqual(crops["Пшениця озима"]["норма_висіву"]["мін"], float(sm_w["насінин_га"][0]))
+        self.assertEqual(crops["Пшениця озима"]["норма_висіву"]["макс"], float(sm_w["насінин_га"][1]))
+        self.assertEqual(crops["Пшениця озима"]["вікно_сівби"]["від"], "2026-08-01")
+        self.assertEqual(crops["Пшениця озима"]["вікно_сівби"]["до"], "2026-11-30")
+
+        nk_sun = СП.норма_книги("Соняшник", СП.книга_сівби("Соняшник", зона="Лісостеп"))
+        self.assertEqual(crops["Соняшник"]["норма_висіву"]["мін"], float(nk_sun["насінин_га"][0]))
+        self.assertEqual(crops["Соняшник"]["норма_висіву"]["макс"], float(nk_sun["насінин_га"][1]))
+        self.assertEqual(crops["Соняшник"]["посівна_одиниця"]["насінин"], 150000)
+        self.assertEqual(crops["Соняшник"]["вікно_сівби"]["від"], "2027-04-18")
+        self.assertEqual(crops["Соняшник"]["вікно_сівби"]["до"], "2027-05-06")
+
+        nk_soy = СП.норма_книги("Соя", СП.книга_сівби("Соя", зона="Лісостеп"))
+        self.assertEqual(crops["Соя"]["норма_висіву"]["мін"], float(nk_soy["насінин_га"][0]))
+        self.assertEqual(crops["Соя"]["норма_висіву"]["макс"], float(nk_soy["насінин_га"][1]))
+        self.assertEqual(crops["Соя"]["вікно_сівби"]["від"], "2027-04-21")
+        self.assertEqual(crops["Соя"]["вікно_сівби"]["до"], "2027-05-10")
+
+        self.assertEqual(crops["Ріпак озимий"]["норма_висіву"]["мін"], 250000.0)
+        self.assertEqual(crops["Ріпак озимий"]["норма_висіву"]["макс"], 800000.0)
+        self.assertEqual(crops["Ріпак озимий"]["вікно_сівби"]["від"], "2026-07-15")
+        self.assertEqual(crops["Ріпак озимий"]["вікно_сівби"]["до"], "2026-10-31")
+
+        self.assertEqual(crops["Горох"]["норма_висіву"]["мін"], 1000000.0)
+        self.assertEqual(crops["Горох"]["норма_висіву"]["макс"], 1400000.0)
+        self.assertEqual(crops["Горох"]["вікно_сівби"]["від"], "2027-02-15")
+        self.assertEqual(crops["Горох"]["вікно_сівби"]["до"], "2027-05-31")
+
+    def test_профіль_живлення_на_знімку_та_правила(self) -> None:
+        from app.core.мозок import живлення_правила as ЖПр
+
+        bindings = self.gw.викликати("bindings", {})
+        b0 = bindings[0]
+        self.worker.перерахувати_всі_прив_язані(
+            season=2026,
+            profiles=("живлення",),
+            organization_id=b0["organization_id"],
+        )
+        latest = self.gw.отримати_brain_field_latest(b0["organization_id"], b0["field_id"], season=2026)
+        self.assertIn("живлення", latest)
+        nutr = latest["живлення"]
+        page = nutr["page"]
+        self.assertEqual(page["методика_типова"], "SWAT")
+        self.assertEqual([m["id"] for m in page["методики"]], ["SWAT", "WARD", "Midwest", "Німеччина", "MidwestLabs", "Kansas", "Онтаріо", "Польща"])
+        self.assertTrue(all(m["підключено"] for m in page["методики"]))
+        self.assertIn("ЖВ-040", page["тверді_правила"])
+        self.assertIn("ЖВ-005", page["тверді_правила"])
+        self.assertEqual(page["ефективність_способів"]["broadcast"]["коеф_по_елементах"]["N"], 1.0)
+        self.assertEqual(page["ефективність_способів"]["sow_1fert"]["коеф_по_елементах"]["N"], 1.4)
+        self.assertIsNone(page["ефективність_способів"]["sow_1fert"]["коеф_по_елементах"]["P2O5"])
+        self.assertIn("Кукурудза", page["культури"])
+        self.assertIn("Пшениця озима", page["культури"])
+
+        # Перевірка WARD на полі зі знімка, що має аналіз ґрунту (b_soil)
+        b_soil = next(b for b in bindings if b.get("field_id") != b0.get("field_id"))
+        self.worker.перерахувати_всі_прив_язані(
+            season=2026,
+            profiles=("живлення",),
+            organization_id=b_soil["organization_id"],
+        )
+        soil_page = self.gw.отримати_brain_field_latest(b_soil["organization_id"], b_soil["field_id"], season=2026)["живлення"]["page"]
+        if soil_page["ґрунт"]["аналіз_є"]:
+            ward_corn = soil_page["культури"]["Кукурудза"]["методики"]["WARD"]
+            self.assertEqual(set(ward_corn.keys()), {"Достатність", "Підтримання", "Наростання"})
+            self.assertIsNotNone(ward_corn["Достатність"]["N"]["норма"])
+
+        # Поле без аналізу ґрунту — чесне «невідомо» без вигаданих чисел
+        import copy
+        mem_empty = copy.deepcopy(self.worker._побудувати_пам_ять(b0["organization_id"], b0["field_id"], 2026))
+        mem_empty.soil_zones = []
+        mem_empty.soil_raw_for_core = None
+        res_empty = ЖПр.оцінити_правила_живлення(mem_empty, target_season=2027)
+        self.assertFalse(res_empty["page"]["ґрунт"]["аналіз_є"])
+        self.assertEqual(res_empty["page"]["культури"]["Кукурудза"]["стан"], "невідомо")
+
+    def test_еталон_три_вади_без_розриву_мірило_кислотність(self) -> None:
+        import copy
+        from app.core.мозок import розбір as РЗ
+        from app.core.мозок import ротація_ворота as РВ
+
+        bindings = self.gw.викликати("bindings", {})
+        b0 = bindings[0]
+        mem = copy.deepcopy(self.worker._побудувати_пам_ять(b0["organization_id"], b0["field_id"], 2026))
+        # 1) Розриву немає (факт урожайності відсутній) -> грошей причин і за_кроками_грн_га немає
+        mem_nogap = copy.deepcopy(mem)
+        mem_nogap.atoms.pop("season.yield_t_ha", None)
+        mem_nogap.yield_history.pop(2026, None)
+        res_nogap = РЗ.розібрати_сезон_поля(mem_nogap, sky=self.worker.небо, реєстр_правил=self.worker.правила)
+        pv = res_nogap["page"]["два_радари"]["причини_втрат"]
+        self.assertIsNone(pv["розрив_грн_га"])
+        self.assertTrue(all(v is None for v in pv["за_кроками_грн_га"].values()))
+        for ax in pv["осі"]:
+            if ax["код"] != "втрата_погода":
+                self.assertIsNone(ax["грн_га"], f"{ax['код']} не має містити грн при відсутності розриву")
+
+        # 2) Мірило звичайного року в ротації заповнюється з того самого шляху погоди, що й у розборі;
+        #    кислотність у сівозміні градуюється за %, а не «критичний» від самого факту ЖВ-001
+        b_soil = next(b for b in bindings if b.get("field_id") != b0.get("field_id"))
+        mem_s = copy.deepcopy(self.worker._побудувати_пам_ять(b_soil["organization_id"], b_soil["field_id"], 2026))
+        rot_res = РВ.оцінити_ворота_сівозміни(mem_s, sky=self.worker.небо, target_season=2027)
+        k_entry = rot_res["page"]["культури"].get("Кукурудза")
+        self.assertIsNotNone(k_entry)
+        if mem_s.daily_weather_for_core:
+            self.assertIsNotNone(k_entry["мірило_звичайного_року_т_га"])
+        gr_entry = rot_res["page"]["культури"].get("Гречка")
+        if gr_entry:
+            for sit in gr_entry["сівозміна_живого_модуля"]["ситуації"]:
+                if sit.get("код") == "кислотність" and (sit.get("відсоток") or 0) <= 10.0:
+                    self.assertNotEqual(sit["рівень"], "критичний")
 
 
 if __name__ == "__main__":

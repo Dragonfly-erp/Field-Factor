@@ -1,0 +1,6776 @@
+{
+ "сезон": 2026,
+ "версія_мозку": "0.2.0-slice1-site+core-лічильник-ядра/0.7.0 · ядро ред. 16 · причина ≠ правило; один факт — одна роль (версії причин породжуються лише з карток фізичного шляху втрати за їхніми полями без списку кодів; правила рішення ідуть у планування; спільні факти розкриваються й не дають двом «встановлено» на тих самих фактах; прямі факти чинників не губляться; комбіновані умови «посуха й/або спека» оцінюються за обома частинами; додаткові свідчення беруться з `що_перевірити`, `механізм` і 709 переходів карти без ручних гілок `if тема ==`)",
+ "відбиток_знань": "505d08b99f3dedf766b76ba224721da71b81f8e39dac31af25e840933783b004",
+ "поля": {
+  "27f2770c-0127-5607-a57f-f12af881fc7e": {
+   "назва": "Альянс · Поле 1.2",
+   "розбір_сезону": {
+    "два_радари": {
+     "повнота_даних": {
+      "відсоток": 57,
+      "відсутні": [
+       "аналіз ґрунту",
+       "журнал живлення",
+       "журнал ЗЗР"
+      ],
+      "наявних": 4,
+      "усього": 7
+     },
+     "причини_втрат": {
+      "відомих_осей": 3,
+      "головна_причина": "Не з'ясовано",
+      "головна_причина_грн_га": 11394.0,
+      "головна_причина_коротко": "Не з'ясовано (бракує даних)",
+      "за_кроками_грн_га": {
+       "живлення": null,
+       "захист": null,
+       "не_зясовано": 11394.0,
+       "обробіток": null,
+       "посів": 0.0,
+       "ротація": 3704.0
+      },
+      "осі": [
+       {
+        "бал": 78,
+        "грн_га": 16350.0,
+        "код": "втрата_погода",
+        "назва": "Погода · поза розривом",
+        "середнє_господарства": null,
+        "стан": "висока втрата",
+        "сіра_вісь": false
+       },
+       {
+        "бал": null,
+        "грн_га": null,
+        "код": "втрата_агрохімія",
+        "назва": "Агрохімія",
+        "середнє_господарства": null,
+        "стан": "немає даних",
+        "сіра_вісь": true
+       },
+       {
+        "бал": null,
+        "грн_га": null,
+        "код": "втрата_фізика",
+        "назва": "Фізика ґрунту",
+        "середнє_господарства": null,
+        "стан": "немає даних",
+        "сіра_вісь": true
+       },
+       {
+        "бал": 18,
+        "грн_га": 3704.0,
+        "код": "втрата_технологія",
+        "назва": "Технологія",
+        "середнє_господарства": null,
+        "стан": "низька втрата",
+        "сіра_вісь": false
+       },
+       {
+        "бал": null,
+        "грн_га": null,
+        "код": "втрата_захист",
+        "назва": "Захист",
+        "середнє_господарства": null,
+        "стан": "немає даних",
+        "сіра_вісь": true
+       },
+       {
+        "бал": 55,
+        "грн_га": 11394.0,
+        "код": "втрата_не_зясовано",
+        "назва": "Не з'ясовано",
+        "середнє_господарства": null,
+        "стан": "помірна втрата",
+        "сіра_вісь": false
+       }
+      ],
+      "оцінки_причин_понад_розрив_грн_га": null,
+      "перевитрата_добрив_грн_га": null,
+      "погода_поза_розривом_грн_га": 16350.0,
+      "розрив_грн_га": 15098.0,
+      "сума_керованих_причин_грн_га": 15098.0,
+      "усього_осей": 6
+     },
+     "стан_поля": {
+      "відомих_осей": 2,
+      "осі": [
+       {
+        "бал": null,
+        "грн_га": null,
+        "код": "кислотність",
+        "назва": "Кислотність і буферність",
+        "середнє_господарства": null,
+        "стан": "немає даних",
+        "сіра_вісь": true
+       },
+       {
+        "бал": null,
+        "грн_га": null,
+        "код": "фосфор_і_калій",
+        "назва": "Запас фосфору й калію",
+        "середнє_господарства": null,
+        "стан": "немає даних",
+        "сіра_вісь": true
+       },
+       {
+        "бал": null,
+        "грн_га": null,
+        "код": "органіка_і_структура",
+        "назва": "Органіка й фізика профілю",
+        "середнє_господарства": null,
+        "стан": "немає даних",
+        "сіра_вісь": true
+       },
+       {
+        "бал": null,
+        "грн_га": null,
+        "код": "вологоємність_і_рельєф",
+        "назва": "Вологоємність і рельєф",
+        "середнє_господарства": null,
+        "стан": "немає даних",
+        "сіра_вісь": true
+       },
+       {
+        "бал": 35,
+        "грн_га": null,
+        "код": "фітосанітарний_фон_сівозміни",
+        "назва": "Фітосанітарний фон сівозміни",
+        "середнє_господарства": null,
+        "стан": "критичний",
+        "сіра_вісь": false
+       },
+       {
+        "бал": 67,
+        "грн_га": null,
+        "код": "стабільність_урожаю",
+        "назва": "Стабільність урожаю",
+        "середнє_господарства": 85,
+        "стан": "обмежує",
+        "сіра_вісь": false
+       }
+      ],
+      "усього_осей": 6
+     },
+     "увага_управління": {
+      "відомих_осей": 3,
+      "осі": [
+       {
+        "бал": 35,
+        "грн_га": null,
+        "код": "сівозміна_і_попередник",
+        "назва": "Дисципліна сівозміни",
+        "середнє_господарства": null,
+        "стан": "критичний",
+        "сіра_вісь": false
+       },
+       {
+        "бал": 88,
+        "грн_га": null,
+        "код": "строк_і_густота_сівби",
+        "назва": "Вчасність і точність сівби",
+        "середнє_господарства": null,
+        "стан": "добрий",
+        "сіра_вісь": false
+       },
+       {
+        "бал": null,
+        "грн_га": null,
+        "код": "живлення_і_меліорація",
+        "назва": "Збалансованість живлення й вапна",
+        "середнє_господарства": null,
+        "стан": "немає даних",
+        "сіра_вісь": true
+       },
+       {
+        "бал": null,
+        "грн_га": null,
+        "код": "захист_і_резистентність",
+        "назва": "Захист і антирезистентність",
+        "середнє_господарства": null,
+        "стан": "немає даних",
+        "сіра_вісь": true
+       },
+       {
+        "бал": 57,
+        "грн_га": null,
+        "код": "повнота_обліку_даних",
+        "назва": "Повнота польового обліку",
+        "середнє_господарства": null,
+        "стан": "обмежує",
+        "сіра_вісь": false
+       }
+      ],
+      "усього_осей": 5
+     }
+    },
+    "деталізація_планування": [
+     {
+      "код": "rotation",
+      "коротко": "Не повторювати культуру «Кукурудза» на полі без фітосанітарної перерви.",
+      "кількість": 1,
+      "назва": "Ротація",
+      "інсайти": [
+       {
+        "мітка": "Факт і правило"
+       }
+      ]
+     },
+     {
+      "код": "sowing",
+      "коротко": "Висіяний гібрид / сорт: Шикарі (ФАО відсутнє в довіднику).",
+      "кількість": 1,
+      "назва": "Сівба й гібрид",
+      "інсайти": [
+       {
+        "мітка": "Факт сівби"
+       }
+      ]
+     },
+     {
+      "код": "nutrition",
+      "коротко": "Потрібен аналіз ґрунту та фактичні норми добрив.",
+      "кількість": 0,
+      "назва": "Живлення й вапнування",
+      "інсайти": []
+     },
+     {
+      "код": "protection",
+      "коротко": "Висновків поки немає — бракує журналу обробок ЗЗР.",
+      "кількість": 0,
+      "назва": "Захист",
+      "інсайти": []
+     },
+     {
+      "код": "tillage",
+      "кількість": 1,
+      "назва": "Обробіток",
+      "інсайти": [
+       {
+        "мітка": "Факт і розблокування"
+       }
+      ]
+     },
+     {
+      "код": "harvest",
+      "коротко": "Завершити облік збирання й карти врожайності з комбайна.",
+      "кількість": 0,
+      "назва": "Збирання",
+      "інсайти": []
+     }
+    ],
+    "живлення_книги_і_вапно": {
+     "є_аналіз": false
+    },
+    "застереження_входу": [
+     "лабораторний аналіз ґрунту відсутній"
+    ],
+    "механізми_неба": {
+     "активні_так": [
+      "ПЛ-003",
+      "ПЛ-002",
+      "РТ-001",
+      "ПЛ-007",
+      "РТ-002"
+     ],
+     "деталі": [
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ПЛ-003",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "weather_year",
+       "name": "Посуха в чутливу фазу забирає врожай культури",
+       "path_owner_id": "вода_сезону",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "weather.critical_phase_water_ratio",
+        "weather.season_water_effect_t_ha"
+       ],
+       "read_refs": [
+        "weather_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/лічильник_ядра/вода.py",
+        "app/core/лічильник_ядра/дані/мірило_г2.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.5-К-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.5-П-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.5-СН-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "true",
+       "state_uk": "так",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ПЛ-005",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "weather_year",
+       "name": "Вологий сприятливий рік додає врожай пізнім ярим культурам",
+       "path_owner_id": "вода_сезону",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "season.crop",
+        "weather.season_water_effect_t_ha"
+       ],
+       "read_refs": [
+        "late_spring_crops",
+        "weather_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/лічильник_ядра/вода.py",
+        "app/core/лічильник_ядра/дані/мірило_г2.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.5-К-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "false",
+       "state_uk": "ні",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ПЛ-002",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "chronic_field_gap",
+       "name": "Стабільна слабкість або нестабільність поля відносно господарства",
+       "path_owner_id": "хронічне_відставання_поля",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "field.index_I"
+       ],
+       "read_refs": [
+        "soil_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/лічильник_ядра/відставання.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/1_мірило/1.1-К-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/1_мірило/1.1-П-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "true",
+       "state_uk": "так",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ЖВ-001",
+       "matched_items": [],
+       "missing": [
+        "atom:soil.ph_h2o"
+       ],
+       "money_allowed": true,
+       "money_contour": "in_benchmark_not_seasonal_loss",
+       "name": "Кисле поле забирає врожай щороку — вапнування як перша дія",
+       "path_owner_id": "кислотність_стала",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "season.crop",
+        "soil.ph_h2o"
+       ],
+       "read_refs": [
+        "crop_critical_ph_h2o"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/лічильник_ядра/дані/мірило_г2.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.1-П-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.1-К-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.1-СН-01.json",
+        "owner_rules:ВЛ-ВАПНО-МАКС-ПРОХІД",
+        "owner_rules:ВЛ-ВАПНО-МІН-ДОЗА",
+        "owner_rules:ВЛ-ВАПНО-ЦІНА-Т",
+        "owner_rules:ВЛ-ВАПНО-ВНЕСЕННЯ-ГА"
+       ],
+       "role": "causal_loss",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "РТ-001",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "name": "Та сама культура поспіль накопичує специфічні хвороби й шкідників",
+       "path_owner_id": "повтор_загальний",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "season.same_crop_streak"
+       ],
+       "read_refs": [],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/ротація_поля.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.5-К-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.5-СН-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.5-П-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "true",
+       "state_uk": "так",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "СВ-002",
+       "matched_items": [],
+       "missing": [
+        "ref:winter_crops[Кукурудза]",
+        "atom:season.sowing_delay_days"
+       ],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "name": "Пізня сівба озимих — брак осіннього тепла для кущення до зими",
+       "path_owner_id": "строк_сівби_озимих",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "season.crop",
+        "season.sowing_delay_days"
+       ],
+       "read_refs": [
+        "sowing_thresholds",
+        "winter_crops"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/лічильник_ядра/строк.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.7-П-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.7-ОЗ-Д5-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ЖВ-016",
+       "matched_items": [],
+       "missing": [
+        "atom:soil.k_mg_kg",
+        "atom:nutrition.k_deficit_kg_ha"
+       ],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "name": "Низький запас рухомого калію та недодане калійне живлення сезону",
+       "path_owner_id": "PKSMg_недодане",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "nutrition.k_deficit_kg_ha",
+        "soil.k_mg_kg"
+       ],
+       "read_refs": [
+        "soil_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/лічильник_ядра/живлення.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.3-П-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.3-УСІ-Д4-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ЖВ-020",
+       "matched_items": [],
+       "missing": [
+        "atom:soil.p_mg_kg",
+        "atom:nutrition.p_deficit_kg_ha"
+       ],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "name": "Низький запас рухомого фосфору та недодане фосфорне живлення сезону",
+       "path_owner_id": "PKSMg_недодане",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "nutrition.p_deficit_kg_ha",
+        "soil.p_mg_kg"
+       ],
+       "read_refs": [
+        "soil_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/лічильник_ядра/живлення.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.2-П-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.2-К-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": "НЕ_ВІДОМО",
+       "id": "ЗХ-001",
+       "matched_items": [],
+       "missing": [
+        "atom:protection.applications"
+       ],
+       "money_allowed": true,
+       "money_contour": "hard_gate_or_seasonal_loss",
+       "path_owner_id": "післядія_гербіциду",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "protection.applications"
+       ],
+       "read_refs": [],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/довідники/післядія_гербіцидів.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.12-УСІ-01.json"
+       ],
+       "role": "hard_gate",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ПЛ-007",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "name": "Спека у цвітіння або налив ушкоджує запилення й масу зерна",
+       "path_owner_id": "спека_цвітіння",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "weather.flowering_days_ge_32c"
+       ],
+       "read_refs": [
+        "weather_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/лічильник_ядра/показники_погоди.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.6-СН-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.6-К-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.6-П-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "true",
+       "state_uk": "так",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ЗХ-006",
+       "matched_items": [],
+       "missing": [
+        "atom:protection.repeated_hrac_in_window"
+       ],
+       "money_allowed": true,
+       "money_contour": "tech_decision_then_now",
+       "path_owner_id": null,
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "protection.repeated_hrac_in_window"
+       ],
+       "read_refs": [],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/довідники/післядія_гербіцидів.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.2-П-01.json"
+       ],
+       "role": "decision_rule",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ЖВ-059",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "field_advantage_J6_non_summable",
+       "name": "Накопичена родючість і стала природна перевага поля (Ж6, П1)",
+       "path_owner_id": "перевага_поля_Ж6",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "field.chronic_advantage_confirmed"
+       ],
+       "read_refs": [],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/лічильник_ядра/перевага_поля.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/1_мірило/1.1-П-01.json"
+       ],
+       "role": "causal_advantage",
+       "state": "false",
+       "state_uk": "ні",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": "НЕ_ВІДОМО",
+       "id": "ЗХ-002",
+       "matched_items": [],
+       "missing": [
+        "atom:protection.applications"
+       ],
+       "money_allowed": true,
+       "money_contour": "hard_gate_or_seasonal_loss",
+       "path_owner_id": "післядія_гербіциду",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "protection.applications"
+       ],
+       "read_refs": [],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/довідники/післядія_гербіцидів.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.12-УСІ-01.json"
+       ],
+       "role": "hard_gate",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": "НЕ_ВІДОМО",
+       "id": "ЗХ-003",
+       "matched_items": [],
+       "missing": [
+        "atom:protection.applications"
+       ],
+       "money_allowed": true,
+       "money_contour": "hard_gate_or_seasonal_loss",
+       "path_owner_id": "післядія_гербіциду",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "protection.applications"
+       ],
+       "read_refs": [],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/довідники/післядія_гербіцидів.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.12-УСІ-01.json"
+       ],
+       "role": "hard_gate",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": "НЕ_ВІДОМО",
+       "id": "ЗХ-004",
+       "matched_items": [],
+       "missing": [
+        "ctx:candidate_applications",
+        "atom:protection.in_crop_applications"
+       ],
+       "money_allowed": true,
+       "money_contour": "hard_gate_or_seasonal_loss",
+       "name": "Загибель культури від діючої речовини, якщо технологія гібрида її не витримує",
+       "path_owner_id": "фітотоксичність_д_р",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "protection.in_crop_applications"
+       ],
+       "read_refs": [],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/довідники/засів/сорти.json",
+        "app/core/довідники/післядія_гербіцидів.json"
+       ],
+       "role": "hard_gate",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ЖВ-038",
+       "matched_items": [],
+       "missing": [
+        "atom:nutrition.n_total_kg_ha"
+       ],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "name": "Критичний дефіцит азоту на небобовій культурі",
+       "path_owner_id": "азот",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "nutrition.n_total_kg_ha",
+        "season.crop"
+       ],
+       "read_refs": [
+        "non_legume_crops",
+        "nutrition_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.7-П-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.7-К-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.7-СН-03.json"
+       ],
+       "role": "causal_loss",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ЖВ-039",
+       "matched_items": [],
+       "missing": [
+        "atom:nutrition.n_total_kg_ha"
+       ],
+       "money_allowed": true,
+       "money_contour": "tech_decision_then_now",
+       "name": "Внесення азоту понад тверду стелю Власника (прямі зайві витрати)",
+       "path_owner_id": "азот",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "nutrition.n_total_kg_ha",
+        "season.irrigated"
+       ],
+       "read_refs": [],
+       "read_rules": [
+        "ВЛ-N-MAX-БОГАРА",
+        "ВЛ-N-MAX-ПОЛИВ-ВЕРХ"
+       ],
+       "response_refs": [
+        "owner_rules:ВЛ-N-MAX-БОГАРА",
+        "owner_rules:ВЛ-N-MAX-ПОЛИВ-ВЕРХ",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.7-УСІ-01.json"
+       ],
+       "role": "decision_rule",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ПЛ-008",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "name": "Мороз без снігового покриву ушкоджує та зріджує озимі культури",
+       "path_owner_id": "зима_зрідження",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "season.crop",
+        "weather.winter_min_temp_snowless_c"
+       ],
+       "read_refs": [
+        "weather_thresholds",
+        "winter_crops"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.8-ОЗ-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.8-Р-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "false",
+       "state_uk": "ні",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ПЛ-011",
+       "matched_items": [],
+       "missing": [
+        "atom:soil.awc_mm_m"
+       ],
+       "money_allowed": true,
+       "money_contour": "in_benchmark_not_seasonal_loss",
+       "name": "Легкий ґрунт тримає мало доступної води (низький AWC профілю)",
+       "path_owner_id": "текстура",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "soil.awc_mm_m"
+       ],
+       "read_refs": [
+        "soil_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/лічильник_ядра/вода.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.18-УСІ-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ОБ-027",
+       "matched_items": [],
+       "missing": [
+        "atom:soil.compaction_mpa"
+       ],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "name": "Виміряне ущільнення під орним шаром блокує глибинний ріст коренів",
+       "path_owner_id": "обробіток",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "soil.compaction_mpa"
+       ],
+       "read_refs": [
+        "soil_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.14-УСІ-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.1-УСІ-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "E01",
+       "matched_items": [],
+       "missing": [
+        "atom:soil.clay_pct",
+        "atom:operations.passes"
+       ],
+       "money_allowed": true,
+       "money_contour": "tech_decision_then_now",
+       "path_owner_id": "обробіток",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "operations.passes",
+        "soil.clay_pct"
+       ],
+       "read_refs": [
+        "soil_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.14-УСІ-Д7-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.1-УСІ-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "НП-01",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "path_owner_id": "азот",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "soil.awc_mm_m",
+        "weather.winter_precip_mm"
+       ],
+       "read_refs": [
+        "soil_thresholds",
+        "weather_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.7-П-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.9-S-мінералізація-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "false",
+       "state_uk": "ні",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "НП-07",
+       "matched_items": [],
+       "missing": [
+        "ctx:target_fao",
+        "atom:season.fao",
+        "ref:hybrid_fao[Шикарі]",
+        "ctx:expected_harvest_moisture_pct",
+        "atom:season.harvest_moisture_pct"
+       ],
+       "money_allowed": true,
+       "money_contour": "tech_decision_then_now",
+       "path_owner_id": "сушіння_вологість_В13",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "season.crop",
+        "season.fao",
+        "season.harvest_moisture_pct",
+        "season.variety"
+       ],
+       "read_refs": [
+        "hybrid_fao",
+        "sowing_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "owner_rules:ВЛ-СУШІННЯ-ЕЛЕВАТОР",
+        "owner_rules:ВЛ-СУШІННЯ-ВЛАСНА",
+        "app/core/довідники/засів/сорти.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.8-К-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "СВ-007",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "name": "Сухий посівний шар під час сівби спричиняє зріджені та нерівні сходи",
+       "path_owner_id": "густота",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "weather.seedbed_14d_precip_mm"
+       ],
+       "read_refs": [
+        "weather_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.4-Р-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.12-СН-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "false",
+       "state_uk": "ні",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "РТ-002",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "name": "Культура повертається на поле раніше за безпечний фітосанітарний інтервал",
+       "path_owner_id": "повтор_загальний",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "season.crop",
+        "season.years_since_same_crop"
+       ],
+       "read_refs": [
+        "crop_min_return_years"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/ротація_поля.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.8-СН-склеротинія-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.5-Р-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "true",
+       "state_uk": "так",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "РТ-009",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "name": "Попередник соняшник глибоко висушує профіль ґрунту для наступної озимої культури",
+       "path_owner_id": "попередник_вода",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "season.crop",
+        "season.predecessor_crop"
+       ],
+       "read_refs": [
+        "winter_crops"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/ротація_поля.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.2-П-СН-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "false",
+       "state_uk": "ні",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ЖВ-033",
+       "matched_items": [],
+       "missing": [
+        "atom:nutrition.n_total_kg_ha",
+        "atom:nutrition.ns_ratio"
+       ],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "path_owner_id": "PKSMg_недодане",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "nutrition.n_total_kg_ha",
+        "nutrition.ns_ratio",
+        "season.crop"
+       ],
+       "read_refs": [
+        "crop_ns_ratio_max",
+        "nutrition_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.6-УСІ-S-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.6-П-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ЗХ-008",
+       "matched_items": [],
+       "missing": [
+        "atom:biocenosis.weed_above_threshold"
+       ],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "path_owner_id": "бур'яни",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "biocenosis.weed_above_threshold"
+       ],
+       "read_refs": [],
+       "read_rules": [],
+       "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.2-К-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.2-СН-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ЗХ-025",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "path_owner_id": "хвороби",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "predecessor.straw_on_surface",
+        "season.crop",
+        "season.predecessor_crop",
+        "weather.flowering_rain_mm"
+       ],
+       "read_refs": [
+        "weather_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.9-П-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.9-П-Д7-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "false",
+       "state_uk": "ні",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "НП-08",
+       "matched_items": [],
+       "missing": [
+        "atom:satellite.linear_machinery_stripes"
+       ],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "path_owner_id": "якість_виконання",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "satellite.linear_machinery_stripes"
+       ],
+       "read_refs": [],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/лічильник_ядра/знімки.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.11-П-01.json"
+       ],
+       "role": "alternative",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      }
+     ],
+     "конфлікт": [],
+     "не_відомо": [
+      "ЖВ-001",
+      "СВ-002",
+      "ЖВ-016",
+      "ЖВ-020",
+      "ЗХ-001",
+      "ЗХ-006",
+      "ЗХ-002",
+      "ЗХ-003",
+      "ЗХ-004",
+      "ЖВ-038",
+      "ЖВ-039",
+      "ПЛ-011",
+      "ОБ-027",
+      "E01",
+      "НП-07",
+      "ЖВ-033",
+      "ЗХ-008",
+      "НП-08"
+     ],
+     "спростовані_ні": [
+      "ПЛ-005",
+      "ЖВ-059",
+      "ПЛ-008",
+      "НП-01",
+      "СВ-007",
+      "РТ-009",
+      "ЗХ-025"
+     ],
+     "усього_перевірено": 30
+    },
+    "немає_в_базі": [
+     "немає в базі: лабораторного аналізу ґрунту",
+     "немає в базі: норм внесення добрив за сезон 2026 (є лише прохід без норми)",
+     "немає в базі: журналу внесення ЗЗР за сезон 2026"
+    ],
+    "особливості_поля": [
+     {
+      "джерело": "врожаї поля за кілька сезонів"
+     }
+    ],
+    "пакети_планування_8": {
+     "втрати_поіменно": [
+      {
+       "loss_id": "loss_rot_monoculture",
+       "вилка_грн_га": [
+        2593.0,
+        4815.0
+       ],
+       "грн_га": 3704.0,
+       "етап_власник": "ротація",
+       "назва": "Ризик повтору/попередника для «Кукурудза» (склеротинія / ґрунтові патогени)",
+       "окупність_рахується": true,
+       "пакет": "1_ротація",
+       "упевненість": "висока"
+      }
+     ],
+     "мапінг_кроків": {
+      "1_ротація": "ротація",
+      "2_3_гібрид_строк": "посів",
+      "4_живлення": "живлення",
+      "5_захист": "захист",
+      "6_обробіток": "обробіток",
+      "7_збирання": "збирання",
+      "8_бюджет": "бюджет"
+     },
+     "пакети": {
+      "1_ротація": {
+       "втрати": [
+        {
+         "loss_id": "loss_rot_monoculture",
+         "вилка_грн_га": [
+          2593.0,
+          4815.0
+         ],
+         "грн_га": 3704.0,
+         "етап_власник": "ротація",
+         "назва": "Ризик повтору/попередника для «Кукурудза» (склеротинія / ґрунтові патогени)",
+         "окупність_рахується": true,
+         "пакет": "1_ротація",
+         "упевненість": "висока"
+        }
+       ],
+       "одержувач": "ротація"
+      },
+      "2_гібрид_сорт": {
+       "втрати": [],
+       "одержувач": "посів"
+      },
+      "3_строк_густота": {
+       "втрати": [],
+       "одержувач": "посів"
+      },
+      "4_живлення": {
+       "втрати": [],
+       "економія_ЖВ059_грн_га": 0.0,
+       "кислотний_тягар_грн_га_рік": null,
+       "одержувач": "живлення"
+      },
+      "5_захист": {
+       "втрати": [],
+       "одержувач": "захист"
+      },
+      "6_обробіток": {
+       "втрати": [],
+       "одержувач": "обробіток"
+      },
+      "7_збирання": {
+       "втрати": [],
+       "одержувач": "збирання"
+      },
+      "8_бюджет": {
+       "економія_ЖВ059_грн_га": 0.0,
+       "одержувач": "бюджет",
+       "усього_керованих_втрат_Ж2_грн_га": 3704.0,
+       "чотири_контури_несумовані": true
+      }
+     },
+     "переваги_Ж6": {
+      "П1": null,
+      "П2": [],
+      "економія_ЖВ059_грн_га": 0.0,
+      "примітка_закон": "Чотири контури грошей не сумуються (Ж6); П1/П2 вже в реалістичному плані поля"
+     }
+    },
+    "повнота_даних": {
+     "відсоток": 57,
+     "відсутні": [
+      "аналіз ґрунту",
+      "журнал живлення",
+      "журнал ЗЗР"
+     ],
+     "наявних": 4,
+     "усього": 7
+    },
+    "поле": {
+     "area_ha": 30.21,
+     "crop": "Кукурудза",
+     "fao": null,
+     "farm_name": "Альянс",
+     "field_id": "27f2770c-0127-5607-a57f-f12af881fc7e",
+     "field_name": "Поле 1.2",
+     "herbicide_tech": null,
+     "organization_id": "40430166-b0c6-4834-ba61-86f8b9026795",
+     "season": 2026,
+     "variety": "Шикарі"
+    },
+    "пороги_рівноцінності": {
+     "стратегічний": {
+      "rule_ids": [
+       "ВЛ-РІВНОЦІННІСТЬ-СТРАТ"
+      ],
+      "поріг_грн_га": 1157.44,
+      "режим": "стратегічний"
+     },
+     "тактичний": {
+      "rule_ids": [
+       "ВЛ-РІВНОЦІННІСТЬ-ТАКТ-ЧАСТКА",
+       "ВЛ-РІВНОЦІННІСТЬ-ТАКТ-МІН-ГРН"
+      ],
+      "поріг_грн_га": 500.0,
+      "режим": "тактичний"
+     }
+    },
+    "сила_поля": {
+     "виручка_факту_грн_га": 31200.0,
+     "звичний_рівень_т_га": 6.173,
+     "мірило_звичайного_року_т_га": 8.42,
+     "мірило_сезону": {
+      "вилка_т_га": [
+       6.04,
+       6.31
+      ],
+      "джерело": "коло 1 — своє господарство",
+      "упевненість": "низька",
+      "центр_т_га": 6.173
+     },
+     "місце_в_господарстві": {
+      "медіана_господарства_т_га": 5.7,
+      "перцентиль": 17.9,
+      "ранг": 24,
+      "усього_полів": 29
+     },
+     "останній_відомий_врожай": null,
+     "погода_року": {
+      "втрата_т_га": 2.18,
+      "входить_у_розрив": false,
+      "грн_га": 16350.0,
+      "ефект_на_урожай_т_га": -2.18,
+      "напрям": "забрала врожай"
+     },
+     "постійне_відставання": {
+      "грн_га": 8002.0,
+      "т_га": 1.067
+     },
+     "розрив_до_мірила": {
+      "грн_га": 15098.0,
+      "т_га": 2.013
+     },
+     "сезонний_розрив": {
+      "грн_га": 7095.0,
+      "т_га": 0.946
+     },
+     "факт_т_га": 4.16,
+     "ціна_культури": {
+      "rule_id": "ВЛ-ЦІНА-КУКУРУДЗА",
+      "джерело_тип": "правило_власника",
+      "орієнтовна": false,
+      "ціна_грн_т": 7500.0
+     },
+     "щорічний_тягар_кислотності_в_мірилі": null,
+     "індекс_поля_I": 0.786
+    },
+    "тотожності_ядра": {
+     "перевірки": {
+      "вилка_мірила_упорядкована": true,
+      "мірило_у_фізичних_межах": true,
+      "повне_дорівнює_постійне_плюс_сезонне": true,
+      "розрив_дорівнює_пояснене_плюс_залишок": true
+     },
+     "усі_зійшлись": true
+    },
+    "три_дії": [
+     {
+      "коротко": "Зональний аналіз ґрунту",
+      "механізм_ід": "ПЛ-002",
+      "місце": 1,
+      "назва": "Відібрати зональний аналіз ґрунту перед вкладеннями в добрива й вапно",
+      "поріг_рівноцінності_грн_га": 500.0,
+      "пріоритет_грн_га": 15098.0,
+      "сума_розриву_під_дією_грн_га": 15098.0,
+      "тип_оцінки": "розблокування_рішень_на_суму_розриву_грн_га"
+     },
+     {
+      "коротко": "Внести журнал операцій",
+      "механізм_ід": "ЖВ-038",
+      "місце": 2,
+      "поріг_рівноцінності_грн_га": 500.0,
+      "пріоритет_грн_га": 6945.0,
+      "сума_під_перевіркою_грн_га": 6945.0,
+      "тип_оцінки": "розблокування_воріт_і_балансу_грн_га"
+     },
+     {
+      "коротко": "Перевірити ущільнення",
+      "механізм_ід": "ОБ-027",
+      "місце": 3,
+      "поріг_рівноцінності_грн_га": 500.0,
+      "пріоритет_грн_га": 5556.0,
+      "сума_під_перевіркою_грн_га": 5556.0,
+      "тип_оцінки": "перевірка_перед_витратами_на_глибоке_розпушування_грн_га"
+     }
+    ],
+    "три_питання": [
+     {
+      "гроші_під_питанням_грн_га": 15098.0,
+      "механізми_що_чекають": [
+       "НП-07",
+       "СВ-002"
+      ],
+      "місце": 1,
+      "питання": "Чого бракує в довіднику про «Шикарі»?"
+     },
+     {
+      "гроші_під_питанням_грн_га": 15098.0,
+      "механізми_що_чекають": [
+       "ЖВ-001",
+       "ЖВ-016",
+       "ЖВ-020"
+      ],
+      "місце": 2,
+      "питання": "Яка кислотність і запас фосфору й калію по зонах поля?"
+     },
+     {
+      "гроші_під_питанням_грн_га": 12833.0,
+      "механізми_що_чекають": [
+       "ЖВ-033",
+       "ЖВ-038",
+       "ЖВ-039",
+       "ЗХ-001",
+       "ЗХ-002",
+       "ЗХ-003",
+       "ЗХ-006"
+      ],
+      "місце": 3,
+      "питання": "Що, скільки й коли вносили на полі?"
+     }
+    ]
+   },
+   "ротація": {
+    "культури": {
+     "Горох": {
+      "gate_code": "НЕ_ВІДОМО",
+      "ворота": "не відомо",
+      "дата_сівби_кандидата": "2027-04-05",
+      "для_ротації_господарства": {
+       "рівень": "невідомо",
+       "ситуації": [
+        {
+         "відсоток": null,
+         "джерело": "Небо ЗХ-001…003",
+         "код": "післядія",
+         "місяців_до_сівби": null,
+         "речовина": "невідома",
+         "рівень": "невідомо"
+        }
+       ]
+      },
+      "додаткові_механізми_ротації": {
+       "ЖВ-001": "не відомо",
+       "РТ-001": "ні",
+       "РТ-002": "ні",
+       "РТ-009": "ні"
+      },
+      "культура": "Горох",
+      "механізми_післядії": {
+       "ЗХ-001": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       },
+       "ЗХ-002": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       },
+       "ЗХ-003": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       }
+      },
+      "мірило_звичайного_року_причина": null,
+      "мірило_звичайного_року_т_га": null,
+      "рік_плану": 2027,
+      "сівозміна_живого_модуля": {
+       "рівень": "немає",
+       "ситуації": [],
+       "факти": {
+        "відомо_підряд": 6,
+        "перерва": null,
+        "попередник": "Кукурудза",
+        "попередник_відомий": true,
+        "поспіль": 1,
+        "років_історії": 6,
+        "три_роки": [
+         "соняшник",
+         "кукурудза",
+         "кукурудза"
+        ],
+        "три_роки_відомі": true,
+        "цикл_через_рік": 1
+       }
+      }
+     },
+     "Гречка": {
+      "gate_code": "НЕ_ВІДОМО",
+      "ворота": "не відомо",
+      "дата_сівби_кандидата": "2027-05-10",
+      "для_ротації_господарства": {
+       "рівень": "невідомо",
+       "ситуації": [
+        {
+         "відсоток": null,
+         "джерело": "Небо ЗХ-001…003",
+         "код": "післядія",
+         "місяців_до_сівби": null,
+         "речовина": "невідома",
+         "рівень": "невідомо"
+        }
+       ]
+      },
+      "додаткові_механізми_ротації": {
+       "ЖВ-001": "не відомо",
+       "РТ-001": "ні",
+       "РТ-002": "ні",
+       "РТ-009": "ні"
+      },
+      "культура": "Гречка",
+      "механізми_післядії": {
+       "ЗХ-001": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       },
+       "ЗХ-002": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       },
+       "ЗХ-003": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       }
+      },
+      "мірило_звичайного_року_причина": null,
+      "мірило_звичайного_року_т_га": 1.48,
+      "рік_плану": 2027,
+      "сівозміна_живого_модуля": {
+       "рівень": "немає",
+       "ситуації": [],
+       "факти": {
+        "відомо_підряд": 6,
+        "перерва": null,
+        "попередник": "Кукурудза",
+        "попередник_відомий": true,
+        "поспіль": 1,
+        "років_історії": 6,
+        "три_роки": [
+         "соняшник",
+         "кукурудза",
+         "кукурудза"
+        ],
+        "три_роки_відомі": true,
+        "цикл_через_рік": 1
+       }
+      }
+     },
+     "Кукурудза": {
+      "gate_code": "НЕ_ВІДОМО",
+      "ворота": "не відомо",
+      "дата_сівби_кандидата": "2027-04-25",
+      "для_ротації_господарства": {
+       "рівень": "високий",
+       "ситуації": [
+        {
+         "відсоток": 5.5,
+         "грн_га": null,
+         "джерело": "Seifert et al. 2017: −2 % перший рік, −5,5 % далі",
+         "код": "повтор",
+         "рівень": "високий",
+         "що": "Кукурудза 3-й рік поспіль"
+        },
+        {
+         "відсоток": null,
+         "джерело": "Небо ЗХ-001…003",
+         "код": "післядія",
+         "місяців_до_сівби": null,
+         "речовина": "невідома",
+         "рівень": "невідомо"
+        }
+       ]
+      },
+      "додаткові_механізми_ротації": {
+       "ЖВ-001": "не відомо",
+       "РТ-001": "так",
+       "РТ-002": "так",
+       "РТ-009": "ні"
+      },
+      "культура": "Кукурудза",
+      "механізми_післядії": {
+       "ЗХ-001": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       },
+       "ЗХ-002": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       },
+       "ЗХ-003": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       }
+      },
+      "мірило_звичайного_року_причина": null,
+      "мірило_звичайного_року_т_га": 8.42,
+      "рік_плану": 2027,
+      "сівозміна_живого_модуля": {
+       "рівень": "високий",
+       "ситуації": [
+        {
+         "відсоток": 5.5,
+         "джерело": "Seifert et al. 2017: −2 % перший рік, −5,5 % далі",
+         "код": "повтор",
+         "назва": "Кукурудза 3-й рік поспіль",
+         "рівень": "високий"
+        }
+       ],
+       "факти": {
+        "відомо_підряд": 6,
+        "перерва": 0,
+        "попередник": "Кукурудза",
+        "попередник_відомий": true,
+        "поспіль": 3,
+        "років_історії": 6,
+        "три_роки": [
+         "соняшник",
+         "кукурудза",
+         "кукурудза"
+        ],
+        "три_роки_відомі": true,
+        "цикл_через_рік": 1
+       }
+      }
+     },
+     "Пшениця озима": {
+      "gate_code": "НЕ_ВІДОМО",
+      "ворота": "не відомо",
+      "дата_сівби_кандидата": "2026-09-25",
+      "для_ротації_господарства": {
+       "рівень": "високий",
+       "ситуації": [
+        {
+         "відсоток": 15.0,
+         "грн_га": null,
+         "джерело": "Dill-Macky & Jones 2000: пшениця після кукурудзи −15 % (фузаріоз)",
+         "код": "попередник|кукурудза",
+         "рівень": "високий",
+         "що": "Пшениця озима, попередник — кукурудза"
+        },
+        {
+         "відсоток": null,
+         "джерело": "Небо ЗХ-001…003",
+         "код": "післядія",
+         "місяців_до_сівби": null,
+         "речовина": "невідома",
+         "рівень": "невідомо"
+        }
+       ]
+      },
+      "додаткові_механізми_ротації": {
+       "ЖВ-001": "не відомо",
+       "РТ-001": "ні",
+       "РТ-002": "ні",
+       "РТ-009": "ні"
+      },
+      "культура": "Пшениця озима",
+      "механізми_післядії": {
+       "ЗХ-001": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       },
+       "ЗХ-002": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       },
+       "ЗХ-003": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       }
+      },
+      "мірило_звичайного_року_причина": null,
+      "мірило_звичайного_року_т_га": 6.06,
+      "рік_плану": 2027,
+      "сівозміна_живого_модуля": {
+       "рівень": "високий",
+       "ситуації": [
+        {
+         "відсоток": 15.0,
+         "джерело": "Dill-Macky & Jones 2000: пшениця після кукурудзи −15 % (фузаріоз)",
+         "код": "попередник|кукурудза",
+         "назва": "Пшениця озима, попередник — кукурудза",
+         "рівень": "високий"
+        }
+       ],
+       "факти": {
+        "відомо_підряд": 6,
+        "перерва": null,
+        "попередник": "Кукурудза",
+        "попередник_відомий": true,
+        "поспіль": 1,
+        "років_історії": 6,
+        "три_роки": [
+         "соняшник",
+         "кукурудза",
+         "кукурудза"
+        ],
+        "три_роки_відомі": true,
+        "цикл_через_рік": 1
+       }
+      }
+     },
+     "Ріпак озимий": {
+      "gate_code": "НЕ_ВІДОМО",
+      "ворота": "не відомо",
+      "дата_сівби_кандидата": "2026-08-25",
+      "для_ротації_господарства": {
+       "рівень": "заборона",
+       "ситуації": [
+        {
+         "відсоток": null,
+         "грн_га": null,
+         "джерело": "правило Власника (DEC-112): за рік обидві культури не встигають",
+         "код": "попередник|кукурудза",
+         "рівень": "заборона",
+         "що": "Ріпак озимий, попередник — кукурудза"
+        },
+        {
+         "відсоток": null,
+         "джерело": "Небо ЗХ-001…003",
+         "код": "післядія",
+         "місяців_до_сівби": null,
+         "речовина": "невідома",
+         "рівень": "невідомо"
+        }
+       ]
+      },
+      "додаткові_механізми_ротації": {
+       "ЖВ-001": "не відомо",
+       "РТ-001": "ні",
+       "РТ-002": "ні",
+       "РТ-009": "ні"
+      },
+      "культура": "Ріпак озимий",
+      "механізми_післядії": {
+       "ЗХ-001": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       },
+       "ЗХ-002": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       },
+       "ЗХ-003": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       }
+      },
+      "мірило_звичайного_року_причина": null,
+      "мірило_звичайного_року_т_га": 3.42,
+      "рік_плану": 2027,
+      "сівозміна_живого_модуля": {
+       "рівень": "заборона",
+       "ситуації": [
+        {
+         "відсоток": null,
+         "джерело": "правило Власника (DEC-112): за рік обидві культури не встигають",
+         "код": "попередник|кукурудза",
+         "назва": "Ріпак озимий, попередник — кукурудза",
+         "рівень": "заборона"
+        }
+       ],
+       "факти": {
+        "відомо_підряд": 6,
+        "перерва": null,
+        "попередник": "Кукурудза",
+        "попередник_відомий": true,
+        "поспіль": 1,
+        "років_історії": 6,
+        "три_роки": [
+         "соняшник",
+         "кукурудза",
+         "кукурудза"
+        ],
+        "три_роки_відомі": true,
+        "цикл_через_рік": 1
+       }
+      }
+     },
+     "Соняшник": {
+      "gate_code": "НЕ_ВІДОМО",
+      "ворота": "не відомо",
+      "дата_сівби_кандидата": "2027-04-25",
+      "для_ротації_господарства": {
+       "рівень": "невідомо",
+       "ситуації": [
+        {
+         "відсоток": null,
+         "джерело": "Небо ЗХ-001…003",
+         "код": "післядія",
+         "місяців_до_сівби": null,
+         "речовина": "невідома",
+         "рівень": "невідомо"
+        }
+       ]
+      },
+      "додаткові_механізми_ротації": {
+       "ЖВ-001": "не відомо",
+       "РТ-001": "ні",
+       "РТ-002": "так",
+       "РТ-009": "ні"
+      },
+      "культура": "Соняшник",
+      "механізми_післядії": {
+       "ЗХ-001": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       },
+       "ЗХ-002": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       },
+       "ЗХ-003": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       }
+      },
+      "мірило_звичайного_року_причина": null,
+      "мірило_звичайного_року_т_га": 2.98,
+      "рік_плану": 2027,
+      "сівозміна_живого_модуля": {
+       "рівень": "немає",
+       "ситуації": [],
+       "факти": {
+        "відомо_підряд": 6,
+        "перерва": 2,
+        "попередник": "Кукурудза",
+        "попередник_відомий": true,
+        "поспіль": 1,
+        "років_історії": 6,
+        "три_роки": [
+         "соняшник",
+         "кукурудза",
+         "кукурудза"
+        ],
+        "три_роки_відомі": true,
+        "цикл_через_рік": 1
+       }
+      }
+     },
+     "Соя": {
+      "gate_code": "НЕ_ВІДОМО",
+      "ворота": "не відомо",
+      "дата_сівби_кандидата": "2027-05-10",
+      "для_ротації_господарства": {
+       "рівень": "невідомо",
+       "ситуації": [
+        {
+         "відсоток": null,
+         "джерело": "Небо ЗХ-001…003",
+         "код": "післядія",
+         "місяців_до_сівби": null,
+         "речовина": "невідома",
+         "рівень": "невідомо",
+         "що": "Соя: післядію неможливо виключити — бракує даних (atom:protection.applications)"
+        }
+       ]
+      },
+      "додаткові_механізми_ротації": {
+       "ЖВ-001": "не відомо",
+       "РТ-001": "ні",
+       "РТ-002": "ні",
+       "РТ-009": "ні"
+      },
+      "культура": "Соя",
+      "механізми_післядії": {
+       "ЗХ-001": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       },
+       "ЗХ-002": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       },
+       "ЗХ-003": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       }
+      },
+      "мірило_звичайного_року_причина": null,
+      "мірило_звичайного_року_т_га": 2.48,
+      "рік_плану": 2027,
+      "сівозміна_живого_модуля": {
+       "рівень": "немає",
+       "ситуації": [],
+       "факти": {
+        "відомо_підряд": 6,
+        "перерва": null,
+        "попередник": "Кукурудза",
+        "попередник_відомий": true,
+        "поспіль": 1,
+        "років_історії": 6,
+        "три_роки": [
+         "соняшник",
+         "кукурудза",
+         "кукурудза"
+        ],
+        "три_роки_відомі": true,
+        "цикл_через_рік": 1
+       }
+      }
+     }
+    },
+    "поле": "Поле 1.2",
+    "рік_плану": 2027
+   }
+  },
+  "4ad23e55-b2f8-561f-9e25-05b072df56bc": {
+   "назва": "Агроінвест · ZH_01_172 · Карпівці",
+   "розбір_сезону": {
+    "два_радари": {
+     "повнота_даних": {
+      "відсоток": 100,
+      "відсутні": [],
+      "наявних": 7,
+      "усього": 7
+     },
+     "причини_втрат": {
+      "відомих_осей": 5,
+      "головна_причина": "Агрохімія",
+      "головна_причина_грн_га": 6840.0,
+      "головна_причина_коротко": "Агрохімія (кислий ґрунт)",
+      "за_кроками_грн_га": {
+       "живлення": 6840.0,
+       "захист": 1091.0,
+       "не_зясовано": 0.0,
+       "обробіток": null,
+       "посів": 2794.0,
+       "ротація": 0.0
+      },
+      "осі": [
+       {
+        "бал": 29,
+        "грн_га": 5550.0,
+        "код": "втрата_погода",
+        "назва": "Погода · поза розривом",
+        "середнє_господарства": null,
+        "стан": "помірна втрата",
+        "сіра_вісь": false
+       },
+       {
+        "бал": 36,
+        "грн_га": 6840.0,
+        "код": "втрата_агрохімія",
+        "назва": "Агрохімія",
+        "середнє_господарства": null,
+        "стан": "помірна втрата",
+        "сіра_вісь": false
+       },
+       {
+        "бал": null,
+        "грн_га": null,
+        "код": "втрата_фізика",
+        "назва": "Фізика ґрунту",
+        "середнє_господарства": null,
+        "стан": "немає даних",
+        "сіра_вісь": true
+       },
+       {
+        "бал": 15,
+        "грн_га": 2794.0,
+        "код": "втрата_технологія",
+        "назва": "Технологія",
+        "середнє_господарства": null,
+        "стан": "низька втрата",
+        "сіра_вісь": false
+       },
+       {
+        "бал": 12,
+        "грн_га": 1091.0,
+        "код": "втрата_захист",
+        "назва": "Захист",
+        "середнє_господарства": null,
+        "стан": "низька втрата",
+        "сіра_вісь": false
+       },
+       {
+        "бал": 8,
+        "грн_га": 0.0,
+        "код": "втрата_не_зясовано",
+        "назва": "Не з'ясовано",
+        "середнє_господарства": null,
+        "стан": "низька втрата",
+        "сіра_вісь": false
+       }
+      ],
+      "оцінки_причин_понад_розрив_грн_га": 10171.0,
+      "перевитрата_добрив_грн_га": null,
+      "погода_поза_розривом_грн_га": 5550.0,
+      "розрив_грн_га": 10725.0,
+      "сума_керованих_причин_грн_га": 10725.0,
+      "усього_осей": 6
+     },
+     "стан_поля": {
+      "відомих_осей": 5,
+      "осі": [
+       {
+        "бал": 52,
+        "грн_га": null,
+        "код": "кислотність",
+        "назва": "Кислотність і буферність",
+        "середнє_господарства": null,
+        "стан": "обмежує",
+        "сіра_вісь": false
+       },
+       {
+        "бал": 42,
+        "грн_га": null,
+        "код": "фосфор_і_калій",
+        "назва": "Запас фосфору й калію",
+        "середнє_господарства": null,
+        "стан": "критичний",
+        "сіра_вісь": false
+       },
+       {
+        "бал": 58,
+        "грн_га": null,
+        "код": "органіка_і_структура",
+        "назва": "Органіка й фізика профілю",
+        "середнє_господарства": null,
+        "стан": "обмежує",
+        "сіра_вісь": false
+       },
+       {
+        "бал": null,
+        "грн_га": null,
+        "код": "вологоємність_і_рельєф",
+        "назва": "Вологоємність і рельєф",
+        "середнє_господарства": null,
+        "стан": "немає даних",
+        "сіра_вісь": true
+       },
+       {
+        "бал": 85,
+        "грн_га": null,
+        "код": "фітосанітарний_фон_сівозміни",
+        "назва": "Фітосанітарний фон сівозміни",
+        "середнє_господарства": null,
+        "стан": "добрий",
+        "сіра_вісь": false
+       },
+       {
+        "бал": 73,
+        "грн_га": null,
+        "код": "стабільність_урожаю",
+        "назва": "Стабільність урожаю",
+        "середнє_господарства": 85,
+        "стан": "обмежує",
+        "сіра_вісь": false
+       }
+      ],
+      "усього_осей": 6
+     },
+     "увага_управління": {
+      "відомих_осей": 5,
+      "осі": [
+       {
+        "бал": 85,
+        "грн_га": null,
+        "код": "сівозміна_і_попередник",
+        "назва": "Дисципліна сівозміни",
+        "середнє_господарства": null,
+        "стан": "добрий",
+        "сіра_вісь": false
+       },
+       {
+        "бал": 30,
+        "грн_га": null,
+        "код": "строк_і_густота_сівби",
+        "назва": "Вчасність і точність сівби",
+        "середнє_господарства": null,
+        "стан": "критичний",
+        "сіра_вісь": false
+       },
+       {
+        "бал": 45,
+        "грн_га": null,
+        "код": "живлення_і_меліорація",
+        "назва": "Збалансованість живлення й вапна",
+        "середнє_господарства": null,
+        "стан": "критичний",
+        "сіра_вісь": false
+       },
+       {
+        "бал": 58,
+        "грн_га": null,
+        "код": "захист_і_резистентність",
+        "назва": "Захист і антирезистентність",
+        "середнє_господарства": null,
+        "стан": "обмежує",
+        "сіра_вісь": false
+       },
+       {
+        "бал": 100,
+        "грн_га": null,
+        "код": "повнота_обліку_даних",
+        "назва": "Повнота польового обліку",
+        "середнє_господарства": null,
+        "стан": "добрий",
+        "сіра_вісь": false
+       }
+      ],
+      "усього_осей": 5
+     }
+    },
+    "деталізація_планування": [
+     {
+      "код": "rotation",
+      "кількість": 1,
+      "назва": "Ротація",
+      "інсайти": [
+       {
+        "мітка": "Факт журналу"
+       }
+      ]
+     },
+     {
+      "код": "sowing",
+      "кількість": 2,
+      "назва": "Сівба й гібрид",
+      "інсайти": [
+       {
+        "мітка": "Факт і правило"
+       },
+       {
+        "мітка": "Факт сівби"
+       }
+      ]
+     },
+     {
+      "код": "nutrition",
+      "коротко": "Першочергове вапнування до 0.81 т/га за прохід (вартість ≈ 6339.0 грн/га).",
+      "кількість": 2,
+      "назва": "Живлення й вапнування",
+      "інсайти": [
+       {
+        "мітка": "Правило Власника · 2026-11-25"
+       },
+       {
+        "мітка": "Книга SWAT"
+       }
+      ]
+     },
+     {
+      "код": "protection",
+      "коротко": "Змінити групу HRAC у наступному сезоні через повторне навантаження однієї групи.",
+      "кількість": 1,
+      "назва": "Захист",
+      "інсайти": [
+       {
+        "мітка": "Факт журналу ЗЗР"
+       }
+      ]
+     },
+     {
+      "код": "tillage",
+      "кількість": 1,
+      "назва": "Обробіток",
+      "інсайти": [
+       {
+        "мітка": "Факт і розблокування"
+       }
+      ]
+     },
+     {
+      "код": "harvest",
+      "коротко": "Завершити облік збирання й карти врожайності з комбайна.",
+      "кількість": 0,
+      "назва": "Збирання",
+      "інсайти": []
+     }
+    ],
+    "живлення_книги_і_вапно": {
+     "вапнування": {
+      "rule_ids": [
+       "ВЛ-ВАПНО-МІН-ДОЗА",
+       "ВЛ-ВАПНО-МАКС-ПРОХІД",
+       "ВЛ-ВАПНО-ЦІНА-Т",
+       "ВЛ-ВАПНО-ВНЕСЕННЯ-ГА"
+      ],
+      "вартість_першого_проходу_грн_га": 6339.0,
+      "доза_першого_проходу_т_га": 0.81,
+      "залишок_на_наступні_роки_т_га": 0.0,
+      "окупність_рахується": false,
+      "потрібно": true,
+      "сира_потреба_т_га": 0.81,
+      "частка_площі_під_внесення": 1.0
+     },
+     "потреба_книги_кг_га": {
+      "K2O": 90.0,
+      "MgO": 0.0,
+      "N": 83.9,
+      "P2O5": 28.2,
+      "S": null
+     },
+     "є_аналіз": true
+    },
+    "застереження_входу": [],
+    "механізми_неба": {
+     "активні_так": [
+      "ПЛ-003",
+      "ПЛ-002",
+      "ЖВ-001",
+      "СВ-002",
+      "ЖВ-016",
+      "ЖВ-020",
+      "ЗХ-006"
+     ],
+     "деталі": [
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ПЛ-003",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "weather_year",
+       "name": "Посуха в чутливу фазу забирає врожай культури",
+       "path_owner_id": "вода_сезону",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "weather.critical_phase_water_ratio",
+        "weather.season_water_effect_t_ha"
+       ],
+       "read_refs": [
+        "weather_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/лічильник_ядра/вода.py",
+        "app/core/лічильник_ядра/дані/мірило_г2.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.5-К-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.5-П-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.5-СН-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "true",
+       "state_uk": "так",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ПЛ-005",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "weather_year",
+       "name": "Вологий сприятливий рік додає врожай пізнім ярим культурам",
+       "path_owner_id": "вода_сезону",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "season.crop",
+        "weather.season_water_effect_t_ha"
+       ],
+       "read_refs": [
+        "late_spring_crops",
+        "weather_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/лічильник_ядра/вода.py",
+        "app/core/лічильник_ядра/дані/мірило_г2.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.5-К-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "false",
+       "state_uk": "ні",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ПЛ-002",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "chronic_field_gap",
+       "name": "Стабільна слабкість або нестабільність поля відносно господарства",
+       "path_owner_id": "хронічне_відставання_поля",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "field.index_I"
+       ],
+       "read_refs": [
+        "soil_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/лічильник_ядра/відставання.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/1_мірило/1.1-К-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/1_мірило/1.1-П-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "true",
+       "state_uk": "так",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ЖВ-001",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "in_benchmark_not_seasonal_loss",
+       "name": "Кисле поле забирає врожай щороку — вапнування як перша дія",
+       "path_owner_id": "кислотність_стала",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "season.crop",
+        "soil.ph_h2o"
+       ],
+       "read_refs": [
+        "crop_critical_ph_h2o"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/лічильник_ядра/дані/мірило_г2.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.1-П-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.1-К-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.1-СН-01.json",
+        "owner_rules:ВЛ-ВАПНО-МАКС-ПРОХІД",
+        "owner_rules:ВЛ-ВАПНО-МІН-ДОЗА",
+        "owner_rules:ВЛ-ВАПНО-ЦІНА-Т",
+        "owner_rules:ВЛ-ВАПНО-ВНЕСЕННЯ-ГА"
+       ],
+       "role": "causal_loss",
+       "state": "true",
+       "state_uk": "так",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "РТ-001",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "name": "Та сама культура поспіль накопичує специфічні хвороби й шкідників",
+       "path_owner_id": "повтор_загальний",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "season.same_crop_streak"
+       ],
+       "read_refs": [],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/ротація_поля.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.5-К-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.5-СН-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.5-П-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "false",
+       "state_uk": "ні",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "СВ-002",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "name": "Пізня сівба озимих — брак осіннього тепла для кущення до зими",
+       "path_owner_id": "строк_сівби_озимих",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "season.crop",
+        "season.sowing_delay_days"
+       ],
+       "read_refs": [
+        "sowing_thresholds",
+        "winter_crops"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/лічильник_ядра/строк.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.7-П-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.7-ОЗ-Д5-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "true",
+       "state_uk": "так",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ЖВ-016",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "name": "Низький запас рухомого калію та недодане калійне живлення сезону",
+       "path_owner_id": "PKSMg_недодане",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "nutrition.k_deficit_kg_ha",
+        "soil.k_mg_kg"
+       ],
+       "read_refs": [
+        "soil_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/лічильник_ядра/живлення.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.3-П-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.3-УСІ-Д4-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "true",
+       "state_uk": "так",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ЖВ-020",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "name": "Низький запас рухомого фосфору та недодане фосфорне живлення сезону",
+       "path_owner_id": "PKSMg_недодане",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "nutrition.p_deficit_kg_ha",
+        "soil.p_mg_kg"
+       ],
+       "read_refs": [
+        "soil_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/лічильник_ядра/живлення.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.2-П-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.2-К-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "true",
+       "state_uk": "так",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [
+        "coalesce_default='classic'",
+        "coalesce_default=False"
+       ],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": "ДОПУСТИМО",
+       "id": "ЗХ-001",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "hard_gate_or_seasonal_loss",
+       "path_owner_id": "післядія_гербіциду",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "protection.applications",
+        "season.crop",
+        "season.sowing_date",
+        "season.variety",
+        "season.year"
+       ],
+       "read_refs": [
+        "ai_carryover_group",
+        "ai_crop_hard_months",
+        "ai_tech_tolerance",
+        "carryover_thresholds",
+        "hybrid_herbicide_tech"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/довідники/післядія_гербіцидів.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.12-УСІ-01.json"
+       ],
+       "role": "hard_gate",
+       "state": "false",
+       "state_uk": "ні",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ПЛ-007",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "name": "Спека у цвітіння або налив ушкоджує запилення й масу зерна",
+       "path_owner_id": "спека_цвітіння",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "weather.flowering_days_ge_32c"
+       ],
+       "read_refs": [
+        "weather_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/лічильник_ядра/показники_погоди.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.6-СН-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.6-К-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.6-П-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "false",
+       "state_uk": "ні",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ЗХ-006",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "tech_decision_then_now",
+       "path_owner_id": null,
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "protection.repeated_hrac_in_window"
+       ],
+       "read_refs": [],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/довідники/післядія_гербіцидів.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.2-П-01.json"
+       ],
+       "role": "decision_rule",
+       "state": "true",
+       "state_uk": "так",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ЖВ-059",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "field_advantage_J6_non_summable",
+       "name": "Накопичена родючість і стала природна перевага поля (Ж6, П1)",
+       "path_owner_id": "перевага_поля_Ж6",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "field.chronic_advantage_confirmed"
+       ],
+       "read_refs": [],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/лічильник_ядра/перевага_поля.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/1_мірило/1.1-П-01.json"
+       ],
+       "role": "causal_advantage",
+       "state": "false",
+       "state_uk": "ні",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [
+        "coalesce_default='classic'",
+        "coalesce_default=False"
+       ],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": "ДОПУСТИМО",
+       "id": "ЗХ-002",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "hard_gate_or_seasonal_loss",
+       "path_owner_id": "післядія_гербіциду",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "protection.applications",
+        "season.crop",
+        "season.sowing_date",
+        "season.variety",
+        "season.year"
+       ],
+       "read_refs": [
+        "ai_carryover_group",
+        "ai_crop_hard_months",
+        "ai_tech_tolerance",
+        "carryover_thresholds",
+        "hybrid_herbicide_tech"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/довідники/післядія_гербіцидів.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.12-УСІ-01.json"
+       ],
+       "role": "hard_gate",
+       "state": "false",
+       "state_uk": "ні",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [
+        "coalesce_default='classic'",
+        "coalesce_default=False"
+       ],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": "ДОПУСТИМО",
+       "id": "ЗХ-003",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "hard_gate_or_seasonal_loss",
+       "path_owner_id": "післядія_гербіциду",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "protection.applications",
+        "season.crop",
+        "season.sowing_date",
+        "season.variety",
+        "season.year"
+       ],
+       "read_refs": [
+        "ai_carryover_group",
+        "ai_crop_hard_months",
+        "ai_tech_tolerance",
+        "carryover_thresholds",
+        "hybrid_herbicide_tech"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/довідники/післядія_гербіцидів.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.12-УСІ-01.json"
+       ],
+       "role": "hard_gate",
+       "state": "false",
+       "state_uk": "ні",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": "НЕ_ВІДОМО",
+       "id": "ЗХ-004",
+       "matched_items": [],
+       "missing": [
+        "ref:ai_requires_hybrid_tech[tribenuron-methyl|Пшениця озима]",
+        "ctx:target_herbicide_tech",
+        "ref:hybrid_herbicide_tech[Емеріко]",
+        "ref:ai_requires_hybrid_tech[florasulam|Пшениця озима]"
+       ],
+       "money_allowed": true,
+       "money_contour": "hard_gate_or_seasonal_loss",
+       "name": "Загибель культури від діючої речовини, якщо технологія гібрида її не витримує",
+       "path_owner_id": "фітотоксичність_д_р",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "protection.in_crop_applications",
+        "season.crop",
+        "season.variety"
+       ],
+       "read_refs": [
+        "ai_requires_hybrid_tech",
+        "ai_tech_tolerance",
+        "hybrid_herbicide_tech"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/довідники/засів/сорти.json",
+        "app/core/довідники/післядія_гербіцидів.json"
+       ],
+       "role": "hard_gate",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ЖВ-038",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "name": "Критичний дефіцит азоту на небобовій культурі",
+       "path_owner_id": "азот",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "nutrition.n_total_kg_ha",
+        "season.crop"
+       ],
+       "read_refs": [
+        "non_legume_crops",
+        "nutrition_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.7-П-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.7-К-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.7-СН-03.json"
+       ],
+       "role": "causal_loss",
+       "state": "false",
+       "state_uk": "ні",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ЖВ-039",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "tech_decision_then_now",
+       "name": "Внесення азоту понад тверду стелю Власника (прямі зайві витрати)",
+       "path_owner_id": "азот",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "nutrition.n_total_kg_ha",
+        "season.irrigated"
+       ],
+       "read_refs": [],
+       "read_rules": [
+        "ВЛ-N-MAX-БОГАРА",
+        "ВЛ-N-MAX-ПОЛИВ-ВЕРХ"
+       ],
+       "response_refs": [
+        "owner_rules:ВЛ-N-MAX-БОГАРА",
+        "owner_rules:ВЛ-N-MAX-ПОЛИВ-ВЕРХ",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.7-УСІ-01.json"
+       ],
+       "role": "decision_rule",
+       "state": "false",
+       "state_uk": "ні",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ПЛ-008",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "name": "Мороз без снігового покриву ушкоджує та зріджує озимі культури",
+       "path_owner_id": "зима_зрідження",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "season.crop",
+        "weather.winter_min_temp_snowless_c"
+       ],
+       "read_refs": [
+        "weather_thresholds",
+        "winter_crops"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.8-ОЗ-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.8-Р-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "false",
+       "state_uk": "ні",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ПЛ-011",
+       "matched_items": [],
+       "missing": [
+        "atom:soil.awc_mm_m"
+       ],
+       "money_allowed": true,
+       "money_contour": "in_benchmark_not_seasonal_loss",
+       "name": "Легкий ґрунт тримає мало доступної води (низький AWC профілю)",
+       "path_owner_id": "текстура",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "soil.awc_mm_m"
+       ],
+       "read_refs": [
+        "soil_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/лічильник_ядра/вода.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.18-УСІ-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ОБ-027",
+       "matched_items": [],
+       "missing": [
+        "atom:soil.compaction_mpa"
+       ],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "name": "Виміряне ущільнення під орним шаром блокує глибинний ріст коренів",
+       "path_owner_id": "обробіток",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "soil.compaction_mpa"
+       ],
+       "read_refs": [
+        "soil_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.14-УСІ-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.1-УСІ-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "E01",
+       "matched_items": [],
+       "missing": [
+        "atom:operations.passes"
+       ],
+       "money_allowed": true,
+       "money_contour": "tech_decision_then_now",
+       "path_owner_id": "обробіток",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "operations.passes",
+        "soil.clay_pct"
+       ],
+       "read_refs": [
+        "soil_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.14-УСІ-Д7-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.1-УСІ-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "НП-01",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "path_owner_id": "азот",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "soil.awc_mm_m",
+        "weather.winter_precip_mm"
+       ],
+       "read_refs": [
+        "soil_thresholds",
+        "weather_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.7-П-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.9-S-мінералізація-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "false",
+       "state_uk": "ні",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "НП-07",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "tech_decision_then_now",
+       "path_owner_id": "сушіння_вологість_В13",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "season.crop",
+        "season.fao",
+        "season.harvest_moisture_pct",
+        "season.variety"
+       ],
+       "read_refs": [
+        "hybrid_fao",
+        "sowing_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "owner_rules:ВЛ-СУШІННЯ-ЕЛЕВАТОР",
+        "owner_rules:ВЛ-СУШІННЯ-ВЛАСНА",
+        "app/core/довідники/засів/сорти.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.8-К-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "false",
+       "state_uk": "ні",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "СВ-007",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "name": "Сухий посівний шар під час сівби спричиняє зріджені та нерівні сходи",
+       "path_owner_id": "густота",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "weather.seedbed_14d_precip_mm"
+       ],
+       "read_refs": [
+        "weather_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.4-Р-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.12-СН-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "false",
+       "state_uk": "ні",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "РТ-002",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "name": "Культура повертається на поле раніше за безпечний фітосанітарний інтервал",
+       "path_owner_id": "повтор_загальний",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "season.crop",
+        "season.years_since_same_crop"
+       ],
+       "read_refs": [
+        "crop_min_return_years"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/ротація_поля.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.8-СН-склеротинія-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.5-Р-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "false",
+       "state_uk": "ні",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "РТ-009",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "name": "Попередник соняшник глибоко висушує профіль ґрунту для наступної озимої культури",
+       "path_owner_id": "попередник_вода",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "season.crop",
+        "season.predecessor_crop"
+       ],
+       "read_refs": [
+        "winter_crops"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/ротація_поля.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.2-П-СН-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "false",
+       "state_uk": "ні",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ЖВ-033",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "path_owner_id": "PKSMg_недодане",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "nutrition.n_total_kg_ha",
+        "nutrition.ns_ratio",
+        "season.crop"
+       ],
+       "read_refs": [
+        "crop_ns_ratio_max",
+        "nutrition_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.6-УСІ-S-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.6-П-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "false",
+       "state_uk": "ні",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ЗХ-008",
+       "matched_items": [],
+       "missing": [
+        "atom:biocenosis.weed_above_threshold"
+       ],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "path_owner_id": "бур'яни",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "biocenosis.weed_above_threshold"
+       ],
+       "read_refs": [],
+       "read_rules": [],
+       "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.2-К-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.2-СН-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ЗХ-025",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "path_owner_id": "хвороби",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "predecessor.straw_on_surface",
+        "season.crop",
+        "season.predecessor_crop",
+        "weather.flowering_rain_mm"
+       ],
+       "read_refs": [
+        "weather_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.9-П-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.9-П-Д7-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "false",
+       "state_uk": "ні",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "НП-08",
+       "matched_items": [],
+       "missing": [
+        "atom:satellite.linear_machinery_stripes"
+       ],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "path_owner_id": "якість_виконання",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "satellite.linear_machinery_stripes"
+       ],
+       "read_refs": [],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/лічильник_ядра/знімки.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.11-П-01.json"
+       ],
+       "role": "alternative",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      }
+     ],
+     "конфлікт": [],
+     "не_відомо": [
+      "ЗХ-004",
+      "ПЛ-011",
+      "ОБ-027",
+      "E01",
+      "ЗХ-008",
+      "НП-08"
+     ],
+     "спростовані_ні": [
+      "ПЛ-005",
+      "РТ-001",
+      "ЗХ-001",
+      "ПЛ-007",
+      "ЖВ-059",
+      "ЗХ-002",
+      "ЗХ-003",
+      "ЖВ-038",
+      "ЖВ-039",
+      "ПЛ-008",
+      "НП-01",
+      "НП-07",
+      "СВ-007",
+      "РТ-002",
+      "РТ-009",
+      "ЖВ-033",
+      "ЗХ-025"
+     ],
+     "усього_перевірено": 30
+    },
+    "немає_в_базі": [],
+    "особливості_поля": [
+     {
+      "джерело": "аналіз ґрунту господарства"
+     },
+     {
+      "джерело": "аналіз ґрунту господарства"
+     },
+     {
+      "джерело": "аналіз ґрунту господарства"
+     },
+     {
+      "джерело": "врожаї поля за кілька сезонів"
+     }
+    ],
+    "пакети_планування_8": {
+     "втрати_поіменно": [
+      {
+       "loss_id": "loss_sow_window",
+       "вилка_грн_га": [
+        2096.0,
+        3492.0
+       ],
+       "грн_га": 2794.0,
+       "етап_власник": "посів",
+       "назва": "Втрата через пізній строк сівби або невідповідну густоту",
+       "окупність_рахується": true,
+       "пакет": "3_строк_густота",
+       "упевненість": "висока"
+      },
+      {
+       "loss_id": "loss_nutr_acidity_lime",
+       "вилка_грн_га": [
+        7260.0,
+        10890.0
+       ],
+       "грн_га": 3420.0,
+       "доза_першого_проходу_т_га": 0.81,
+       "етап_власник": "живлення",
+       "окупність_рахується": false,
+       "пакет": "4_живлення",
+       "упевненість": "висока",
+       "щорічний_тягар_мірила_грн_га": 9075.0
+      },
+      {
+       "loss_id": "loss_nutr_pk_deficit",
+       "вилка_грн_га": [
+        2565.0,
+        4275.0
+       ],
+       "грн_га": 3420.0,
+       "етап_власник": "живлення",
+       "назва": "Дефіцит макроелементів P₂O₅ / K₂O проти книги SWAT",
+       "окупність_рахується": true,
+       "пакет": "4_живлення",
+       "упевненість": "висока"
+      },
+      {
+       "loss_id": "loss_prot_hrac_pests",
+       "вилка_грн_га": [
+        764.0,
+        1418.0
+       ],
+       "грн_га": 1091.0,
+       "етап_власник": "захист",
+       "назва": "Втрати від хвороб / шкідників / резистентності HRAC",
+       "окупність_рахується": true,
+       "пакет": "5_захист",
+       "упевненість": "висока"
+      }
+     ],
+     "мапінг_кроків": {
+      "1_ротація": "ротація",
+      "2_3_гібрид_строк": "посів",
+      "4_живлення": "живлення",
+      "5_захист": "захист",
+      "6_обробіток": "обробіток",
+      "7_збирання": "збирання",
+      "8_бюджет": "бюджет"
+     },
+     "пакети": {
+      "1_ротація": {
+       "втрати": [],
+       "одержувач": "ротація"
+      },
+      "2_гібрид_сорт": {
+       "втрати": [],
+       "одержувач": "посів"
+      },
+      "3_строк_густота": {
+       "втрати": [
+        {
+         "loss_id": "loss_sow_window",
+         "вилка_грн_га": [
+          2096.0,
+          3492.0
+         ],
+         "грн_га": 2794.0,
+         "етап_власник": "посів",
+         "назва": "Втрата через пізній строк сівби або невідповідну густоту",
+         "окупність_рахується": true,
+         "пакет": "3_строк_густота",
+         "упевненість": "висока"
+        }
+       ],
+       "одержувач": "посів"
+      },
+      "4_живлення": {
+       "втрати": [
+        {
+         "loss_id": "loss_nutr_acidity_lime",
+         "вилка_грн_га": [
+          7260.0,
+          10890.0
+         ],
+         "грн_га": 3420.0,
+         "доза_першого_проходу_т_га": 0.81,
+         "етап_власник": "живлення",
+         "окупність_рахується": false,
+         "пакет": "4_живлення",
+         "упевненість": "висока",
+         "щорічний_тягар_мірила_грн_га": 9075.0
+        },
+        {
+         "loss_id": "loss_nutr_pk_deficit",
+         "вилка_грн_га": [
+          2565.0,
+          4275.0
+         ],
+         "грн_га": 3420.0,
+         "етап_власник": "живлення",
+         "назва": "Дефіцит макроелементів P₂O₅ / K₂O проти книги SWAT",
+         "окупність_рахується": true,
+         "пакет": "4_живлення",
+         "упевненість": "висока"
+        }
+       ],
+       "економія_ЖВ059_грн_га": 0.0,
+       "кислотний_тягар_грн_га_рік": 9075.0,
+       "одержувач": "живлення"
+      },
+      "5_захист": {
+       "втрати": [
+        {
+         "loss_id": "loss_prot_hrac_pests",
+         "вилка_грн_га": [
+          764.0,
+          1418.0
+         ],
+         "грн_га": 1091.0,
+         "етап_власник": "захист",
+         "назва": "Втрати від хвороб / шкідників / резистентності HRAC",
+         "окупність_рахується": true,
+         "пакет": "5_захист",
+         "упевненість": "висока"
+        }
+       ],
+       "одержувач": "захист"
+      },
+      "6_обробіток": {
+       "втрати": [],
+       "одержувач": "обробіток"
+      },
+      "7_збирання": {
+       "втрати": [],
+       "одержувач": "збирання"
+      },
+      "8_бюджет": {
+       "економія_ЖВ059_грн_га": 0.0,
+       "одержувач": "бюджет",
+       "усього_керованих_втрат_Ж2_грн_га": 10725.0,
+       "чотири_контури_несумовані": true
+      }
+     },
+     "переваги_Ж6": {
+      "П1": null,
+      "П2": [
+       {
+        "тип": "П2а"
+       }
+      ],
+      "економія_ЖВ059_грн_га": 0.0,
+      "примітка_закон": "Чотири контури грошей не сумуються (Ж6); П1/П2 вже в реалістичному плані поля"
+     }
+    },
+    "повнота_даних": {
+     "відсоток": 100,
+     "відсутні": [],
+     "наявних": 7,
+     "усього": 7
+    },
+    "поле": {
+     "area_ha": 104.92,
+     "crop": "Пшениця озима",
+     "fao": null,
+     "farm_name": "Агроінвест",
+     "field_id": "4ad23e55-b2f8-561f-9e25-05b072df56bc",
+     "field_name": "ZH_01_172 · Карпівці",
+     "herbicide_tech": null,
+     "organization_id": "e5e1c452-862c-50d8-a776-f4893f156af8",
+     "season": 2026,
+     "variety": "Емеріко"
+    },
+    "пороги_рівноцінності": {
+     "стратегічний": {
+      "rule_ids": [
+       "ВЛ-РІВНОЦІННІСТЬ-СТРАТ"
+      ],
+      "поріг_грн_га": 1063.12,
+      "режим": "стратегічний"
+     },
+     "тактичний": {
+      "rule_ids": [
+       "ВЛ-РІВНОЦІННІСТЬ-ТАКТ-ЧАСТКА",
+       "ВЛ-РІВНОЦІННІСТЬ-ТАКТ-МІН-ГРН"
+      ],
+      "поріг_грн_га": 500.0,
+      "режим": "тактичний"
+     }
+    },
+    "сила_поля": {
+     "виручка_факту_грн_га": 31800.0,
+     "звичний_рівень_т_га": 5.67,
+     "мірило_звичайного_року_т_га": 5.68,
+     "мірило_сезону": {
+      "вилка_т_га": [
+       5.67,
+       5.67
+      ],
+      "джерело": "коло 1 — своє господарство",
+      "упевненість": "висока",
+      "центр_т_га": 5.67
+     },
+     "місце_в_господарстві": {
+      "медіана_господарства_т_га": 5.16,
+      "перцентиль": 29.4,
+      "ранг": 13,
+      "усього_полів": 18
+     },
+     "останній_відомий_врожай": null,
+     "погода_року": {
+      "втрата_т_га": 0.74,
+      "входить_у_розрив": false,
+      "грн_га": 5550.0,
+      "ефект_на_урожай_т_га": -0.74,
+      "напрям": "забрала врожай"
+     },
+     "постійне_відставання": {
+      "грн_га": 5025.0,
+      "т_га": 0.67
+     },
+     "розрив_до_мірила": {
+      "грн_га": 10725.0,
+      "т_га": 1.43
+     },
+     "сезонний_розрив": {
+      "грн_га": 5700.0,
+      "т_га": 0.76
+     },
+     "факт_т_га": 4.24,
+     "ціна_культури": {
+      "rule_id": "ВЛ-ЦІНА-ПШЕНИЦЯ",
+      "джерело_тип": "правило_власника",
+      "орієнтовна": false,
+      "ціна_грн_т": 7500.0
+     },
+     "щорічний_тягар_кислотності_в_мірилі": {
+      "втрата_в_мірилі_грн_га": 9075.0,
+      "втрата_в_мірилі_т_га": 1.21,
+      "рівень_за_некислого_ph_т_га": 6.2,
+      "рівень_за_поточного_ph_т_га": 4.99
+     },
+     "індекс_поля_I": 0.859
+    },
+    "тотожності_ядра": {
+     "перевірки": {
+      "вилка_мірила_упорядкована": true,
+      "мірило_у_фізичних_межах": true,
+      "повне_дорівнює_постійне_плюс_сезонне": true,
+      "розрив_дорівнює_пояснене_плюс_залишок": true
+     },
+     "усі_зійшлись": true
+    },
+    "три_дії": [
+     {
+      "вартість_заходу_грн_га": 6339.0,
+      "доза_т_га": 0.81,
+      "коротко": "Вапнування кислих зон",
+      "механізм_ід": "ЖВ-001",
+      "місце": 1,
+      "назва": "Вапнування кислих зон поля (перший прохід до 1.5 т/га на 12 см)",
+      "окупність_рахується": false,
+      "поріг_рівноцінності_грн_га": 1063.12,
+      "пріоритет_грн_га": 9075.0,
+      "тип_оцінки": "норма_книги_з_вартістю_без_окупності",
+      "щорічний_тягар_проблеми_грн_га": 9075.0
+     },
+     {
+      "коротко": "Сіяти без запізнення",
+      "механізм_ід": "СВ-002",
+      "місце": 2,
+      "оцінка_ефекту_грн_га": 5443.0,
+      "поріг_рівноцінності_грн_га": 500.0,
+      "пріоритет_грн_га": 5443.0,
+      "тип_оцінки": "потенціал_збереженого_врожаю_грн_га"
+     },
+     {
+      "коротко": "Перевірити ущільнення",
+      "механізм_ід": "ОБ-027",
+      "місце": 3,
+      "поріг_рівноцінності_грн_га": 500.0,
+      "пріоритет_грн_га": 5103.0,
+      "сума_під_перевіркою_грн_га": 5103.0,
+      "тип_оцінки": "перевірка_перед_витратами_на_глибоке_розпушування_грн_га"
+     }
+    ],
+    "три_питання": [
+     {
+      "гроші_під_питанням_грн_га": 12000.0,
+      "механізми_що_чекають": [
+       "ЗХ-004"
+      ],
+      "місце": 1,
+      "питання": "Чого бракує в довіднику про «florasulam», «tribenuron-methyl», «Емеріко»?"
+     },
+     {
+      "гроші_під_питанням_грн_га": 6971.0,
+      "механізми_що_чекають": [
+       "E01",
+       "ОБ-027",
+       "ПЛ-011"
+      ],
+      "місце": 2,
+      "питання": "Скільки води тримає ґрунт і чи є ущільнення під орним шаром?"
+     },
+     {
+      "гроші_під_питанням_грн_га": 4826.0,
+      "механізми_що_чекають": [
+       "ЗХ-008",
+       "НП-08"
+      ],
+      "місце": 3,
+      "питання": "Чи були на полі бур'яни й хвороби понад поріг або смуги від техніки?"
+     }
+    ]
+   },
+   "ротація": {
+    "культури": {
+     "Горох": {
+      "gate_code": "ДОПУСТИМО",
+      "ворота": "допустимо",
+      "дата_сівби_кандидата": "2027-04-05",
+      "для_ротації_господарства": {
+       "рівень": "високий",
+       "ситуації": [
+        {
+         "відсоток": null,
+         "грн_га": null,
+         "джерело": "склероції живуть у ґрунті 3–8 років; найбільше їх лишає ріпак",
+         "код": "склеротинія",
+         "рівень": "високий",
+         "що": "Горох — за 3 роки на полі 2 культури, що хворіють на склеротиніоз"
+        }
+       ]
+      },
+      "додаткові_механізми_ротації": {
+       "ЖВ-001": "так",
+       "РТ-001": "ні",
+       "РТ-002": "ні",
+       "РТ-009": "ні"
+      },
+      "культура": "Горох",
+      "механізми_післядії": {
+       "ЗХ-001": {
+        "conditional_state": "false",
+        "gate_state": "ДОПУСТИМО",
+        "missing": [],
+        "state": "false",
+        "state_uk": "ні"
+       },
+       "ЗХ-002": {
+        "conditional_state": "false",
+        "gate_state": "ДОПУСТИМО",
+        "missing": [],
+        "state": "false",
+        "state_uk": "ні"
+       },
+       "ЗХ-003": {
+        "conditional_state": "false",
+        "gate_state": "ДОПУСТИМО",
+        "missing": [],
+        "state": "false",
+        "state_uk": "ні"
+       }
+      },
+      "мірило_звичайного_року_причина": null,
+      "мірило_звичайного_року_т_га": null,
+      "рік_плану": 2027,
+      "сівозміна_живого_модуля": {
+       "рівень": "високий",
+       "ситуації": [
+        {
+         "відсоток": null,
+         "джерело": "склероції живуть у ґрунті 3–8 років; найбільше їх лишає ріпак",
+         "код": "склеротинія",
+         "назва": "Горох — за 3 роки на полі 2 культури, що хворіють на склеротиніоз",
+         "рівень": "високий"
+        }
+       ],
+       "факти": {
+        "відомо_підряд": 6,
+        "перерва": null,
+        "попередник": "Пшениця озима",
+        "попередник_відомий": true,
+        "поспіль": 1,
+        "років_історії": 6,
+        "три_роки": [
+         "соя",
+         "соя",
+         "пшениця"
+        ],
+        "три_роки_відомі": true,
+        "цикл_через_рік": 1
+       }
+      }
+     },
+     "Гречка": {
+      "gate_code": "ДОПУСТИМО",
+      "ворота": "допустимо",
+      "дата_сівби_кандидата": "2027-05-10",
+      "для_ротації_господарства": {
+       "рівень": "високий",
+       "ситуації": []
+      },
+      "додаткові_механізми_ротації": {
+       "ЖВ-001": "так",
+       "РТ-001": "ні",
+       "РТ-002": "ні",
+       "РТ-009": "ні",
+       "сигнал_живленню_вапно": "потрібне вапнування (передано в крок «Живлення»)"
+      },
+      "культура": "Гречка",
+      "механізми_післядії": {
+       "ЗХ-001": {
+        "conditional_state": "false",
+        "gate_state": "ДОПУСТИМО",
+        "missing": [],
+        "state": "false",
+        "state_uk": "ні"
+       },
+       "ЗХ-002": {
+        "conditional_state": "false",
+        "gate_state": "ДОПУСТИМО",
+        "missing": [],
+        "state": "false",
+        "state_uk": "ні"
+       },
+       "ЗХ-003": {
+        "conditional_state": "false",
+        "gate_state": "ДОПУСТИМО",
+        "missing": [],
+        "state": "false",
+        "state_uk": "ні"
+       }
+      },
+      "мірило_звичайного_року_причина": null,
+      "мірило_звичайного_року_т_га": 2.3,
+      "рік_плану": 2027,
+      "сівозміна_живого_модуля": {
+       "рівень": "високий",
+       "ситуації": [
+        {
+         "відсоток": 4.7,
+         "джерело": "app/core/лічильник_ядра/мірило.py (градуювання за втратою %)",
+         "код": "кислотність",
+         "крок_адресат": "живлення",
+         "назва": "Кислий ґрунт (pH 5,2) знижує врожай гречка",
+         "рівень": "високий"
+        }
+       ],
+       "факти": {
+        "відомо_підряд": 6,
+        "перерва": null,
+        "попередник": "Пшениця озима",
+        "попередник_відомий": true,
+        "поспіль": 1,
+        "років_історії": 6,
+        "три_роки": [
+         "соя",
+         "соя",
+         "пшениця"
+        ],
+        "три_роки_відомі": true,
+        "цикл_через_рік": 1
+       }
+      }
+     },
+     "Кукурудза": {
+      "gate_code": "ДОПУСТИМО",
+      "ворота": "допустимо",
+      "дата_сівби_кандидата": "2027-04-25",
+      "для_ротації_господарства": {
+       "рівень": "критичний",
+       "ситуації": []
+      },
+      "додаткові_механізми_ротації": {
+       "ЖВ-001": "так",
+       "РТ-001": "ні",
+       "РТ-002": "ні",
+       "РТ-009": "ні",
+       "сигнал_живленню_вапно": "потрібне вапнування (передано в крок «Живлення»)"
+      },
+      "культура": "Кукурудза",
+      "механізми_післядії": {
+       "ЗХ-001": {
+        "conditional_state": "false",
+        "gate_state": "ДОПУСТИМО",
+        "missing": [],
+        "state": "false",
+        "state_uk": "ні"
+       },
+       "ЗХ-002": {
+        "conditional_state": "false",
+        "gate_state": "ДОПУСТИМО",
+        "missing": [],
+        "state": "false",
+        "state_uk": "ні"
+       },
+       "ЗХ-003": {
+        "conditional_state": "false",
+        "gate_state": "ДОПУСТИМО",
+        "missing": [],
+        "state": "false",
+        "state_uk": "ні"
+       }
+      },
+      "мірило_звичайного_року_причина": null,
+      "мірило_звичайного_року_т_га": 10.57,
+      "рік_плану": 2027,
+      "сівозміна_живого_модуля": {
+       "рівень": "критичний",
+       "ситуації": [
+        {
+         "відсоток": 19.5,
+         "джерело": "app/core/лічильник_ядра/мірило.py (градуювання за втратою %)",
+         "код": "кислотність",
+         "крок_адресат": "живлення",
+         "назва": "Кислий ґрунт (pH 5,2) знижує врожай кукурудза",
+         "рівень": "критичний"
+        }
+       ],
+       "факти": {
+        "відомо_підряд": 6,
+        "перерва": 3,
+        "попередник": "Пшениця озима",
+        "попередник_відомий": true,
+        "поспіль": 1,
+        "років_історії": 6,
+        "три_роки": [
+         "соя",
+         "соя",
+         "пшениця"
+        ],
+        "три_роки_відомі": true,
+        "цикл_через_рік": 1
+       }
+      }
+     },
+     "Пшениця озима": {
+      "gate_code": "ДОПУСТИМО",
+      "ворота": "допустимо",
+      "дата_сівби_кандидата": "2026-09-25",
+      "для_ротації_господарства": {
+       "рівень": "критичний",
+       "ситуації": [
+        {
+         "відсоток": 12.0,
+         "грн_га": null,
+         "джерело": "AHDB, офіобольоз: друга пшениця −10…−15 %",
+         "код": "повтор",
+         "рівень": "високий",
+         "що": "Пшениця озима 2-й рік поспіль"
+        }
+       ]
+      },
+      "додаткові_механізми_ротації": {
+       "ЖВ-001": "так",
+       "РТ-001": "так",
+       "РТ-002": "так",
+       "РТ-009": "ні",
+       "сигнал_живленню_вапно": "потрібне вапнування (передано в крок «Живлення»)"
+      },
+      "культура": "Пшениця озима",
+      "механізми_післядії": {
+       "ЗХ-001": {
+        "conditional_state": "false",
+        "gate_state": "ДОПУСТИМО",
+        "missing": [],
+        "state": "false",
+        "state_uk": "ні"
+       },
+       "ЗХ-002": {
+        "conditional_state": "false",
+        "gate_state": "ДОПУСТИМО",
+        "missing": [],
+        "state": "false",
+        "state_uk": "ні"
+       },
+       "ЗХ-003": {
+        "conditional_state": "false",
+        "gate_state": "ДОПУСТИМО",
+        "missing": [],
+        "state": "false",
+        "state_uk": "ні"
+       }
+      },
+      "мірило_звичайного_року_причина": null,
+      "мірило_звичайного_року_т_га": 5.68,
+      "рік_плану": 2027,
+      "сівозміна_живого_модуля": {
+       "рівень": "критичний",
+       "ситуації": [
+        {
+         "відсоток": 12.0,
+         "джерело": "AHDB, офіобольоз: друга пшениця −10…−15 %",
+         "код": "повтор",
+         "назва": "Пшениця озима 2-й рік поспіль",
+         "рівень": "високий"
+        },
+        {
+         "відсоток": 19.5,
+         "джерело": "app/core/лічильник_ядра/мірило.py (градуювання за втратою %)",
+         "код": "кислотність",
+         "крок_адресат": "живлення",
+         "назва": "Кислий ґрунт (pH 5,2) знижує врожай пшениця озима",
+         "рівень": "критичний"
+        }
+       ],
+       "факти": {
+        "відомо_підряд": 6,
+        "перерва": 0,
+        "попередник": "Пшениця озима",
+        "попередник_відомий": true,
+        "поспіль": 2,
+        "років_історії": 6,
+        "три_роки": [
+         "соя",
+         "соя",
+         "пшениця"
+        ],
+        "три_роки_відомі": true,
+        "цикл_через_рік": 1
+       }
+      }
+     },
+     "Ріпак озимий": {
+      "gate_code": "ДОПУСТИМО",
+      "ворота": "допустимо",
+      "дата_сівби_кандидата": "2026-08-25",
+      "для_ротації_господарства": {
+       "рівень": "критичний",
+       "ситуації": [
+        {
+         "відсоток": null,
+         "грн_га": null,
+         "джерело": "склероції живуть у ґрунті 3–8 років; найбільше їх лишає ріпак",
+         "код": "склеротинія",
+         "рівень": "високий",
+         "що": "Ріпак озимий — за 3 роки на полі 2 культури, що хворіють на склеротиніоз"
+        }
+       ]
+      },
+      "додаткові_механізми_ротації": {
+       "ЖВ-001": "так",
+       "РТ-001": "ні",
+       "РТ-002": "ні",
+       "РТ-009": "ні",
+       "сигнал_живленню_вапно": "потрібне вапнування (передано в крок «Живлення»)"
+      },
+      "культура": "Ріпак озимий",
+      "механізми_післядії": {
+       "ЗХ-001": {
+        "conditional_state": "false",
+        "gate_state": "ДОПУСТИМО",
+        "missing": [],
+        "state": "false",
+        "state_uk": "ні"
+       },
+       "ЗХ-002": {
+        "conditional_state": "false",
+        "gate_state": "ДОПУСТИМО",
+        "missing": [],
+        "state": "false",
+        "state_uk": "ні"
+       },
+       "ЗХ-003": {
+        "conditional_state": "false",
+        "gate_state": "ДОПУСТИМО",
+        "missing": [],
+        "state": "false",
+        "state_uk": "ні"
+       }
+      },
+      "мірило_звичайного_року_причина": null,
+      "мірило_звичайного_року_т_га": 3.14,
+      "рік_плану": 2027,
+      "сівозміна_живого_модуля": {
+       "рівень": "критичний",
+       "ситуації": [
+        {
+         "відсоток": null,
+         "джерело": "склероції живуть у ґрунті 3–8 років; найбільше їх лишає ріпак",
+         "код": "склеротинія",
+         "назва": "Ріпак озимий — за 3 роки на полі 2 культури, що хворіють на склеротиніоз",
+         "рівень": "високий"
+        },
+        {
+         "відсоток": 25.8,
+         "джерело": "app/core/лічильник_ядра/мірило.py (градуювання за втратою %)",
+         "код": "кислотність",
+         "крок_адресат": "живлення",
+         "назва": "Кислий ґрунт (pH 5,2) знижує врожай ріпак озимий",
+         "рівень": "критичний"
+        }
+       ],
+       "факти": {
+        "відомо_підряд": 6,
+        "перерва": null,
+        "попередник": "Пшениця озима",
+        "попередник_відомий": true,
+        "поспіль": 1,
+        "років_історії": 6,
+        "три_роки": [
+         "соя",
+         "соя",
+         "пшениця"
+        ],
+        "три_роки_відомі": true,
+        "цикл_через_рік": 1
+       }
+      }
+     },
+     "Соняшник": {
+      "gate_code": "ДОПУСТИМО",
+      "ворота": "допустимо",
+      "дата_сівби_кандидата": "2027-04-25",
+      "для_ротації_господарства": {
+       "рівень": "критичний",
+       "ситуації": [
+        {
+         "відсоток": null,
+         "грн_га": null,
+         "джерело": "склероції живуть у ґрунті 3–8 років; найбільше їх лишає ріпак",
+         "код": "склеротинія",
+         "рівень": "високий",
+         "що": "Соняшник — за 3 роки на полі 2 культури, що хворіють на склеротиніоз"
+        }
+       ]
+      },
+      "додаткові_механізми_ротації": {
+       "ЖВ-001": "так",
+       "РТ-001": "ні",
+       "РТ-002": "ні",
+       "РТ-009": "ні",
+       "сигнал_живленню_вапно": "потрібне вапнування (передано в крок «Живлення»)"
+      },
+      "культура": "Соняшник",
+      "механізми_післядії": {
+       "ЗХ-001": {
+        "conditional_state": "false",
+        "gate_state": "ДОПУСТИМО",
+        "missing": [],
+        "state": "false",
+        "state_uk": "ні"
+       },
+       "ЗХ-002": {
+        "conditional_state": "false",
+        "gate_state": "ДОПУСТИМО",
+        "missing": [],
+        "state": "false",
+        "state_uk": "ні"
+       },
+       "ЗХ-003": {
+        "conditional_state": "false",
+        "gate_state": "ДОПУСТИМО",
+        "missing": [],
+        "state": "false",
+        "state_uk": "ні"
+       }
+      },
+      "мірило_звичайного_року_причина": null,
+      "мірило_звичайного_року_т_га": 3.02,
+      "рік_плану": 2027,
+      "сівозміна_живого_модуля": {
+       "рівень": "критичний",
+       "ситуації": [
+        {
+         "відсоток": null,
+         "джерело": "склероції живуть у ґрунті 3–8 років; найбільше їх лишає ріпак",
+         "код": "склеротинія",
+         "назва": "Соняшник — за 3 роки на полі 2 культури, що хворіють на склеротиніоз",
+         "рівень": "високий"
+        },
+        {
+         "відсоток": 19.5,
+         "джерело": "app/core/лічильник_ядра/мірило.py (градуювання за втратою %)",
+         "код": "кислотність",
+         "крок_адресат": "живлення",
+         "назва": "Кислий ґрунт (pH 5,2) знижує врожай соняшник",
+         "рівень": "критичний"
+        }
+       ],
+       "факти": {
+        "відомо_підряд": 6,
+        "перерва": null,
+        "попередник": "Пшениця озима",
+        "попередник_відомий": true,
+        "поспіль": 1,
+        "років_історії": 6,
+        "три_роки": [
+         "соя",
+         "соя",
+         "пшениця"
+        ],
+        "три_роки_відомі": true,
+        "цикл_через_рік": 1
+       }
+      }
+     },
+     "Соя": {
+      "gate_code": "ДОПУСТИМО",
+      "ворота": "допустимо",
+      "дата_сівби_кандидата": "2027-05-10",
+      "для_ротації_господарства": {
+       "рівень": "критичний",
+       "ситуації": [
+        {
+         "відсоток": null,
+         "грн_га": null,
+         "джерело": "склеротиніоз: перерви 1–2 роки — помірне ураження; радять 2–3 роки",
+         "код": "перерва",
+         "рівень": "помірний",
+         "що": "Соя — повернення через 1 рік (без ризику — від 3 років)"
+        },
+        {
+         "відсоток": null,
+         "грн_га": null,
+         "джерело": "склероції живуть у ґрунті 3–8 років; найбільше їх лишає ріпак",
+         "код": "склеротинія",
+         "рівень": "високий",
+         "що": "Соя — за 3 роки на полі 2 культури, що хворіють на склеротиніоз"
+        }
+       ]
+      },
+      "додаткові_механізми_ротації": {
+       "ЖВ-001": "так",
+       "РТ-001": "ні",
+       "РТ-002": "так",
+       "РТ-009": "ні",
+       "сигнал_живленню_вапно": "потрібне вапнування (передано в крок «Живлення»)"
+      },
+      "культура": "Соя",
+      "механізми_післядії": {
+       "ЗХ-001": {
+        "conditional_state": "false",
+        "gate_state": "ДОПУСТИМО",
+        "missing": [],
+        "state": "false",
+        "state_uk": "ні"
+       },
+       "ЗХ-002": {
+        "conditional_state": "false",
+        "gate_state": "ДОПУСТИМО",
+        "missing": [],
+        "state": "false",
+        "state_uk": "ні"
+       },
+       "ЗХ-003": {
+        "conditional_state": "false",
+        "gate_state": "ДОПУСТИМО",
+        "missing": [],
+        "state": "false",
+        "state_uk": "ні"
+       }
+      },
+      "мірило_звичайного_року_причина": null,
+      "мірило_звичайного_року_т_га": 2.76,
+      "рік_плану": 2027,
+      "сівозміна_живого_модуля": {
+       "рівень": "критичний",
+       "ситуації": [
+        {
+         "відсоток": null,
+         "джерело": "склеротиніоз: перерви 1–2 роки — помірне ураження; радять 2–3 роки",
+         "код": "перерва",
+         "назва": "Соя — повернення через 1 рік (без ризику — від 3 років)",
+         "рівень": "помірний"
+        },
+        {
+         "відсоток": null,
+         "джерело": "склероції живуть у ґрунті 3–8 років; найбільше їх лишає ріпак",
+         "код": "склеротинія",
+         "назва": "Соя — за 3 роки на полі 2 культури, що хворіють на склеротиніоз",
+         "рівень": "високий"
+        },
+        {
+         "відсоток": 19.5,
+         "джерело": "app/core/лічильник_ядра/мірило.py (градуювання за втратою %)",
+         "код": "кислотність",
+         "крок_адресат": "живлення",
+         "назва": "Кислий ґрунт (pH 5,2) знижує врожай соя",
+         "рівень": "критичний"
+        }
+       ],
+       "факти": {
+        "відомо_підряд": 6,
+        "перерва": 1,
+        "попередник": "Пшениця озима",
+        "попередник_відомий": true,
+        "поспіль": 1,
+        "років_історії": 6,
+        "три_роки": [
+         "соя",
+         "соя",
+         "пшениця"
+        ],
+        "три_роки_відомі": true,
+        "цикл_через_рік": 2
+       }
+      }
+     }
+    },
+    "поле": "ZH_01_172 · Карпівці",
+    "рік_плану": 2027
+   }
+  },
+  "7b35bd5b-9fe6-506b-a7e9-bb8c94766f6d": {
+   "назва": "Сяйво Маяка · Соснівка 4",
+   "розбір_сезону": {
+    "два_радари": {
+     "повнота_даних": {
+      "відсоток": 29,
+      "відсутні": [
+       "контур/площа",
+       "аналіз ґрунту",
+       "журнал сівби",
+       "журнал живлення",
+       "журнал ЗЗР"
+      ],
+      "наявних": 2,
+      "усього": 7
+     },
+     "причини_втрат": {
+      "відомих_осей": 1,
+      "головна_причина": "Не з'ясовано",
+      "головна_причина_грн_га": null,
+      "головна_причина_коротко": "Не з'ясовано (бракує даних)",
+      "за_кроками_грн_га": {
+       "живлення": null,
+       "захист": null,
+       "не_зясовано": null,
+       "обробіток": null,
+       "посів": null,
+       "ротація": null
+      },
+      "осі": [
+       {
+        "бал": 12,
+        "грн_га": 1155.0,
+        "код": "втрата_погода",
+        "назва": "Погода · поза розривом",
+        "середнє_господарства": null,
+        "стан": "низька втрата",
+        "сіра_вісь": false
+       },
+       {
+        "бал": null,
+        "грн_га": null,
+        "код": "втрата_агрохімія",
+        "назва": "Агрохімія",
+        "середнє_господарства": null,
+        "стан": "немає даних",
+        "сіра_вісь": true
+       },
+       {
+        "бал": null,
+        "грн_га": null,
+        "код": "втрата_фізика",
+        "назва": "Фізика ґрунту",
+        "середнє_господарства": null,
+        "стан": "немає даних",
+        "сіра_вісь": true
+       },
+       {
+        "бал": null,
+        "грн_га": null,
+        "код": "втрата_технологія",
+        "назва": "Технологія",
+        "середнє_господарства": null,
+        "стан": "немає даних",
+        "сіра_вісь": true
+       },
+       {
+        "бал": null,
+        "грн_га": null,
+        "код": "втрата_захист",
+        "назва": "Захист",
+        "середнє_господарства": null,
+        "стан": "немає даних",
+        "сіра_вісь": true
+       },
+       {
+        "бал": null,
+        "грн_га": null,
+        "код": "втрата_не_зясовано",
+        "назва": "Не з'ясовано",
+        "середнє_господарства": null,
+        "стан": "немає даних",
+        "сіра_вісь": true
+       }
+      ],
+      "оцінки_причин_понад_розрив_грн_га": null,
+      "перевитрата_добрив_грн_га": null,
+      "погода_поза_розривом_грн_га": 1155.0,
+      "розрив_грн_га": null,
+      "сума_керованих_причин_грн_га": null,
+      "усього_осей": 6
+     },
+     "стан_поля": {
+      "відомих_осей": 2,
+      "осі": [
+       {
+        "бал": null,
+        "грн_га": null,
+        "код": "кислотність",
+        "назва": "Кислотність і буферність",
+        "середнє_господарства": null,
+        "стан": "немає даних",
+        "сіра_вісь": true
+       },
+       {
+        "бал": null,
+        "грн_га": null,
+        "код": "фосфор_і_калій",
+        "назва": "Запас фосфору й калію",
+        "середнє_господарства": null,
+        "стан": "немає даних",
+        "сіра_вісь": true
+       },
+       {
+        "бал": null,
+        "грн_га": null,
+        "код": "органіка_і_структура",
+        "назва": "Органіка й фізика профілю",
+        "середнє_господарства": null,
+        "стан": "немає даних",
+        "сіра_вісь": true
+       },
+       {
+        "бал": null,
+        "грн_га": null,
+        "код": "вологоємність_і_рельєф",
+        "назва": "Вологоємність і рельєф",
+        "середнє_господарства": null,
+        "стан": "немає даних",
+        "сіра_вісь": true
+       },
+       {
+        "бал": 35,
+        "грн_га": null,
+        "код": "фітосанітарний_фон_сівозміни",
+        "назва": "Фітосанітарний фон сівозміни",
+        "середнє_господарства": null,
+        "стан": "критичний",
+        "сіра_вісь": false
+       },
+       {
+        "бал": 54,
+        "грн_га": null,
+        "код": "стабільність_урожаю",
+        "назва": "Стабільність урожаю",
+        "середнє_господарства": 85,
+        "стан": "обмежує",
+        "сіра_вісь": false
+       }
+      ],
+      "усього_осей": 6
+     },
+     "увага_управління": {
+      "відомих_осей": 2,
+      "осі": [
+       {
+        "бал": 35,
+        "грн_га": null,
+        "код": "сівозміна_і_попередник",
+        "назва": "Дисципліна сівозміни",
+        "середнє_господарства": null,
+        "стан": "критичний",
+        "сіра_вісь": false
+       },
+       {
+        "бал": null,
+        "грн_га": null,
+        "код": "строк_і_густота_сівби",
+        "назва": "Вчасність і точність сівби",
+        "середнє_господарства": null,
+        "стан": "немає даних",
+        "сіра_вісь": true
+       },
+       {
+        "бал": null,
+        "грн_га": null,
+        "код": "живлення_і_меліорація",
+        "назва": "Збалансованість живлення й вапна",
+        "середнє_господарства": null,
+        "стан": "немає даних",
+        "сіра_вісь": true
+       },
+       {
+        "бал": null,
+        "грн_га": null,
+        "код": "захист_і_резистентність",
+        "назва": "Захист і антирезистентність",
+        "середнє_господарства": null,
+        "стан": "немає даних",
+        "сіра_вісь": true
+       },
+       {
+        "бал": 29,
+        "грн_га": null,
+        "код": "повнота_обліку_даних",
+        "назва": "Повнота польового обліку",
+        "середнє_господарства": null,
+        "стан": "критичний",
+        "сіра_вісь": false
+       }
+      ],
+      "усього_осей": 5
+     }
+    },
+    "деталізація_планування": [
+     {
+      "код": "rotation",
+      "коротко": "Не повторювати культуру «Кукурудза» на полі без фітосанітарної перерви.",
+      "кількість": 1,
+      "назва": "Ротація",
+      "інсайти": [
+       {
+        "мітка": "Факт і правило"
+       }
+      ]
+     },
+     {
+      "код": "sowing",
+      "коротко": "Журнал сівби й гібрида відсутній.",
+      "кількість": 0,
+      "назва": "Сівба й гібрид",
+      "інсайти": []
+     },
+     {
+      "код": "nutrition",
+      "коротко": "Потрібен аналіз ґрунту та фактичні норми добрив.",
+      "кількість": 0,
+      "назва": "Живлення й вапнування",
+      "інсайти": []
+     },
+     {
+      "код": "protection",
+      "коротко": "Висновків поки немає — бракує журналу обробок ЗЗР.",
+      "кількість": 0,
+      "назва": "Захист",
+      "інсайти": []
+     },
+     {
+      "код": "tillage",
+      "кількість": 1,
+      "назва": "Обробіток",
+      "інсайти": [
+       {
+        "мітка": "Факт і розблокування"
+       }
+      ]
+     },
+     {
+      "код": "harvest",
+      "коротко": "Внести фактичну врожайність і вологість збирання для точного розрахунку розриву.",
+      "кількість": 1,
+      "назва": "Збирання",
+      "інсайти": [
+       {
+        "мітка": "Дані поля"
+       }
+      ]
+     }
+    ],
+    "живлення_книги_і_вапно": {
+     "є_аналіз": false
+    },
+    "застереження_входу": [
+     "контур і площа поля відсутні в записі бази сайту",
+     "лабораторний аналіз ґрунту відсутній",
+     "погода прив'язана із сусідньої точки (~25–40 км)"
+    ],
+    "механізми_неба": {
+     "активні_так": [
+      "ПЛ-002",
+      "РТ-001",
+      "ПЛ-007",
+      "РТ-002"
+     ],
+     "деталі": [
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ПЛ-003",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "weather_year",
+       "name": "Посуха в чутливу фазу забирає врожай культури",
+       "path_owner_id": "вода_сезону",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "weather.critical_phase_water_ratio",
+        "weather.season_water_effect_t_ha"
+       ],
+       "read_refs": [
+        "weather_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/лічильник_ядра/вода.py",
+        "app/core/лічильник_ядра/дані/мірило_г2.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.5-К-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.5-П-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.5-СН-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "false",
+       "state_uk": "ні",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ПЛ-005",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "weather_year",
+       "name": "Вологий сприятливий рік додає врожай пізнім ярим культурам",
+       "path_owner_id": "вода_сезону",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "season.crop",
+        "weather.season_water_effect_t_ha"
+       ],
+       "read_refs": [
+        "late_spring_crops",
+        "weather_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/лічильник_ядра/вода.py",
+        "app/core/лічильник_ядра/дані/мірило_г2.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.5-К-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "false",
+       "state_uk": "ні",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ПЛ-002",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "chronic_field_gap",
+       "name": "Стабільна слабкість або нестабільність поля відносно господарства",
+       "path_owner_id": "хронічне_відставання_поля",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "field.index_I"
+       ],
+       "read_refs": [
+        "soil_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/лічильник_ядра/відставання.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/1_мірило/1.1-К-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/1_мірило/1.1-П-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "true",
+       "state_uk": "так",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ЖВ-001",
+       "matched_items": [],
+       "missing": [
+        "atom:soil.ph_h2o"
+       ],
+       "money_allowed": true,
+       "money_contour": "in_benchmark_not_seasonal_loss",
+       "name": "Кисле поле забирає врожай щороку — вапнування як перша дія",
+       "path_owner_id": "кислотність_стала",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "season.crop",
+        "soil.ph_h2o"
+       ],
+       "read_refs": [
+        "crop_critical_ph_h2o"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/лічильник_ядра/дані/мірило_г2.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.1-П-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.1-К-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.1-СН-01.json",
+        "owner_rules:ВЛ-ВАПНО-МАКС-ПРОХІД",
+        "owner_rules:ВЛ-ВАПНО-МІН-ДОЗА",
+        "owner_rules:ВЛ-ВАПНО-ЦІНА-Т",
+        "owner_rules:ВЛ-ВАПНО-ВНЕСЕННЯ-ГА"
+       ],
+       "role": "causal_loss",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "РТ-001",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "name": "Та сама культура поспіль накопичує специфічні хвороби й шкідників",
+       "path_owner_id": "повтор_загальний",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "season.same_crop_streak"
+       ],
+       "read_refs": [],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/ротація_поля.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.5-К-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.5-СН-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.5-П-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "true",
+       "state_uk": "так",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "СВ-002",
+       "matched_items": [],
+       "missing": [
+        "ref:winter_crops[Кукурудза]",
+        "atom:season.sowing_delay_days"
+       ],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "name": "Пізня сівба озимих — брак осіннього тепла для кущення до зими",
+       "path_owner_id": "строк_сівби_озимих",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "season.crop",
+        "season.sowing_delay_days"
+       ],
+       "read_refs": [
+        "sowing_thresholds",
+        "winter_crops"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/лічильник_ядра/строк.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.7-П-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.7-ОЗ-Д5-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ЖВ-016",
+       "matched_items": [],
+       "missing": [
+        "atom:soil.k_mg_kg",
+        "atom:nutrition.k_deficit_kg_ha"
+       ],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "name": "Низький запас рухомого калію та недодане калійне живлення сезону",
+       "path_owner_id": "PKSMg_недодане",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "nutrition.k_deficit_kg_ha",
+        "soil.k_mg_kg"
+       ],
+       "read_refs": [
+        "soil_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/лічильник_ядра/живлення.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.3-П-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.3-УСІ-Д4-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ЖВ-020",
+       "matched_items": [],
+       "missing": [
+        "atom:soil.p_mg_kg",
+        "atom:nutrition.p_deficit_kg_ha"
+       ],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "name": "Низький запас рухомого фосфору та недодане фосфорне живлення сезону",
+       "path_owner_id": "PKSMg_недодане",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "nutrition.p_deficit_kg_ha",
+        "soil.p_mg_kg"
+       ],
+       "read_refs": [
+        "soil_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/лічильник_ядра/живлення.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.2-П-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.2-К-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": "НЕ_ВІДОМО",
+       "id": "ЗХ-001",
+       "matched_items": [],
+       "missing": [
+        "atom:protection.applications"
+       ],
+       "money_allowed": true,
+       "money_contour": "hard_gate_or_seasonal_loss",
+       "path_owner_id": "післядія_гербіциду",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "protection.applications"
+       ],
+       "read_refs": [],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/довідники/післядія_гербіцидів.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.12-УСІ-01.json"
+       ],
+       "role": "hard_gate",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ПЛ-007",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "name": "Спека у цвітіння або налив ушкоджує запилення й масу зерна",
+       "path_owner_id": "спека_цвітіння",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "weather.flowering_days_ge_32c"
+       ],
+       "read_refs": [
+        "weather_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/лічильник_ядра/показники_погоди.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.6-СН-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.6-К-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.6-П-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "true",
+       "state_uk": "так",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ЗХ-006",
+       "matched_items": [],
+       "missing": [
+        "atom:protection.repeated_hrac_in_window"
+       ],
+       "money_allowed": true,
+       "money_contour": "tech_decision_then_now",
+       "path_owner_id": null,
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "protection.repeated_hrac_in_window"
+       ],
+       "read_refs": [],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/довідники/післядія_гербіцидів.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.2-П-01.json"
+       ],
+       "role": "decision_rule",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ЖВ-059",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "field_advantage_J6_non_summable",
+       "name": "Накопичена родючість і стала природна перевага поля (Ж6, П1)",
+       "path_owner_id": "перевага_поля_Ж6",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "field.chronic_advantage_confirmed"
+       ],
+       "read_refs": [],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/лічильник_ядра/перевага_поля.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/1_мірило/1.1-П-01.json"
+       ],
+       "role": "causal_advantage",
+       "state": "false",
+       "state_uk": "ні",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": "НЕ_ВІДОМО",
+       "id": "ЗХ-002",
+       "matched_items": [],
+       "missing": [
+        "atom:protection.applications"
+       ],
+       "money_allowed": true,
+       "money_contour": "hard_gate_or_seasonal_loss",
+       "path_owner_id": "післядія_гербіциду",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "protection.applications"
+       ],
+       "read_refs": [],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/довідники/післядія_гербіцидів.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.12-УСІ-01.json"
+       ],
+       "role": "hard_gate",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": "НЕ_ВІДОМО",
+       "id": "ЗХ-003",
+       "matched_items": [],
+       "missing": [
+        "atom:protection.applications"
+       ],
+       "money_allowed": true,
+       "money_contour": "hard_gate_or_seasonal_loss",
+       "path_owner_id": "післядія_гербіциду",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "protection.applications"
+       ],
+       "read_refs": [],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/довідники/післядія_гербіцидів.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.12-УСІ-01.json"
+       ],
+       "role": "hard_gate",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": "НЕ_ВІДОМО",
+       "id": "ЗХ-004",
+       "matched_items": [],
+       "missing": [
+        "ctx:candidate_applications",
+        "atom:protection.in_crop_applications"
+       ],
+       "money_allowed": true,
+       "money_contour": "hard_gate_or_seasonal_loss",
+       "name": "Загибель культури від діючої речовини, якщо технологія гібрида її не витримує",
+       "path_owner_id": "фітотоксичність_д_р",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "protection.in_crop_applications"
+       ],
+       "read_refs": [],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/довідники/засів/сорти.json",
+        "app/core/довідники/післядія_гербіцидів.json"
+       ],
+       "role": "hard_gate",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ЖВ-038",
+       "matched_items": [],
+       "missing": [
+        "atom:nutrition.n_total_kg_ha"
+       ],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "name": "Критичний дефіцит азоту на небобовій культурі",
+       "path_owner_id": "азот",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "nutrition.n_total_kg_ha",
+        "season.crop"
+       ],
+       "read_refs": [
+        "non_legume_crops",
+        "nutrition_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.7-П-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.7-К-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.7-СН-03.json"
+       ],
+       "role": "causal_loss",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ЖВ-039",
+       "matched_items": [],
+       "missing": [
+        "atom:nutrition.n_total_kg_ha"
+       ],
+       "money_allowed": true,
+       "money_contour": "tech_decision_then_now",
+       "name": "Внесення азоту понад тверду стелю Власника (прямі зайві витрати)",
+       "path_owner_id": "азот",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "nutrition.n_total_kg_ha",
+        "season.irrigated"
+       ],
+       "read_refs": [],
+       "read_rules": [
+        "ВЛ-N-MAX-БОГАРА",
+        "ВЛ-N-MAX-ПОЛИВ-ВЕРХ"
+       ],
+       "response_refs": [
+        "owner_rules:ВЛ-N-MAX-БОГАРА",
+        "owner_rules:ВЛ-N-MAX-ПОЛИВ-ВЕРХ",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.7-УСІ-01.json"
+       ],
+       "role": "decision_rule",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ПЛ-008",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "name": "Мороз без снігового покриву ушкоджує та зріджує озимі культури",
+       "path_owner_id": "зима_зрідження",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "season.crop",
+        "weather.winter_min_temp_snowless_c"
+       ],
+       "read_refs": [
+        "weather_thresholds",
+        "winter_crops"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.8-ОЗ-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.8-Р-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "false",
+       "state_uk": "ні",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ПЛ-011",
+       "matched_items": [],
+       "missing": [
+        "atom:soil.awc_mm_m"
+       ],
+       "money_allowed": true,
+       "money_contour": "in_benchmark_not_seasonal_loss",
+       "name": "Легкий ґрунт тримає мало доступної води (низький AWC профілю)",
+       "path_owner_id": "текстура",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "soil.awc_mm_m"
+       ],
+       "read_refs": [
+        "soil_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/лічильник_ядра/вода.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.18-УСІ-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ОБ-027",
+       "matched_items": [],
+       "missing": [
+        "atom:soil.compaction_mpa"
+       ],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "name": "Виміряне ущільнення під орним шаром блокує глибинний ріст коренів",
+       "path_owner_id": "обробіток",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "soil.compaction_mpa"
+       ],
+       "read_refs": [
+        "soil_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.14-УСІ-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.1-УСІ-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "E01",
+       "matched_items": [],
+       "missing": [
+        "atom:soil.clay_pct",
+        "atom:operations.passes"
+       ],
+       "money_allowed": true,
+       "money_contour": "tech_decision_then_now",
+       "path_owner_id": "обробіток",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "operations.passes",
+        "soil.clay_pct"
+       ],
+       "read_refs": [
+        "soil_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.14-УСІ-Д7-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.1-УСІ-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "НП-01",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "path_owner_id": "азот",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "soil.awc_mm_m",
+        "weather.winter_precip_mm"
+       ],
+       "read_refs": [
+        "soil_thresholds",
+        "weather_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.7-П-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.9-S-мінералізація-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "false",
+       "state_uk": "ні",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "НП-07",
+       "matched_items": [],
+       "missing": [
+        "ctx:target_fao",
+        "atom:season.fao",
+        "ctx:target_variety",
+        "atom:season.variety",
+        "ctx:expected_harvest_moisture_pct",
+        "atom:season.harvest_moisture_pct"
+       ],
+       "money_allowed": true,
+       "money_contour": "tech_decision_then_now",
+       "path_owner_id": "сушіння_вологість_В13",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "season.crop",
+        "season.fao",
+        "season.harvest_moisture_pct",
+        "season.variety"
+       ],
+       "read_refs": [
+        "hybrid_fao",
+        "sowing_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "owner_rules:ВЛ-СУШІННЯ-ЕЛЕВАТОР",
+        "owner_rules:ВЛ-СУШІННЯ-ВЛАСНА",
+        "app/core/довідники/засів/сорти.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.8-К-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "СВ-007",
+       "matched_items": [],
+       "missing": [
+        "atom:weather.seedbed_14d_precip_mm"
+       ],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "name": "Сухий посівний шар під час сівби спричиняє зріджені та нерівні сходи",
+       "path_owner_id": "густота",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "weather.seedbed_14d_precip_mm"
+       ],
+       "read_refs": [
+        "weather_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/2_погода/2.4-Р-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.12-СН-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "РТ-002",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "name": "Культура повертається на поле раніше за безпечний фітосанітарний інтервал",
+       "path_owner_id": "повтор_загальний",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "season.crop",
+        "season.years_since_same_crop"
+       ],
+       "read_refs": [
+        "crop_min_return_years"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/ротація_поля.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.8-СН-склеротинія-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.5-Р-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "true",
+       "state_uk": "так",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "РТ-009",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "name": "Попередник соняшник глибоко висушує профіль ґрунту для наступної озимої культури",
+       "path_owner_id": "попередник_вода",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "season.crop",
+        "season.predecessor_crop"
+       ],
+       "read_refs": [
+        "winter_crops"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/ротація_поля.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.2-П-СН-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "false",
+       "state_uk": "ні",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ЖВ-033",
+       "matched_items": [],
+       "missing": [
+        "atom:nutrition.n_total_kg_ha",
+        "atom:nutrition.ns_ratio"
+       ],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "path_owner_id": "PKSMg_недодане",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "nutrition.n_total_kg_ha",
+        "nutrition.ns_ratio",
+        "season.crop"
+       ],
+       "read_refs": [
+        "crop_ns_ratio_max",
+        "nutrition_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.6-УСІ-S-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/3_ґрунт/3.6-П-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ЗХ-008",
+       "matched_items": [],
+       "missing": [
+        "atom:biocenosis.weed_above_threshold"
+       ],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "path_owner_id": "бур'яни",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "biocenosis.weed_above_threshold"
+       ],
+       "read_refs": [],
+       "read_rules": [],
+       "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.2-К-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.2-СН-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "ЗХ-025",
+       "matched_items": [],
+       "missing": [],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "path_owner_id": "хвороби",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "predecessor.straw_on_surface",
+        "season.crop",
+        "season.predecessor_crop",
+        "weather.flowering_rain_mm"
+       ],
+       "read_refs": [
+        "weather_thresholds"
+       ],
+       "read_rules": [],
+       "response_refs": [
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.9-П-01.json",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/5_захист/5.9-П-Д7-01.json"
+       ],
+       "role": "causal_loss",
+       "state": "false",
+       "state_uk": "ні",
+       "tier": "hard"
+      },
+      {
+       "agent_only": false,
+       "ai_badge": null,
+       "ai_unverified": false,
+       "assumptions": [],
+       "conditional_state": null,
+       "conflicts": [],
+       "eval_mode": "ast",
+       "gate_state": null,
+       "id": "НП-08",
+       "matched_items": [],
+       "missing": [
+        "atom:satellite.linear_machinery_stripes"
+       ],
+       "money_allowed": true,
+       "money_contour": "seasonal_loss_J2",
+       "path_owner_id": "якість_виконання",
+       "profile": "розбір_сезону",
+       "read_atoms": [
+        "satellite.linear_machinery_stripes"
+       ],
+       "read_refs": [],
+       "read_rules": [],
+       "response_refs": [
+        "app/core/лічильник_ядра/знімки.py",
+        "БІБЛІОТЕКА/ЗНАННЯ/картки/4_технологія/4.11-П-01.json"
+       ],
+       "role": "alternative",
+       "state": "unknown",
+       "state_uk": "не відомо",
+       "tier": "hard"
+      }
+     ],
+     "конфлікт": [],
+     "не_відомо": [
+      "ЖВ-001",
+      "СВ-002",
+      "ЖВ-016",
+      "ЖВ-020",
+      "ЗХ-001",
+      "ЗХ-006",
+      "ЗХ-002",
+      "ЗХ-003",
+      "ЗХ-004",
+      "ЖВ-038",
+      "ЖВ-039",
+      "ПЛ-011",
+      "ОБ-027",
+      "E01",
+      "НП-07",
+      "СВ-007",
+      "ЖВ-033",
+      "ЗХ-008",
+      "НП-08"
+     ],
+     "спростовані_ні": [
+      "ПЛ-003",
+      "ПЛ-005",
+      "ЖВ-059",
+      "ПЛ-008",
+      "НП-01",
+      "РТ-009",
+      "ЗХ-025"
+     ],
+     "усього_перевірено": 30
+    },
+    "немає_в_базі": [
+     "немає в базі: контуру та площі поля",
+     "немає в базі: врожайності поля за сезон 2026",
+     "немає в базі: лабораторного аналізу ґрунту"
+    ],
+    "особливості_поля": [
+     {
+      "джерело": "врожаї поля за кілька сезонів"
+     },
+     {
+      "джерело": "метеозона господарства"
+     }
+    ],
+    "пакети_планування_8": {
+     "втрати_поіменно": [
+      {
+       "loss_id": "loss_rot_monoculture",
+       "вилка_грн_га": null,
+       "грн_га": null,
+       "етап_власник": "ротація",
+       "назва": "Ризик повтору/попередника для «Кукурудза» (склеротинія / ґрунтові патогени)",
+       "окупність_рахується": true,
+       "пакет": "1_ротація",
+       "упевненість": "середня"
+      }
+     ],
+     "мапінг_кроків": {
+      "1_ротація": "ротація",
+      "2_3_гібрид_строк": "посів",
+      "4_живлення": "живлення",
+      "5_захист": "захист",
+      "6_обробіток": "обробіток",
+      "7_збирання": "збирання",
+      "8_бюджет": "бюджет"
+     },
+     "пакети": {
+      "1_ротація": {
+       "втрати": [
+        {
+         "loss_id": "loss_rot_monoculture",
+         "вилка_грн_га": null,
+         "грн_га": null,
+         "етап_власник": "ротація",
+         "назва": "Ризик повтору/попередника для «Кукурудза» (склеротинія / ґрунтові патогени)",
+         "окупність_рахується": true,
+         "пакет": "1_ротація",
+         "упевненість": "середня"
+        }
+       ],
+       "одержувач": "ротація"
+      },
+      "2_гібрид_сорт": {
+       "втрати": [],
+       "одержувач": "посів"
+      },
+      "3_строк_густота": {
+       "втрати": [],
+       "одержувач": "посів"
+      },
+      "4_живлення": {
+       "втрати": [],
+       "економія_ЖВ059_грн_га": 0.0,
+       "кислотний_тягар_грн_га_рік": null,
+       "одержувач": "живлення"
+      },
+      "5_захист": {
+       "втрати": [],
+       "одержувач": "захист"
+      },
+      "6_обробіток": {
+       "втрати": [],
+       "одержувач": "обробіток"
+      },
+      "7_збирання": {
+       "втрати": [],
+       "одержувач": "збирання"
+      },
+      "8_бюджет": {
+       "економія_ЖВ059_грн_га": 0.0,
+       "одержувач": "бюджет",
+       "усього_керованих_втрат_Ж2_грн_га": 0,
+       "чотири_контури_несумовані": true
+      }
+     },
+     "переваги_Ж6": {
+      "П1": null,
+      "П2": [],
+      "економія_ЖВ059_грн_га": 0.0,
+      "примітка_закон": "Чотири контури грошей не сумуються (Ж6); П1/П2 вже в реалістичному плані поля"
+     }
+    },
+    "повнота_даних": {
+     "відсоток": 29,
+     "відсутні": [
+      "контур/площа",
+      "аналіз ґрунту",
+      "журнал сівби",
+      "журнал живлення",
+      "журнал ЗЗР"
+     ],
+     "наявних": 2,
+     "усього": 7
+    },
+    "поле": {
+     "area_ha": null,
+     "crop": "Кукурудза",
+     "fao": null,
+     "farm_name": "Сяйво Маяка",
+     "field_id": "7b35bd5b-9fe6-506b-a7e9-bb8c94766f6d",
+     "field_name": "Соснівка 4",
+     "herbicide_tech": null,
+     "organization_id": "8fa68b5e-4ff1-445b-9258-7a665a672286",
+     "season": 2026,
+     "variety": null
+    },
+    "пороги_рівноцінності": {
+     "стратегічний": {
+      "rule_ids": [
+       "ВЛ-РІВНОЦІННІСТЬ-СТРАТ"
+      ],
+      "поріг_грн_га": 1550.62,
+      "режим": "стратегічний"
+     },
+     "тактичний": {
+      "rule_ids": [
+       "ВЛ-РІВНОЦІННІСТЬ-ТАКТ-ЧАСТКА",
+       "ВЛ-РІВНОЦІННІСТЬ-ТАКТ-МІН-ГРН"
+      ],
+      "поріг_грн_га": 620.25,
+      "режим": "тактичний"
+     }
+    },
+    "сила_поля": {
+     "виручка_факту_грн_га": null,
+     "звичний_рівень_т_га": 8.27,
+     "мірило_звичайного_року_т_га": 8.42,
+     "мірило_сезону": {
+      "вилка_т_га": [
+       4.21,
+       9.6
+      ],
+      "джерело": "коло 2 — таблиця Г.2",
+      "упевненість": "низька",
+      "центр_т_га": 8.27
+     },
+     "місце_в_господарстві": {
+      "медіана_господарства_т_га": null,
+      "ранг": null,
+      "усього_полів": null
+     },
+     "останній_відомий_врожай": {
+      "груповий": false,
+      "культура": "Кукурудза",
+      "рік": 2025,
+      "урожай_т_га": 4.72
+     },
+     "погода_року": {
+      "втрата_т_га": 0.154,
+      "входить_у_розрив": false,
+      "грн_га": 1155.0,
+      "ефект_на_урожай_т_га": -0.154,
+      "напрям": "забрала врожай"
+     },
+     "постійне_відставання": {
+      "грн_га": 13755.0,
+      "т_га": 1.834
+     },
+     "розрив_до_мірила": {
+      "грн_га": null,
+      "т_га": null
+     },
+     "сезонний_розрив": {
+      "грн_га": null,
+      "т_га": null
+     },
+     "факт_т_га": null,
+     "ціна_культури": {
+      "rule_id": "ВЛ-ЦІНА-КУКУРУДЗА",
+      "джерело_тип": "правило_власника",
+      "орієнтовна": false,
+      "ціна_грн_т": 7500.0
+     },
+     "щорічний_тягар_кислотності_в_мірилі": null,
+     "індекс_поля_I": 0.633
+    },
+    "тотожності_ядра": {
+     "перевірки": {
+      "вилка_мірила_упорядкована": true,
+      "мірило_у_фізичних_межах": true,
+      "сезон_дорівнює_норма_мінус_погода": true
+     },
+     "усі_зійшлись": true
+    },
+    "три_дії": [
+     {
+      "коротко": "Зональний аналіз ґрунту",
+      "механізм_ід": "ПЛ-002",
+      "місце": 1,
+      "назва": "Відібрати зональний аналіз ґрунту перед вкладеннями в добрива й вапно",
+      "поріг_рівноцінності_грн_га": 620.25,
+      "пріоритет_грн_га": 12405.0,
+      "сума_розриву_під_дією_грн_га": 12405.0,
+      "тип_оцінки": "розблокування_рішень_на_суму_розриву_грн_га"
+     },
+     {
+      "коротко": "Внести журнал операцій",
+      "механізм_ід": "ЖВ-038",
+      "місце": 2,
+      "поріг_рівноцінності_грн_га": 620.25,
+      "пріоритет_грн_га": 9304.0,
+      "сума_під_перевіркою_грн_га": 9304.0,
+      "тип_оцінки": "розблокування_воріт_і_балансу_грн_га"
+     },
+     {
+      "коротко": "Перевірити ущільнення",
+      "механізм_ід": "ОБ-027",
+      "місце": 3,
+      "поріг_рівноцінності_грн_га": 620.25,
+      "пріоритет_грн_га": 6000.0,
+      "сума_під_перевіркою_грн_га": 6000.0,
+      "тип_оцінки": "перевірка_перед_витратами_на_глибоке_розпушування_грн_га"
+     }
+    ],
+    "три_питання": [
+     {
+      "гроші_під_питанням_грн_га": 12000.0,
+      "механізми_що_чекають": [
+       "СВ-002"
+      ],
+      "місце": 1,
+      "питання": "Яких гібридів чи препаратів бракує в довіднику?"
+     },
+     {
+      "гроші_під_питанням_грн_га": 8000.0,
+      "механізми_що_чекають": [
+       "ЖВ-001",
+       "ЖВ-016",
+       "ЖВ-020"
+      ],
+      "місце": 2,
+      "питання": "Яка кислотність і запас фосфору й калію по зонах поля?"
+     },
+     {
+      "гроші_під_питанням_грн_га": 6800.0,
+      "механізми_що_чекають": [
+       "ЖВ-033",
+       "ЖВ-038",
+       "ЖВ-039",
+       "ЗХ-001",
+       "ЗХ-002",
+       "ЗХ-003",
+       "ЗХ-006",
+       "НП-07"
+      ],
+      "місце": 3,
+      "питання": "Що, скільки й коли вносили на полі?"
+     }
+    ]
+   },
+   "ротація": {
+    "культури": {
+     "Горох": {
+      "gate_code": "НЕ_ВІДОМО",
+      "ворота": "не відомо",
+      "дата_сівби_кандидата": "2027-04-05",
+      "для_ротації_господарства": {
+       "рівень": "невідомо",
+       "ситуації": [
+        {
+         "відсоток": null,
+         "джерело": "Небо ЗХ-001…003",
+         "код": "післядія",
+         "місяців_до_сівби": null,
+         "речовина": "невідома",
+         "рівень": "невідомо"
+        }
+       ]
+      },
+      "додаткові_механізми_ротації": {
+       "ЖВ-001": "не відомо",
+       "РТ-001": "ні",
+       "РТ-002": "ні",
+       "РТ-009": "ні"
+      },
+      "культура": "Горох",
+      "механізми_післядії": {
+       "ЗХ-001": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       },
+       "ЗХ-002": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       },
+       "ЗХ-003": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       }
+      },
+      "мірило_звичайного_року_причина": null,
+      "мірило_звичайного_року_т_га": null,
+      "рік_плану": 2027,
+      "сівозміна_живого_модуля": {
+       "рівень": "немає",
+       "ситуації": [],
+       "факти": {
+        "відомо_підряд": 7,
+        "перерва": null,
+        "попередник": "Кукурудза",
+        "попередник_відомий": true,
+        "поспіль": 1,
+        "років_історії": 7,
+        "три_роки": [
+         "соняшник",
+         "кукурудза",
+         "кукурудза"
+        ],
+        "три_роки_відомі": true,
+        "цикл_через_рік": 1
+       }
+      }
+     },
+     "Гречка": {
+      "gate_code": "НЕ_ВІДОМО",
+      "ворота": "не відомо",
+      "дата_сівби_кандидата": "2027-05-10",
+      "для_ротації_господарства": {
+       "рівень": "невідомо",
+       "ситуації": [
+        {
+         "відсоток": null,
+         "джерело": "Небо ЗХ-001…003",
+         "код": "післядія",
+         "місяців_до_сівби": null,
+         "речовина": "невідома",
+         "рівень": "невідомо"
+        }
+       ]
+      },
+      "додаткові_механізми_ротації": {
+       "ЖВ-001": "не відомо",
+       "РТ-001": "ні",
+       "РТ-002": "ні",
+       "РТ-009": "ні"
+      },
+      "культура": "Гречка",
+      "механізми_післядії": {
+       "ЗХ-001": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       },
+       "ЗХ-002": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       },
+       "ЗХ-003": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       }
+      },
+      "мірило_звичайного_року_причина": null,
+      "мірило_звичайного_року_т_га": 1.48,
+      "рік_плану": 2027,
+      "сівозміна_живого_модуля": {
+       "рівень": "немає",
+       "ситуації": [],
+       "факти": {
+        "відомо_підряд": 7,
+        "перерва": null,
+        "попередник": "Кукурудза",
+        "попередник_відомий": true,
+        "поспіль": 1,
+        "років_історії": 7,
+        "три_роки": [
+         "соняшник",
+         "кукурудза",
+         "кукурудза"
+        ],
+        "три_роки_відомі": true,
+        "цикл_через_рік": 1
+       }
+      }
+     },
+     "Кукурудза": {
+      "gate_code": "НЕ_ВІДОМО",
+      "ворота": "не відомо",
+      "дата_сівби_кандидата": "2027-04-25",
+      "для_ротації_господарства": {
+       "рівень": "високий",
+       "ситуації": [
+        {
+         "відсоток": 5.5,
+         "грн_га": null,
+         "джерело": "Seifert et al. 2017: −2 % перший рік, −5,5 % далі",
+         "код": "повтор",
+         "рівень": "високий",
+         "що": "Кукурудза 3-й рік поспіль"
+        },
+        {
+         "відсоток": null,
+         "джерело": "Небо ЗХ-001…003",
+         "код": "післядія",
+         "місяців_до_сівби": null,
+         "речовина": "невідома",
+         "рівень": "невідомо"
+        }
+       ]
+      },
+      "додаткові_механізми_ротації": {
+       "ЖВ-001": "не відомо",
+       "РТ-001": "так",
+       "РТ-002": "так",
+       "РТ-009": "ні"
+      },
+      "культура": "Кукурудза",
+      "механізми_післядії": {
+       "ЗХ-001": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       },
+       "ЗХ-002": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       },
+       "ЗХ-003": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       }
+      },
+      "мірило_звичайного_року_причина": null,
+      "мірило_звичайного_року_т_га": 8.42,
+      "рік_плану": 2027,
+      "сівозміна_живого_модуля": {
+       "рівень": "високий",
+       "ситуації": [
+        {
+         "відсоток": 5.5,
+         "джерело": "Seifert et al. 2017: −2 % перший рік, −5,5 % далі",
+         "код": "повтор",
+         "назва": "Кукурудза 3-й рік поспіль",
+         "рівень": "високий"
+        }
+       ],
+       "факти": {
+        "відомо_підряд": 7,
+        "перерва": 0,
+        "попередник": "Кукурудза",
+        "попередник_відомий": true,
+        "поспіль": 3,
+        "років_історії": 7,
+        "три_роки": [
+         "соняшник",
+         "кукурудза",
+         "кукурудза"
+        ],
+        "три_роки_відомі": true,
+        "цикл_через_рік": 1
+       }
+      }
+     },
+     "Пшениця озима": {
+      "gate_code": "НЕ_ВІДОМО",
+      "ворота": "не відомо",
+      "дата_сівби_кандидата": "2026-09-25",
+      "для_ротації_господарства": {
+       "рівень": "високий",
+       "ситуації": [
+        {
+         "відсоток": 15.0,
+         "грн_га": null,
+         "джерело": "Dill-Macky & Jones 2000: пшениця після кукурудзи −15 % (фузаріоз)",
+         "код": "попередник|кукурудза",
+         "рівень": "високий",
+         "що": "Пшениця озима, попередник — кукурудза"
+        },
+        {
+         "відсоток": null,
+         "джерело": "Небо ЗХ-001…003",
+         "код": "післядія",
+         "місяців_до_сівби": null,
+         "речовина": "невідома",
+         "рівень": "невідомо"
+        }
+       ]
+      },
+      "додаткові_механізми_ротації": {
+       "ЖВ-001": "не відомо",
+       "РТ-001": "ні",
+       "РТ-002": "ні",
+       "РТ-009": "ні"
+      },
+      "культура": "Пшениця озима",
+      "механізми_післядії": {
+       "ЗХ-001": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       },
+       "ЗХ-002": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       },
+       "ЗХ-003": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       }
+      },
+      "мірило_звичайного_року_причина": null,
+      "мірило_звичайного_року_т_га": 6.06,
+      "рік_плану": 2027,
+      "сівозміна_живого_модуля": {
+       "рівень": "високий",
+       "ситуації": [
+        {
+         "відсоток": 15.0,
+         "джерело": "Dill-Macky & Jones 2000: пшениця після кукурудзи −15 % (фузаріоз)",
+         "код": "попередник|кукурудза",
+         "назва": "Пшениця озима, попередник — кукурудза",
+         "рівень": "високий"
+        }
+       ],
+       "факти": {
+        "відомо_підряд": 7,
+        "перерва": null,
+        "попередник": "Кукурудза",
+        "попередник_відомий": true,
+        "поспіль": 1,
+        "років_історії": 7,
+        "три_роки": [
+         "соняшник",
+         "кукурудза",
+         "кукурудза"
+        ],
+        "три_роки_відомі": true,
+        "цикл_через_рік": 1
+       }
+      }
+     },
+     "Ріпак озимий": {
+      "gate_code": "НЕ_ВІДОМО",
+      "ворота": "не відомо",
+      "дата_сівби_кандидата": "2026-08-25",
+      "для_ротації_господарства": {
+       "рівень": "заборона",
+       "ситуації": [
+        {
+         "відсоток": null,
+         "грн_га": null,
+         "джерело": "правило Власника (DEC-112): за рік обидві культури не встигають",
+         "код": "попередник|кукурудза",
+         "рівень": "заборона",
+         "що": "Ріпак озимий, попередник — кукурудза"
+        },
+        {
+         "відсоток": null,
+         "джерело": "Небо ЗХ-001…003",
+         "код": "післядія",
+         "місяців_до_сівби": null,
+         "речовина": "невідома",
+         "рівень": "невідомо"
+        }
+       ]
+      },
+      "додаткові_механізми_ротації": {
+       "ЖВ-001": "не відомо",
+       "РТ-001": "ні",
+       "РТ-002": "ні",
+       "РТ-009": "ні"
+      },
+      "культура": "Ріпак озимий",
+      "механізми_післядії": {
+       "ЗХ-001": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       },
+       "ЗХ-002": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       },
+       "ЗХ-003": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       }
+      },
+      "мірило_звичайного_року_причина": null,
+      "мірило_звичайного_року_т_га": 3.42,
+      "рік_плану": 2027,
+      "сівозміна_живого_модуля": {
+       "рівень": "заборона",
+       "ситуації": [
+        {
+         "відсоток": null,
+         "джерело": "правило Власника (DEC-112): за рік обидві культури не встигають",
+         "код": "попередник|кукурудза",
+         "назва": "Ріпак озимий, попередник — кукурудза",
+         "рівень": "заборона"
+        }
+       ],
+       "факти": {
+        "відомо_підряд": 7,
+        "перерва": null,
+        "попередник": "Кукурудза",
+        "попередник_відомий": true,
+        "поспіль": 1,
+        "років_історії": 7,
+        "три_роки": [
+         "соняшник",
+         "кукурудза",
+         "кукурудза"
+        ],
+        "три_роки_відомі": true,
+        "цикл_через_рік": 1
+       }
+      }
+     },
+     "Соняшник": {
+      "gate_code": "НЕ_ВІДОМО",
+      "ворота": "не відомо",
+      "дата_сівби_кандидата": "2027-04-25",
+      "для_ротації_господарства": {
+       "рівень": "невідомо",
+       "ситуації": [
+        {
+         "відсоток": null,
+         "джерело": "Небо ЗХ-001…003",
+         "код": "післядія",
+         "місяців_до_сівби": null,
+         "речовина": "невідома",
+         "рівень": "невідомо"
+        }
+       ]
+      },
+      "додаткові_механізми_ротації": {
+       "ЖВ-001": "не відомо",
+       "РТ-001": "ні",
+       "РТ-002": "так",
+       "РТ-009": "ні"
+      },
+      "культура": "Соняшник",
+      "механізми_післядії": {
+       "ЗХ-001": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       },
+       "ЗХ-002": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       },
+       "ЗХ-003": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       }
+      },
+      "мірило_звичайного_року_причина": null,
+      "мірило_звичайного_року_т_га": 2.98,
+      "рік_плану": 2027,
+      "сівозміна_живого_модуля": {
+       "рівень": "немає",
+       "ситуації": [],
+       "факти": {
+        "відомо_підряд": 7,
+        "перерва": 2,
+        "попередник": "Кукурудза",
+        "попередник_відомий": true,
+        "поспіль": 1,
+        "років_історії": 7,
+        "три_роки": [
+         "соняшник",
+         "кукурудза",
+         "кукурудза"
+        ],
+        "три_роки_відомі": true,
+        "цикл_через_рік": 1
+       }
+      }
+     },
+     "Соя": {
+      "gate_code": "НЕ_ВІДОМО",
+      "ворота": "не відомо",
+      "дата_сівби_кандидата": "2027-05-10",
+      "для_ротації_господарства": {
+       "рівень": "невідомо",
+       "ситуації": [
+        {
+         "відсоток": null,
+         "джерело": "Небо ЗХ-001…003",
+         "код": "післядія",
+         "місяців_до_сівби": null,
+         "речовина": "невідома",
+         "рівень": "невідомо",
+         "що": "Соя: післядію неможливо виключити — бракує даних (atom:protection.applications)"
+        }
+       ]
+      },
+      "додаткові_механізми_ротації": {
+       "ЖВ-001": "не відомо",
+       "РТ-001": "ні",
+       "РТ-002": "ні",
+       "РТ-009": "ні"
+      },
+      "культура": "Соя",
+      "механізми_післядії": {
+       "ЗХ-001": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       },
+       "ЗХ-002": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       },
+       "ЗХ-003": {
+        "conditional_state": null,
+        "gate_state": "НЕ_ВІДОМО",
+        "missing": [
+         "atom:protection.applications"
+        ],
+        "state": "unknown",
+        "state_uk": "не відомо"
+       }
+      },
+      "мірило_звичайного_року_причина": null,
+      "мірило_звичайного_року_т_га": 2.48,
+      "рік_плану": 2027,
+      "сівозміна_живого_модуля": {
+       "рівень": "немає",
+       "ситуації": [],
+       "факти": {
+        "відомо_підряд": 7,
+        "перерва": null,
+        "попередник": "Кукурудза",
+        "попередник_відомий": true,
+        "поспіль": 1,
+        "років_історії": 7,
+        "три_роки": [
+         "соняшник",
+         "кукурудза",
+         "кукурудза"
+        ],
+        "три_роки_відомі": true,
+        "цикл_через_рік": 1
+       }
+      }
+     }
+    },
+    "поле": "Соснівка 4",
+    "рік_плану": 2027
+   }
+  }
+ }
+}

@@ -1,0 +1,654 @@
+# -*- coding: utf-8 -*-
+"""Хвиля 3А (§4.3): Оркестратор `МенеджерПланування` крос-солверного пайплайна `S1..S7`,
+шина `СигналПерегляду`, селективний DAG-перерахунок (`max_rounds = 3` + SHA-256 анти-цикл),
+подвійні радари та 4-рівнева Парето-оптимізація за пресетом господарства (`гроші · стабільність · потенціал`).
+"""
+from __future__ import annotations
+
+import copy
+from typing import Any
+
+from app.core import контракт_розвязувача as КР
+from app.core.мозок import живлення_варіанти as ЖВар
+from app.core.мозок import захист_варіанти as ЗВар
+from app.core.мозок import контекст_плану as КП
+from app.core.мозок import небо_ротації as НР
+from app.core.мозок import пам_ять as ПМ
+from app.core.мозок import посів_варіанти as ПВар
+from app.core.мозок import радари_етапів as РЕ
+from app.core.мозок import розвязувач_база as РБ
+from app.core.мозок import ротація_варіанти as РВар
+
+ВЕРСІЯ_МЕНЕДЖЕРА = "менеджер_планування/1.0-v5"
+
+_ВАГА_ВАЖЛИВОСТІ_СИГНАЛУ: dict[str, int] = {
+    "блокуючий_конфлікт": 4,
+    "високий_ризик": 3,
+    "економічний_перекіс": 2,
+    "оптимізація": 1,
+}
+
+
+def типові_солвери_7() -> dict[КП.StageId, РБ.БазовийРозвязувач]:
+    """Реєстр усіх 7 етапів: 4 живі солвери Хвилі 3А (`S1..S4`) + 3 чесні адаптери Хвилі 3Б (`S5..S7`)."""
+    return {
+        "ротація": РВар.РотаціяРозвязувач(),
+        "посів": ПВар.ПосівРозвязувач(),
+        "живлення": ЖВар.ЖивленняРозвязувач(),
+        "захист": ЗВар.ЗахистРозвязувач(),
+        "обробіток": РБ.НеРеалізованийАдаптерЕтапу(
+            "обробіток",
+            читаю_з=("crop_plan", "soil_moisture_profile", "residue_and_tillage_state", "phytosanitary_state"),
+            публікую_в_контекст=("residue_and_tillage_state", "soil_moisture_profile"),
+        ),
+        "збирання": РБ.НеРеалізованийАдаптерЕтапу(
+            "збирання",
+            читаю_з=("crop_plan", "canopy_and_sowing", "harvest_and_release_window"),
+            публікую_в_контекст=("harvest_and_release_window", "operations_resources_money"),
+        ),
+        "бюджет": РБ.НеРеалізованийАдаптерЕтапу(
+            "бюджет",
+            читаю_з=КП.КАНОНІЧНІ_СТИКИ_8,
+            публікую_в_контекст=("operations_resources_money",),
+        ),
+    }
+
+
+def чи_домінує_парето(пакет_a: dict[str, Any], пакет_b: dict[str, Any], eps: float = 1e-4) -> bool:
+    """Перевіряє, чи пакет технології `A` Парето-домінує пакет `B` у просторі 3 осей Власника
+    (`гроші` ↑, `стабільність` у 3 погодах ↑, `потенціал` спадку t+3 ↑) та середнього/пікового ризику ↓."""
+    oa = пакет_a["осі_власника_3"]
+    ob = пакет_b["осі_власника_3"]
+    vec_a = (
+        float(oa["гроші"]),
+        float(oa["стабільність"]),
+        float(oa["потенціал"]),
+        -float(пакет_a.get("середній_ризик_3_погод", пакет_a["пік_ризику_3_погод"])),
+    )
+    vec_b = (
+        float(ob["гроші"]),
+        float(ob["стабільність"]),
+        float(ob["потенціал"]),
+        -float(пакет_b.get("середній_ризик_3_погод", пакет_b["пік_ризику_3_погод"])),
+    )
+    не_гірший = all(a >= b - eps for a, b in zip(vec_a, vec_b))
+    строго_кращий = any(a > b + eps for a, b in zip(vec_a, vec_b))
+    return bool(не_гірший and строго_кращий)
+
+
+def відфільтрувати_та_ранжувати_парето(
+    пакети: list[dict[str, Any]],
+    farm_preset: КП.FarmPreset = "збалансований",
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+    """Виконує 4-рівневий Парето-відбір (§4.3 Постанови):
+      Рівень 0: Тверді ворота (`blocked` / `НЕПРИДАТНО` -> у `відсіяні_воротами`, видимі з поясненням).
+      Рівень 1–2: Парето-фронт недомінованих цілісних технологій `S1..S4` у 3 погодах + t+3.
+      Рівень 3: Ранжування за `farm_preset` у просторі `гроші · стабільність · потенціал`.
+    """
+    допустимі: list[dict[str, Any]] = []
+    відсіяні_воротами: list[dict[str, Any]] = []
+
+    for p in пакети:
+        if p.get("заблоковано_воротами"):
+            відсіяні_воротами.append(p)
+        else:
+            допустимі.append(p)
+
+    недоміновані: list[dict[str, Any]] = []
+    доміновані: list[dict[str, Any]] = []
+
+    for i, cand in enumerate(допустимі):
+        dom_by: str | None = None
+        for j, other in enumerate(допустимі):
+            if i == j:
+                continue
+            if чи_домінує_парето(other, cand):
+                dom_by = str(other["ід_пакета"])
+                break
+        if dom_by:
+            cand_copy = copy.deepcopy(cand)
+            cand_copy["ким_доміновано"] = dom_by
+            доміновані.append(cand_copy)
+        else:
+            недоміновані.append(copy.deepcopy(cand))
+
+    пр_інфо = КП.ПРЕСЕТИ_ГОСПОДАРСТВА.get(farm_preset) or КП.ПРЕСЕТИ_ГОСПОДАРСТВА["збалансований"]
+    ваги = пр_інфо["ваги_осей"]
+    порядок = пр_інфо["порядок_осей_власника"]
+
+    def _бал_пресета(p: dict[str, Any]) -> tuple[float, float, float, float]:
+        о3 = p["осі_власника_3"]
+        g = float(о3["гроші"])
+        s = float(о3["стабільність"])
+        pot = float(о3["потенціал"])
+        penalty_collapse = 0.12 if (farm_preset == "збалансований" and min(g, s, pot) < 0.35) else 0.0
+        weighted = round(ваги["гроші"] * g + ваги["стабільність"] * s + ваги["потенціал"] * pot - penalty_collapse, 4)
+        p["бал_пресета"] = weighted
+        p["пресет"] = farm_preset
+        return (
+            weighted,
+            float(о3[порядок[0]]),
+            float(о3[порядок[1]]),
+            float(о3[порядок[2]]),
+        )
+
+    недоміновані.sort(key=_бал_пресета, reverse=True)
+    return недоміновані, доміновані, відсіяні_воротами
+
+
+class МенеджерПланування:
+    """Оркестратор крос-солверного пайплайна `S1..S7` із селективним DAG-перерахунком та Парето-оптимізацією."""
+
+    def __init__(
+        self,
+        *,
+        override_solvers: dict[КП.StageId, РБ.БазовийРозвязувач] | None = None,
+        max_rounds: int = 3,
+    ) -> None:
+        self.solvers = типові_солвери_7()
+        if override_solvers:
+            self.solvers.update(override_solvers)
+        self.max_rounds = max(1, min(int(max_rounds), 3))
+
+    def _отримати_пакети_8(
+        self,
+        memory: ПМ.FieldMemoryView,
+        *,
+        analysis_packets_8: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        if isinstance(analysis_packets_8, dict) and analysis_packets_8:
+            return analysis_packets_8
+        if memory.season and (memory.yield_history or memory.soil_zones or memory.crop_history):
+            try:
+                from app.core.мозок import розбір as РЗ
+                res = РЗ.розібрати_сезон_поля(memory)
+                return ((res.get("page") or {}).get("пакети_планування_8") or {})
+            except Exception:
+                return {}
+        return {}
+
+    def _нереалізовані_етапи(self) -> frozenset[КП.StageId]:
+        return frozenset(
+            st for st, slv in self.solvers.items() if isinstance(slv, РБ.НеРеалізованийАдаптерЕтапу)
+        )
+
+    def _збирати_активні_сигнали(self, ctx: КП.ПланКонтекстПоля) -> list[КП.СигналПерегляду]:
+        сигнали: list[КП.СигналПерегляду] = []
+        seen_ids: set[str] = set()
+        for st in КП.УСІ_ЕТАПИ_7:
+            out = ctx.stage_outputs.get(st) or {}
+            for s in out.get("сигнали_перегляду") or []:
+                if isinstance(s, КП.СигналПерегляду) and s.signal_id not in seen_ids:
+                    seen_ids.add(s.signal_id)
+                    сигнали.append(s)
+        сигнали.sort(key=lambda s: (-_ВАГА_ВАЖЛИВОСТІ_СИГНАЛУ.get(s.severity, 0), КП.УСІ_ЕТАПИ_7.index(s.target_stage)))
+        ctx.active_signals = сигнали
+        return сигнали
+
+    def прогнати_сценарій_поля(
+        self,
+        memory: ПМ.FieldMemoryView,
+        *,
+        target_season: int | None = None,
+        weather_scenario: КП.WeatherScenario = "нормальний",
+        farm_preset: КП.FarmPreset = "збалансований",
+        initial_patches: dict[КП.StageId, dict[str, Any]] | None = None,
+        snapshot_sha256: str = "",
+    ) -> dict[str, Any]:
+        """Виконує початковий прогін `S1..S7`, маршрутизацію `СигналПерегляду` з генерацією 2–3 альтернатив
+        у солвері-власнику та селективним перерахунком підграфа `STAGE_DAG` (до `max_rounds = 3`)."""
+        рік_плану = int(target_season or (int(memory.season) + 1))
+        небо_sha = str(НР.завантажити_небо().get("sky_snapshot_sha") or "")
+        mem_sha = snapshot_sha256 or КП.стабільний_sha256({"fid": memory.field_id, "rev": memory.memory_revision, "hist": memory.crop_history})
+
+        ctx_base = КП.ПланКонтекстПоля(
+            field_id=memory.field_id,
+            season=рік_плану,
+            weather_scenario=weather_scenario,
+            farm_preset=farm_preset,
+            memory_snapshot_sha=mem_sha,
+            sky_snapshot_sha=небо_sha,
+            applied_patches=copy.deepcopy(initial_patches or {}),
+        )
+        пакети_8 = self._отримати_пакети_8(memory, analysis_packets_8=None)
+        ctx_base.ініціалізувати_втрати_з_розбору(пакети_8)
+
+        лічильник_запусків_база: dict[КП.StageId, int] = {st: 0 for st in КП.УСІ_ЕТАПИ_7}
+        for st in КП.УСІ_ЕТАПИ_7:
+            self.solvers[st].виконати(memory, cross_ctx=ctx_base, target_season=рік_плану, сценарій_погоди=weather_scenario)
+            лічильник_запусків_база[st] += 1
+
+        self._збирати_активні_сигнали(ctx_base)
+        гілки_результати: list[tuple[КП.ПланКонтекстПоля, dict[КП.StageId, int], str]] = [
+            (ctx_base, dict(лічильник_запусків_база), "базова_гілка")
+        ]
+
+        # Раунди узгодження за шиною СигналПерегляду (max_rounds <= 3 + SHA-256 анти-цикл)
+        нереал = self._нереалізовані_етапи()
+        фронт_гілок: list[tuple[КП.ПланКонтекстПоля, dict[КП.StageId, int], set[str]]] = [
+            (ctx_base, dict(лічильник_запусків_база), {ctx_base.відбиток_стану_sha256()})
+        ]
+
+        for round_idx in range(1, self.max_rounds + 1):
+            наступний_фронт: list[tuple[КП.ПланКонтекстПоля, dict[КП.StageId, int], set[str]]] = []
+            for cur_ctx, cur_counts, seen_hashes in фронт_гілок:
+                сигнали = self._збирати_активні_сигнали(cur_ctx)
+                обраний_сигнал: КП.СигналПерегляду | None = None
+                for sig in сигнали:
+                    if sig.target_stage in нереал:
+                        cur_ctx.negotiation_log.append({
+                            "раунд": round_idx,
+                            "signal_id": sig.signal_id,
+                            "emitter": sig.emitter_stage,
+                            "target": sig.target_stage,
+                            "статус": "відкладено_до_3Б_не_реалізовано",
+                            "причина": sig.reason_human,
+                        })
+                        continue
+                    обраний_сигнал = sig
+                    break
+
+                if обраний_сигнал is None:
+                    continue
+
+                owner_solver = self.solvers[обраний_сигнал.target_stage]
+                альтернативи = owner_solver.запропонувати_альтернативи_за_сигналом(memory, cur_ctx, обраний_сигнал)[:3]
+                if not альтернативи:
+                    cur_ctx.negotiation_log.append({
+                        "раунд": round_idx,
+                        "signal_id": обраний_сигнал.signal_id,
+                        "emitter": обраний_сигнал.emitter_stage,
+                        "target": обраний_сигнал.target_stage,
+                        "статус": "немає_альтернатив",
+                    })
+                    continue
+
+                підграф = КП.залежні_етапи_dag(обраний_сигнал.target_stage, нереалізовані_етапи=нереал)
+                пропущені_етапи = [st for st in КП.УСІ_ЕТАПИ_7 if st not in підграф]
+
+                for alt in альтернативи:
+                    branch_ctx = cur_ctx.клонувати()
+                    branch_counts = dict(cur_counts)
+                    prev_p = dict(branch_ctx.applied_patches.get(обраний_сигнал.target_stage) or {})
+                    prev_p.update(alt.get("constraint_patch") or {})
+                    branch_ctx.applied_patches[обраний_сигнал.target_stage] = prev_p
+
+                    # Перевірка анти-циклу ДО/ПІСЛЯ селективного перерахунку підграфа
+                    for st_sub in підграф:
+                        self.solvers[st_sub].виконати(
+                            memory,
+                            cross_ctx=branch_ctx,
+                            target_season=рік_плану,
+                            сценарій_погоди=weather_scenario,
+                        )
+                        branch_counts[st_sub] += 1
+
+                    new_hash = branch_ctx.відбиток_стану_sha256()
+                    is_cycle = new_hash in seen_hashes
+                    branch_ctx.negotiation_log.append({
+                        "раунд": round_idx,
+                        "signal_id": обраний_сигнал.signal_id,
+                        "severity": обраний_сигнал.severity,
+                        "emitter": обраний_сигнал.emitter_stage,
+                        "target": обраний_сигнал.target_stage,
+                        "альтернатива_ід": alt.get("ід"),
+                        "альтернатива_назва": alt.get("назва"),
+                        "перерахований_підграф_dag": list(підграф),
+                        "не_перераховані_етапи_dag": list(пропущені_етапи),
+                        "state_hash_sha256": new_hash,
+                        "статус": "зупинено_антицикл_sha256" if is_cycle else (
+                            "досягнуто_max_rounds" if round_idx == self.max_rounds else "перераховано_підграф"
+                        ),
+                    })
+                    self._збирати_активні_сигнали(branch_ctx)
+                    гілки_результати.append((branch_ctx, branch_counts, str(alt.get("ід") or f"alt_r{round_idx}")))
+
+                    if not is_cycle and len(наступний_фронт) < 3:
+                        наступний_фронт.append((branch_ctx, branch_counts, seen_hashes | {new_hash}))
+
+            if not наступний_фронт:
+                break
+            фронт_гілок = наступний_фронт
+
+        return {
+            "базовий_контекст": ctx_base,
+            "гілки": гілки_результати,
+        }
+
+    def _зібрати_пакет_технології_у_3_погодах(
+        self,
+        memory: ПМ.FieldMemoryView,
+        *,
+        ід_пакета: str,
+        назва_пакета: str,
+        patches: dict[КП.StageId, dict[str, Any]],
+        рік_плану: int,
+        pre_normal_ctx: КП.ПланКонтекстПоля | None = None,
+        recalc_counts_norm: dict[КП.StageId, int] | None = None,
+    ) -> dict[str, Any]:
+        """Оцінює фіксований пакет рішень технології у всіх 3 погодних сценаріях (`сухий`, `нормальний`, `вологий`)
+        та обчислює Зведений подвійний радар і 3 осі Власника (`гроші · стабільність · потенціал`)."""
+        by_wx: dict[КП.WeatherScenario, КП.ПланКонтекстПоля] = {}
+        radars_by_wx: dict[КП.WeatherScenario, tuple[dict[str, Any], dict[str, Any]]] = {}
+        margins_wx: list[float] = []
+        peaks_wx: dict[КП.WeatherScenario, float] = {}
+        avgs_wx: dict[КП.WeatherScenario, float] = {}
+        заблоковано = False
+        причини_блоку: list[str] = []
+
+        for wx in КП.СЦЕНАРІЇ_ПОГОДИ_3:
+            if wx == "нормальний" and pre_normal_ctx is not None:
+                ctx_w = pre_normal_ctx
+            else:
+                ctx_w = КП.ПланКонтекстПоля(
+                    field_id=memory.field_id,
+                    season=рік_плану,
+                    weather_scenario=wx,
+                    applied_patches=copy.deepcopy(patches),
+                )
+                ctx_w.ініціалізувати_втрати_з_розбору(
+                    pre_normal_ctx.analysis_packets_8 if pre_normal_ctx is not None else self._отримати_пакети_8(memory)
+                )
+                for st in КП.УСІ_ЕТАПИ_7:
+                    self.solvers[st].виконати(memory, cross_ctx=ctx_w, target_season=рік_плану, сценарій_погоди=wx)
+                self._збирати_активні_сигнали(ctx_w)
+
+            by_wx[wx] = ctx_w
+            st_radars: dict[КП.StageId, tuple[dict[str, Any], dict[str, Any]]] = {
+                st: (
+                    ctx_w.stage_outputs[st]["радар_ризиків"],
+                    ctx_w.stage_outputs[st]["радар_цінності"],
+                )
+                for st in КП.УСІ_ЕТАПИ_7
+                if st in ctx_w.stage_outputs
+            }
+            зв_р1, зв_р2 = РЕ.звести_радари_технології(st_radars)
+            radars_by_wx[wx] = (зв_р1, зв_р2)
+            peaks_wx[wx] = float(зв_р1.get("пік_ризику") or 0.5)
+            avgs_wx[wx] = float(зв_р1.get("середній_ризик") or 0.5)
+
+            for st_live in КП.ЖИВІ_ЕТАПИ_3А:
+                if ctx_w.stage_statuses.get(st_live) == "blocked":
+                    заблоковано = True
+                    msg_g = ((ctx_w.stage_outputs.get(st_live) or {}).get("ворота") or {}).get("підстава")
+                    if msg_g and msg_g not in причини_блоку:
+                        причини_блоку.append(str(msg_g))
+
+            m_coup = (ctx_w.couplings.get("operations_resources_money").value if ctx_w.couplings.get("operations_resources_money") else None) or {}
+            if isinstance(m_coup.get("expected_margin_partial_uah_ha"), (int, float)):
+                # Коригуємо очікувану маржу на погодну чутливість ризику у відповідному сценарії
+                wx_mult = 0.84 if wx == "сухий" else (1.00 if wx == "нормальний" else 1.05)
+                adj_m = float(m_coup["expected_margin_partial_uah_ha"]) * wx_mult * (1.0 - 0.25 * peaks_wx[wx])
+                margins_wx.append(adj_m)
+
+        ctx_norm = by_wx["нормальний"]
+        зв_р1_норм, зв_р2_норм = radars_by_wx["нормальний"]
+        crop_t = ((ctx_norm.couplings.get("crop_plan").value if ctx_norm.couplings.get("crop_plan") else None) or {}).get("crop_t")
+
+        # Обчислення 3 осей Власника: `гроші`, `стабільність`, `потенціал` у [0..1]
+        avg_margin = round(sum(margins_wx) / len(margins_wx), 0) if margins_wx else None
+        гроші_бал = (
+            round(max(0.05, min(1.0, (float(avg_margin) + 5000.0) / 45000.0)), 4)
+            if avg_margin is not None
+            else float(((зв_р2_норм["осі"].get("економічна_ефективність_маржа") or {}).get("значення")) or 0.50)
+        )
+        avg_risk_dry = avgs_wx["сухий"]
+        avg_risk_3wx = sum(avgs_wx.values()) / len(avgs_wx)
+        max_peak_3wx = max(peaks_wx.values())
+        spread_3wx = max(avgs_wx.values()) - min(avgs_wx.values())
+        стабільність_бал = round(max(0.05, min(1.0, 1.0 - (0.50 * avg_risk_dry + 0.35 * avg_risk_3wx + 0.15 * spread_3wx))), 4)
+
+        t3_legacy_val = ((зв_р2_норм["осі"].get("спадкова_користь_t3") or {}).get("значення"))
+        потенціал_бал = round(float(t3_legacy_val if isinstance(t3_legacy_val, (int, float)) else 0.50), 4)
+
+        радари_етапів_норм = {
+            st: {
+                "stage_status": ctx_norm.stage_statuses.get(st),
+                "радар_ризиків": ctx_norm.stage_outputs[st]["радар_ризиків"],
+                "радар_цінності": ctx_norm.stage_outputs[st]["радар_цінності"],
+            }
+            for st in КП.УСІ_ЕТАПИ_7
+            if st in ctx_norm.stage_outputs
+        }
+
+        return {
+            "ід_пакета": ід_пакета,
+            "назва_пакета": назва_пакета,
+            "культура_сезону": crop_t,
+            "застосовані_патчі": copy.deepcopy(patches),
+            "заблоковано_воротами": заблоковано,
+            "причини_блоку": причини_блоку,
+            "очікувана_маржа_сер_грн_га": avg_margin,
+            "пік_ризику_за_погодами": peaks_wx,
+            "середній_ризик_за_погодами": avgs_wx,
+            "пік_ризику_3_погод": round(max_peak_3wx, 3),
+            "середній_ризик_3_погод": round(avg_risk_3wx, 3),
+            "осі_власника_3": {
+                "гроші": гроші_бал,
+                "стабільність": стабільність_бал,
+                "потенціал": потенціал_бал,
+            },
+            "закриття_втрат_поля": {
+                st: (
+                    ctx_norm.stage_outputs[st].get("закриття_втрат_поля")
+                    or ((ctx_norm.stage_outputs[st].get("варіанти") or [{}])[0]).get("закриття_втрат_поля")
+                )
+                for st in КП.ЖИВІ_ЕТАПИ_3А
+                if st in ctx_norm.stage_outputs
+            },
+            "зведений_радар_ризиків": зв_р1_норм,
+            "зведений_радар_цінності": зв_р2_норм,
+            "радари_етапів": радари_етапів_норм,
+            "лічильник_перерахунків_dag": recalc_counts_norm or {},
+            "активні_сигнали": [s.to_dict() for s in ctx_norm.active_signals],
+            "журнал_узгодження": copy.deepcopy(ctx_norm.negotiation_log),
+            "by_weather_contexts": by_wx,
+        }
+
+    def спланувати_поле_3d(
+        self,
+        memory: ПМ.FieldMemoryView,
+        *,
+        target_season: int | None = None,
+        farm_preset: КП.FarmPreset = "збалансований",
+        додаткові_пакети_патчів: list[tuple[str, str, dict[КП.StageId, dict[str, Any]]]] | None = None,
+        snapshot_sha256: str = "",
+    ) -> dict[str, Any]:
+        """Повний 3D крос-солверний розрахунок поля: прогін + сигнали + альтернативи + 3 погоди + Парето-фронт."""
+        рік_плану = int(target_season or (int(memory.season) + 1))
+        прогін_норм = self.прогнати_сценарій_поля(
+            memory,
+            target_season=рік_плану,
+            weather_scenario="нормальний",
+            farm_preset=farm_preset,
+            snapshot_sha256=snapshot_sha256,
+        )
+
+        унікальні_гілки: dict[str, tuple[str, dict[КП.StageId, dict[str, Any]], КП.ПланКонтекстПоля | None, dict[КП.StageId, int] | None]] = {}
+        for idx_b, (b_ctx, b_cnt, b_label) in enumerate(прогін_норм["гілки"]):
+            p_key = КП.стабільний_sha256(b_ctx.applied_patches, length=12)
+            if p_key not in унікальні_гілки:
+                crop_b = ((b_ctx.couplings.get("crop_plan").value if b_ctx.couplings.get("crop_plan") else None) or {}).get("crop_t")
+                title_b = f"Базова технологія ({crop_b})" if idx_b == 0 else f"Узгоджена альтернатива {b_label} ({crop_b})"
+                унікальні_гілки[p_key] = (b_label, b_ctx.applied_patches, b_ctx, b_cnt)
+                # Зберігаємо людиночитану назву в ключі кортежу
+                унікальні_гілки[p_key] = (f"{b_label}::{title_b}", b_ctx.applied_patches, b_ctx, b_cnt)
+
+        for ext_id, ext_title, ext_patches in (додаткові_пакети_патчів or []):
+            p_key = КП.стабільний_sha256(ext_patches, length=12)
+            if p_key not in унікальні_гілки:
+                унікальні_гілки[p_key] = (f"{ext_id}::{ext_title}", ext_patches, None, None)
+
+        усі_пакети: list[dict[str, Any]] = []
+        for _, (id_and_title, patches_b, pre_ctx, cnt_b) in унікальні_гілки.items():
+            pid, ptitle = id_and_title.split("::", 1)
+            pkg = self._зібрати_пакет_технології_у_3_погодах(
+                memory,
+                ід_пакета=pid,
+                назва_пакета=ptitle,
+                patches=patches_b,
+                рік_плану=рік_плану,
+                pre_normal_ctx=pre_ctx,
+                recalc_counts_norm=cnt_b,
+            )
+            усі_пакети.append(pkg)
+
+        парето, доміновані, відсіяні = відфільтрувати_та_ранжувати_парето(усі_пакети, farm_preset=farm_preset)
+        обраний_пакет = парето[0] if парето else (усі_пакети[0] if усі_пакети else None)
+
+        куб = КП.КубКросКонтексту3D(
+            field_id=memory.field_id,
+            field_name=memory.field_name,
+            target_season=рік_плану,
+            farm_preset=farm_preset,
+            by_weather=(обраний_пакет["by_weather_contexts"] if обраний_пакет else {}),
+            pareto_packages=[{k: v for k, v in p.items() if k != "by_weather_contexts"} for p in парето],
+            dominated_packages=[{k: v for k, v in p.items() if k != "by_weather_contexts"} for p in доміновані],
+            gated_out_packages=[{k: v for k, v in p.items() if k != "by_weather_contexts"} for p in відсіяні],
+        )
+
+        куб_словник = куб.to_dict()
+        баз_ctx: КП.ПланКонтекстПоля = прогін_норм["базовий_контекст"]
+        return {
+            "profile": "пайплайн_технології",
+            "версія_менеджера": ВЕРСІЯ_МЕНЕДЖЕРА,
+            "контракт": КП.ВЕРСІЯ_КОНТРАКТУ_V5,
+            "field_id": memory.field_id,
+            "field_name": memory.field_name,
+            "season": int(memory.season),
+            "target_season": рік_плану,
+            "farm_preset": farm_preset,
+            "звязок_пресетів_і_осей_власника": КП.РЕЧЕННЯ_ЗВЯЗКУ_ПРЕСЕТІВ_І_ОСЕЙ,
+            "snapshot_sha256": snapshot_sha256 or баз_ctx.sky_snapshot_sha,
+            "sky_snapshot_sha": баз_ctx.sky_snapshot_sha,
+            "memory_snapshot_sha": баз_ctx.memory_snapshot_sha,
+            "базові_сигнали_перегляду": [s.to_dict() for s in баз_ctx.active_signals],
+            "обраний_пакет": {k: v for k, v in обраний_пакет.items() if k != "by_weather_contexts"} if обраний_пакет else None,
+            "парето_фронт": куб_словник["pareto_packages"],
+            "доміновані_парето": куб_словник["dominated_packages"],
+            "відсіяні_воротами": куб_словник["gated_out_packages"],
+            "куб_3d": куб_словник,
+            "page": {
+                "field_id": memory.field_id,
+                "field_name": memory.field_name,
+                "target_season": рік_плану,
+                "farm_preset": farm_preset,
+                "owner_axes_link": КП.РЕЧЕННЯ_ЗВЯЗКУ_ПРЕСЕТІВ_І_ОСЕЙ,
+                "selected_package": {k: v for k, v in обраний_пакет.items() if k != "by_weather_contexts"} if обраний_пакет else None,
+                "pareto_packages": куб_словник["pareto_packages"],
+                "dominated_packages": куб_словник["dominated_packages"],
+                "gated_out_packages": куб_словник["gated_out_packages"],
+                "initial_signals": [s.to_dict() for s in баз_ctx.active_signals],
+            },
+            "why": {
+                "pipeline_3d": {
+                    "висновок": (
+                        f"Побудовано Парето-фронт із {len(парето)} узгоджених технологій S1..S4 (+ адаптери S5..S7 «не реалізовано»); "
+                        f"відсіяно воротами: {len(відсіяні)}, доміновано: {len(доміновані)}."
+                    ),
+                    "рівень_твердості": "hard",
+                    "факти": [
+                        f"Поле: {memory.field_name}",
+                        f"Пресет господарства: {farm_preset}",
+                        f"Сигналів перегляду на базовій гілці: {len(баз_ctx.active_signals)}",
+                    ],
+                    "тверді_правила_й_джерела": [
+                        "контракт_розвязувача/5",
+                        "небо_ротації/2.5-evidence",
+                        "ваги.py",
+                        "ЖВ-040 / ЖВ-005 / ЖВ-006 / ЖВ-010 / НП-03",
+                    ],
+                    "оцінка_ШІ_не_перевірено": False,
+                    "чого_бракує": [
+                        str(x.get("що") or x.get("назва") or x.get("канал") or "")
+                        for x in ((обраний_пакет or {}).get("by_weather_contexts", {}).get("нормальний") or баз_ctx).stage_outputs.get("захист", {}).get("що_зібрати", [])[:3]
+                    ],
+                }
+            },
+        }
+
+    def спланувати_господарство(
+        self,
+        fields_memories: list[ПМ.FieldMemoryView],
+        *,
+        target_season: int = 2027,
+        farm_preset: КП.FarmPreset = "збалансований",
+        макс_частка_культури: float = 0.40,
+    ) -> dict[str, Any]:
+        """Портфельне планування господарства (`господарство × рік`) із розрахунком компромісу «жертва коня»."""
+        результати_полів: list[dict[str, Any]] = []
+        загальна_площа = sum(float(m.area_ha or 100.0) for m in fields_memories) or 1.0
+        площа_за_культурою: dict[str, float] = {}
+        жертви_коня: list[dict[str, Any]] = []
+
+        for mem in fields_memories:
+            if ПМ._чи_заборонене_поле(mem.field_id) or ПМ._чи_заборонене_поле(mem.field_name):
+                continue
+            res_f = self.спланувати_поле_3d(mem, target_season=target_season, farm_preset=farm_preset)
+            фронт = res_f["парето_фронт"]
+            area_f = float(mem.area_ha or 100.0)
+            обраний = фронт[0] if фронт else res_f["обраний_пакет"]
+
+            if обраний and len(фронт) >= 2:
+                c1 = str(обраний.get("культура_сезону") or "")
+                cur_share = (площа_за_культурою.get(c1, 0.0) + area_f) / загальна_площа
+                if c1 and cur_share > макс_частка_культури and len(fields_memories) >= 3:
+                    # Шукаємо другу недоміновану альтернативу з іншою культурою («жертва коня» заради структури господарства!)
+                    alt_pkg = next((p for p in фронт[1:] if p.get("культура_сезону") and p.get("культура_сезону") != c1), None)
+                    if alt_pkg:
+                        m1 = float(обраний.get("очікувана_маржа_сер_грн_га") or 0.0)
+                        m2 = float(alt_pkg.get("очікувана_маржа_сер_грн_га") or 0.0)
+                        втрата_поля_грн = round(max(0.0, (m1 - m2) * area_f), 0)
+                        жертви_коня.append({
+                            "field_id": mem.field_id,
+                            "field_name": mem.field_name,
+                            "площа_га": area_f,
+                            "від_культури": c1,
+                            "до_культури": alt_pkg.get("культура_сезону"),
+                            "ціна_поступки_поля_грн": втрата_поля_грн,
+                            "виграш_господарства": f"Утримання частки «{c1}» ≤ {макс_частка_культури * 100:.0f}% площі та розвантаження піку техніки",
+                        })
+                        обраний = alt_pkg
+
+            if обраний and обраний.get("культура_сезону"):
+                ck = str(обраний["культура_сезону"])
+                площа_за_культурою[ck] = round(площа_за_культурою.get(ck, 0.0) + area_f, 2)
+            результати_полів.append({
+                "field_id": mem.field_id,
+                "field_name": mem.field_name,
+                "площа_га": area_f,
+                "обраний_пакет": обраний,
+                "кількість_парето_пакетів": len(фронт),
+                "кількість_сигналів": len(res_f["базові_сигнали_перегляду"]),
+            })
+
+        структура_відс = {k: round(v / загальна_площа * 100.0, 1) for k, v in sorted(площа_за_культурою.items())}
+        return {
+            "target_season": target_season,
+            "farm_preset": farm_preset,
+            "усього_полів": len(результати_полів),
+            "загальна_площа_га": round(загальна_площа, 2),
+            "площа_за_культурою_га": площа_за_культурою,
+            "структура_посівів_відс": структура_відс,
+            "жертва_коня": жертви_коня,
+            "поля": результати_полів,
+            "snapshot_sha256": КП.стабільний_sha256({"s": target_season, "p": farm_preset, "str": структура_відс}, length=24),
+        }
+
+
+def оцінити_пайплайн_технології(
+    memory: ПМ.FieldMemoryView,
+    *,
+    target_season: int | None = None,
+    farm_preset: КП.FarmPreset = "збалансований",
+    snapshot_sha256: str = "",
+    **kwargs: Any,
+) -> dict[str, Any]:
+    """Точка входу профілю «пайплайн_технології» для `розбір.py` та `шлюз_і_черга.py`."""
+    return МенеджерПланування().спланувати_поле_3d(
+        memory,
+        target_season=target_season,
+        farm_preset=farm_preset,
+        snapshot_sha256=snapshot_sha256,
+        **kwargs,
+    )
