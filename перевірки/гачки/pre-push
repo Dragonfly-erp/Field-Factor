@@ -11,10 +11,10 @@
 # («гачок відправки кличе справжній Python із runtime»): на Windows ім'я `python`
 # може бути заглушкою магазину застосунків, і тоді перевірка падала, нічого не
 # перевіривши. Системний python — лише якщо runtime немає (свіжий клон без runtime).
-КОРІНЬ="$(git rev-parse --show-toplevel)"
-PY="$КОРІНЬ/runtime/python.exe"
+FF_ROOT="$(git rev-parse --show-toplevel)"
+PY="$FF_ROOT/runtime/python.exe"
 [ -x "$PY" ] || PY=python
-: "${FF_PRIVATE_ROOT:=$КОРІНЬ/робота}"
+: "${FF_PRIVATE_ROOT:=$FF_ROOT/робота}"
 export FF_PRIVATE_ROOT
 
 "$PY" -X utf8 перевірки/межі_документів.py || {
