@@ -1655,6 +1655,32 @@ def запис_сайту_у_пам_ять(
                     )
                 )
 
+    # Історія шкодочинних об'єктів (з журналу операцій або позначена `sandbox_sho_history` пісочниці W1)
+    sho_hist_items: list[dict[str, Any]] = []
+    for op in cur_ops:
+        if isinstance(op, dict) and isinstance(op.get("записи_шо"), list):
+            for it in op["записи_шо"]:
+                if isinstance(it, dict) and (it.get("назва") or it.get("sho_id")):
+                    sho_hist_items.append(dict(it))
+    if isinstance(target_field.get("sandbox_sho_history"), list):
+        for it in target_field["sandbox_sho_history"]:
+            if isinstance(it, dict) and (it.get("назва") or it.get("sho_id")):
+                rec_s = dict(it)
+                rec_s.setdefault("data_origin", "sandbox_model")
+                sho_hist_items.append(rec_s)
+    if sho_hist_items:
+        mem.записати_атом(
+            AtomRecord(
+                atom_key="biocenosis.sho_history",
+                value=sho_hist_items,
+                status="known",
+                date_event=season_ev_default,
+                date_known=season_kn_default,
+                source_kind="sandbox_model" if any(x.get("data_origin") == "sandbox_model" for x in sho_hist_items) else "farm_journal",
+                source_ref=f"farm_intake_state:{mem.field_id}.sho_history",
+            )
+        )
+
     # Якщо дата сівби відома й культура озима — обчислюємо затримку сівби у днях (СВ-002)
     if sow_date_exact and cur_crop in _КІНЕЦЬ_ОПТИМУМУ_ОЗИМИХ:
         import datetime as _dt

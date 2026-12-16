@@ -482,12 +482,18 @@ def _підібрати_сумісні_заходи_шо(
 
 
 def _зібрати_історію_шо_поля(memory: ПМ.FieldMemoryView, kwargs: dict[str, Any]) -> list[dict[str, Any]]:
-    """Збирає ШО з історії поля (`kwargs['історія_шо']` або з `memory.operations` / `memory.field_meta`)."""
+    """Збирає ШО з історії поля (`kwargs['історія_шо']`, атома `biocenosis.sho_history` або `memory.operations`)."""
     out: list[dict[str, Any]] = []
     if isinstance(kwargs.get("історія_шо"), list):
         for item in kwargs["історія_шо"]:
             if isinstance(item, dict) and (item.get("назва") or item.get("sho_id")):
                 out.append(dict(item))
+    if not out and hasattr(memory, "факт"):
+        sho_atom = memory.факт("biocenosis.sho_history")
+        if sho_atom is not None and isinstance(sho_atom.value, list):
+            for item in sho_atom.value:
+                if isinstance(item, dict) and (item.get("назва") or item.get("sho_id")):
+                    out.append(dict(item))
     if not out and isinstance(getattr(memory, "operations", None), list):
         for op in memory.operations:
             if isinstance(op, dict) and isinstance(op.get("записи_шо"), list):
