@@ -424,6 +424,89 @@
       "provisional": false,
       "revision": 1,
       "notes": "Однієї групи MoA за сезон: 1 раз — низький ризик, 2 рази — помірний, від 3 разів — високий."
+    },
+    {
+      "rule_id": "ВЛ-ОБРОБІТОК-КЛАС-ҐРУНТУ",
+      "title": "Ворота агресивності обробітку за класом ґрунту (глина % та ЄКО)",
+      "law_ref": "DEC-223",
+      "value": {
+        "light_max_clay_pct": 15.0,
+        "light_max_cec": 8.0,
+        "heavy_min_clay_pct": 25.0,
+        "heavy_min_cec": 20.0,
+        "forbid_plow_on_light": true
+      },
+      "unit": "межі текстури/ЄКО",
+      "tier": "hard",
+      "category": "ban_limit",
+      "said_on": "2026-11-07",
+      "source": "docs/product/теми/обробіток.md:9-11,22-24 (DEC-223, ОБР-121, слово Власника 07.11.2026)",
+      "effective_from": "2026-11-11",
+      "status": "чинне",
+      "provisional": false,
+      "revision": 1,
+      "notes": "Легкий ґрунт (глина < 15 % або ЄКО < 8) — без плуга (лише мілкий дисковий / безполицевий); середній — до чизеля; важкий (глина > 25 % або ЄКО > 20) — до плуга."
+    },
+    {
+      "rule_id": "ВЛ-ОБРОБІТОК-РОЗПУШУВАННЯ-ДОКАЗ",
+      "title": "Умова дозволу глибокого розпушування лише за польовим виміром консультанта",
+      "law_ref": "DEC-206",
+      "value": {
+        "require_consultant_measurement": true,
+        "min_penetrometer_mpa": 2.0,
+        "min_vess_sq": 4,
+        "add_below_layer_cm": [2.5, 5.0],
+        "reject_dry_penetrometer": true
+      },
+      "unit": "МПа / VESS / см",
+      "tier": "hard",
+      "category": "ban_limit",
+      "said_on": "2026-11-09",
+      "source": "docs/product/теми/обробіток.md:13-14,29 (DEC-206 п. 5 / В-11, ОБР-124, слово Власника 09.11.2026)",
+      "effective_from": "2026-11-09",
+      "status": "чинне",
+      "provisional": false,
+      "revision": 1,
+      "notes": "Щільність із аналізу ґрунту не є доказом ущільнення; розпушування пропонується лише за пенетрометром ≥ 2,0 МПа при придатній вологості або VESS Sq4–5 на глибину шару + 2,5–5 см."
+    },
+    {
+      "rule_id": "ВЛ-ОБРОБІТОК-ВАПНО-ЗАРОБКА-СМ",
+      "title": "Межі глибини заробки меліоранту та заборона оранки заради вапна",
+      "law_ref": "DEC-186",
+      "value": {
+        "min_cm": 10,
+        "max_cm": 15,
+        "forbid_plow_for_lime": true
+      },
+      "unit": "см",
+      "tier": "hard",
+      "category": "ban_limit",
+      "said_on": "2026-11-08",
+      "source": "docs/product/теми/обробіток.md:15,28 (DEC-186 п. 8, ОБР-125, МЕЛ-12, слово Власника 08.11.2026)",
+      "effective_from": "2026-11-08",
+      "status": "чинне",
+      "provisional": false,
+      "revision": 1,
+      "notes": "Вапно глибоко не загортається (12–15 см максимум); оранка заради вапна заборонена — під оранку потрібен окремий мілкий прохід заробки."
+    },
+    {
+      "rule_id": "ВЛ-ОБРОБІТОК-ОБЛІК-РОБІТ",
+      "title": "Режим обліку вартості робіт обробітку ґрунту",
+      "law_ref": "DEC-145",
+      "value": {
+        "off_budget_default": false,
+        "use_farm_operation_rate": true
+      },
+      "unit": "режим обліку",
+      "tier": "hard",
+      "category": "money",
+      "said_on": "2026-11-11",
+      "source": "docs/product/теми/обробіток.md:16,45 (DEC-145 п. 3; оновлення планування 16.12.2026)",
+      "effective_from": "2026-11-11",
+      "status": "чинне",
+      "provisional": false,
+      "revision": 1,
+      "notes": "Дозволяє перемикати між обліком робіт за реальними тарифами господарства farm_operation_rate (без тарифу — None) та режимом поза бюджетом DEC-145."
     }
   ]
 }

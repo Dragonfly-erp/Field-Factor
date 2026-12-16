@@ -198,13 +198,16 @@ class TestКросСолверСигналиХвиля3А(unittest.TestCase):
         self.assertGreater(v_bad, v_ok)
 
     def test_4_чесні_адаптери_Хвилі_3Б_не_реалізовано_та_жодних_нулів(self) -> None:
-        """S5 Обробіток, S6 Збирання, S7 Бюджет повертають чесний статус `not_implemented` («не реалізовано») та `None` на всіх осях."""
+        """S5 Обробіток вже живий (`ok`/`partial`), а S6 Збирання та S7 Бюджет повертають чесний статус `not_implemented` («не реалізовано») та `None` на всіх осях."""
         mem = _память_поля_тест()
         mgr = МПл.МенеджерПланування()
         прогін = mgr.прогнати_сценарій_поля(mem, target_season=2027)
         ctx = прогін["базовий_контекст"]
 
-        for st_3b in ("обробіток", "збирання", "бюджет"):
+        self.assertIn(ctx.stage_statuses["обробіток"], ("ok", "partial"))
+        self.assertGreaterEqual(len(ctx.stage_outputs["обробіток"]["варіанти"]), 3)
+
+        for st_3b in ("збирання", "бюджет"):
             self.assertEqual(ctx.stage_statuses[st_3b], "not_implemented")
             out = ctx.stage_outputs[st_3b]
             self.assertEqual(out["статус_етапу_людині"], "не реалізовано")

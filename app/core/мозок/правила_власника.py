@@ -499,3 +499,42 @@ class РеєстрПравилВласника:
                 "ВЛ-ЗАХИСТ-HRAC-ПОВТОРИ-СЕЗОН",
             ],
         }
+
+    def правила_обробітку(self) -> dict[str, Any]:
+        """Повертає чинні тверді закони Власника для етапу S5 «Обробіток» із `brain_owner_rule` (ОБР-121, В-11, ОБР-125, DEC-145)."""
+        raw_cls = self._правила["ВЛ-ОБРОБІТОК-КЛАС-ҐРУНТУ"]["value"] if "ВЛ-ОБРОБІТОК-КЛАС-ҐРУНТУ" in self._правила else {}
+        cls_cfg = raw_cls if isinstance(raw_cls, dict) else {}
+
+        raw_sub = self._правила["ВЛ-ОБРОБІТОК-РОЗПУШУВАННЯ-ДОКАЗ"]["value"] if "ВЛ-ОБРОБІТОК-РОЗПУШУВАННЯ-ДОКАЗ" in self._правила else {}
+        sub_cfg = raw_sub if isinstance(raw_sub, dict) else {}
+        add_cm = sub_cfg.get("add_below_layer_cm") if isinstance(sub_cfg.get("add_below_layer_cm"), (list, tuple)) and len(sub_cfg.get("add_below_layer_cm")) == 2 else [2.5, 5.0]
+
+        raw_lime = self._правила["ВЛ-ОБРОБІТОК-ВАПНО-ЗАРОБКА-СМ"]["value"] if "ВЛ-ОБРОБІТОК-ВАПНО-ЗАРОБКА-СМ" in self._правила else {}
+        lime_cfg = raw_lime if isinstance(raw_lime, dict) else {}
+
+        raw_cost = self._правила["ВЛ-ОБРОБІТОК-ОБЛІК-РОБІТ"]["value"] if "ВЛ-ОБРОБІТОК-ОБЛІК-РОБІТ" in self._правила else {}
+        cost_cfg = raw_cost if isinstance(raw_cost, dict) else {}
+
+        return {
+            "легкий_макс_глина_відс": float(cls_cfg.get("light_max_clay_pct", 15.0)),
+            "легкий_макс_єко": float(cls_cfg.get("light_max_cec", 8.0)),
+            "важкий_мін_глина_відс": float(cls_cfg.get("heavy_min_clay_pct", 25.0)),
+            "важкий_мін_єко": float(cls_cfg.get("heavy_min_cec", 20.0)),
+            "заборона_плуга_на_легкому": bool(cls_cfg.get("forbid_plow_on_light", True)),
+            "вимагати_вимір_консультанта": bool(sub_cfg.get("require_consultant_measurement", True)),
+            "мін_пенетрометр_мпа": float(sub_cfg.get("min_penetrometer_mpa", 2.0)),
+            "мін_vess_sq": int(sub_cfg.get("min_vess_sq", 4)),
+            "додати_нижче_шару_см": (float(add_cm[0]), float(add_cm[1])),
+            "відхиляти_сухий_пенетрометр": bool(sub_cfg.get("reject_dry_penetrometer", True)),
+            "вапно_заробка_мін_см": float(lime_cfg.get("min_cm", 10.0)),
+            "вапно_заробка_макс_см": float(lime_cfg.get("max_cm", 15.0)),
+            "заборона_оранки_заради_вапна": bool(lime_cfg.get("forbid_plow_for_lime", True)),
+            "поза_бюджетом_за_замовчуванням": bool(cost_cfg.get("off_budget_default", False)),
+            "брати_тариф_господарства": bool(cost_cfg.get("use_farm_operation_rate", True)),
+            "rule_ids": [
+                "ВЛ-ОБРОБІТОК-КЛАС-ҐРУНТУ",
+                "ВЛ-ОБРОБІТОК-РОЗПУШУВАННЯ-ДОКАЗ",
+                "ВЛ-ОБРОБІТОК-ВАПНО-ЗАРОБКА-СМ",
+                "ВЛ-ОБРОБІТОК-ОБЛІК-РОБІТ",
+            ],
+        }
