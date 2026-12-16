@@ -413,6 +413,15 @@ class ОбробникЧергиМозку:
         elif profile == "пайплайн_технології":
             from app.core.мозок import менеджер_планування as МПл
             calc = МПл.оцінити_пайплайн_технології(mem, target_season=mem.season + 1, snapshot_sha256=self.небо.snapshot_sha256)
+        elif profile == "посів_варіанти":
+            from app.core.мозок import посів_варіанти as ПВар
+            calc = ПВар.оцінити_варіанти_посіву(mem, target_season=mem.season + 1)
+        elif profile == "живлення_варіанти":
+            from app.core.мозок import живлення_варіанти as ЖВар
+            calc = ЖВар.оцінити_варіанти_живлення(mem, target_season=mem.season + 1)
+        elif profile == "захист_варіанти":
+            from app.core.мозок import захист_варіанти as ЗВар
+            calc = ЗВар.оцінити_варіанти_захисту(mem, target_season=mem.season + 1)
         else:
             raise ValueError(f"непідтримуваний профіль для запису в brain_run: {profile!r}")
 
@@ -421,8 +430,8 @@ class ОбробникЧергиМозку:
             "field_id": mem.field_id,
             "season": int(mem.season),
             "profile": profile,
-            "page": calc["page"],
-            "why": calc["why"],
+            "page": calc["page"] if "page" in calc else {k: v for k, v in calc.items() if k != "why"},  # 16.12: профілі «…_варіанти» повертають сам результат
+            "why": calc.get("why") or {},
             "snapshot_sha256": self.небо.snapshot_sha256,
             "code_version": РЗ.ВЕРСІЯ_МОЗКУ,
             "as_of_date": mem.as_of_date,
@@ -688,7 +697,7 @@ class ОбробникЧергиМозку:
         org_id = str(job.get("organization_id") or "").strip() or None
         field_id = str(job.get("field_id") or "").strip() or None
         target_season = int(job.get("season") or self.default_season)
-        req_profile = str(job.get("profile") or "").strip() or None
+        req_profile = str(job.get("profile") or trigger_ref.get("profile") or "").strip() or None  # 16.12: сторінки планування кладуть профіль у trigger_ref
 
         try:
             # Оновлюємо правила та/або змінені набори довідників зі шлюзу перед перерахунком
@@ -724,7 +733,7 @@ class ОбробникЧергиМозку:
                 if (org_id, field_id) not in прив_ключі:
                     raise ПомилкаШлюзуМозку("поле не відкрите обробнику")
                 mem = self._побудувати_пам_ять(org_id, field_id, target_season, примусово_експорт=True)
-                profs = (req_profile,) if req_profile in ("розбір_сезону", "ротація", "ротація_варіанти", "посів", "живлення", "пайплайн_технології") else ("розбір_сезону", "ротація")
+                profs = (req_profile,) if req_profile in ("розбір_сезону", "ротація", "ротація_варіанти", "посів", "посів_варіанти", "живлення", "живлення_варіанти", "захист_варіанти", "пайплайн_технології") else ("розбір_сезону", "ротація")
                 for prof in profs:
                     записані_прогони.append(self._записати_профіль(mem, prof, job_id=job_id))
             else:
