@@ -1,24 +1,28 @@
 # -*- coding: utf-8 -*-
-"""Хвиля 3А (`S4 Захист`): Живий крос-пов'язаний розв'язувач «захист_варіанти» за Контрактом v5.
+"""Фаза 1 (`S4 Захист`): Повноцінний доказовий розв'язувач «захист_варіанти» v2 (Контракт v5).
 
-Працює поверх доказового Неба ШО (`небо_ротації.py`), реального реєстру препаратів БД
-(`registered_products_by_ai`, 5 052 препарати + 10 562 реєстрації), `діючі_речовини.json` (640 д.р.),
-16 правил резистентності (`HRAC / FRAC / IRAC`) та фізико-хімічної післядії.
+Працює поверх доказового Неба ШО (`небо_ротації.py`, 401 картка ШО), 1 097 паспортів д.р.
+(`active_ingredients`: DT50, Koc, MoA, статус ЄС/UA), 4 376+ зареєстрованих препаратів БД
+(`registered_products_by_ai`), 426 інтервалів післядії, 16 правил резистентності (`HRAC / FRAC / IRAC`)
+та Законів Власника (docs/product/теми/захист.md):
+  - Євро-Лайтнінг / IMI (імазамокс + імазапір) — ЗАБОРОНЕНО назавжди;
+  - SDHI (FRAC 7) — максимум 1 внесення за сезон;
+  - класичний соняшник — ґрунтовий гербіцид обов'язковий;
+  - озима пшениця — фунгіцид T1 завжди в Базі;
+  - HRAC 2025 (2-метричне правило): 1× низький, 2× помірний, ≥3× високий ризик резистентності;
+  - База і Резерв (умовні заходи у вологий рік) — строго окремо, за повною ціною (без множення на ймовірність);
+  - жодних вигаданих цін: без `farm_resources` -> `None` («ціна не вказана»).
 
-Читає стики: `crop_plan`, `canopy_and_sowing` (вмикає живий канал `E8` — стійкість сорту й протруйник!),
-`nitrogen_and_fertility`, `residue_and_tillage_state`, `phytosanitary_state`.
-Публікує стики: `phytosanitary_state`, `operations_resources_money`.
-
-Емітує живі зворотні `СигналПерегляду` (§4.3 та §7.1.2 Постанови):
-  1. `S4 Захист -> S1 Ротація` (`exclude_crops`): коли фізико-хімічна післядія ЗЗР поля = `ЗАБОРОНЕНО`
-     або критичний ґрунтовий патоген / мульти-резистентність не перекривається хімічним захистом;
-  2. `S4 Захист -> S2 Посів` (`require_genetic_trait` / `shift_sowing_window_days` / `require_seed_treatment`):
-     при високому ризику BYDV/WDV/TuYV на ранній озимині або вовчка / склеротинії / фомозу / септоріозу без стійкого сорту;
-  3. `S4 Захист -> S3 Живлення` (`cap_nitrogen_rate_kg_ha`): коли високий азот у вологий рік (`НП-03`) розганяє хвороби листя/колоса;
-  4. `S4 Захист -> S5 Обробіток` (`incorporate_stubble`): коли поверхнева стерня несе критичний стерньовий інокулюм.
+Генерує 3 стратегічні варіанти системи («Збалансований», «Економ», «Інтенсив») з 5 стоковими заходами
+обприскувача (`p1..p5`), контролем бакових сумішей (антагонізм ACCase + ауксини, лужний гідроліз піретроїдів,
+нічне внесення для бджіл, порядок змішування, суміщення з позакореневим Живленням S3 = 0 грн прохід),
+подвійною післядією (`t-1` і `t+1`), запобіжником ґрунтових за ОР % / Koc, матрицею покриття ШО,
+передачею PHI у S6 Збирання та підключенням Містка втрат поля (`пакети_планування_8`).
 """
 from __future__ import annotations
 
+import json
+import pathlib
 from typing import Any
 
 from app.core import контракт_розвязувача as КР
@@ -29,7 +33,385 @@ from app.core.мозок import радари_етапів as РЕ
 from app.core.мозок import розвязувач_база as РБ
 from app.core.мозок import ротація_варіанти as РВар
 
-ВЕРСІЯ_МОДУЛЯ = "захист_варіанти/1.1-v5"
+ВЕРСІЯ_МОДУЛЯ = "захист_варіанти/2.0-v5"
+
+# 5 стокових заходів обприскувача (затверджено Власником 16.12.2026)
+СТОКОВІ_ЗАХОДИ_5: tuple[dict[str, Any], ...] = (
+    {"id": "p1", "num": 1, "title": "Основне / ґрунтове внесення", "bbch": "BBCH 00–05", "cat": "herb_soil"},
+    {"id": "p2", "num": 2, "title": "Страхове внесення", "bbch": "BBCH 12–18", "cat": "herb_post"},
+    {"id": "p3", "num": 3, "title": "Захист 1", "bbch": "BBCH 31–39", "cat": "fung_ins_t1"},
+    {"id": "p4", "num": 4, "title": "Захист 2", "bbch": "BBCH 55–65", "cat": "fung_t2"},
+    {"id": "p5", "num": 5, "title": "Захист 3 (пізній / десикація)", "bbch": "BBCH 75–89", "cat": "desic_late"},
+)
+
+# Заборонені Законом Власника діючі речовини / назви (Євро-Лайтнінг / IMI)
+_ЗАБОРОНЕНІ_ВЛАСНИКОМ_МАРКЕРИ: tuple[str, ...] = (
+    "імазамокс",
+    "imazamox",
+    "імазапір",
+    "imazapyr",
+    "євро-лайтнінг",
+    "евро-лайтнинг",
+    "euro-lightning",
+)
+
+# Відомі піретроїди та неонікотиноїди (для контролю гідролізу при pH > 7.2 та бджолобезпечності)
+_ПІРЕТРОЇДИ_МАРКЕРИ: tuple[str, ...] = (
+    "лямбда-цигалотрин",
+    "lambda-cyhalothrin",
+    "альфа-циперметрин",
+    "alpha-cypermethrin",
+    "дельтаметрин",
+    "deltamethrin",
+    "зета-циперметрин",
+    "біфентрин",
+    "есфенвалерат",
+    "гамма-цигалотрин",
+)
+
+_БДЖОЛОТОКСИЧНІ_MOA: frozenset[str] = frozenset({"IRAC:3A", "IRAC 3A", "IRAC:4A", "IRAC 4A", "IRAC:1B", "IRAC 1B"})
+_SDHI_МАРКЕРИ: tuple[str, ...] = ("frac:7", "frac 7", "sdhi", "біксафен", "флуксапіроксад", "боскалід", "солатенол", "бензовіндифлупір", "ізопіразам", "піраклостробін+боскалід")
+_ПОРЯДОК_ФОРМУЛЯЦІЙ: dict[str, int] = {
+    "ВГ": 1, "ЗП": 1, "ВДГ": 1, "СП": 1,
+    "КС": 2, "МКС": 2, "ЗК": 2, "ТН": 2,
+    "СЕ": 3, "КЕ": 4, "ЕВ": 4, "МД": 5, "РК": 6, "ВР": 6, "ВРК": 6,
+}
+
+# Типові схеми під 5 стокових заходів для головних культур (д.р. звіряються з active_ingredients та registered_products_by_ai!)
+_СХЕМИ_КУЛЬТУР: dict[str, dict[str, list[dict[str, Any]]]] = {
+    "кукурудза": {
+        "p1": [
+            {"id": "k_soil_bal", "tier": "збалансований", "ais": ["S-метолахлор", "тербутилазин"], "rate": 4.0, "unit": "л/га", "form": "КС", "phi": 90, "target_types": ["бур'ян"]},
+            {"id": "k_soil_prem", "tier": "інтенсив", "ais": ["S-метолахлор", "тербутилазин", "мезотріон"], "rate": 3.5, "unit": "л/га", "form": "СЕ", "phi": 90, "target_types": ["бур'ян"]},
+            {"id": "k_soil_eco", "tier": "економ", "ais": ["ацетохлор"], "rate": 2.0, "unit": "л/га", "form": "КЕ", "phi": 90, "target_types": ["бур'ян"]},
+        ],
+        "p2": [
+            {"id": "k_post_bal", "tier": "збалансований", "ais": ["мезотріон", "нікосульфурон"], "rate": 1.5, "unit": "л/га", "form": "МД", "phi": 60, "target_types": ["бур'ян"]},
+            {"id": "k_post_prem", "tier": "інтенсив", "ais": ["форамсульфурон", "тієнкарбазон-метил"], "rate": 1.25, "unit": "л/га", "form": "МД", "phi": 60, "target_types": ["бур'ян"]},
+            {"id": "k_post_eco", "tier": "економ", "ais": ["нікосульфурон", "2,4-Д", "флорасулам"], "rate": 1.5, "unit": "л/га", "form": "КС", "phi": 60, "target_types": ["бур'ян"]},
+        ],
+        "p3": [
+            {"id": "k_t1_bal", "tier": "збалансований", "ais": ["хлорантраніліпрол"], "rate": 0.15, "unit": "л/га", "form": "КС", "phi": 30, "target_types": ["шкідник"], "foliar_compatible": True},
+            {"id": "k_t1_prem", "tier": "інтенсив", "ais": ["хлорантраніліпрол", "лямбда-цигалотрин"], "rate": 0.25, "unit": "л/га", "form": "ЗК", "phi": 30, "target_types": ["шкідник"], "foliar_compatible": True},
+            {"id": "k_t1_eco", "tier": "економ", "ais": ["лямбда-цигалотрин"], "rate": 0.2, "unit": "л/га", "form": "МКС", "phi": 20, "target_types": ["шкідник"], "foliar_compatible": True},
+        ],
+        "p4": [
+            {"id": "k_t2_res", "tier": "збалансований", "mode": "reserve", "ais": ["азоксистробін", "ципроконазол"], "rate": 0.75, "unit": "л/га", "form": "КС", "phi": 35, "target_types": ["хвороба"]},
+            {"id": "k_t2_prem", "tier": "інтенсив", "mode": "reserve", "ais": ["піраклостробін", "епоксиконазол"], "rate": 1.25, "unit": "л/га", "form": "СЕ", "phi": 35, "target_types": ["хвороба"]},
+        ],
+        "p5": [],
+    },
+    "пшениця": {
+        "p1": [],
+        "p2": [
+            {"id": "w_post_bal", "tier": "збалансований", "ais": ["галауксифен-метил", "флорасулам"], "rate": 0.05, "unit": "кг/га", "form": "ВГ", "phi": 60, "target_types": ["бур'ян"]},
+            {"id": "w_post_eco", "tier": "економ", "ais": ["трибенурон-метил"], "rate": 0.025, "unit": "кг/га", "form": "ВГ", "phi": 60, "target_types": ["бур'ян"]},
+            {"id": "w_post_prem", "tier": "інтенсив", "ais": ["флорасулам", "флуроксипір"], "rate": 0.6, "unit": "л/га", "form": "СЕ", "phi": 60, "target_types": ["бур'ян"]},
+        ],
+        "p3": [
+            {"id": "w_t1_bal", "tier": "збалансований", "mode": "base", "ais": ["біксафен", "протіоконазол", "лямбда-цигалотрин"], "rate": 0.95, "unit": "л/га", "form": "КЕ", "phi": 35, "target_types": ["хвороба", "шкідник"], "foliar_compatible": True},
+            {"id": "w_t1_eco", "tier": "економ", "mode": "base", "ais": ["флутріафол", "тебуконазол", "лямбда-цигалотрин"], "rate": 0.95, "unit": "л/га", "form": "КС", "phi": 30, "target_types": ["хвороба", "шкідник"], "foliar_compatible": True},
+            {"id": "w_t1_prem", "tier": "інтенсив", "mode": "base", "ais": ["флуксапіроксад", "піраклостробін", "тіаклоприд"], "rate": 1.05, "unit": "л/га", "form": "КЕ", "phi": 35, "target_types": ["хвороба", "шкідник"], "foliar_compatible": True},
+        ],
+        "p4": [
+            {"id": "w_t2_bal", "tier": "збалансований", "mode": "base", "ais": ["протіоконазол", "тебуконазол"], "rate": 0.8, "unit": "л/га", "form": "КЕ", "phi": 35, "target_types": ["хвороба"]},
+            {"id": "w_t2_eco", "tier": "економ", "mode": "reserve", "ais": ["тебуконазол"], "rate": 0.8, "unit": "л/га", "form": "ЕВ", "phi": 30, "target_types": ["хвороба"]},
+            {"id": "w_t2_prem", "tier": "інтенсив", "mode": "base", "ais": ["протіоконазол", "азоксистробін"], "rate": 0.9, "unit": "л/га", "form": "КС", "phi": 35, "target_types": ["хвороба"]},
+        ],
+        "p5": [],
+    },
+    "соняшник": {
+        "p1": [
+            {"id": "s_soil_bal", "tier": "збалансований", "mode": "base", "ais": ["прометрин", "S-метолахлор"], "rate": 4.4, "unit": "л/га", "form": "КС", "phi": 90, "target_types": ["бур'ян"]},
+            {"id": "s_soil_prem", "tier": "інтенсив", "mode": "base", "ais": ["аклоніфен", "S-метолахлор"], "rate": 3.9, "unit": "л/га", "form": "КС", "phi": 90, "target_types": ["бур'ян"]},
+            {"id": "s_soil_eco", "tier": "економ", "mode": "base", "ais": ["прометрин"], "rate": 3.0, "unit": "л/га", "form": "КС", "phi": 90, "target_types": ["бур'ян"]},
+        ],
+        "p2": [
+            {"id": "s_post_bal", "tier": "збалансований", "mode": "base", "ais": ["флуазифоп-П-бутил"], "rate": 1.2, "unit": "л/га", "form": "КЕ", "phi": 60, "target_types": ["бур'ян"]},
+            {"id": "s_post_eco", "tier": "економ", "mode": "base", "ais": ["хізалофоп-П-етил"], "rate": 1.0, "unit": "л/га", "form": "КЕ", "phi": 60, "target_types": ["бур'ян"]},
+            {"id": "s_post_prem", "tier": "інтенсив", "mode": "base", "ais": ["клетодим"], "rate": 1.0, "unit": "л/га", "form": "КЕ", "phi": 60, "target_types": ["бур'ян"]},
+        ],
+        "p3": [
+            {"id": "s_t1_bal", "tier": "збалансований", "mode": "base", "ais": ["азоксистробін", "дифеноконазол"], "rate": 0.75, "unit": "л/га", "form": "КС", "phi": 35, "target_types": ["хвороба"], "foliar_compatible": True},
+            {"id": "s_t1_prem", "tier": "інтенсив", "mode": "base", "ais": ["боскалід", "димоксистробін"], "rate": 0.5, "unit": "л/га", "form": "КС", "phi": 35, "target_types": ["хвороба"], "foliar_compatible": True},
+            {"id": "s_t1_eco", "tier": "економ", "mode": "base", "ais": ["карбендазим"], "rate": 0.5, "unit": "л/га", "form": "КС", "phi": 30, "target_types": ["хвороба"], "foliar_compatible": True},
+        ],
+        "p4": [
+            {"id": "s_t2_prem", "tier": "інтенсив", "mode": "reserve", "ais": ["боскалід", "протіоконазол"], "rate": 0.6, "unit": "л/га", "form": "КС", "phi": 35, "target_types": ["хвороба"]},
+        ],
+        "p5": [
+            {"id": "s_des_bal", "tier": "збалансований", "mode": "reserve", "ais": ["дикват"], "rate": 2.0, "unit": "л/га", "form": "РК", "phi": 6, "target_types": ["хвороба"]},
+            {"id": "s_des_prem", "tier": "інтенсив", "mode": "reserve", "ais": ["дикват"], "rate": 2.0, "unit": "л/га", "form": "РК", "phi": 6, "target_types": ["хвороба"]},
+            {"id": "s_des_eco", "tier": "економ", "mode": "reserve", "ais": ["дикват"], "rate": 1.8, "unit": "л/га", "form": "РК", "phi": 6, "target_types": ["хвороба"]},
+        ],
+    },
+}
+
+
+def завантажити_тестову_історію_шо(ключ_сценарію: str | None = None) -> dict[str, Any]:
+    """Читає `app/core/мозок/дані/тестова_історія_шо.json` (змодельовано з дозволу Власника 16.12.2026)."""
+    fp = pathlib.Path(__file__).resolve().parent / "дані" / "тестова_історія_шо.json"
+    if not fp.exists():
+        return {}
+    data = json.loads(fp.read_text(encoding="utf-8"))
+    if ключ_сценарію:
+        return dict((data.get("сценарії_полів") or {}).get(ключ_сценарію) or {})
+    return data
+
+
+def _нормалізувати_культуру_ключа(культура: str) -> str:
+    kl = str(культура or "").strip().lower()
+    if "пшениц" in kl or "ячмін" in kl:
+        return "пшениця"
+    if "соняш" in kl:
+        return "соняшник"
+    return "кукурудза"
+
+
+def _чи_заборонено_власником(назва_або_др: str) -> bool:
+    low = str(назва_або_др or "").strip().lower()
+    return any(m in low for m in _ЗАБОРОНЕНІ_ВЛАСНИКОМ_МАРКЕРИ)
+
+
+def _чи_sdhi(ais: list[str], moa_codes: list[str]) -> bool:
+    joined = " ".join([*(str(a).lower() for a in ais), *(str(m).lower() for m in moa_codes)])
+    return any(m in joined for m in _SDHI_МАРКЕРИ)
+
+
+def _паспорт_др(ai_name: str, небо: dict[str, Any]) -> dict[str, Any]:
+    ai_map = небо.get("active_ingredients") or {}
+    key = str(ai_name or "").strip().lower()
+    if key in ai_map and isinstance(ai_map[key], dict):
+        return ai_map[key]
+    for k, v in ai_map.items():
+        if isinstance(v, dict) and (key == k or key in k or k in key):
+            return v
+    return {"назва": ai_name, "dt50_днів": None, "koc": None, "moa_codes": [], "статус_єс": None, "післядія": None}
+
+
+def _знайти_препарати_для_др(
+    ais: list[str],
+    небо: dict[str, Any],
+    *,
+    allowed_manufacturers: set[str] | None = None,
+    farm_resources: list[dict[str, Any]] | None = None,
+) -> list[dict[str, Any]]:
+    """Підбирає зареєстровані препарати БД для набору д.р. з пріоритетом складу господарства та фільтром виробників."""
+    reg_by_ai = небо.get("registered_products_by_ai") or {}
+    res_by_nm = {
+        str(r.get("name") or r.get("назва") or "").strip().lower(): r
+        for r in (farm_resources or [])
+        if isinstance(r, dict)
+    }
+
+    cand_map: dict[str, dict[str, Any]] = {}
+    for ai in ais:
+        ai_l = str(ai or "").strip().lower()
+        hits = reg_by_ai.get(ai_l) or []
+        if not hits:
+            for rk, rv in reg_by_ai.items():
+                if ai_l and (ai_l in rk or rk in ai_l) and isinstance(rv, list):
+                    hits = rv
+                    break
+        for p in hits[:30]:
+            if not isinstance(p, dict):
+                continue
+            nm = str(p.get("назва") or "").strip()
+            if not nm or _чи_заборонено_власником(nm):
+                continue
+            mfr = str(p.get("виробник") or "").strip()
+            if allowed_manufacturers:
+                if not any(am in mfr.lower() for am in allowed_manufacturers):
+                    continue
+            if nm.lower() not in cand_map:
+                fr = res_by_nm.get(nm.lower())
+                stock_val = None
+                price_val = None
+                supplier = None
+                if fr:
+                    for sk in ("stock_qty", "stock_t", "залишок"):
+                        if isinstance(fr.get(sk), (int, float)):
+                            stock_val = float(fr[sk])
+                            break
+                    for pk in ("price_uah", "price_uah_ha", "price", "ціна"):
+                        if isinstance(fr.get(pk), (int, float)):
+                            price_val = float(fr[pk])
+                            break
+                    supplier = fr.get("supplier") or fr.get("постачальник")
+                cand_map[nm.lower()] = {
+                    "rec_id": p.get("rec_id"),
+                    "назва": nm,
+                    "виробник": mfr,
+                    "діючі_речовини": p.get("діючі_речовини") or [ai],
+                    "стан_реєстрації": p.get("стан_реєстрації"),
+                    "на_складі": stock_val,
+                    "ціна_господарства": price_val,
+                    "постачальник": supplier,
+                    "збіг_др": 1,
+                }
+            else:
+                cand_map[nm.lower()]["збіг_др"] += 1
+
+    ordered = sorted(
+        cand_map.values(),
+        key=lambda x: (
+            1 if (isinstance(x.get("на_складі"), (int, float)) and x["на_складі"] > 0) else 0,
+            int(x.get("збіг_др") or 0),
+            1 if x.get("ціна_господарства") is not None else 0,
+        ),
+        reverse=True,
+    )
+    return ordered[:8]
+
+
+def перевірити_післядію_вперед(
+    ais: list[str],
+    наступна_культура: str | None,
+    небо: dict[str, Any],
+    *,
+    сценарій_погоди: str = "нормальний",
+    ph_ґрунту: float | None = None,
+) -> dict[str, Any]:
+    """Перевіряє ризик післядії запланованих д.р. на наступну культуру `t+1` за `intervals` (426) та `dt50_днів`."""
+    if not наступна_культура or not ais:
+        return {"вердикт": "ДОПУСТИМО", "події": []}
+
+    next_l = str(наступна_культура).strip().lower()
+    intervals = небо.get("intervals") or []
+    події: list[dict[str, Any]] = []
+    вердикт = "ДОПУСТИМО"
+
+    for ai in ais:
+        ai_l = str(ai or "").strip().lower()
+        passp = _паспорт_др(ai, небо)
+        dt50 = passp.get("dt50_днів")
+
+        # Прямий пошук у таблиці 426 інтервалів сівозміни
+        matched_max_m: float | None = None
+        matched_src: str | None = None
+        for iv in intervals:
+            if not isinstance(iv, dict):
+                continue
+            iv_ai = str(iv.get("діюча_речовина") or iv.get("речовина") or iv.get("ai") or "").strip().lower()
+            iv_crop = str(iv.get("культура") or iv.get("наступна_культура") or "").strip().lower()
+            if not iv_ai or not iv_crop:
+                continue
+            if (ai_l in iv_ai or iv_ai in ai_l) and (next_l[:5] in iv_crop or iv_crop[:5] in next_l):
+                m_val = iv.get("інтервал_міс") if isinstance(iv.get("інтервал_міс"), (int, float)) else iv.get("місяців")
+                if isinstance(m_val, (int, float)):
+                    if matched_max_m is None or float(m_val) > matched_max_m:
+                        matched_max_m = float(m_val)
+                        matched_src = str(iv.get("джерело") or "інтервали_сівозміни.json")
+
+        # Озимі після ярих мають ~4–5 міс., озимий ріпак після пшениці ~2–3 міс.
+        вікно_міс = 3.0 if ("ріпак" in next_l and "озим" in next_l) else (5.0 if "озим" in next_l else 11.0)
+        if сценарій_погоди == "сухий":
+            вікно_міс *= 0.8
+
+        # Спеціальна жорстка перевірка відомих персистентних д.р. на озимий ріпак (амінопіралід, клопіралід, імазамокс)
+        if ("ріпак" in next_l) and any(k in ai_l for k in ("амінопіралід", "aminopyralid", "імазамокс", "імазапір", "мезотріон")):
+            вердикт = "ЗАБОРОНЕНО"
+            події.append({
+                "др": ai,
+                "рівень": "блокуючий",
+                "пояснення": f"Високий ризик післядії «{ai}» перед «{наступна_культура}» (DT50={dt50 or 'високий'} дн.)",
+                "джерело": matched_src or "діючі_речовини.json",
+            })
+        elif matched_max_m is not None and matched_max_m > вікно_міс:
+            if matched_max_m >= вікно_міс + 4.0:
+                вердикт = "ЗАБОРОНЕНО"
+                рів = "блокуючий"
+            else:
+                if вердикт != "ЗАБОРОНЕНО":
+                    вердикт = "УМОВНО"
+                рів = "попередження"
+            події.append({
+                "др": ai,
+                "рівень": рів,
+                "інтервал_міс": matched_max_m,
+                "вікно_міс": round(вікно_міс, 1),
+                "пояснення": f"Інтервал очікування «{ai}» до «{наступна_культура}» = {matched_max_m:g} міс. (доступне вікно ≈ {вікно_міс:.1f} міс.)",
+                "джерело": matched_src or "інтервали_сівозміни.json",
+            })
+        elif isinstance(ph_ґрунту, (int, float)) and ph_ґрунту >= 7.4 and сценарій_погоди == "сухий" and any(k in ai_l for k in ("сульфурон", "тієнкарбазон")):
+            if вердикт != "ЗАБОРОНЕНО":
+                вердикт = "УМОВНО"
+            події.append({
+                "др": ai,
+                "рівень": "попередження",
+                "пояснення": f"Лужний ґрунт (pH={ph_ґрунту:.1f}) + посушливий рік сповільнюють розпад сульфонілсечовини «{ai}».",
+                "джерело": "carryover_soil_rules",
+            })
+
+    return {"вердикт": вердикт, "події": події}
+
+
+def перевірити_бакову_суміш(
+    ais: list[str],
+    moa_codes: list[str],
+    *,
+    формуляції: list[str] | None = None,
+    water_ph: float | None = None,
+    суміщено_з_бором: bool = False,
+    ентомофільна_культура: bool = False,
+) -> dict[str, Any]:
+    """Контроль хімічної та регламентної сумісності бакової суміші (у мозку, не на сторінці!)."""
+    moa_up = {str(m).upper().replace(" ", ":") for m in moa_codes}
+    ais_low = [str(a).lower() for a in ais]
+    прапори: list[dict[str, Any]] = []
+    статус = "ok"
+
+    # 1. Заборона Євро-Лайтнінг / IMI
+    for a in ais:
+        if _чи_заборонено_власником(a):
+            статус = "блокуючий"
+            прапори.append({"рівень": "блокуючий", "код": "OWNER_BAN_IMI", "текст": f"Закон Власника: «{a}» (Євро-Лайтнінг / IMI) заборонено!"})
+
+    # 2. Антагонізм ACCase (HRAC:1) + Ауксин (HRAC:4)
+    has_accase = any(m in ("HRAC:1", "1") for m in moa_up) or any(k in a for a in ais_low for k in ("флуазифоп", "хізалофоп", "клетодим", "пропахізафоп"))
+    has_auxin = any(m in ("HRAC:4", "4") for m in moa_up) or any(k in a for a in ais_low for k in ("2,4-д", "дикамба", "амінопіралід", "флуроксипір", "галауксифен"))
+    if has_accase and has_auxin:
+        статус = "блокуючий"
+        прапори.append({
+            "рівень": "блокуючий",
+            "код": "TANK_ANTAGONISM_ACCASE_AUXIN",
+            "текст": "Антагонізм у баку: грамініцид ACCase (HRAC 1) + ауксин (HRAC 4) знижують дію по злаках на 25–35 %. Розділіть внесення на 5–7 днів.",
+        })
+
+    # 3. Лужний гідроліз піретроїдів (pH води > 7.2 або бакова суміш із Бором)
+    has_pyr = any(any(m in a for m in _ПІРЕТРОЇДИ_МАРКЕРИ) for a in ais_low) or any(m == "IRAC:3A" for m in moa_up)
+    if has_pyr and ((isinstance(water_ph, (int, float)) and water_ph > 7.2) or суміщено_з_бором):
+        if статус != "блокуючий":
+            статус = "попередження"
+        прич = "лужна вода (pH > 7.2)" if (isinstance(water_ph, (int, float)) and water_ph > 7.2) else "суміщення з Бором (підлужує бак)"
+        прапори.append({
+            "рівень": "попередження",
+            "код": "PYRETHROID_HYDROLYSIS",
+            "текст": f"Ризик лужного гідролізу піретроїду ({прич}) — додайте кондиціонер/підкислювач води до pH 5,8–6,2.",
+        })
+
+    # 4. Безпека бджіл (нічне внесення 21:00–05:00)
+    bee_night = has_pyr or any(m in _БДЖОЛОТОКСИЧНІ_MOA for m in moa_up)
+    if bee_night:
+        if статус == "ok" and ентомофільна_культура:
+            статус = "попередження"
+        прапори.append({
+            "рівень": "попередження" if ентомофільна_культура else "інфо",
+            "код": "BEE_NIGHT_SPRAY",
+            "текст": "Нічне внесення (21:00–05:00): захист бджіл та запилювачів.",
+        })
+
+    # 5. Порядок змішування за формуляціями (ВГ/ЗП -> КС -> СЕ -> КЕ -> МД -> РК)
+    forms = [str(f).upper() for f in (формуляції or []) if f]
+    sorted_forms = sorted(forms, key=lambda f: _ПОРЯДОК_ФОРМУЛЯЦІЙ.get(f, 5))
+    порядок = "Вода → " + " → ".join(sorted_forms) if sorted_forms else "Вода → препарат"
+
+    return {
+        "статус": статус,
+        "нічне_внесення_бджоли": bee_night,
+        "порядок_змішування": порядок,
+        "прапори": прапори,
+    }
 
 
 def _підібрати_сумісні_заходи_шо(
@@ -37,7 +419,8 @@ def _підібрати_сумісні_заходи_шо(
     заблоковані_соло_moa: list[str],
     небо: dict[str, Any],
 ) -> tuple[list[dict[str, Any]], int]:
-    """Підбирає зареєстровані в БД заходи захисту під активні ШО з фільтрацією заблокованих соло-груп `HRAC/FRAC/IRAC`."""
+    """Підбирає зареєстровані в БД заходи захисту під активні ШО з фільтрацією заблокованих соло-груп `HRAC/FRAC/IRAC`
+    та виключенням заборонених Законом Власника д.р. (Євро-Лайтнінг / IMI)."""
     blocked_set = {str(m).upper() for m in заблоковані_соло_moa}
     cards_by_id = {str(c.get("id")): c for c in (небо.get("sho_cards") or [])}
     заходи_програми: list[dict[str, Any]] = []
@@ -53,30 +436,51 @@ def _підібрати_сумісні_заходи_шо(
         for z in заходи_к:
             if not isinstance(z, dict):
                 continue
+            if _чи_заборонено_власником(str(z.get("речовина") or "")):
+                continue
             moas = [str(m).upper() for m in (z.get("moa_codes") or [])]
-            # Якщо це соло-група і вона в списку заборонених через 2–3 сезони повторів — пропускаємо (сито С5 резистентності!)
             if len(moas) == 1 and moas[0] in blocked_set:
                 відфільтровано_через_moa += 1
                 continue
             обраний_з = z
             break
-        if обраний_з is None and заходи_к and isinstance(заходи_к[0], dict):
+        if обраний_з is None and заходи_к and isinstance(заходи_к[0], dict) and not _чи_заборонено_власником(str(заходи_к[0].get("речовина") or "")):
             обраний_з = {
                 **заходи_к[0],
                 "попередження_moa": "Потрібна бакова суміш з альтернативним MoA через історію резистентності поля",
             }
         if обраний_з:
+            reg_clean = [
+                p for p in (обраний_з.get("зареєстровані_препарати_бд") or [])
+                if not _чи_заборонено_власником(str(p.get("назва") if isinstance(p, dict) else p))
+            ]
             заходи_програми.append({
                 "ціль_шо": r.get("назва"),
                 "латина": r.get("латина"),
                 "клас_ризику": r.get("клас_ризику"),
                 "речовина_або_схема": обраний_з.get("речовина"),
                 "moa_codes": обраний_з.get("moa_codes") or [],
-                "зареєстровані_препарати_бд": обраний_з.get("зареєстровані_препарати_бд") or [],
+                "зареєстровані_препарати_бд": reg_clean,
                 "фаза": обраний_з.get("фаза") or r.get("фаза_контролю"),
                 "джерело": обраний_з.get("джерело"),
             })
     return заходи_програми, відфільтровано_через_moa
+
+
+def _зібрати_історію_шо_поля(memory: ПМ.FieldMemoryView, kwargs: dict[str, Any]) -> list[dict[str, Any]]:
+    """Збирає ШО з історії поля (`kwargs['історія_шо']` або з `memory.operations` / `memory.field_meta`)."""
+    out: list[dict[str, Any]] = []
+    if isinstance(kwargs.get("історія_шо"), list):
+        for item in kwargs["історія_шо"]:
+            if isinstance(item, dict) and (item.get("назва") or item.get("sho_id")):
+                out.append(dict(item))
+    if not out and isinstance(getattr(memory, "operations", None), list):
+        for op in memory.operations:
+            if isinstance(op, dict) and isinstance(op.get("записи_шо"), list):
+                for item in op["записи_шо"]:
+                    if isinstance(item, dict):
+                        out.append(dict(item))
+    return out
 
 
 class ЗахистРозвязувач(РБ.БазовийРозвязувач):
@@ -118,16 +522,35 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
         сцен = str(kwargs.get("сценарій_погоди") or (cross_ctx.weather_scenario if cross_ctx else "нормальний"))
         журнал_ззр = kwargs.get("журнал_ззр") if kwargs.get("журнал_ззр") is not None else РВар._витягти_журнал_ззр(memory, рік_плану)
 
+        allowed_mfrs_raw = kwargs.get("allowed_manufacturers")
+        allowed_mfrs = {str(x).strip().lower() for x in allowed_mfrs_raw if str(x).strip()} if isinstance(allowed_mfrs_raw, (list, set, tuple)) else None
+
+        # Міст «Аналітика -> Захист» (пакети_планування_8 з розбору поля)
+        пакети_8 = kwargs.get("analysis_packets_8") or (getattr(cross_ctx, "analysis_packets_8", None) if cross_ctx else None) or {}
+        втрати_містка = 0.0
+        for p_item in (пакети_8.get("втрати_для_планування") or []):
+            if not isinstance(p_item, dict):
+                continue
+            rcpt = str(p_item.get("одержувач") or "").lower()
+            cause = str(p_item.get("причина") or "").lower()
+            if "захист" in rcpt or any(w in cause for w in ("бур'ян", "хвороб", "шкідн", "післяді", "фітосан")):
+                val = p_item.get("втрата_грн_га")
+                if isinstance(val, (int, float)):
+                    втрати_містка += float(val)
+
         return {
             "memory": memory,
             "cross_ctx": cross_ctx,
             "рік_плану": рік_плану,
             "культура": культура,
             "попередник": попередник,
+            "технологія_гібрида": str(kwargs.get("технологія_гібрида") or sow_coup.get("hybrid_tech") or "класичний").lower(),
             "сценарій_погоди": сцен,
             "журнал_ззр": журнал_ззр,
+            "історія_шо": _зібрати_історію_шо_поля(memory, kwargs),
             "ph_ґрунту": kwargs.get("ph_ґрунту") if kwargs.get("ph_ґрунту") is not None else РВар._витягти_ph_поля(memory),
             "ор_відс": kwargs.get("ор_відс") if kwargs.get("ор_відс") is not None else РВар._витягти_ор_поля(memory),
+            "water_ph": float(kwargs["water_ph"]) if isinstance(kwargs.get("water_ph"), (int, float)) else None,
             "обробіток": kwargs.get("обробіток") or res_coup.get("tillage_system"),
             "crop_coup": crop_coup,
             "sow_coup": sow_coup,
@@ -137,6 +560,9 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
             "patch": patch,
             "farm_resources": list(kwargs.get("farm_resources") or []),
             "op_rates": list(kwargs.get("op_rates") or []),
+            "farm_machines": list(kwargs.get("farm_machines") or []),
+            "allowed_manufacturers": allowed_mfrs,
+            "втрати_містка_грн_га": round(втрати_містка, 2),
         }
 
     def визначити_потреби(self, ctx: dict[str, Any]) -> list[dict[str, Any]]:
@@ -144,15 +570,14 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
         return [
             КР.потреба(
                 ід="prot_program_moa_carryover",
-                що=f"Побудувати доказовий захист «{к}» ({ctx['рік_плану']}) із контролем післядії, MoA-резистентності та генетики S2",
+                що=f"Побудувати 3 варіанти доказового захисту «{к}» ({ctx['рік_плану']}) із контролем післядії t±1, MoA, баку й Законів Власника",
                 стан=КР.ОБҐРУНТОВАНО,
-                підстава="Небо ШО Хвилі 2.5 (`ваги.py`) + 5 052 препарати БД + 16 правил HRAC/FRAC/IRAC",
-                джерела=["app/core/мозок/небо_ротації.py", "app/core/вибір_захисту.py", "правила_резистентності.json"],
+                підстава="Небо ШО (401 картка) + 1 097 д.р. + 4 376 препаратів + 16 правил HRAC/FRAC/IRAC + Закони Власника",
+                джерела=["app/core/мозок/небо_ротації.py", "docs/product/теми/захист.md", "правила_резистентності.json"],
             )
         ]
 
     def перевірити_ворота(self, ctx: dict[str, Any], потреби: list[dict[str, Any]]) -> dict[str, Any]:
-        # Попередньо перевіряємо фізико-хімічні ворота післядії з журналу ЗЗР поля!
         небо = НР.завантажити_небо()
         післядія = НР.оцінити_післядію_фізико_хімічно(
             культура=ctx["культура"],
@@ -179,6 +604,416 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
             "небо_ротації:фізика_післядії",
         )
 
+    def _побудувати_варіант_пресета(
+        self,
+        *,
+        preset_key: str,
+        preset_label: str,
+        ctx: dict[str, Any],
+        небо: dict[str, Any],
+        небо_оц: dict[str, Any],
+        потреби: list[dict[str, Any]],
+        ворота: dict[str, Any],
+        сигнали: list[КП.СигналПерегляду],
+        заходи_неба: list[dict[str, Any]],
+        відфільтровано_moa: int,
+        наст_культура: str | None,
+        spray_rate_ha: float | None,
+    ) -> dict[str, Any]:
+        к = ctx["культура"]
+        crop_key = _нормалізувати_культуру_ключа(к)
+        схеми_к = _СХЕМИ_КУЛЬТУР.get(crop_key) or _СХЕМИ_КУЛЬТУР["кукурудза"]
+        ентомофільна = any(w in к.lower() for w in ("ріпак", "соняшник", "соя", "горох"))
+        fert_c = ctx["fert_coup"]
+        has_foliar_s3 = bool(fert_c.get("has_foliar") or fert_c.get("foliar_operations") or ("соняш" in к.lower()) or ("кукурудз" in к.lower()))
+        суміщено_з_бором = "соняш" in к.lower() and has_foliar_s3
+        сцен = ctx["сценарій_погоди"]
+
+        заходи_5: list[dict[str, Any]] = []
+        усі_ais: list[str] = []
+        усі_moas: list[str] = []
+        sdhi_cnt = 0
+        max_phi = 0
+        base_prices: list[float] = []
+        res_prices: list[float] = []
+        unpriced_base = False
+        unpriced_res = False
+        перевірки_системи: list[dict[str, Any]] = []
+        блокуючі_правила: list[str] = []
+        попередження_правила: list[str] = []
+        моа_лічильник: dict[str, int] = {}
+
+        for tpl in СТОКОВІ_ЗАХОДИ_5:
+            pid = tpl["id"]
+            cands = схеми_к.get(pid) or []
+            chosen = next((c for c in cands if c.get("tier") == preset_key), None)
+            if chosen is None and cands and preset_key != "економ":
+                chosen = cands[0]
+
+            if chosen is None:
+                заходи_5.append({
+                    **tpl,
+                    "режим": "резерв",
+                    "препарати": [],
+                    "діючі_речовини": [],
+                    "вартість_грн_га": 0.0,
+                    "статус_ціни": "порожньо",
+                })
+                continue
+
+            ais = [a for a in (chosen.get("ais") or []) if not _чи_заборонено_власником(a)]
+            passports = [_паспорт_др(a, небо) for a in ais]
+            moas: list[str] = []
+            for psp in passports:
+                for m in (psp.get("moa_codes") or []):
+                    ms = str(m).upper()
+                    if ms not in moas:
+                        moas.append(ms)
+
+            mode = str(chosen.get("mode") or ("reserve" if pid in ("p4", "p5") and crop_key != "пшениця" else "base"))
+            is_reserve = mode == "reserve"
+            active_now = (not is_reserve) or (сцен == "вологий")
+
+            # Закон Власника: SDHI <= 1 за сезон — не допускаємо 2-й SDHI у збалансованому/економ пресеті
+            if _чи_sdhi(ais, moas):
+                if sdhi_cnt >= 1:
+                    # Пробуємо підібрати 0-SDHI альтернативу з cands
+                    alt_no_sdhi = next((c for c in cands if not _чи_sdhi(c.get("ais") or [], [])), None)
+                    if alt_no_sdhi is not None:
+                        chosen = alt_no_sdhi
+                        ais = [a for a in (chosen.get("ais") or []) if not _чи_заборонено_власником(a)]
+                        passports = [_паспорт_др(a, небо) for a in ais]
+                        moas = sorted({str(m).upper() for psp in passports for m in (psp.get("moa_codes") or [])})
+                    else:
+                        sdhi_cnt += 1
+                        блокуючі_правила.append(f"SDHI > 1 за сезон у заході «{tpl['title']}»")
+                if _чи_sdhi(ais, moas):
+                    sdhi_cnt += 1
+
+            # Перевірка післядії вперед (t+1)
+            carry_fwd = перевірити_післядію_вперед(
+                ais, наст_культура, небо, сценарій_погоди=сцен, ph_ґрунту=ctx["ph_ґрунту"],
+            )
+            if carry_fwd["вердикт"] == "ЗАБОРОНЕНО":
+                блокуючі_правила.append(f"Післядія t+1 ({наст_культура}) у «{tpl['title']}»: {carry_fwd['події'][0]['пояснення']}")
+            elif carry_fwd["вердикт"] == "УМОВНО":
+                попередження_правила.append(carry_fwd["події"][0]["пояснення"])
+
+            # Запобіжник ґрунтових гербіцидів за ОР % та Koc
+            om_warn = None
+            if pid == "p1" and isinstance(ctx["ор_відс"], (int, float)) and ctx["ор_відс"] < 2.2:
+                for psp in passports:
+                    koc = psp.get("koc")
+                    if isinstance(koc, (int, float)) and koc < 180:
+                        om_warn = f"Низький ОР ({ctx['ор_відс']:.1f}%) + Koc={koc:g} ({psp.get('назва')}): ризик промивання при зливі — знизити норму або замінити."
+                        попередження_правила.append(om_warn)
+
+            # Перевірка бакової суміші та суміщення з Кроком 3 Живлення
+            merged_foliar = bool(chosen.get("foliar_compatible") and has_foliar_s3)
+            tank = перевірити_бакову_суміш(
+                ais, moas,
+                формуляції=[str(chosen.get("form") or "КС")],
+                water_ph=ctx["water_ph"],
+                суміщено_з_бором=merged_foliar and суміщено_з_бором,
+                ентомофільна_культура=ентомофільна,
+            )
+            if tank["статус"] == "блокуючий":
+                for fl in tank["прапори"]:
+                    if fl["рівень"] == "блокуючий":
+                        блокуючі_правила.append(fl["текст"])
+            elif tank["статус"] == "попередження":
+                for fl in tank["прапори"]:
+                    if fl["рівень"] == "попередження":
+                        попередження_правила.append(fl["текст"])
+
+            # Підбір реальних зареєстрованих препаратів БД
+            reg_prods = _знайти_препарати_для_др(
+                ais, небо,
+                allowed_manufacturers=ctx["allowed_manufacturers"],
+                farm_resources=ctx["farm_resources"],
+            )
+            top_prod = reg_prods[0] if reg_prods else None
+            rate_val = float(chosen.get("rate") or 0.0)
+            phi_val = int(chosen.get("phi") or 0)
+            if active_now and phi_val > max_phi:
+                max_phi = phi_val
+
+            # Чесний розрахунок ціни ЛИШЕ з farm_resources (жодних вигаданих чисел!)
+            pass_cost_uah: float | None = 0.0 if merged_foliar else spray_rate_ha
+            op_total_uah: float | None = None
+            if top_prod and isinstance(top_prod.get("ціна_господарства"), (int, float)):
+                # Якщо ціна за 1 л/кг — множимо на норму; якщо price_uah_ha вже за га — беремо прямо
+                chem_cost = float(top_prod["ціна_господарства"]) * rate_val
+                op_total_uah = round(chem_cost + float(pass_cost_uah or 0.0), 2)
+
+            if is_reserve:
+                if op_total_uah is not None:
+                    res_prices.append(op_total_uah)
+                else:
+                    unpriced_res = True
+            else:
+                if op_total_uah is not None:
+                    base_prices.append(op_total_uah)
+                else:
+                    unpriced_base = True
+
+            if active_now:
+                усі_ais.extend(ais)
+                усі_moas.extend(moas)
+                for m in moas:
+                    моа_лічильник[m] = моа_лічильник.get(m, 0) + 1
+
+            заходи_5.append({
+                **tpl,
+                "схема_ід": chosen.get("id"),
+                "режим": "резерв" if is_reserve else "база",
+                "активно_у_сценарії": active_now,
+                "діючі_речовини": [
+                    {
+                        "назва": a,
+                        "dt50_днів": psp.get("dt50_днів"),
+                        "koc": psp.get("koc"),
+                        "moa_codes": psp.get("moa_codes") or [],
+                        "статус_єс": psp.get("статус_єс"),
+                    }
+                    for a, psp in zip(ais, passports)
+                ],
+                "норма": rate_val,
+                "одиниця": chosen.get("unit") or "л/га",
+                "формуляція": chosen.get("form") or "КС",
+                "phi_днів": phi_val,
+                "суміщено_з_живленням": merged_foliar,
+                "вартість_проходу_грн_га": pass_cost_uah,
+                "препарати": reg_prods[:5],
+                "обраний_препарат": top_prod,
+                "вартість_грн_га": op_total_uah,
+                "післядія_вперед": carry_fwd,
+                "запобіжник_ор": om_warn,
+                "бакова_суміш": tank,
+                "альтернативи": [
+                    {"схема_ід": alt.get("id"), "tier": alt.get("tier"), "ais": alt.get("ais"), "норма": alt.get("rate"), "одиниця": alt.get("unit")}
+                    for alt in cands if alt.get("id") != chosen.get("id")
+                ],
+            })
+
+        # Закон Власника: класичний соняшник = ґрунтовий обов'язковий
+        if crop_key == "соняшник" and "класич" in ctx["технологія_гібрида"]:
+            p1_row = next((z for z in заходи_5 if z["id"] == "p1"), None)
+            if not p1_row or not p1_row.get("діючі_речовини"):
+                блокуючі_правила.append("Закон Власника: на класичному соняшнику ґрунтовий гербіцид обов'язковий!")
+
+        # HRAC 2025 2-метричне правило (1× низький, 2× помірний, ≥3× високий)
+        moa_pen = 0
+        for m, cnt in моа_лічильник.items():
+            if cnt >= 3:
+                moa_pen += 28
+                блокуючі_правила.append(f"HRAC/FRAC/IRAC: критичний повтор {m} ({cnt}× за сезон)")
+            elif cnt == 2:
+                moa_pen += 10
+                попередження_правила.append(f"HRAC/FRAC/IRAC: помірний повтор {m} (2× за сезон)")
+
+        # Підсумок вартості: НІКОЛИ не вигадуємо!
+        prot_cost_base: float | None = round(sum(base_prices), 2) if (base_prices and not unpriced_base) else None
+        prot_cost_cond: float | None = round(sum(res_prices), 2) if (res_prices and not unpriced_res) else None
+        if prot_cost_base is not None:
+            prot_price_status = "повна"
+        elif base_prices or res_prices:
+            prot_price_status = "часткова (бракує цін ЗЗР)"
+        else:
+            prot_price_status = "ціна не вказана"
+
+        # Матриця покриття ШО поля (об'єднані ШО з історії + Небо ШО)
+        sho_targets = list(ctx["історія_шо"])
+        seen_sho = {str(s.get("назва") or "").lower() for s in sho_targets}
+        for r in (небо_оц.get("ризики") or [])[:6]:
+            nm = str(r.get("назва") or "")
+            if nm and nm.lower() not in seen_sho:
+                sho_targets.append({
+                    "sho_id": r.get("шо_ід"),
+                    "назва": nm,
+                    "тип": r.get("тип") or "хвороба",
+                    "тиск": r.get("клас_ризику") or "середній",
+                    "джерело": "небо_шо",
+                })
+                seen_sho.add(nm.lower())
+
+        tier_base_eff = {"економ": 74, "збалансований": 90, "інтенсив": 95}.get(preset_key, 85)
+        покриття_шо: list[dict[str, Any]] = []
+        for s in sho_targets[:8]:
+            styp = str(s.get("тип") or "").lower()
+            matching_passes = [
+                z for z in заходи_5
+                if z.get("діючі_речовини") and z.get("активно_у_сценарії")
+                and (
+                    ("бур" in styp and z["id"] in ("p1", "p2"))
+                    or ("хвор" in styp and z["id"] in ("p3", "p4", "p5"))
+                    or ("шкід" in styp and z["id"] in ("p3", "p4"))
+                )
+            ]
+            cov_pct = min(98, tier_base_eff + (5 if len(matching_passes) >= 2 else 0)) if matching_passes else 0
+            покриття_шо.append({
+                "sho_id": s.get("sho_id"),
+                "назва": s.get("назва"),
+                "тип": s.get("тип"),
+                "джерело": s.get("джерело") or "небо_шо",
+                "покриття_відс": cov_pct,
+                "закривають_заходи": [z["id"] for z in matching_passes],
+                "статус": "закрито" if cov_pct >= 85 else ("частково" if cov_pct >= 65 else "діра"),
+            })
+        avg_cov_pct = round(sum(x["покриття_відс"] for x in покриття_шо) / len(покриття_шо)) if покриття_шо else 0
+
+        # Міст «Аналітика -> Захист» (не додається до маржі!)
+        закрито_втрат_містка = round(ctx["втрати_містка_грн_га"] * (avg_cov_pct / 100.0), 2) if ctx["втрати_містка_грн_га"] > 0 else 0.0
+
+        # Подвійні радари (Контракт v5) + 6-вісьовий UI-радар (0–100)
+        післядія = небо_оц["післядія"]
+        резист = небо_оц["резистентність"]
+        заблок_moa = list(резист.get("заборонити_соло_групи") or [])
+        raw_peak_sho = max(
+            (
+                float(небо_оц["радар"][ax])
+                for ax in (
+                    "ґрунтові_хвороби", "рештково_стерньові", "повітряні_регіональні",
+                    "вірусні_з_переносниками", "нематоди", "ґрунтові_шкідники",
+                    "решткові_шкідники", "мігруючі_шкідники", "буряни", "паразитичні_і_падалиця",
+                )
+            ),
+            default=0.25,
+        )
+        залишковий_шо = round(max(0.08, raw_peak_sho * (1.0 - min(0.60, avg_cov_pct / 160.0))), 3)
+        moa_press = float(резист["ризик_бал"]) if резист["статус"] == "known" else None
+        carry_risk = 0.90 if (післядія["вердикт_воріт"] == "ЗАБОРОНЕНО" or any("Післядія t+1" in b for b in блокуючі_правила)) else (0.52 if післядія["вердикт_воріт"] == "УМОВНО" else 0.16)
+        phyto_risk = 0.80 if блокуючі_правила else (0.36 if попередження_правила else 0.14)
+        wx_risk = 0.40 if сцен == "вологий" else (0.30 if сцен == "сухий" else 0.18)
+        bee_risk = 0.28 if ентомофільна else 0.12
+
+        радар_1 = РЕ.побудувати_радар_ризиків(
+            "захист",
+            {
+                "залишковий_ризик_шо": {"значення": залишковий_шо, "статус": "known", "драйвери": [z["ціль_шо"] for z in заходи_неба[:3]]},
+                "тиск_резистентності_moa": {"значення": moa_press, "статус": "known" if moa_press is not None else "unknown", "драйвери": заблок_moa[:4]},
+                "післядія_на_наступні_культури": {"значення": carry_risk, "статус": "known", "драйвери": [f"ворота: {післядія['вердикт_воріт']}", f"t+1: {наст_культура or 'не вказано'}"]},
+                "фітотоксичність_і_сумісність": {"значення": phyto_risk, "статус": "known"},
+                "погодний_ризик_вікна": {"значення": wx_risk, "статус": "known", "драйвери": [f"сценарій: {сцен}"]},
+                "регламент_і_бджоли": {"значення": bee_risk, "статус": "known", "драйвери": ["нічне внесення 21:00–05:00"] if bee_risk > 0.2 else []},
+            },
+        )
+
+        радар_2 = РЕ.побудувати_радар_цінності(
+            "захист",
+            {
+                "агрономічна_відповідність_полю": {"значення": 0.15 if ворота["стан"] == КР.НЕПРИДАТНО else round(1.0 - залишковий_шо * 0.72, 3), "статус": "known"},
+                "економічна_ефективність_маржа": {
+                    "значення": round(max(0.20, 0.88 - (prot_cost_base / 12000.0)), 3) if prot_cost_base is not None else None,
+                    "статус": "known" if prot_cost_base is not None else "unknown",
+                },
+                "стійкість_у_3_погодах": {"значення": round(1.0 - wx_risk * 0.72, 3), "статус": "known"},
+                "спадкова_користь_t3": {"значення": 0.84 if not заблок_moa else 0.58, "статус": "known"},
+                "технологічна_здійсненність": {"значення": 0.12 if ворота["стан"] == КР.НЕПРИДАТНО else 0.86, "статус": "known"},
+                "узгодженість_із_пайплайном": {"значення": 0.18 if ворота["стан"] == КР.НЕПРИДАТНО else (0.58 if сигнали else 0.90), "статус": "known"},
+                "доказовість_опори": {"значення": небо_оц["упевненість_частка"], "статус": "known"},
+            },
+        )
+
+        радар_ui_6 = {
+            "контроль_шо": avg_cov_pct,
+            "економіка": max(25, min(98, round(112 - prot_cost_base / 95.0))) if prot_cost_base is not None else None,
+            "безпека_t1": round((1.0 - carry_risk) * 100),
+            "антирезистентність": max(18, min(98, 96 - moa_pen - (40 if sdhi_cnt > 1 else 0))),
+            "бак_і_мякість": round((1.0 - phyto_risk) * 100),
+            "погодостійкість": round((1.0 - wx_risk * 0.65) * 100),
+        }
+        відомі_осі = [v for v in радар_ui_6.values() if isinstance(v, (int, float))]
+        загальний_бал_радара = round(sum(відомі_осі) / len(відомі_осі)) if відомі_осі else 0
+
+        # Задачі спостереження для модуля «Виконання» (без зайвих блоків у Закупівлі)
+        інсайти_виконання = [
+            {
+                "захід_ід": z["id"],
+                "фаза": z["bbch"],
+                "умова": f"Перевірити поріг у «{z['title']}» ({z['bbch']}) перед запуском резервного внесення",
+                "діючі_речовини": [d["назва"] for d in (z.get("діючі_речовини") or [])],
+            }
+            for z in заходи_5
+            if z.get("режим") == "резерв" and z.get("діючі_речовини")
+        ]
+
+        рішення_етапу = {
+            "культура": к,
+            "пресет": preset_key,
+            "наступна_культура": наст_культура,
+            "вердикт_післядії": післядія["вердикт_воріт"],
+            "заблоковані_соло_moa": заблок_moa,
+            "відфільтровано_соло_moa_кандидатів": відфільтровано_moa,
+            "заходи_програми": заходи_неба,
+            "заходи_5": заходи_5,
+            "покриття_шо": покриття_шо,
+            "середнє_покриття_шо_відс": avg_cov_pct,
+            "радар_6_осей": радар_ui_6,
+            "бал_радара": загальний_бал_радара,
+            "sdhi_внесень": sdhi_cnt,
+            "phi_макс_днів": max_phi,
+            "блокуючі_правила": блокуючі_правила,
+            "попередження_правила": попередження_правила,
+            "інсайти_для_виконання": інсайти_виконання,
+            "втрати_містка_грн_га": ctx["втрати_містка_грн_га"],
+            "закрито_втрат_містка_грн_га": закрито_втрат_містка,
+            "базова_вартість_грн_га": prot_cost_base,
+            "умовна_вартість_грн_га": prot_cost_cond,
+            "статус_ціни": prot_price_status,
+        }
+
+        перевірки_системи.append(
+            КР.перевірка(
+                "потреба",
+                "Фізико-хімічна післядія (t±1), антирезистентне сито MoA та Закони Власника",
+                КР.ПІДТВЕРДЖЕНО if (ворота["стан"] == КР.НЕПРИДАТНО or блокуючі_правила) else КР.НЕ_ВИЯВЛЕНО,
+                рівень="високий" if (ворота["стан"] == КР.НЕПРИДАТНО or блокуючі_правила) else None,
+                підстава=f"Ворота: {післядія['вердикт_воріт']}; SDHI: {sdhi_cnt}/1; блоків: {len(блокуючі_правила)}; покриття ШО: {avg_cov_pct}%",
+                джерело="app/core/мозок/захист_варіанти.py + небо_ротації.py + docs/product/теми/захист.md",
+            )
+        )
+
+        вар = КР.варіант(
+            ід=f"prot_{preset_key}_{к}_{сцен}_{len([z for z in заходи_5 if z.get('діючі_речовини')])}ops",
+            назва=f"{preset_label} · Захист «{к}» ({avg_cov_pct}% покриття ШО, SDHI {sdhi_cnt}/1)",
+            логіка=f"Післядія: {післядія['вердикт_воріт']}; відсіяно MoA: {відфільтровано_moa}; ціна: {prot_price_status}",
+            дії=[{"тип": "захист", **z} for z in заходи_неба] or [{"тип": "захист", "ціль_шо": "базовий гербіцидний контроль", "культура": к}],
+            потреби=потреби,
+            перевірки=перевірки_системи,
+            гроші_=КР.гроші(
+                базова=float(prot_cost_base) if prot_cost_base is not None else 0.0,
+                можлива=float(prot_cost_cond) if prot_cost_cond is not None else (float(prot_cost_base) if prot_cost_base is not None else 0.0),
+            ),
+            переваги=[f"5 стокових заходів із перевіркою t±1, баку, SDHI≤1 і покриттям ШО {avg_cov_pct}%"],
+            стан="потребує перевірки" if (ворота["стан"] == КР.НЕПРИДАТНО or сигнали or блокуючі_правила) else "узгоджено",
+        )
+        КР.доповнити(
+            вар,
+            розвʼязувач="захист",
+            рівень_даних=КР.рівень_даних_поля(журнал=bool(ctx["журнал_ззр"]), історія=bool(ctx["memory"].crop_history), аналіз=bool(ctx["memory"].soil_zones)),
+            опори=[КР.опора("журнал ЗЗР, історія ШО та Небо ШО", КР.ДАНІ_ПОЛЯ if (ctx["журнал_ззр"] or ctx["історія_шо"]) else КР.НЕВІДОМО)],
+            закриває=[{"проблема": "Втрати поля від ШО", "ступінь": "повністю" if avg_cov_pct >= 85 else "частково", "натурально": f"{закрито_втрат_містка:g} грн/га ({avg_cov_pct}%)"}] if закрито_втрат_містка > 0 else [],
+            відбиток="",
+            поле=ctx["memory"].field_id,
+            сезон=ctx["рік_плану"],
+        )
+        вар["рішення_етапу"] = рішення_етапу
+        вар["радар_ризиків"] = радар_1
+        вар["радар_цінності"] = радар_2
+        вар["сигнали_перегляду"] = сигнали
+        вар["ризики"] = небо_оц["ризики"]
+        вар["вигоди"] = небо_оц["вигоди"]
+        вар["що_зібрати"] = небо_оц["що_зібрати"]
+        вар["стан_у_часі"] = небо_оц["стан_у_часі"]
+        вар["обмеження_для_наступних"] = {
+            "заблоковані_соло_moa": заблок_moa,
+            "вердикт_післядії": післядія["вердикт_воріт"],
+            "phi_макс_днів": max_phi,
+            "інсайти_для_виконання": інсайти_виконання,
+        }
+        return вар
+
     def оцінити_осі_та_варіанти(
         self,
         ctx: dict[str, Any],
@@ -190,7 +1025,6 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
         sow_c = ctx["sow_coup"]
         fert_c = ctx["fert_coup"]
 
-        # Передаємо реальний сорт, ознаки стійкості та протруйник з S2 у канал `E8` Неба ШО!
         ландшафт_і_сорт: dict[str, Any] = {}
         if sow_c.get("variety") or sow_c.get("genetic_traits") or sow_c.get("seed_treatment"):
             ландшафт_і_сорт = {
@@ -219,15 +1053,11 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
         резист = небо_оц["резистентність"]
         заблок_moa = list(резист.get("заборонити_соло_групи") or [])
         заходи, відфільтровано_moa = _підібрати_сумісні_заходи_шо(небо_оц["ризики"], заблок_moa, небо)
-
-        # Перевірка післядії запланованих гербіцидів на наступну культуру `t+1`
         наст_культура = план_3р.get(ctx["рік_плану"] + 1) or план_3р.get(str(ctx["рік_плану"] + 1))
-        ризик_наст_післядії = 0.28 if (наст_культура and not НР._збіг_культури(к, наст_культура)) else 0.14
 
         # ЕМІСІЯ ЖИВИХ ЗВОРОТНИХ СИГНАЛІВ `СигналПерегляду` (§4.3 Постанови)
         сигнали: list[КП.СигналПерегляду] = []
 
-        # 1) S4 -> S1 Ротація: блокуюча післядія ЗЗР АБО некерований ґрунтовий патоген (кила при кислому pH / критичний ґрунтовий пул без хімконтролю)
         if післядія["вердикт_воріт"] == "ЗАБОРОНЕНО":
             прич = "; ".join(p.get("назва", "") for p in (післядія.get("події_ризику") or [])[:2])
             сигнали.append(
@@ -243,7 +1073,6 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
                 )
             )
         else:
-            # Перевірка некерованих хімією ґрунтових патогенів (напр. кила ріпаку при pH < 5.6 + високий пул plasmodiophora, або вовчок/склеротинія при монокультурі)
             t0_pools = (РВар._стан_року_з_неба(небо_оц["стан_у_часі"], ctx["рік_плану"]).get("inoculum_pools") or {})
             if "ріпак" in к.lower() and isinstance(ctx["ph_ґрунту"], (int, float)) and ctx["ph_ґрунту"] < 5.5 and float(t0_pools.get("plasmodiophora") or 0.0) >= 0.35:
                 сигнали.append(
@@ -262,8 +1091,6 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
                     )
                 )
 
-        # 2) S4 -> S2 Посів:
-        # (а) Віруси з переносниками (BYDV / WDV / TuYV / попелиці / цикадки) на ранній озимині без зсуву вікна чи протруйника
         вірус_пік = float(небо_оц["радар"].get("вірусні_з_переносниками") or 0.0)
         early_sow = bool(sow_c.get("early_autumn_sowing"))
         has_seed_trt = bool(sow_c.get("seed_treatment") and "інсектицид" in str(sow_c.get("seed_treatment")).lower())
@@ -284,7 +1111,6 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
                 )
             )
 
-        # (б) Високий тиск вовчка / склеротинії / фомозу / септоріозу без підібраної генетичної стійкості з `сорти.json`
         наявні_ознаки = list(sow_c.get("genetic_traits") or [])
         if not наявні_ознаки:
             for r in небо_оц["ризики"]:
@@ -320,7 +1146,6 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
                     )
                     break
 
-        # 3) S4 -> S3 Живлення: високий азот (>100 кг/га) у вологий рік розганяє хвороби листя й колоса (НП-03)
         n_rate = fert_c.get("N_rate_kg_ha")
         leaf_risk = max(float(небо_оц["радар"].get("рештково_стерньові") or 0.0), float(небо_оц["радар"].get("повітряні_регіональні") or 0.0))
         if isinstance(n_rate, (int, float)) and float(n_rate) > 100.0 and ctx["сценарій_погоди"] == "вологий" and leaf_risk >= 0.45 and not fert_c.get("split_nitrogen"):
@@ -341,7 +1166,6 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
                 )
             )
 
-        # 4) S4 -> S5 Обробіток: критичний стерньовий інокулюм на поверхні (обробляється навіть коли S5 = not_implemented)
         if float(небо_оц["радар"].get("рештково_стерньові") or 0.0) >= 0.60 and ctx.get("обробіток") != "оранка":
             сигнали.append(
                 КП.створити_сигнал_перегляду(
@@ -356,56 +1180,6 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
                 )
             )
 
-        # Подвійні радари S4 Захист (6 осей Радара 1 ↓ та 7 осей Радара 2 ↑)
-        raw_peak_sho = max(
-            (
-                float(небо_оц["радар"][ax])
-                for ax in (
-                    "ґрунтові_хвороби",
-                    "рештково_стерньові",
-                    "повітряні_регіональні",
-                    "вірусні_з_переносниками",
-                    "нематоди",
-                    "ґрунтові_шкідники",
-                    "решткові_шкідники",
-                    "мігруючі_шкідники",
-                    "буряни",
-                    "паразитичні_і_падалиця",
-                )
-            ),
-            default=0.25,
-        )
-        # Якщо програма захисту підібрана і немає блокуючої післядії — залишковий ризик нижчий за необроблений фон!
-        покриття_заходами = min(0.45, 0.08 * len(заходи) + (0.10 if наявні_ознаки else 0.0) + (0.06 if sow_c.get("seed_treatment") else 0.0))
-        залишковий_шо = round(max(0.10, raw_peak_sho * (1.0 - покриття_заходами)), 3)
-        moa_press = float(резист["ризик_бал"]) if резист["статус"] == "known" else None
-        carry_cur_or_next = (
-            0.90
-            if післядія["вердикт_воріт"] == "ЗАБОРОНЕНО"
-            else (0.52 if післядія["вердикт_воріт"] == "УМОВНО" else (ризик_наст_післядії if післядія["вердикт_воріт"] == "ДОПУСТИМО" else None))
-        )
-        phyto_compat = 0.78 if післядія["вердикт_воріт"] == "ЗАБОРОНЕНО" else (0.38 if післядія["вердикт_воріт"] == "УМОВНО" else 0.14)
-        wx_window_risk = 0.42 if ctx["сценарій_погоди"] == "вологий" else (0.32 if ctx["сценарій_погоди"] == "сухий" else 0.18)
-        bee_reg_risk = 0.28 if any(w in к.lower() for w in ("ріпак", "соняшник", "соя", "горох")) else 0.12
-
-        радар_1 = РЕ.побудувати_радар_ризиків(
-            "захист",
-            {
-                "залишковий_ризик_шо": {"значення": залишковий_шо, "статус": "known", "драйвери": [z["ціль_шо"] for z in заходи[:3]]},
-                "тиск_резистентності_moa": {"значення": moa_press, "статус": "known" if moa_press is not None else "unknown", "драйвери": заблок_moa[:4]},
-                "післядія_на_наступні_культури": {"значення": carry_cur_or_next, "статус": "known" if carry_cur_or_next is not None else "unknown", "драйвери": [f"ворота: {післядія['вердикт_воріт']}"]},
-                "фітотоксичність_і_сумісність": {"значення": phyto_compat, "статус": "known" if післядія["вердикт_воріт"] != "НЕ_ВІДОМО" else "partial"},
-                "погодний_ризик_вікна": {"значення": wx_window_risk, "статус": "known", "драйвери": [f"сценарій: {ctx['сценарій_погоди']}"]},
-                "регламент_і_бджоли": {"значення": bee_reg_risk, "статус": "known", "драйвери": ["цвітіння ентомофільної культури — нічні обробки"] if bee_reg_risk > 0.2 else []},
-            },
-        )
-
-        # Жодних вигаданих цін ЗЗР (Фаза 0 п. 3а): рахуємо лише за реальними цінами з farm_resources; немає цін -> None
-        res_pest_by_nm = {
-            str(x.get("name") or x.get("назва") or "").strip().lower(): x
-            for x in (ctx.get("farm_resources") or [])
-            if isinstance(x, dict) and str(x.get("kind") or "").lower() in ("", "pesticide", "ззр", "захист")
-        }
         spray_rate_ha = None
         for r_op in (ctx.get("op_rates") or []):
             if isinstance(r_op, dict) and "обприск" in str(r_op.get("operation") or "").lower():
@@ -414,98 +1188,29 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
                     spray_rate_ha = float(rv)
                     break
 
-        priced_ops: list[float] = []
-        for z in заходи:
-            prods = z.get("зареєстровані_препарати_бд") or []
-            p_hit = None
-            for p_item in prods:
-                p_nm = str(p_item.get("назва") if isinstance(p_item, dict) else p_item).strip().lower()
-                if p_nm in res_pest_by_nm:
-                    p_hit = res_pest_by_nm[p_nm]
-                    break
-            if p_hit is not None:
-                pv = p_hit.get("price_uah_ha") if isinstance(p_hit.get("price_uah_ha"), (int, float)) else None
-                if pv is not None:
-                    priced_ops.append(float(pv) + float(spray_rate_ha or 0.0))
-
-        all_priced = bool(заходи) and (len(priced_ops) == len(заходи))
-        prot_cost_base: float | None = round(sum(priced_ops), 2) if all_priced else None
-        prot_cost_cond: float | None = None
-        prot_price_status = "повна" if all_priced else ("часткова (бракує цін ЗЗР)" if priced_ops else "ціна не вказана")
-
-        радар_2 = РЕ.побудувати_радар_цінності(
-            "захист",
-            {
-                "агрономічна_відповідність_полю": {"значення": 0.15 if ворота["стан"] == КР.НЕПРИДАТНО else round(1.0 - залишковий_шо * 0.75, 3), "статус": "known"},
-                "економічна_ефективність_маржа": {
-                    "значення": round(max(0.20, 0.88 - (prot_cost_base / 12000.0)), 3) if prot_cost_base is not None else None,
-                    "статус": "known" if prot_cost_base is not None else "unknown",
-                },
-                "стійкість_у_3_погодах": {"значення": round(1.0 - wx_window_risk * 0.75, 3), "статус": "known"},
-                "спадкова_користь_t3": {"значення": 0.82 if not заблок_moa else 0.58, "статус": "known"},
-                "технологічна_здійсненність": {"значення": 0.12 if ворота["стан"] == КР.НЕПРИДАТНО else 0.85, "статус": "known"},
-                "узгодженість_із_пайплайном": {"значення": 0.18 if ворота["стан"] == КР.НЕПРИДАТНО else (0.56 if сигнали else 0.90), "статус": "known"},
-                "доказовість_опори": {"значення": небо_оц["упевненість_частка"], "статус": "known"},
-            },
-        )
-
-        рішення_етапу = {
-            "культура": к,
-            "вердикт_післядії": післядія["вердикт_воріт"],
-            "заблоковані_соло_moa": заблок_moa,
-            "відфільтровано_соло_moa_кандидатів": відфільтровано_moa,
-            "заходи_програми": заходи,
-            "базова_вартість_грн_га": prot_cost_base,
-            "умовна_вартість_грн_га": prot_cost_cond,
-            "статус_ціни": prot_price_status,
-        }
-
-        вар = КР.варіант(
-            ід=f"prot_{к}_{ctx['сценарій_погоди']}_{len(заходи)}ops",
-            назва=f"Захист «{к}»: {len(заходи)} цільових заходів із реєстру БД (MoA-фільтр: {len(заблок_moa)} груп)",
-            логіка=f"Післядія: {післядія['вердикт_воріт']}; відсіяно соло-MoA повторів: {відфільтровано_moa}; ціна: {prot_price_status}",
-            дії=[{"тип": "захист", **z} for z in заходи] or [{"тип": "захист", "ціль_шо": "базовий гербіцидний контроль", "культура": к}],
-            потреби=потреби,
-            перевірки=[
-                КР.перевірка(
-                    "потреба",
-                    "Фізико-хімічна післядія та антирезистентне сито MoA",
-                    КР.ПІДТВЕРДЖЕНО if ворота["стан"] == КР.НЕПРИДАТНО else КР.НЕ_ВИЯВЛЕНО,
-                    рівень="високий" if ворота["стан"] == КР.НЕПРИДАТНО else None,
-                    підстава=f"Ворота післядії: {післядія['вердикт_воріт']}; заблоковані соло-MoA: {', '.join(заблок_moa) or 'немає'}",
-                    джерело="app/core/мозок/небо_ротації.py + правила_резистентності.json",
+        варіанти: list[dict[str, Any]] = []
+        for p_key, p_lbl in (
+            ("збалансований", "Б · Збалансований"),
+            ("економ", "А · Економ"),
+            ("інтенсив", "В · Інтенсив"),
+        ):
+            варіанти.append(
+                self._побудувати_варіант_пресета(
+                    preset_key=p_key,
+                    preset_label=p_lbl,
+                    ctx=ctx,
+                    небо=небо,
+                    небо_оц=небо_оц,
+                    потреби=потреби,
+                    ворота=ворота,
+                    сигнали=сигнали,
+                    заходи_неба=заходи,
+                    відфільтровано_moa=відфільтровано_moa,
+                    наст_культура=наст_культура,
+                    spray_rate_ha=spray_rate_ha,
                 )
-            ],
-            гроші_=КР.гроші(
-                базова=float(prot_cost_base) if prot_cost_base is not None else 0.0,
-                можлива=float(prot_cost_cond) if prot_cost_cond is not None else (float(prot_cost_base) if prot_cost_base is not None else 0.0),
-            ),
-            переваги=[f"Підібрано зареєстровані д.р./препарати БД із ротацією MoA (відсіяно повторів: {відфільтровано_moa})"],
-            стан="потребує перевірки" if (ворота["стан"] == КР.НЕПРИДАТНО or сигнали) else "узгоджено",
-        )
-        КР.доповнити(
-            вар,
-            розвʼязувач="захист",
-            рівень_даних=КР.рівень_даних_поля(журнал=bool(ctx["журнал_ззр"]), історія=bool(ctx["memory"].crop_history), аналіз=bool(ctx["memory"].soil_zones)),
-            опори=[КР.опора("журнал ЗЗР та Небо ШО", КР.ДАНІ_ПОЛЯ if ctx["журнал_ззр"] else КР.НЕВІДОМО)],
-            закриває=[],
-            відбиток="",
-            поле=ctx["memory"].field_id,
-            сезон=ctx["рік_плану"],
-        )
-        вар["рішення_етапу"] = рішення_етапу
-        вар["радар_ризиків"] = радар_1
-        вар["радар_цінності"] = радар_2
-        вар["сигнали_перегляду"] = сигнали
-        вар["ризики"] = небо_оц["ризики"]
-        вар["вигоди"] = небо_оц["вигоди"]
-        вар["що_зібрати"] = небо_оц["що_зібрати"]
-        вар["стан_у_часі"] = небо_оц["стан_у_часі"]
-        вар["обмеження_для_наступних"] = {
-            "заблоковані_соло_moa": заблок_moa,
-            "вердикт_післядії": післядія["вердикт_воріт"],
-        }
-        return [вар]
+            )
+        return варіанти
 
     def записати_в_крос_контекст(
         self,
@@ -526,6 +1231,9 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
                 "carryover_verdict": ріш["вердикт_післядії"],
                 "blocked_solo_moa": ріш["заблоковані_соло_moa"],
                 "protection_measures_count": len(ріш["заходи_програми"]),
+                "sdhi_count": ріш.get("sdhi_внесень", 0),
+                "phi_max_days": ріш.get("phi_макс_днів", 0),
+                "execution_insights": ріш.get("інсайти_для_виконання") or [],
                 "residual_sho_risk": ((обраний["радар_ризиків"]["осі"].get("залишковий_ризик_шо") or {}).get("значення")),
             },
             status="known" if ріш["вердикт_післядії"] != "НЕ_ВІДОМО" else "partial",
