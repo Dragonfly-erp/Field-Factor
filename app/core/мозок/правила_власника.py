@@ -573,3 +573,27 @@ class РеєстрПравилВласника:
                 "ВЛ-ЗБИРАННЯ-ОБЛІК-РОБІТ",
             ],
         }
+
+    def правила_бюджету(self) -> dict[str, Any]:
+        """Повертає чинні тверді закони Власника для етапу S7 «Бюджет» (`DEC-128..211`, `DEC-145`)."""
+        raw_3w = self._правила["ВЛ-БЮДЖЕТ-ТРИ-ПОГОДИ"]["value"] if "ВЛ-БЮДЖЕТ-ТРИ-ПОГОДИ" in self._правила else {}
+        cfg_3w = raw_3w if isinstance(raw_3w, dict) else {}
+        probs = cfg_3w.get("default_probabilities") if isinstance(cfg_3w.get("default_probabilities"), dict) else {"сухий": 0.25, "нормальний": 0.50, "вологий": 0.25}
+
+        raw_ops = self._правила["ВЛ-БЮДЖЕТ-ЗАГАЛЬНІ-І-РОБОТИ"]["value"] if "ВЛ-БЮДЖЕТ-ЗАГАЛЬНІ-І-РОБОТИ" in self._правила else {}
+        cfg_ops = raw_ops if isinstance(raw_ops, dict) else {}
+
+        return {
+            "порядок_погод": tuple(cfg_3w.get("weather_order") or ("сухий", "нормальний", "вологий")),
+            "ймовірності_погод": {str(k): float(v) for k, v in probs.items()},
+            "не_множити_витрати_на_ймовірність": bool(cfg_3w.get("no_probability_multiply_costs", True)),
+            "виключати_поля_без_контуру": bool(cfg_3w.get("exclude_fields_without_contour", True)),
+            "без_назви_прибуток": bool(cfg_3w.get("no_profit_label", True)),
+            "включати_роботи_й_сушіння_типово": bool(cfg_ops.get("include_ops_and_drying_default", False)),
+            "загальні_лише_з_господарства": bool(cfg_ops.get("overhead_from_farm_only", True)),
+            "ціни_з_пдв": bool(cfg_ops.get("vat_included", True)),
+            "rule_ids": [
+                "ВЛ-БЮДЖЕТ-ТРИ-ПОГОДИ",
+                "ВЛ-БЮДЖЕТ-ЗАГАЛЬНІ-І-РОБОТИ",
+            ],
+        }

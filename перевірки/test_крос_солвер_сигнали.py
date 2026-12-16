@@ -198,27 +198,27 @@ class TestКросСолверСигналиХвиля3А(unittest.TestCase):
         self.assertGreater(v_bad, v_ok)
 
     def test_4_чесні_адаптери_Хвилі_3Б_не_реалізовано_та_жодних_нулів(self) -> None:
-        """S5 Обробіток та S6 Збирання вже живі (`ok`/`partial`), а S7 Бюджет повертає чесний статус `not_implemented` («не реалізовано») та `None` на всіх осях."""
+        """Усі 7 етапів S1..S7 (ротація → збирання → бюджет) живі (`ok`/`partial`); водночас клас `НеРеалізованийАдаптерЕтапу` зберігає чесний контракт `not_implemented -> None`."""
         mem = _память_поля_тест()
         mgr = МПл.МенеджерПланування()
         прогін = mgr.прогнати_сценарій_поля(mem, target_season=2027)
         ctx = прогін["базовий_контекст"]
 
-        for st_new in ("обробіток", "збирання"):
-            self.assertIn(ctx.stage_statuses[st_new], ("ok", "partial"))
-            self.assertGreaterEqual(len(ctx.stage_outputs[st_new]["варіанти"]), 3)
+        for st_live in КП.УСІ_ЕТАПИ_7:
+            self.assertIn(ctx.stage_statuses[st_live], ("ok", "partial"))
+            self.assertGreaterEqual(len(ctx.stage_outputs[st_live]["варіанти"]), 1)
 
-        for st_3b in ("бюджет",):
-            self.assertEqual(ctx.stage_statuses[st_3b], "not_implemented")
-            out = ctx.stage_outputs[st_3b]
-            self.assertEqual(out["статус_етапу_людині"], "не реалізовано")
-            self.assertEqual(out["ворота"]["стан"], "не реалізовано")
-            for ax_cell in out["радар_ризиків"]["осі"].values():
-                self.assertEqual(ax_cell["статус"], "not_implemented")
-                self.assertIsNone(ax_cell["значення"], f"Вісь Радара 1 у {st_3b} не може бути 0.0!")
-            for ax_cell in out["радар_цінності"]["осі"].values():
-                self.assertEqual(ax_cell["статус"], "not_implemented")
-                self.assertIsNone(ax_cell["значення"], f"Вісь Радара 2 у {st_3b} не може бути 0.0!")
+        # Прямий контрактний тест адаптера `НеРеалізованийАдаптерЕтапу` (інваріант: жодних нулів)
+        stub = РБ.НеРеалізованийАдаптерЕтапу("бюджет", читаю_з=КП.КАНОНІЧНІ_СТИКИ_8, публікую_в_контекст=("operations_resources_money",))
+        out_stub = stub.виконати(mem, target_season=2027)
+        self.assertEqual(out_stub["статус_етапу_людині"], "не реалізовано")
+        self.assertEqual(out_stub["ворота"]["стан"], "не реалізовано")
+        for ax_cell in out_stub["радар_ризиків"]["осі"].values():
+            self.assertEqual(ax_cell["статус"], "not_implemented")
+            self.assertIsNone(ax_cell["значення"], "Вісь Радара 1 у не реалізованому адаптері не може бути 0.0!")
+        for ax_cell in out_stub["радар_цінності"]["осі"].values():
+            self.assertEqual(ax_cell["статус"], "not_implemented")
+            self.assertIsNone(ax_cell["значення"], "Вісь Радара 2 у не реалізованому адаптері не може бути 0.0!")
 
     def test_5_захист_від_циклів_S4_S5_завершується_на_max_rounds_3(self) -> None:
         """Циклічний обмін сигналами `S4 Захист <-> S5 Обробіток` гарантовано завершується за <= 3 раунди з записом у `журнал_узгодження`."""

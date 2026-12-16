@@ -144,9 +144,8 @@ class TestФаза3Збирання(unittest.TestCase):
         mgr = МПл.МенеджерПланування()
         прогін = mgr.прогнати_сценарій_поля(mem, target_season=2027, weather_scenario="нормальний")
         ctx = прогін["базовий_контекст"]
-        for st in ("ротація", "посів", "живлення", "захист", "обробіток", "збирання"):
+        for st in ("ротація", "посів", "живлення", "захист", "обробіток", "збирання", "бюджет"):
             self.assertIn(ctx.stage_statuses[st], ("ok", "partial"), f"Етап {st} має бути живим!")
-        self.assertEqual(ctx.stage_statuses["бюджет"], "not_implemented")
         self.assertEqual(tuple(ctx.stage_outputs["збирання"]["радар_ризиків"]["осі"].keys()), РЕ.ОСІ_РАДАРА_1_РИЗИКІВ["збирання"])
         harv_coup = ctx.couplings["harvest_and_release_window"].value
         self.assertTrue(harv_coup.get("field_release_date"))
