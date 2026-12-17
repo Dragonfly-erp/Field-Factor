@@ -162,8 +162,19 @@ def _зібрати_статті_з_контексту(
     prot_res_ha = _fnum(ov.get("захист_резерв") if "захист_резерв" in ov else (dec_s4.get("умовна_вартість_грн_га") if dec_s4.get("умовна_вартість_грн_га") is not None else money_c.get("protection_conditional_cost_uah_ha")))
 
     till_ops_ha = _fnum(ov.get("обробіток_роботи") if "обробіток_роботи" in ov else (dec_s5.get("базова_вартість_грн_га") if dec_s5.get("базова_вартість_грн_га") is not None else money_c.get("tillage_cost_uah_ha")))
-    harv_ops_ha = _fnum(ov.get("збирання_роботи") if "збирання_роботи" in ov else (dec_s6.get("прямі_витрати_грн_га") if dec_s6.get("прямі_витрати_грн_га") is not None else money_c.get("harvest_direct_cost_uah_ha")))
     drying_ha = _fnum(ov.get("сушіння") if "сушіння" in ov else (dec_s6.get("вартість_сушіння_грн_га") if dec_s6.get("вартість_сушіння_грн_га") is not None else money_c.get("harvest_drying_cost_uah_ha")))
+    # W0 P0-4: збирання без подвійного сушіння — беремо окремо комбайнування (+ очищення), а сушіння додається лише 1 раз у нормальний/вологий рік!
+    if "збирання_роботи" in ov:
+        harv_ops_ha = _fnum(ov.get("збирання_роботи"))
+    elif _fnum(dec_s6.get("вартість_комбайнів_грн_га")) is not None:
+        clean_ha = _fnum(dec_s6.get("вартість_очищення_грн_га")) or 0.0
+        harv_ops_ha = round(float(dec_s6["вартість_комбайнів_грн_га"]) + clean_ha, 2)
+    else:
+        raw_h_dir = _fnum(dec_s6.get("прямі_витрати_грн_га") if dec_s6.get("прямі_витрати_грн_га") is not None else money_c.get("harvest_direct_cost_uah_ha"))
+        if raw_h_dir is not None and drying_ha is not None and raw_h_dir >= drying_ha:
+            harv_ops_ha = round(raw_h_dir - drying_ha, 2)
+        else:
+            harv_ops_ha = raw_h_dir
 
     # Загальні витрати господарства (оренда, адмін, страхування, фінансування, логістика) — ЛИШЕ якщо передано господарством!
     raw_oh = kwargs.get("загальні_витрати_грн_га")
@@ -267,16 +278,29 @@ def _зібрати_статті_з_контексту(
         # Синхронізуємо `closed_by_stage` із єдиним джерелом `loss_remaining_by_id`
         closed_by_stage = {k: v["знято_грн_га"] for k, v in closed_from_map_by_stage.items() if v["знято_грн_га"] > 0}
 
-    # Фізичні позиції для відомості закупівель (зібрані з S2..S6)
+    # Фізичні позиції для відомості закупівель (зібрані з S2..S6; W0 P0-6: узгоджені ключі S2 `сорт_гібрид` і `потреба_по`)
     proc_items: list[dict[str, Any]] = []
     area_ha = float(memory.area_ha or 0.0)
-    if dec_s2.get("гібрид") or dec_s2.get("сорт"):
-        s2_qty = _fnum(dec_s2.get("посівних_одиниць_усього")) or (round(area_ha * 1.0, 1) if area_ha else None)
-        s2_unit_price = round((seed_ha * area_ha) / s2_qty, 2) if (seed_ha is not None and s2_qty and s2_qty > 0 and area_ha > 0) else None
+    s2_name = str(
+        dec_s2.get("сорт_гібрид")
+        or dec_s2.get("сорт_кандидат_бд")
+        or dec_s2.get("гібрид")
+        or dec_s2.get("сорт")
+        or ""
+    ).strip()
+    if s2_name or seed_ha is not None:
+        s2_qty = (
+            _fnum(dec_s2.get("потреба_по"))
+            or _fnum(dec_s2.get("посівних_одиниць_усього"))
+            or (round(area_ha * float(_fnum(dec_s2.get("норма_по_га"))), 1) if (area_ha > 0 and _fnum(dec_s2.get("норма_по_га"))) else None)
+        )
+        s2_unit_price = _fnum(dec_s2.get("ціна_по_грн")) or (
+            round((seed_ha * area_ha) / s2_qty, 2) if (seed_ha is not None and s2_qty and s2_qty > 0 and area_ha > 0) else None
+        )
         proc_items.append({
             "категорія": "насіння",
             "закупівля": "база",
-            "назва": str(dec_s2.get("гібрид") or dec_s2.get("сорт")),
+            "назва": s2_name or f"Насіння ({dec_s2.get('культура') or 'культура плану'})",
             "одиниця": "п.о.",
             "кількість": s2_qty,
             "ціна_грн": s2_unit_price,
@@ -617,16 +641,18 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
         # Три повні бюджети поруч: Сухий · Нормальний · Вологий рік (витрати НІКОЛИ не множаться на ймовірність!)
         три_погоди: dict[str, dict[str, Any]] = {}
         diffs_for_expected: list[tuple[float, float]] = []
+        has_all_direct_prices = len(missing_prices) == 0
 
         for wx in п_бюд["порядок_погод"]:
             y_t = ctx["врожай_3_погод"].get(wx)
             rev_ha = round(y_t * price_t, 2) if (y_t is not None and price_t is not None) else None
-            # У сухий рік — мінімальні планові витрати (резерв фунгіцидів не активується); у нормальний/вологий — можлива закупівля повною сумою!
+            # У сухий рік — мінімальні планові витрати (резерв фунгіцидів і сушіння не активуються); у нормальний/вологий — повною сумою!
             wx_base_ha = base_ha_norm
             wx_res_ha = 0.0 if wx == "сухий" else reserve_ha_full
             wx_ops_ha = (ops_ha_val + (drying_ha_val if wx != "сухий" else 0.0)) if ctx["include_ops"] else 0.0
             total_cost_ha = round(wx_base_ha + wx_res_ha + wx_ops_ha + oh_ha_val, 2)
-            diff_ha = round(rev_ha - total_cost_ha, 2) if rev_ha is not None else None
+            # W0 P0-7 («немає даних ≠ 0»): при відсутніх прямих цінах матеріалів Різниця чесно = None (не фіктивна виручка!)
+            diff_ha = round(rev_ha - total_cost_ha, 2) if (rev_ha is not None and has_all_direct_prices) else None
 
             if diff_ha is not None and wx in probs:
                 diffs_for_expected.append((diff_ha, float(probs[wx])))
@@ -637,16 +663,17 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
                 "урожай_т_га": y_t,
                 "ціна_грн_т": price_t,
                 "виручка_грн_га": rev_ha,
-                "виручка_грн": round(rev_ha * area_ha, 0) if rev_ha is not None else None,
+                "виручка_грн": round(rev_ha * area_ha, 0) if (rev_ha is not None and area_ha > 0) else None,
                 "базова_закупівля_грн_га": wx_base_ha,
                 "можлива_закупівля_грн_га": wx_res_ha,
                 "роботи_і_сушіння_грн_га": wx_ops_ha if ctx["include_ops"] else None,
                 "роботи_поза_бюджетом_dec145": not ctx["include_ops"],
                 "загальні_витрати_грн_га": ст["загальні_грн_га"],
                 "витрати_усього_грн_га": total_cost_ha,
-                "витрати_усього_грн": round(total_cost_ha * area_ha, 0),
+                "витрати_усього_грн": round(total_cost_ha * area_ha, 0) if area_ha > 0 else None,
                 "різниця_грн_га": diff_ha,
-                "різниця_грн": round(diff_ha * area_ha, 0) if diff_ha is not None else None,
+                "різниця_грн": round(diff_ha * area_ha, 0) if (diff_ha is not None and area_ha > 0) else None,
+                "причина_неповної_різниці": (None if has_all_direct_prices else "відсутні ціни: " + ", ".join(missing_prices)),
             }
 
         # Очікувана різниця (середньозважена 3 різниць; витрати на ймовірність НЕ множилися!)

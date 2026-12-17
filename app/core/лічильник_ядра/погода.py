@@ -99,6 +99,7 @@ def дощ_для_мірила(добові, культура, рік):
 
 РЯДИ = {
     "P": "precipitation_sum (mm)", "дощ": "rain_sum (mm)", "сніг_см": "snowfall_sum (cm)",
+    "висота_снігу_м": "snow_depth (m)", "висота_снігу_см": "snow_depth (cm)",
     "T": "temperature_2m_mean (°C)", "Tmax": "temperature_2m_max (°C)", "Tmin": "temperature_2m_min (°C)",
     "Tґ": "soil_temperature_0_to_7cm_mean (°C)", "волога_ґ": "soil_moisture_0_to_7cm_mean (m³/m³)",
     "ET0": "et0_fao_evapotranspiration (mm)", "радіація": "shortwave_radiation_sum (MJ/m²)",

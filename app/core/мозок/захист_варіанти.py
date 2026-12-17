@@ -77,7 +77,7 @@ _СХЕМИ_КУЛЬТУР: dict[str, dict[str, list[dict[str, Any]]]] = {
         "p1": [
             {"id": "k_soil_bal", "tier": "збалансований", "ais": ["S-метолахлор", "тербутилазин"], "rate": 4.0, "unit": "л/га", "form": "КС", "phi": 90, "target_types": ["бур'ян"]},
             {"id": "k_soil_prem", "tier": "інтенсив", "ais": ["S-метолахлор", "тербутилазин", "мезотріон"], "rate": 3.5, "unit": "л/га", "form": "СЕ", "phi": 90, "target_types": ["бур'ян"]},
-            {"id": "k_soil_eco", "tier": "економ", "ais": ["ацетохлор"], "rate": 2.0, "unit": "л/га", "form": "КЕ", "phi": 90, "target_types": ["бур'ян"]},
+            {"id": "k_soil_eco", "tier": "економ", "ais": ["S-метолахлор"], "rate": 1.6, "unit": "л/га", "form": "КЕ", "phi": 90, "target_types": ["бур'ян"]},
         ],
         "p2": [
             {"id": "k_post_bal", "tier": "збалансований", "ais": ["мезотріон", "нікосульфурон"], "rate": 1.5, "unit": "л/га", "form": "МД", "phi": 60, "target_types": ["бур'ян"]},
@@ -105,7 +105,7 @@ _СХЕМИ_КУЛЬТУР: dict[str, dict[str, list[dict[str, Any]]]] = {
         "p3": [
             {"id": "w_t1_bal", "tier": "збалансований", "mode": "base", "ais": ["біксафен", "протіоконазол", "лямбда-цигалотрин"], "rate": 0.95, "unit": "л/га", "form": "КЕ", "phi": 35, "target_types": ["хвороба", "шкідник"], "foliar_compatible": True},
             {"id": "w_t1_eco", "tier": "економ", "mode": "base", "ais": ["флутріафол", "тебуконазол", "лямбда-цигалотрин"], "rate": 0.95, "unit": "л/га", "form": "КС", "phi": 30, "target_types": ["хвороба", "шкідник"], "foliar_compatible": True},
-            {"id": "w_t1_prem", "tier": "інтенсив", "mode": "base", "ais": ["флуксапіроксад", "піраклостробін", "тіаклоприд"], "rate": 1.05, "unit": "л/га", "form": "КЕ", "phi": 35, "target_types": ["хвороба", "шкідник"], "foliar_compatible": True},
+            {"id": "w_t1_prem", "tier": "інтенсив", "mode": "base", "ais": ["флуксапіроксад", "піраклостробін", "ацетаміприд"], "rate": 1.05, "unit": "л/га", "form": "КЕ", "phi": 35, "target_types": ["хвороба", "шкідник"], "foliar_compatible": True},
         ],
         "p4": [
             {"id": "w_t2_bal", "tier": "збалансований", "mode": "base", "ais": ["протіоконазол", "тебуконазол"], "rate": 0.8, "unit": "л/га", "form": "КЕ", "phi": 35, "target_types": ["хвороба"]},
@@ -128,7 +128,7 @@ _СХЕМИ_КУЛЬТУР: dict[str, dict[str, list[dict[str, Any]]]] = {
         "p3": [
             {"id": "s_t1_bal", "tier": "збалансований", "mode": "base", "ais": ["азоксистробін", "дифеноконазол"], "rate": 0.75, "unit": "л/га", "form": "КС", "phi": 35, "target_types": ["хвороба"], "foliar_compatible": True},
             {"id": "s_t1_prem", "tier": "інтенсив", "mode": "base", "ais": ["боскалід", "димоксистробін"], "rate": 0.5, "unit": "л/га", "form": "КС", "phi": 35, "target_types": ["хвороба"], "foliar_compatible": True},
-            {"id": "s_t1_eco", "tier": "економ", "mode": "base", "ais": ["карбендазим"], "rate": 0.5, "unit": "л/га", "form": "КС", "phi": 30, "target_types": ["хвороба"], "foliar_compatible": True},
+            {"id": "s_t1_eco", "tier": "економ", "mode": "base", "ais": ["тебуконазол"], "rate": 0.75, "unit": "л/га", "form": "ЕВ", "phi": 30, "target_types": ["хвороба"], "foliar_compatible": True},
         ],
         "p4": [
             {"id": "s_t2_prem", "tier": "інтенсив", "mode": "reserve", "ais": ["боскалід", "протіоконазол"], "rate": 0.6, "unit": "л/га", "form": "КС", "phi": 35, "target_types": ["хвороба"]},
@@ -138,6 +138,63 @@ _СХЕМИ_КУЛЬТУР: dict[str, dict[str, list[dict[str, Any]]]] = {
             {"id": "s_des_prem", "tier": "інтенсив", "mode": "reserve", "ais": ["дикват"], "rate": 2.0, "unit": "л/га", "form": "РК", "phi": 6, "target_types": ["хвороба"]},
             {"id": "s_des_eco", "tier": "економ", "mode": "reserve", "ais": ["дикват"], "rate": 1.8, "unit": "л/га", "form": "РК", "phi": 6, "target_types": ["хвороба"]},
         ],
+    },
+    "соя": {
+        "p1": [
+            {"id": "soy_soil_bal", "tier": "збалансований", "mode": "base", "ais": ["метрибузин", "S-метолахлор"], "rate": 2.0, "unit": "л/га", "form": "КС", "phi": 90, "target_types": ["бур'ян"]},
+            {"id": "soy_soil_prem", "tier": "інтенсив", "mode": "base", "ais": ["флуміоксазин", "S-метолахлор"], "rate": 1.6, "unit": "л/га", "form": "КС", "phi": 90, "target_types": ["бур'ян"]},
+            {"id": "soy_soil_eco", "tier": "економ", "mode": "base", "ais": ["прометрин"], "rate": 2.5, "unit": "л/га", "form": "КС", "phi": 90, "target_types": ["бур'ян"]},
+        ],
+        "p2": [
+            {"id": "soy_post_bal", "tier": "збалансований", "mode": "base", "ais": ["бентазон"], "rate": 2.0, "unit": "л/га", "form": "РК", "phi": 60, "target_types": ["бур'ян"]},
+            {"id": "soy_post_prem", "tier": "інтенсив", "mode": "base", "ais": ["бентазон", "тифенсульфурон-метил"], "rate": 1.8, "unit": "л/га", "form": "РК", "phi": 60, "target_types": ["бур'ян"]},
+            {"id": "soy_post_eco", "tier": "економ", "mode": "base", "ais": ["хізалофоп-П-етил"], "rate": 1.0, "unit": "л/га", "form": "КЕ", "phi": 60, "target_types": ["бур'ян"]},
+        ],
+        "p3": [
+            {"id": "soy_t1_bal", "tier": "збалансований", "mode": "reserve", "ais": ["азоксистробін", "ципроконазол"], "rate": 0.75, "unit": "л/га", "form": "КС", "phi": 30, "target_types": ["хвороба"], "foliar_compatible": True},
+            {"id": "soy_t1_prem", "tier": "інтенсив", "mode": "base", "ais": ["піраклостробін", "боскалід"], "rate": 0.6, "unit": "л/га", "form": "ВГ", "phi": 35, "target_types": ["хвороба"], "foliar_compatible": True},
+        ],
+        "p4": [
+            {"id": "soy_ins_res", "tier": "збалансований", "mode": "reserve", "ais": ["абамектин"], "rate": 0.5, "unit": "л/га", "form": "КЕ", "phi": 21, "target_types": ["шкідник"]},
+        ],
+        "p5": [],
+    },
+    "ріпак": {
+        "p1": [
+            {"id": "rap_soil_bal", "tier": "збалансований", "mode": "base", "ais": ["метазахлор", "квінмерак"], "rate": 2.0, "unit": "л/га", "form": "КС", "phi": 90, "target_types": ["бур'ян"]},
+            {"id": "rap_soil_prem", "tier": "інтенсив", "mode": "base", "ais": ["диметенамід-П", "метазахлор", "квінмерак"], "rate": 2.5, "unit": "л/га", "form": "СЕ", "phi": 90, "target_types": ["бур'ян"]},
+            {"id": "rap_soil_eco", "tier": "економ", "mode": "base", "ais": ["метазахлор"], "rate": 1.5, "unit": "л/га", "form": "КС", "phi": 90, "target_types": ["бур'ян"]},
+        ],
+        "p2": [
+            {"id": "rap_post_bal", "tier": "збалансований", "mode": "base", "ais": ["клопіралід", "піклорам"], "rate": 0.35, "unit": "л/га", "form": "РК", "phi": 60, "target_types": ["бур'ян"]},
+            {"id": "rap_post_eco", "tier": "економ", "mode": "base", "ais": ["хізалофоп-П-етил"], "rate": 1.0, "unit": "л/га", "form": "КЕ", "phi": 60, "target_types": ["бур'ян"]},
+        ],
+        "p3": [
+            {"id": "rap_t1_bal", "tier": "збалансований", "mode": "base", "ais": ["метконазол", "ацетаміприд"], "rate": 0.8, "unit": "л/га", "form": "РК", "phi": 35, "target_types": ["хвороба", "шкідник"], "foliar_compatible": True},
+            {"id": "rap_t1_eco", "tier": "економ", "mode": "base", "ais": ["тебуконазол", "ацетаміприд"], "rate": 0.75, "unit": "л/га", "form": "ЕВ", "phi": 35, "target_types": ["хвороба", "шкідник"], "foliar_compatible": True},
+        ],
+        "p4": [
+            {"id": "rap_t2_bal", "tier": "збалансований", "mode": "base", "ais": ["боскалід", "протіоконазол"], "rate": 0.6, "unit": "л/га", "form": "КС", "phi": 35, "target_types": ["хвороба"]},
+            {"id": "rap_t2_eco", "tier": "економ", "mode": "reserve", "ais": ["азоксистробін", "протіоконазол"], "rate": 0.75, "unit": "л/га", "form": "КС", "phi": 35, "target_types": ["хвороба"]},
+        ],
+        "p5": [],
+    },
+    "горох": {
+        "p1": [
+            {"id": "pea_soil_bal", "tier": "збалансований", "mode": "base", "ais": ["прометрин"], "rate": 2.5, "unit": "л/га", "form": "КС", "phi": 90, "target_types": ["бур'ян"]},
+            {"id": "pea_soil_prem", "tier": "інтенсив", "mode": "base", "ais": ["пендиметалін"], "rate": 3.0, "unit": "л/га", "form": "КЕ", "phi": 90, "target_types": ["бур'ян"]},
+        ],
+        "p2": [
+            {"id": "pea_post_bal", "tier": "збалансований", "mode": "base", "ais": ["МЦПА", "бентазон"], "rate": 2.0, "unit": "л/га", "form": "РК", "phi": 60, "target_types": ["бур'ян"]},
+            {"id": "pea_post_eco", "tier": "економ", "mode": "base", "ais": ["бентазон"], "rate": 2.0, "unit": "л/га", "form": "РК", "phi": 60, "target_types": ["бур'ян"]},
+        ],
+        "p3": [
+            {"id": "pea_t1_bal", "tier": "збалансований", "mode": "base", "ais": ["лямбда-цигалотрин"], "rate": 0.15, "unit": "л/га", "form": "МКС", "phi": 20, "target_types": ["шкідник"], "foliar_compatible": True},
+        ],
+        "p4": [
+            {"id": "pea_t2_res", "tier": "збалансований", "mode": "reserve", "ais": ["азоксистробін", "ципроконазол"], "rate": 0.6, "unit": "л/га", "form": "КС", "phi": 30, "target_types": ["хвороба"]},
+        ],
+        "p5": [],
     },
 }
 
@@ -153,13 +210,24 @@ def завантажити_тестову_історію_шо(ключ_сцен�
     return data
 
 
-def _нормалізувати_культуру_ключа(культура: str) -> str:
+def _нормалізувати_культуру_ключа(культура: str) -> str | None:
+    """Точне визначення ключа базової схеми захисту без небезпечного fallback на кукурудзу (W0 P0-1)."""
     kl = str(культура or "").strip().lower()
-    if "пшениц" in kl or "ячмін" in kl:
+    if not kl:
+        return None
+    if "кукурудз" in kl:
+        return "кукурудза"
+    if "пшениц" in kl or "ячмін" in kl or "жито" in kl:
         return "пшениця"
     if "соняш" in kl:
         return "соняшник"
-    return "кукурудза"
+    if "соя" in kl or "сої" in kl or kl == "сою":
+        return "соя"
+    if "ріпак" in kl:
+        return "ріпак"
+    if "горох" in kl:
+        return "горох"
+    return None
 
 
 def _отримати_правила_захисту(реєстр_правил: ПВ.РеєстрПравилВласника | None = None) -> dict[str, Any]:
@@ -230,15 +298,20 @@ def _знайти_препарати_для_др(
                 fr = res_by_nm.get(nm.lower())
                 stock_val = None
                 price_val = None
+                price_is_per_ha = False
+                price_unit = None
                 supplier = None
                 if fr:
                     for sk in ("stock_qty", "stock_t", "залишок"):
                         if isinstance(fr.get(sk), (int, float)):
                             stock_val = float(fr[sk])
                             break
+                    price_unit = str(fr.get("unit") or fr.get("одиниця") or "").strip().lower() or None
                     for pk in ("price_uah", "price_uah_ha", "price", "ціна"):
                         if isinstance(fr.get(pk), (int, float)):
                             price_val = float(fr[pk])
+                            if pk == "price_uah_ha" or (price_unit and "/га" in price_unit):
+                                price_is_per_ha = True
                             break
                     supplier = fr.get("supplier") or fr.get("постачальник")
                 cand_map[nm.lower()] = {
@@ -249,6 +322,8 @@ def _знайти_препарати_для_др(
                     "стан_реєстрації": p.get("стан_реєстрації"),
                     "на_складі": stock_val,
                     "ціна_господарства": price_val,
+                    "ціна_за_га": price_is_per_ha,
+                    "одиниця_ціни": price_unit,
                     "постачальник": supplier,
                     "збіг_др": 1,
                 }
@@ -540,7 +615,7 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
         ост_рік = max(memory.crop_history) if memory.crop_history else None
         попередник = crop_coup.get("predecessor") or (memory.crop_history.get(ост_рік) if ост_рік is not None else None)
         сцен = str(kwargs.get("сценарій_погоди") or (cross_ctx.weather_scenario if cross_ctx else "нормальний"))
-        журнал_ззр = kwargs.get("журнал_ззр") if kwargs.get("журнал_ззр") is not None else РВар._витягти_журнал_ззр(memory, рік_плану)
+        журнал_ззр = kwargs.get("журнал_ззр") if kwargs.get("журнал_ззр") is not None else РВар._витягти_журнал_ззр(memory, рік_плану, культура)
 
         allowed_mfrs_raw = kwargs.get("allowed_manufacturers")
         allowed_mfrs = {str(x).strip().lower() for x in allowed_mfrs_raw if str(x).strip()} if isinstance(allowed_mfrs_raw, (list, set, tuple)) else None
@@ -631,6 +706,12 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
                 f"Фізико-хімічна післядія ЗЗР ЗАБОРОНЯЄ сівбу «{ctx['культура']}»: {причини}",
                 "небо_ротації:фізика_післядії",
             )
+        if _нормалізувати_культуру_ключа(ctx["культура"]) is None:
+            return КР.ворота(
+                КР.НЕ_ДОВЕДЕНО,
+                f"Немає затвердженої базової схеми захисту для культури «{ctx['культура']}» — кукурудзяні чи чужі гербіциди не підставляються (W0 P0-1)",
+                "захист_варіанти:схема_культури",
+            )
         return КР.ворота(
             КР.ДОПУСТИМО,
             f"Ворота післядії пройдено ({післядія['вердикт_воріт']})",
@@ -655,7 +736,7 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
     ) -> dict[str, Any]:
         к = ctx["культура"]
         crop_key = _нормалізувати_культуру_ключа(к)
-        схеми_к = _СХЕМИ_КУЛЬТУР.get(crop_key) or _СХЕМИ_КУЛЬТУР["кукурудза"]
+        схеми_к = _СХЕМИ_КУЛЬТУР.get(crop_key) if crop_key else {}
         ентомофільна = any(w in к.lower() for w in ("ріпак", "соняшник", "соя", "горох"))
         fert_c = ctx["fert_coup"]
         has_foliar_s3 = bool(fert_c.get("has_foliar") or fert_c.get("foliar_operations") or ("соняш" in к.lower()) or ("кукурудз" in к.lower()))
@@ -786,12 +867,20 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
             if active_now and phi_val > max_phi:
                 max_phi = phi_val
 
-            # Чесний розрахунок ціни ЛИШЕ з farm_resources (жодних вигаданих чисел!)
+            # Чесний розрахунок ціни ЛИШЕ з farm_resources (жодних вигаданих чисел і подвійного множення!)
             pass_cost_uah: float | None = 0.0 if merged_foliar else spray_rate_ha
             op_total_uah: float | None = None
             if top_prod and isinstance(top_prod.get("ціна_господарства"), (int, float)):
-                # Якщо ціна за 1 л/кг — множимо на норму; якщо price_uah_ha вже за га — беремо прямо
-                chem_cost = float(top_prod["ціна_господарства"]) * rate_val
+                raw_pr = float(top_prod["ціна_господарства"])
+                if top_prod.get("ціна_за_га"):
+                    chem_cost = raw_pr
+                else:
+                    pr_u = str(top_prod.get("одиниця_ціни") or "").lower()
+                    rate_u = str(chosen.get("unit") or "").lower()
+                    if pr_u in ("т", "t", "тонна") and "кг" in rate_u:
+                        chem_cost = (raw_pr / 1000.0) * rate_val
+                    else:
+                        chem_cost = raw_pr * rate_val
                 op_total_uah = round(chem_cost + float(pass_cost_uah or 0.0), 2)
 
             if is_reserve:

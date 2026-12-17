@@ -119,9 +119,52 @@ def _шлях_лічильника_дня_форма3() -> pathlib.Path:
     "і НІКОЛИ не вживай слово «скаутинг» (пиши «обстеження поля» або «огляд посівів»).\n"
     "6. ПРИВАТНІСТЬ: назви господарства й полів замасковані («Господарство», «Поле-А», «Поле-01») — зберігай "
     "масковані позначення у тексті відповіді.\n"
-    "7. МОВА Й СТИЛЬ: пиши стислою, конкретною, живою українською мовою агронома-практика. Повертай СУВОРО "
-    "валідний JSON за заданою схемою без зайвого тексту."
+    "7. МОВА Й СТИЛЬ: пиши стислою, конкретною, живою українською мовою агронома-практика. НІКОЛИ не вставляй у текст "
+    "технічні англійські ключі типу `nutrition.n_total_kg_ha` або `soil.ph_h2o` — пиши людською мовою («азот за сезон», "
+    "«pH ґрунту»). Повертай СУВОРО валідний JSON за заданою схемою без зайвого тексту."
 )
+
+# Словник олюднення технічних ключів атомів у текстах відповідей ШІ (W0)
+_ЛЮДСЬКІ_НАЗВИ_АТОМІВ: dict[str, str] = {
+    "nutrition.n_total_kg_ha": "внесений азот за сезон",
+    "soil.ph_h2o": "pH ґрунту",
+    "soil.ph_kcl": "pH сольовий",
+    "soil.om_pct": "вміст гумусу",
+    "soil.p_mg_kg": "фосфор ґрунту",
+    "soil.k_mg_kg": "калій ґрунту",
+    "soil.s_mg_kg": "сірка ґрунту",
+    "soil.compaction_mpa": "ущільнення ґрунту",
+    "soil.awc_mm_m": "запас продуктивної вологи",
+    "field.index_I": "індекс поля I",
+    "field.area_ha": "площа поля",
+    "season.yield_t_ha": "врожайність сезону",
+    "season.crop": "культура сезону",
+    "season.variety": "гібрид або сорт",
+    "season.sowing_date": "дата сівби",
+    "season.sowing_delay_days": "запізнення сівби",
+    "season.same_crop_streak": "повтор тієї ж культури",
+    "season.years_since_same_crop": "інтервал повернення культури",
+    "season.harvest_moisture_pct": "вологість зерна при збиранні",
+    "protection.applications": "обробки захисту",
+}
+
+
+def _олюднити_ключі_атомів_об_єкт(obj: Any) -> Any:
+    """Замінює випадкові технічні ключі атомів у текстових полях відповіді ШІ на людську українську (не чіпаючи `refs`)."""
+    if isinstance(obj, dict):
+        return {
+            k: (v if k == "refs" else _олюднити_ключі_атомів_об_єкт(v))
+            for k, v in obj.items()
+        }
+    if isinstance(obj, list):
+        return [_олюднити_ключі_атомів_об_єкт(x) for x in obj]
+    if isinstance(obj, str):
+        res = obj
+        for tech_k, human_lbl in _ЛЮДСЬКІ_НАЗВИ_АТОМІВ.items():
+            if tech_k in res:
+                res = res.replace(f"`{tech_k}`", human_lbl).replace(tech_k, human_lbl)
+        return res
+    return obj
 
 
 # ------------------------------------------------------------------ винятки
@@ -487,10 +530,14 @@ class МаскаКонтекстуШІ:
             if s and len(s) >= 3:
                 self.replacements.setdefault(s, f"Особа-{idx:02d}")
 
-        # Компілюємо шаблони від найдовшого до найкоротшого
+        # Компілюємо шаблони від найдовшого до найкоротшого (для назв господарств враховуємо українські відмінки!)
         self._patterns: list[tuple[re.Pattern[str], str, str]] = []
         for raw_key, alias in sorted(self.replacements.items(), key=lambda kv: len(kv[0]), reverse=True):
-            pat = re.compile(r"(?i)(?<![A-Za-zА-Яа-яІіЇїЄєҐґ0-9_])" + re.escape(raw_key) + r"(?![A-Za-zА-Яа-яІіЇїЄєҐґ0-9_])")
+            if alias == "Господарство" and len(raw_key) >= 5 and re.match(r"^[А-Яа-яІіЇїЄєҐґA-Za-z0-9'\-]+$", raw_key):
+                stem = raw_key[:-1] if raw_key[-1].lower() in "аяеєиіїоую" and len(raw_key) >= 6 else raw_key
+                pat = re.compile(r"(?i)(?<![A-Za-zА-Яа-яІіЇїЄєҐґ0-9_])" + re.escape(stem) + r"[а-яіїєґ']{0,4}(?![A-Za-zА-Яа-яІіЇїЄєҐґ0-9_])")
+            else:
+                pat = re.compile(r"(?i)(?<![A-Za-zА-Яа-яІіЇїЄєҐґ0-9_])" + re.escape(raw_key) + r"(?![A-Za-zА-Яа-яІіЇїЄєҐґ0-9_])")
             self._patterns.append((pat, alias, raw_key))
 
         self._unmask_patterns: list[tuple[re.Pattern[str], str]] = []
@@ -820,10 +867,51 @@ class ЗрізФактівЯдра:
     escalation_recommended: bool = False
     escalation_reasons: list[str] = field(default_factory=list)
     derived_numbers: set[float] = field(default_factory=set)
+    signed_numbers: set[float] = field(default_factory=set)
 
     def __post_init__(self) -> None:
         if not self.derived_numbers:
             self.derived_numbers = _похідні_числа(self.allowed_numbers, self.facts_payload)
+        if not self.signed_numbers:
+            _зібрати_знакові_числа(self.facts_payload, self.signed_numbers)
+
+
+def _зібрати_знакові_числа(obj: Any, target: set[float]) -> None:
+    """Збирає числа ЗІ ЗБЕРЕЖЕННЯМ ЗНАКУ (+ / −) лише з фактів ядра (ігнорує `питання_користувача`), щоб ловити інверсію знаку (W0 P0-12)."""
+    if isinstance(obj, bool) or obj is None:
+        return
+    if isinstance(obj, (int, float)):
+        v = float(obj)
+        if math.isfinite(v):
+            target.add(v)
+            target.add(round(v, 0))
+            target.add(round(v, 1))
+            target.add(round(v, 2))
+            if abs(v) >= 1_000_000:
+                target.add(round(v / 1_000_000.0, 2))
+                target.add(round(v / 1_000_000.0, 1))
+            if abs(v) >= 1_000:
+                target.add(round(v / 1_000.0, 2))
+                target.add(round(v / 1_000.0, 1))
+        return
+    if isinstance(obj, str):
+        for m in re.finditer(r"(?<![A-Za-zА-Яа-яІіЇїЄєҐґ_0-9])([+\-−]?\d[\d\s\u00a0]*(?:[.,]\d+)?)", obj):
+            raw = m.group(1).replace(" ", "").replace("\u00a0", "").replace(",", ".").replace("−", "-")
+            try:
+                v = float(raw)
+                if math.isfinite(v):
+                    target.add(v)
+            except ValueError:
+                pass
+        return
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if k in ("питання_користувача", "виявлений_інтент_що_якщо"):
+                continue
+            _зібрати_знакові_числа(v, target)
+    elif isinstance(obj, (list, tuple, set)):
+        for v in obj:
+            _зібрати_знакові_числа(v, target)
 
 
 def _зібрати_числа_з_об_єкта(obj: Any, target: set[float]) -> None:
@@ -1378,19 +1466,21 @@ def _виявити_інтент_що_якщо(питання: str) -> dict[str,
         proposed["price_delta_pct"] = -15.0
         proposed.setdefault("preset_id", "price_minus_15")
 
-    # 4. Заміна культури
+    # 4. Заміна культури (W0: при «замість X посіяти Y» відкидаємо X після «замість», щоб обрати цільову Y!)
     crop_patterns: tuple[tuple[str, str], ...] = (
-        ("Соняшник", r"соняшник"),
+        ("Соняшник", r"соняшник[а-яіїєґ']*"),
         ("Соя", r"(?<![а-яіїєґ])со[яюїє]"),
-        ("Кукурудза", r"кукурудз"),
-        ("Пшениця озима", r"пшениц"),
-        ("Ріпак озимий", r"ріпак"),
-        ("Горох", r"горох"),
-        ("Ячмінь ярий", r"ячмін|ячмен"),
+        ("Кукурудза", r"кукурудз[а-яіїєґ']*"),
+        ("Пшениця озима", r"пшениц[а-яіїєґ']*"),
+        ("Ріпак озимий", r"ріпак[а-яіїєґ']*"),
+        ("Горох", r"горох[а-яіїєґ']*"),
+        ("Ячмінь ярий", r"ячм[іе]н[а-яіїєґ']*"),
     )
     if re.search(r"(замін|посіят|перейт|постав|сіят|замість)", ql):
+        ql_target = re.sub(r"замість\s+(?:озим\w*\s+|яр\w*\s+)?[а-яіїєґ']+", " ", ql)
+        ql_target = re.sub(r"замінит[и]?\s+(?:озим\w*\s+|яр\w*\s+)?[а-яіїєґ']+\s+на\s+", " ", ql_target)
         for canon_crop, pat in crop_patterns:
-            if re.search(pat, ql):
+            if re.search(pat, ql_target):
                 proposed["force_crop"] = canon_crop
                 proposed.setdefault("preset_id", "alt_crop")
                 break
@@ -1881,8 +1971,9 @@ _ІГНОР_ТОКЕНИ_RE = re.compile(
     flags=re.IGNORECASE,
 )
 _ЧИСЛО_У_ТЕКСТІ_RE = re.compile(
-    r"(?<![A-Za-zА-Яа-яІіЇїЄєҐґ_0-9])(\d[\d\s\u00a0]*(?:[.,]\d+)?)(?:\s*(млн|тис\.?|%))?"
+    r"(?<![A-Za-zА-Яа-яІіЇїЄєҐґ_0-9])([+\-−])?\s*(\d[\d\s\u00a0]*(?:[.,]\d+)?)(?:\s*(млн|тис\.?|%|т/га|ц/га|л/га|кг/га|грн/га|грн/т|грн|мг/кг|см|мм))?"
 )
+_АГРО_ОДИНИЦІ_RE = re.compile(r"^(?:%|т/га|ц/га|л/га|кг/га|грн/га|грн/т|грн|мг/кг|см|мм|млн|тис\.?)$", re.IGNORECASE)
 
 
 def _перевірити_заборонені_слова(obj: Any) -> list[str]:
@@ -1900,18 +1991,43 @@ def _число_підтверджено(
     allowed_nums: set[float],
     derived: set[float] | None = None,
     decimals: int = 0,
+    *,
+    explicit_sign: str | None = None,
+    signed_nums: set[float] | None = None,
+    has_agro_unit: bool = False,
 ) -> bool:
-    """Перевіряє, чи число (з урахуванням округлення й масштабів млн/тис) є в наборі чисел ядра.
+    """Перевіряє, чи число (з урахуванням знаку ±, округлення й масштабів млн/тис) є в наборі чисел ядра (W0 P0-12)."""
+    # Службові малі лічильники (0..7) дозволені ЛИШЕ без знаку й без агрономічних/грошових одиниць (щоб блокувати вигадані «4 т/га», «pH 6»!)
+    if val in (0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0) and not suffix and not explicit_sign and not has_agro_unit:
+        return True
+    if 2015.0 <= val <= 2035.0 and val == int(val) and not suffix and not explicit_sign:
+        return True
+    if suffix == "%" and val == 100.0 and not explicit_sign:
+        return True
 
-    `derived` — суми, різниці й «на гектар» чисел ядра, пораховані ПРОГРАМОЮ (див. `_похідні_числа`);
-    збіг із ними — лише в межах округлення, яке показав сам ШІ (`decimals` знаків після коми)."""
-    # Службові малі лічильники (1..7 кроків/пунктів), нуль та роки (2015..2035) не є галюцинацією формул
-    if val in (0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0) and not suffix:
-        return True
-    if 2015.0 <= val <= 2035.0 and val == int(val) and not suffix:
-        return True
-    if suffix == "%" and val == 100.0:
-        return True
+    # Перевірка знаку (W0 P0-12): явний «+12 500» не може збігатися лише з «-12 500», і навпаки!
+    if explicit_sign in ("+", "-", "−") and signed_nums:
+        is_neg = explicit_sign in ("-", "−")
+        s_val = -abs(val) if is_neg else abs(val)
+        s_cands = [s_val]
+        if suffix:
+            sl = suffix.lower()
+            if sl.startswith("млн"):
+                s_cands.append(s_val * 1_000_000.0)
+            elif sl.startswith("тис"):
+                s_cands.append(s_val * 1_000.0)
+        for sc in s_cands:
+            tol_s = max(0.055, 0.015 * abs(sc))
+            for ref in signed_nums:
+                if (is_neg and ref > 0) or ((not is_neg) and ref < 0):
+                    continue
+                if abs(sc - ref) <= tol_s or (abs(round(sc) - round(ref)) == 0 and abs(sc - ref) <= 1.0):
+                    return True
+        if suffix == "%" and not is_neg:
+            frac = val / 100.0
+            if any(0.0 < ref <= 1.0 and abs(frac - ref) <= 0.005 for ref in signed_nums):
+                return True
+        return False
 
     candidates = [val]
     if suffix == "%":
@@ -1951,7 +2067,10 @@ def _число_підтверджено(
 
 
 def _витягти_і_перевірити_числа(
-    obj: Any, allowed_nums: set[float], derived: set[float] | None = None
+    obj: Any,
+    allowed_nums: set[float],
+    derived: set[float] | None = None,
+    signed_nums: set[float] | None = None,
 ) -> tuple[int, list[str]]:
     """Сканує всі рядки й числа у відповіді ШІ та повертає `(всього_чисел, непідтверджені)`."""
     total = 0
@@ -1967,9 +2086,10 @@ def _витягти_і_перевірити_числа(
         if isinstance(node, bool) or node is None:
             return
         if isinstance(node, (int, float)):
-            v = abs(float(node))
+            fv = float(node)
+            exp_sign = "-" if fv < 0 else None
             total += 1
-            if not _число_підтверджено(v, None, allowed_nums, derived, 1):
+            if not _число_підтверджено(abs(fv), None, allowed_nums, derived, 1, explicit_sign=exp_sign, signed_nums=signed_nums, has_agro_unit=True):
                 unverified.append(f"{key_name}={node}")
             return
         if isinstance(node, str):
@@ -1978,20 +2098,37 @@ def _витягти_і_перевірити_числа(
             cleaned = re.sub(r"\b\d{4}-\d{2}-\d{2}\b", " ", cleaned)
             cleaned = re.sub(r"\b\d{2}\.\d{2}\.\d{2,4}\b", " ", cleaned)
             for m in _ЧИСЛО_У_ТЕКСТІ_RE.finditer(cleaned):
-                raw_num = m.group(1).replace(" ", "").replace("\u00a0", "").replace(",", ".")
-                suffix = m.group(2)
+                sign_raw = m.group(1)
+                raw_num = m.group(2).replace(" ", "").replace("\u00a0", "").replace(",", ".")
+                unit_raw = m.group(3)
+                # Пробіл після дефіса (тире « — 500») — це розділовий знак, а не мінус числа!
+                if sign_raw in ("-", "−") and m.group(0).startswith(sign_raw + " "):
+                    sign_raw = None
                 try:
                     v = float(raw_num)
                 except ValueError:
                     continue
-                if v in (0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0) and not suffix:
+                prefix_ctx = cleaned[max(0, m.start() - 6) : m.start()].lower()
+                is_ph = bool(re.search(r"\bph\s*$", prefix_ctx))
+                has_unit = bool(unit_raw and _АГРО_ОДИНИЦІ_RE.match(unit_raw)) or is_ph
+                suffix_scale = unit_raw if (unit_raw and unit_raw.lower() in ("млн", "тис", "тис.", "%")) else None
+                if v in (0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0) and not suffix_scale and not sign_raw and not has_unit:
                     continue
-                if 2015.0 <= v <= 2035.0 and v == int(v) and not suffix:
+                if 2015.0 <= v <= 2035.0 and v == int(v) and not suffix_scale and not sign_raw:
                     continue
                 total += 1
                 _дробова = raw_num.split(".", 1)[1] if "." in raw_num else ""
-                if not _число_підтверджено(v, suffix, allowed_nums, derived, len(_дробова)):
-                    tok = f"{m.group(1)} {suffix}".strip() if suffix else m.group(1).strip()
+                if not _число_підтверджено(
+                    v,
+                    suffix_scale,
+                    allowed_nums,
+                    derived,
+                    len(_дробова),
+                    explicit_sign=sign_raw,
+                    signed_nums=signed_nums,
+                    has_agro_unit=has_unit,
+                ):
+                    tok = f"{sign_raw or ''}{m.group(2)} {unit_raw or ''}".strip()
                     unverified.append(tok)
             return
         if isinstance(node, dict):
@@ -2078,9 +2215,9 @@ def валідувати_відповідь_ші(
     if empty_ref_blocks > 0:
         violations.append(f"empty_refs_blocks:{empty_ref_blocks}")
 
-    # 4. Перевірка чисел проти чисел ядра
+    # 4. Перевірка чисел проти чисел ядра (зі збереженням знаку ± і перевіркою малих доз з одиницями)
     total_nums, unverified_nums = _витягти_і_перевірити_числа(
-        candidate, packet.allowed_numbers, packet.derived_numbers
+        candidate, packet.allowed_numbers, packet.derived_numbers, packet.signed_numbers
     )
     verified_ratio = round((total_nums - len(unverified_nums)) / total_nums, 4) if total_nums > 0 else 1.0
     if unverified_nums:
@@ -2443,9 +2580,15 @@ def _детермінований_висновок_що_якщо(packet: Зрі�
     if scen_id not in packet.allowed_ids:
         scen_id = "S7"
 
+    n_cut_unmodeled = bool(scen_s.get("різниця_потребує_кривої_N"))
+    norm_cost_d = (delta_wx.get("нормальний") or {}).get("дельта_витрат_грн_га")
+
     if blocked:
         verdict = "не_рекомендовано_воротами"
         gate_warn = "; ".join(str(x) for x in gate_reasons) or "Сценарій не проходить тверді ворота S1..S7."
+    elif n_cut_unmodeled:
+        verdict = "ризиковано_перевірити"
+        gate_warn = "Зменшення азоту не гарантує зростання Різниці без аналізу N-NO3 та кривої відгуку врожаю."
     elif isinstance(norm_d, (int, float)) and norm_d < 0:
         verdict = "ризиковано_перевірити"
         gate_warn = "Твердих порушень воріт немає, але очікувана Різниця нижча за базовий план."
@@ -2462,6 +2605,16 @@ def _детермінований_висновок_що_якщо(packet: Зрі�
         if isinstance(dry_d, (int, float)):
             sign_d = "+" if dry_d >= 0 else ""
             insight += f" У сухий рік зміна Різниці становить {sign_d}{dry_d:.0f} грн/га."
+    elif n_cut_unmodeled:
+        cost_part = (
+            f"зміна витрат становить {norm_cost_d:.0f} грн/га"
+            if isinstance(norm_cost_d, (int, float))
+            else "витрати на добрива знижено"
+        )
+        insight = (
+            f"Для {p.get('field_alias', 'Поле-А')} при урізанні азоту {cost_part}, "
+            f"але без аналізу N-NO3 і кривої відгуку врожаю нову Різницю ядро чесно не рахує."
+        )
     else:
         insight = f"Сценарій для {p.get('field_alias', 'Поле-А')} перераховано ядром S1..S7; частина цін відсутня в базі, тому Різниця не вигадується."
 
@@ -2473,6 +2626,8 @@ def _детермінований_висновок_що_якщо(packet: Зрі�
     collect = [
         "Підтвердити фактичну вологість ґрунту та обстеження поля перед фіксацією змін у плані.",
     ]
+    if n_cut_unmodeled:
+        collect.insert(0, "Провести весняний аналіз мінерального азоту (N-NO3) перед урізанням дози добрив.")
     if scen_s.get("відсутні_ціни"):
         collect.insert(0, "Внести відсутні ціни ресурсів у розділ «Ресурси → Ціни».")
 
@@ -2814,6 +2969,7 @@ class ІнтелектШІ:
             verified_numbers_ratio=val_report["verified_numbers_ratio"],
         )
         final_body = packet.mask.відкрити_об_єкт(parsed) if unmask_local else parsed
+        final_body = _олюднити_ключі_атомів_об_єкт(final_body)
         final_body["оцінка_ШІ_не_перевірено"] = True
         final_body["джерело"] = "anthropic_ai_dry_run" if resp_model == "dry-run" else "anthropic_ai"
         final_body["fallback_used"] = False

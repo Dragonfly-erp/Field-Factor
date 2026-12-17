@@ -118,26 +118,40 @@ def _виручка_сезону_зі_стисло(ст: dict[str, Any], рік_
     return None
 
 
+def _дані_строків() -> dict[str, Any]:
+    import json
+    import pathlib
+    шлях = pathlib.Path(__file__).resolve().parent / "дані" / "строки_сівби_і_ознаки.json"
+    return json.loads(шлях.read_text(encoding="utf-8"))
+
+
 def _господарі_білої_гнилі_з_неба() -> list[str]:
-    """Витягує перелік культур-господарів спільних ґрунтових хвороб із Неба ротації (без списків на сторінці)."""
+    """Витягує перелік культур-господарів білої гнилі (за назвою ШО з Неба) з реальних `sho_cards` Неба ротації (W0 P0-10)."""
     небо = НР.завантажити_небо()
-    за_ід = небо.get("шо_за_ід") or {}
-    if isinstance(за_ід, dict):
-        # Обираємо ґрунтову хворобу з найширшим колом культур-господарів із карток Неба
-        best_hosts: list[str] = []
-        for card in за_ід.values():
-            if not isinstance(card, dict):
-                continue
-            if card.get("тип") == "хвороба" and "ґрунт" in str(card.get("спосіб_виживання") or "").lower():
-                hosts = [str(h) for h in (card.get("хазяї") or []) if h]
-                if len(hosts) > len(best_hosts):
-                    best_hosts = hosts
-        if best_hosts:
-            return sorted(set(best_hosts))
-    for card in (небо.get("картки") or []):
-        if isinstance(card, dict) and card.get("тип") == "хвороба" and len(card.get("хазяї") or []) >= 3:
-            if "ґрунт" in str(card.get("спосіб_виживання") or "").lower():
-                return sorted({str(h) for h in card["хазяї"] if h})
+    best_hosts: list[str] = []
+    # 1. Пріоритет: картки `sho_cards` (401 картка Неба ротації)
+    cards = небо.get("sho_cards") or небо.get("картки") or []
+    if isinstance(cards, dict):
+        cards = list(cards.values())
+    for card in cards:
+        if not isinstance(card, dict) or card.get("тип") != "хвороба":
+            continue
+        nm = f"{card.get('назва', '')} {card.get('латина', '')}".lower()
+        surv = str(card.get("група_виживання") or card.get("спосіб_виживання") or "").lower()
+        hosts = [str(h) for h in (card.get("хазяї_культури") or card.get("хазяї") or []) if h]
+        if any(оз in nm for оз in _дані_строків().get("біла_гниль_ознаки", [])) and hosts:
+            if len(hosts) > len(best_hosts):
+                best_hosts = hosts
+        elif not best_hosts and ("ґрунт" in surv or "склероц" in surv) and len(hosts) >= 3:
+            best_hosts = hosts
+    if best_hosts:
+        return sorted(set(best_hosts))
+    # 2. Резерв: кластери спільних хвороб із `cluster_definitions`
+    for cl in (небо.get("cluster_definitions") or {}).values():
+        if isinstance(cl, dict) and ("біла гниль" in str(cl).lower() or "склеротин" in str(cl).lower()):
+            ch = [str(h) for h in (cl.get("культури") or cl.get("хазяї") or []) if h]
+            if ch:
+                return sorted(set(ch))
     return []
 
 
@@ -304,7 +318,29 @@ def _витягти_ор_поля(mem: ПМ.FieldMemoryView) -> float | None:
     return None
 
 
-def _витягти_журнал_ззр(mem: ПМ.FieldMemoryView, рік_плану: int) -> list[dict[str, Any]] | None:
+def _місяців_до_сівби_культури(ev_yr: int | None, date_event: Any, рік_плану: int, культура_плану: str | None = None) -> int | None:
+    """Точний розрахунок місяців між внесенням ЗЗР і сівбою цільової культури (W0 P0-10): озимі сіють восени року `рік_плану - 1`, ярі — навесні `рік_плану`."""
+    app_yr = ev_yr
+    app_mo = 5  # типове весняне внесення, якщо точна дата відсутня
+    if isinstance(date_event, str) and len(date_event) >= 7 and date_event[:4].isdigit() and date_event[5:7].isdigit():
+        app_yr = int(date_event[:4])
+        app_mo = max(1, min(12, int(date_event[5:7])))
+    if not isinstance(app_yr, int):
+        return None
+    # Строки сівби — з даних (`дані/строки_сівби_і_ознаки.json`), не з коду.
+    кл = str(культура_плану or "").lower()
+    дані = _дані_строків()
+    правило = дані.get("строк_за_замовчуванням", {"рік": 0, "міс": 5})
+    for р in дані.get("строки_сівби", []):
+        if all(x in кл for x in р.get("є", [])) and not any(x in кл for x in р.get("ні", [])):
+            правило = р
+            break
+    sow_yr, sow_mo = рік_плану + int(правило["рік"]), int(правило["міс"])
+    diff = (sow_yr - app_yr) * 12 + (sow_mo - app_mo)
+    return max(0, diff)
+
+
+def _витягти_журнал_ззр(mem: ПМ.FieldMemoryView, рік_плану: int, культура_плану: str | None = None) -> list[dict[str, Any]] | None:
     prot_atom = mem.atoms.get("protection.applications")
     if not prot_atom or not isinstance(prot_atom.value, list):
         return None
@@ -319,7 +355,7 @@ def _витягти_журнал_ззр(mem: ПМ.FieldMemoryView, рік_пла
         ai = ev.get("ai_id")
         ai_str = ai if isinstance(ai, str) else ""
         ev_yr = ev.get("season")
-        months_elapsed = max(4, (рік_плану - int(ev_yr)) * 11) if isinstance(ev_yr, int) else None
+        months_elapsed = _місяців_до_сівби_культури(ev_yr if isinstance(ev_yr, int) else None, ev.get("date_event"), рік_плану, культура_плану)
         записи.append({
             "речовина": ai_str,
             "препарат": ev.get("product"),
@@ -573,6 +609,7 @@ class РотаціяРозвязувач(РБ.БазовийРозвязувач
                     дії[0]["культури"] = {str(k): v for k, v in планові_к.items()}
                 культура_плану = планові_к.get(рік_плану_int)
 
+            журнал_варіанта = ctx.get("журнал_ззр") if ctx.get("журнал_ззр") is not None else _витягти_журнал_ззр(mem, рік_плану_int, культура_плану)
             небо_оц = НР.оцінити_ризики_неба(
                 культура=культура_плану,
                 попередник=попередник,
@@ -580,7 +617,7 @@ class РотаціяРозвязувач(РБ.БазовийРозвязувач
                 рік_плану=рік_плану_int,
                 ph_ґрунту=ph_поля,
                 ор_відс=ор_поля,
-                журнал_ззр=журнал_ззр,
+                журнал_ззр=журнал_варіанта,
                 сценарій_погоди=сценарій_погоди,
                 роки_плану=кт["роки_плану"],
                 планові_культури=планові_к,

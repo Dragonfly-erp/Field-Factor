@@ -158,14 +158,41 @@ _ЕЛ_МАКРО_МІКРО = ("N", "P2O5", "K2O", "S", "MgO", "Zn", "B")
 }
 
 
-def стеля_азоту_кг_га(культура: str, умови: str = "нормальний", полив: bool = False) -> float:
-    """Чинна стеля азоту (ЖВ-040, слово Власника 15.12.2026) для кожної зони й методики."""
-    if полив:
-        return float(ТВЕРДІ_ПРАВИЛА["ЖВ-040"]["полив"])
-    is_wheat = "пшениц" in str(культура or "").lower()
-    grp = "пшениця" if is_wheat else "решта_культур"
+def стеля_азоту_кг_га(
+    культура: str,
+    умови: str = "нормальний",
+    полив: bool = False,
+    *,
+    реєстр_правил: Any = None,
+) -> float:
+    """Чинна стеля азоту (ЖВ-040, слово Власника 15.12.2026) — із безпечним читанням правил БД (`ВЛ-N-MAX-*`)."""
     умова = умови if умови in ("сухий", "нормальний", "вологий") else "нормальний"
-    return float(ТВЕРДІ_ПРАВИЛА["ЖВ-040"][grp][умова])
+    is_wheat = "пшениц" in str(культура or "").lower()
+
+    def _safe_rule(rid: str) -> float | None:
+        if реєстр_правил is None or not hasattr(реєстр_правил, "значення"):
+            return None
+        try:
+            v = реєстр_правил.значення(rid)
+        except KeyError:
+            return None
+        if isinstance(v, dict) and isinstance(v.get("max"), (int, float)):
+            return float(v["max"])
+        if isinstance(v, (int, float)) and not isinstance(v, bool) and float(v) > 0:
+            return float(v)
+        return None
+
+    if полив:
+        v_irr = _safe_rule("ВЛ-N-MAX-ПОЛИВ-ВЕРХ") or _safe_rule("ВЛ-N-MAX-ПОЛИВ")
+        return float(v_irr) if v_irr is not None else float(ТВЕРДІ_ПРАВИЛА["ЖВ-040"]["полив"])
+
+    grp = "пшениця" if is_wheat else "решта_культур"
+    base_cap = float(ТВЕРДІ_ПРАВИЛА["ЖВ-040"][grp][умова])
+    # Якщо у БД змінили загальну стелю богари `ВЛ-N-MAX-БОГАРА` (напр. нижче 120), обмежуємо зверху нею!
+    bogara_cap = _safe_rule("ВЛ-N-MAX-БОГАРА")
+    if bogara_cap is not None:
+        return min(base_cap, bogara_cap)
+    return base_cap
 
 
 def _мірило_для_культури(memory: ПМ.FieldMemoryView, культура: str) -> tuple[float | None, str | None]:

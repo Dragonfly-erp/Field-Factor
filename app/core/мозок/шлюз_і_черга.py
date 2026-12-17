@@ -398,6 +398,7 @@ class ОбробникЧергиМозку:
         self.ai_dry_run = bool(ai_dry_run)
         self.ai_client = ai_client
         self._ai_engine = ai_engine
+        self._injected_ai_engine = ai_engine is not None
         self.ai_max_usd_per_field = float(ai_max_usd_per_field)
         self.ai_max_usd_per_run = float(ai_max_usd_per_run)
         self.ai_use_opus = bool(ai_use_opus)
@@ -1299,12 +1300,14 @@ class ОбробникЧергиМозку:
             job_ai_opus = bool(trigger_ref.get("ai_use_opus") or self.ai_use_opus)
             job_ai_dry = trigger_ref.get("ai_dry_run") if "ai_dry_run" in trigger_ref else None
             job_ai_max_usd = trigger_ref.get("ai_max_usd")
+            form3_mode_top = str(trigger_ref.get("mode") or "").strip().lower()
+            is_form3_job = form3_mode_top in ("what_if_scenario", "field_quick_qa")
             job_ai_engine = (
                 self._отримати_інтелект_ші(
                     dry_run=bool(job_ai_dry) if job_ai_dry is not None else None,
                     max_usd_per_run=float(job_ai_max_usd) if isinstance(job_ai_max_usd, (int, float)) else None,
                 )
-                if job_with_ai
+                if (job_with_ai and not is_form3_job)
                 else None
             )
             ai_farm_summary: dict[str, Any] | None = None
@@ -1325,6 +1328,10 @@ class ОбробникЧергиМозку:
                 mem = self._побудувати_пам_ять(org_id, field_id, target_season, примусово_експорт=True)
                 form3_mode = str(trigger_ref.get("mode") or "").strip().lower()
                 if form3_mode in ("what_if_scenario", "field_quick_qa"):
+                    # W0 P0-11: для Форми 3 НІКОЛИ не передаємо загальний $10/день job_ai_engine без денного журналу!
+                    # Передаємо лише явно ін'єктований тестовий self._ai_engine (якщо є), інакше створюється
+                    # `створити_інтелект_форми3()` із жорсткою стелею $2.00/день і стійким файлом обліку.
+                    f3_eng = self._ai_engine if self._injected_ai_engine else None
                     if form3_mode == "what_if_scenario":
                         f3_res = self.виконати_сценарій_що_якщо(
                             mem,
@@ -1333,7 +1340,7 @@ class ОбробникЧергиМозку:
                             with_ai=bool(trigger_ref.get("with_ai", True)),
                             use_opus=job_ai_opus,
                             dry_run=job_ai_dry,
-                            ai_engine=job_ai_engine,
+                            ai_engine=f3_eng,
                         )
                     else:
                         f3_res = self.відповісти_на_питання_поля(
@@ -1341,7 +1348,7 @@ class ОбробникЧергиМозку:
                             str(trigger_ref.get("question") or ""),
                             farm_name=farm_name_for_ai,
                             dry_run=job_ai_dry,
-                            ai_engine=job_ai_engine,
+                            ai_engine=f3_eng,
                         )
                     msg_f3 = json.dumps(f3_res, ensure_ascii=False)
                     self.шлюз.викликати("finish", {"job_id": job_id, "message": msg_f3})

@@ -539,11 +539,22 @@ def _правила_живлення_кеш(
     рік_плану: int,
     сценарій_погоди: str = "нормальний",
 ) -> dict[str, Any]:
+    zones_sig = tuple(
+        (
+            round(float(z.get("pH") or z.get("pH_H2O") or 0.0), 2),
+            round(float(z.get("P_bray") or z.get("P_olsen") or z.get("P_m3") or 0.0), 1),
+            str(z.get("P_метод") or ""),
+            round(float(z.get("K") or 0.0), 1),
+            round(float(z.get("OM") or 0.0), 2),
+            bool(z.get("зрошення")),
+        )
+        for z in (memory.soil_zones or ())
+        if isinstance(z, dict)
+    )
     ключ = (
         memory.field_id,
         memory.memory_revision,
-        len(memory.soil_zones or ()),
-        round(float((memory.soil_zones[0].get("pH") or memory.soil_zones[0].get("pH_H2O") or 0.0)), 2) if memory.soil_zones else None,
+        zones_sig,
         int(рік_плану),
         str(сценарій_погоди or "нормальний"),
     )
@@ -670,8 +681,8 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
             r = елементи.get(ел) or {}
             return float(r["норма"]) if isinstance(r.get("норма"), (int, float)) else None
 
-        # 1. Азот із урахуванням ЖВ-040, кредиту бобових, соломи C:N та локального способу (1.40 з ЕФЕКТИВНІСТЬ_СПОСОБІВ)
-        стеля_n = ЖПр.стеля_азоту_кг_га(к, сцен)
+        # 1. Азот із урахуванням ЖВ-040 (читаємо з реєстру правил Власника!), кредиту бобових, соломи C:N та локального способу
+        стеля_n = ЖПр.стеля_азоту_кг_га(к, сцен, реєстр_правил=ctx.get("реєстр_правил"))
         if isinstance(patch.get("cap_nitrogen_rate_kg_ha"), (int, float)):
             стеля_n = min(стеля_n, float(patch["cap_nitrogen_rate_kg_ha"]))
 
@@ -711,7 +722,7 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
             п_вап = ЛМ.потреба(
                 None,
                 ґрунт.get("pH_буф"),
-                [к],
+                к,
                 ґрунт.get("CEC"),
                 None,
                 pH_H2O=float(ph_поля),

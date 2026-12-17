@@ -2209,7 +2209,24 @@ def _заповнити_ґрунт_із_сайту(
         ph_kcl = vals.get("ph_kcl", vals.get("phSalt", vals.get("pH_KCl")))
         ph_buf = vals.get("ph_buffer", vals.get("phBuffer", vals.get("pH_буф")))
         om = vals.get("om_pct", vals.get("organicMatter", vals.get("OM")))
-        p_val = vals.get("p_bray_mg_kg", vals.get("p_olsen_mg_kg", vals.get("phosphorus", vals.get("P_bray"))))
+        p_bray_val = vals.get("p_bray_mg_kg", vals.get("P_bray"))
+        p_olsen_val = vals.get("p_olsen_mg_kg", vals.get("P_olsen"))
+        p_m3_val = vals.get("p_m3_mg_kg", vals.get("p_mehlich3_mg_kg", vals.get("P_m3")))
+        p_cal_val = vals.get("p_cal_mg_kg", vals.get("P_cal"))
+        p_kirs_val = vals.get("p_kirsanov_mg_kg", vals.get("P_kirsanov"))
+        p_chir_val = vals.get("p_chirikov_mg_kg", vals.get("P_chirikov"))
+        p_generic_val = vals.get("phosphorus", vals.get("P"))
+        p_val = p_bray_val if isinstance(p_bray_val, (int, float)) else (
+            p_olsen_val if isinstance(p_olsen_val, (int, float)) else (
+                p_m3_val if isinstance(p_m3_val, (int, float)) else (
+                    p_cal_val if isinstance(p_cal_val, (int, float)) else (
+                        p_kirs_val if isinstance(p_kirs_val, (int, float)) else (
+                            p_chir_val if isinstance(p_chir_val, (int, float)) else p_generic_val
+                        )
+                    )
+                )
+            )
+        )
         k_val = vals.get("k_mg_kg", vals.get("potassium", vals.get("K")))
         s_val = vals.get("s_mg_kg", vals.get("sulfur", vals.get("S")))
         mg_val = vals.get("mg_mg_kg", vals.get("magnesium", vals.get("Mg")))
@@ -2282,8 +2299,28 @@ def _заповнити_ґрунт_із_сайту(
         if not post_season:
             if isinstance(no3_val, (int, float)):
                 z_core["NO3"] = float(no3_val)
-            if isinstance(p_val, (int, float)):
-                z_core["P_bray"] = float(p_val)
+            # Чесне розведення витяжок фосфору без підміни Olsen -> Bray (W0 P0-3)
+            if isinstance(p_bray_val, (int, float)):
+                z_core["P_bray"] = float(p_bray_val)
+                z_core["P_метод"] = "bray1"
+            if isinstance(p_olsen_val, (int, float)):
+                z_core["P_olsen"] = float(p_olsen_val)
+                z_core.setdefault("P_метод", "olsen")
+            if isinstance(p_m3_val, (int, float)):
+                z_core["P_m3"] = float(p_m3_val)
+                z_core.setdefault("P_метод", "mehlich3")
+            if isinstance(p_cal_val, (int, float)):
+                z_core["P_cal"] = float(p_cal_val)
+                z_core.setdefault("P_метод", "cal")
+            if isinstance(p_kirs_val, (int, float)):
+                z_core["P_kirsanov"] = float(p_kirs_val)
+                z_core.setdefault("P_метод", "kirsanov")
+            if isinstance(p_chir_val, (int, float)):
+                z_core["P_chirikov"] = float(p_chir_val)
+                z_core.setdefault("P_метод", "chirikov")
+            if "P_метод" not in z_core and isinstance(p_generic_val, (int, float)):
+                z_core["P_unknown"] = float(p_generic_val)
+                z_core["P_метод"] = "unknown"
             if isinstance(k_val, (int, float)):
                 z_core["K"] = float(k_val)
             if isinstance(s_val, (int, float)):
@@ -2294,8 +2331,27 @@ def _заповнити_ґрунт_із_сайту(
                 z_core["Ca"] = float(ca_val)
         else:
             # Сталі або малорухомі фосфор/калій тільки якщо дозволено, рухомі S/NO3 не переносяться назад (К-53)
-            if isinstance(p_val, (int, float)):
-                z_core["P_bray"] = float(p_val)
+            if isinstance(p_bray_val, (int, float)):
+                z_core["P_bray"] = float(p_bray_val)
+                z_core["P_метод"] = "bray1"
+            if isinstance(p_olsen_val, (int, float)):
+                z_core["P_olsen"] = float(p_olsen_val)
+                z_core.setdefault("P_метод", "olsen")
+            if isinstance(p_m3_val, (int, float)):
+                z_core["P_m3"] = float(p_m3_val)
+                z_core.setdefault("P_метод", "mehlich3")
+            if isinstance(p_cal_val, (int, float)):
+                z_core["P_cal"] = float(p_cal_val)
+                z_core.setdefault("P_метод", "cal")
+            if isinstance(p_kirs_val, (int, float)):
+                z_core["P_kirsanov"] = float(p_kirs_val)
+                z_core.setdefault("P_метод", "kirsanov")
+            if isinstance(p_chir_val, (int, float)):
+                z_core["P_chirikov"] = float(p_chir_val)
+                z_core.setdefault("P_метод", "chirikov")
+            if "P_метод" not in z_core and isinstance(p_generic_val, (int, float)):
+                z_core["P_unknown"] = float(p_generic_val)
+                z_core["P_метод"] = "unknown"
             if isinstance(k_val, (int, float)):
                 z_core["K"] = float(k_val)
             if isinstance(mg_val, (int, float)):
