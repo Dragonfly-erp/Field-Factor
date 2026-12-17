@@ -115,23 +115,56 @@ from app.core.мозок import схема_механізму as СМ
 )
 
 
+ПСЕВДОНІМИ_ПРОФІЛІВ_ШІ: dict[str, str] = {
+    "розбір_сезону_ші": "розбір_сезону",
+    "пайплайн_ші": "пайплайн_технології",
+    "резюме_господарства_ші": "бюджет_варіанти",
+}
+
+
+def _чи_запитано_ші(
+    req_profile: str | None,
+    trigger_ref: dict[str, Any] | None,
+    *,
+    worker_ai_enabled: bool = False,
+) -> bool:
+    """Повертає True лише якщо ШІ явно увімкнено у завданні (`with_ai`, профіль `*_ші`) або на обробнику."""
+    if worker_ai_enabled:
+        return True
+    tref = trigger_ref if isinstance(trigger_ref, dict) else {}
+    if bool(tref.get("with_ai")):
+        return True
+    raw_list = tref.get("profiles")
+    if isinstance(raw_list, (list, tuple)) and any(isinstance(p, str) and p in ПСЕВДОНІМИ_ПРОФІЛІВ_ШІ for p in raw_list):
+        return True
+    target = (req_profile or "").strip() or str(tref.get("goal") or "").strip()
+    return target in ПСЕВДОНІМИ_ПРОФІЛІВ_ШІ
+
+
 def _розгорнути_запитані_профілі(
     req_profile: str | None,
     trigger_ref: dict[str, Any] | None,
 ) -> tuple[str, ...] | None:
-    """Повертає впорядкований кортеж валідних профілів для запису в `brain_run` (W0 Г2)."""
+    """Повертає впорядкований кортеж валідних профілів для запису в `brain_run` (W0 Г2 + W2 AI псевдоніми)."""
     tref = trigger_ref if isinstance(trigger_ref, dict) else {}
     raw_list = tref.get("profiles")
     if isinstance(raw_list, (list, tuple)) and raw_list:
-        valid = tuple(p for p in raw_list if isinstance(p, str) and p in УСІ_ПРОФІЛІ_ЗАПИСУ)
-        if valid:
-            return valid
+        mapped: list[str] = []
+        for p in raw_list:
+            if not isinstance(p, str):
+                continue
+            canon = ПСЕВДОНІМИ_ПРОФІЛІВ_ШІ.get(p, p)
+            if canon in УСІ_ПРОФІЛІ_ЗАПИСУ and canon not in mapped:
+                mapped.append(canon)
+        if mapped:
+            return tuple(mapped)
     goal = str(tref.get("goal") or "").strip()
     target = (req_profile or "").strip() or goal
     if target == "повний_сезон":
         return ПРОФІЛІ_ПОВНОГО_СЕЗОНУ
-    if target in УСІ_ПРОФІЛІ_ЗАПИСУ:
-        return (target,)
+    canon_target = ПСЕВДОНІМИ_ПРОФІЛІВ_ШІ.get(target, target)
+    if canon_target in УСІ_ПРОФІЛІ_ЗАПИСУ:
+        return (canon_target,)
     return None
 
 _HEX64_RE = re.compile(r"^[0-9a-fA-F]{64}$")
@@ -347,15 +380,50 @@ class ОбробникЧергиМозку:
         *,
         default_season: int = 2026,
         as_of_date: str | None = None,
+        ai_enabled: bool = False,
+        ai_dry_run: bool = False,
+        ai_client: Any = None,
+        ai_engine: Any = None,
+        ai_max_usd_per_field: float = 0.35,
+        ai_max_usd_per_run: float = 3.00,
+        ai_use_opus: bool = False,
     ) -> None:
         self.шлюз = шлюз
         self.default_season = int(default_season)
         self.as_of_date = as_of_date
+        self.ai_enabled = bool(ai_enabled)
+        self.ai_dry_run = bool(ai_dry_run)
+        self.ai_client = ai_client
+        self._ai_engine = ai_engine
+        self.ai_max_usd_per_field = float(ai_max_usd_per_field)
+        self.ai_max_usd_per_run = float(ai_max_usd_per_run)
+        self.ai_use_opus = bool(ai_use_opus)
         self._довідники_шлюзу: dict[str, list[dict[str, Any]]] | None = None
         self._правила: ПВ.РеєстрПравилВласника | None = None
         self._небо: СМ.ЗібранеНебо | None = None
         self._експорти_полів: dict[tuple[str, str], dict[str, Any]] = {}
         self.журнал_виконання: list[dict[str, Any]] = []
+
+    def _отримати_інтелект_ші(
+        self,
+        *,
+        dry_run: bool | None = None,
+        max_usd_per_run: float | None = None,
+    ) -> Any:
+        """Ліниво створює єдиний екземпляр `ІнтелектШІ` (лише при явному запиті ШІ)."""
+        if self._ai_engine is not None:
+            return self._ai_engine
+        from app.core.мозок import інтелект_ші as ШІ
+
+        eff_dry = self.ai_dry_run if dry_run is None else bool(dry_run)
+        eff_max_run = self.ai_max_usd_per_run if max_usd_per_run is None else float(max_usd_per_run)
+        self._ai_engine = ШІ.ІнтелектШІ(
+            client=self.ai_client,
+            dry_run=eff_dry,
+            max_usd_per_field=self.ai_max_usd_per_field,
+            max_usd_per_run=eff_max_run,
+        )
+        return self._ai_engine
 
     @property
     def небо(self) -> СМ.ЗібранеНебо:
@@ -583,6 +651,11 @@ class ОбробникЧергиМозку:
         *,
         job_id: int | None = None,
         job_cache: dict[tuple[str, str, int, str], Any] | None = None,
+        with_ai: bool = False,
+        ai_use_opus: bool = False,
+        ai_dry_run: bool | None = None,
+        ai_farm_name: str = "",
+        ai_engine: Any = None,
     ) -> dict[str, Any]:
         cache_dict = job_cache if isinstance(job_cache, dict) else {}
         field_key = (mem.organization_id, mem.field_id, int(mem.season))
@@ -688,16 +761,63 @@ class ОбробникЧергиМозку:
                 cross_ctx=cached_pipe_ctx,
                 **res_kw,
             )
+            cache_dict[(*field_key, "бюджет_варіанти")] = calc
         else:
             raise ValueError(f"непідтримуваний профіль для запису в brain_run: {profile!r}")
+
+        page_obj = copy.deepcopy(calc["page"] if "page" in calc else {k: v for k, v in calc.items() if k != "why"})
+        why_obj = copy.deepcopy(calc.get("why") or {})
+        ai_usage_entry: dict[str, Any] | None = None
+
+        if with_ai and profile in ("розбір_сезону", "пайплайн_технології"):
+            eng = ai_engine or self._отримати_інтелект_ші(dry_run=ai_dry_run)
+            eff_opus = bool(ai_use_opus or self.ai_use_opus)
+            if profile == "розбір_сезону":
+                ai_res = eng.пояснити_розбір_поля(
+                    mem,
+                    calc,
+                    farm_name=ai_farm_name,
+                    use_opus=eff_opus,
+                )
+                page_obj["висновок_ші"] = ai_res
+                why_obj["ai_field_review"] = {
+                    "джерело": ai_res.get("джерело"),
+                    "оцінка_ШІ_не_перевірено": ai_res.get("оцінка_ШІ_не_перевірено"),
+                    "fallback_used": ai_res.get("fallback_used"),
+                    "fallback_reason": ai_res.get("fallback_reason"),
+                    "ai_meta": ai_res.get("ai_meta"),
+                    "validation": ai_res.get("validation"),
+                }
+                ai_usage_entry = eng.tracker.calls[-1] if eng.tracker.calls else None
+            elif profile == "пайплайн_технології":
+                ai_res = eng.крос_аудит_планування(
+                    mem,
+                    calc,
+                    rozbir_res=cached_rozbir,
+                    farm_name=ai_farm_name,
+                    use_opus=eff_opus,
+                )
+                page_obj["крос_аудит_ші"] = ai_res
+                why_obj["ai_planning_audit"] = {
+                    "джерело": ai_res.get("джерело"),
+                    "оцінка_ШІ_не_перевірено": ai_res.get("оцінка_ШІ_не_перевірено"),
+                    "fallback_used": ai_res.get("fallback_used"),
+                    "fallback_reason": ai_res.get("fallback_reason"),
+                    "ai_meta": ai_res.get("ai_meta"),
+                    "validation": ai_res.get("validation"),
+                }
+                ai_usage_entry = eng.tracker.calls[-1] if eng.tracker.calls else None
+
+            if ai_usage_entry is not None:
+                why_obj.setdefault("ai_usage_log", []).append(ai_usage_entry)
 
         write_payload = {
             "organization_id": mem.organization_id,
             "field_id": mem.field_id,
             "season": int(mem.season),
             "profile": profile,
-            "page": calc["page"] if "page" in calc else {k: v for k, v in calc.items() if k != "why"},  # 16.12: профілі «…_варіанти» повертають сам результат
-            "why": calc.get("why") or {},
+            "page": page_obj,
+            "why": why_obj,
             "snapshot_sha256": self.небо.snapshot_sha256,
             "code_version": РЗ.ВЕРСІЯ_МОЗКУ,
             "as_of_date": mem.as_of_date,
@@ -711,10 +831,38 @@ class ОбробникЧергиМозку:
             "field_name": mem.field_name,
             "season": int(mem.season),
             "profile": profile,
+            "with_ai": bool(with_ai and profile in ("розбір_сезону", "пайплайн_технології")),
+            "ai_cost_usd": ai_usage_entry.get("cost_usd") if isinstance(ai_usage_entry, dict) else 0.0,
             "snapshot_sha256": self.небо.snapshot_sha256,
             "code_version": РЗ.ВЕРСІЯ_МОЗКУ,
             "gateway_response": resp,
         }
+
+    def збудувати_резюме_господарства_ші(
+        self,
+        *,
+        farm_budgets: list[dict[str, Any]],
+        field_summaries: list[dict[str, Any]] | None = None,
+        organization_name: str = "",
+        season: int | None = None,
+        use_opus: bool = False,
+        dry_run: bool | None = None,
+        ai_engine: Any = None,
+    ) -> dict[str, Any]:
+        """Агрегує бюджети полів і формує вихід (в) «Резюме для власника по господарству/бюджету»."""
+        from app.core.мозок import бюджет_варіанти as БВар
+
+        eff_season = int(season or self.default_season)
+        farm_agg = БВар.звести_бюджет_господарства(farm_budgets)
+        eng = ai_engine or self._отримати_інтелект_ші(dry_run=dry_run)
+        return eng.резюме_господарства(
+            farm_agg,
+            field_summaries or [],
+            organization_name=organization_name,
+            season=eff_season,
+            target_season=eff_season + 1,
+            use_opus=bool(use_opus or self.ai_use_opus),
+        )
 
     def перерахувати_всі_прив_язані(
         self,
@@ -722,6 +870,9 @@ class ОбробникЧергиМозку:
         season: int | None = None,
         profiles: tuple[str, ...] = ("розбір_сезону", "ротація", "посів", "живлення"),
         organization_id: str | None = None,
+        with_ai: bool | None = None,
+        ai_use_opus: bool = False,
+        ai_dry_run: bool | None = None,
     ) -> dict[str, Any]:
         """Команда «перерахувати всі прив'язані поля» для першого наповнення `brain_run`."""
         self.оновити_знання_зі_шлюзу(оновити_довідники=True, оновити_правила=True)
@@ -729,15 +880,30 @@ class ОбробникЧергиМозку:
         if organization_id:
             bindings = [b for b in bindings if b["organization_id"] == organization_id]
         eff_season = int(season or self.default_season)
+        eff_ai = self.ai_enabled if with_ai is None else bool(with_ai)
+        ai_eng = self._отримати_інтелект_ші(dry_run=ai_dry_run) if eff_ai else None
         записані: list[dict[str, Any]] = []
+        job_cache: dict[tuple[str, str, int, str], Any] = {}
 
         for b in bindings:
             mem = self._побудувати_пам_ять(b["organization_id"], b["field_id"], eff_season, примусово_експорт=True)
             for prof in profiles:
-                rec = self._записати_профіль(mem, prof, job_id=None)
+                canon_prof = ПСЕВДОНІМИ_ПРОФІЛІВ_ШІ.get(prof, prof)
+                prof_ai = eff_ai or (prof in ПСЕВДОНІМИ_ПРОФІЛІВ_ШІ)
+                rec = self._записати_профіль(
+                    mem,
+                    canon_prof,
+                    job_id=None,
+                    job_cache=job_cache,
+                    with_ai=prof_ai,
+                    ai_use_opus=ai_use_opus,
+                    ai_dry_run=ai_dry_run,
+                    ai_farm_name=str(b.get("farm") or ""),
+                    ai_engine=ai_eng,
+                )
                 записані.append(rec)
 
-        підсумок = {
+        підсумок: dict[str, Any] = {
             "дія": "перерахувати_всі_прив_язані",
             "сезон": eff_season,
             "прив_язаних_полів": len(bindings),
@@ -746,6 +912,8 @@ class ОбробникЧергиМозку:
             "code_version": РЗ.ВЕРСІЯ_МОЗКУ,
             "прогони": записані,
         }
+        if ai_eng is not None:
+            підсумок["ai_usage_summary"] = ai_eng.зведення_витрат()
         self.журнал_виконання.append(підсумок)
         return підсумок
 
@@ -993,19 +1161,51 @@ class ОбробникЧергиМозку:
             недоторкані: list[tuple[str, str]] = []
             job_cache: dict[tuple[str, str, int, str], Any] = {}
             explicit_profs = _розгорнути_запитані_профілі(req_profile, trigger_ref)
+            job_with_ai = _чи_запитано_ші(req_profile, trigger_ref, worker_ai_enabled=self.ai_enabled)
+            job_ai_opus = bool(trigger_ref.get("ai_use_opus") or self.ai_use_opus)
+            job_ai_dry = trigger_ref.get("ai_dry_run") if "ai_dry_run" in trigger_ref else None
+            job_ai_max_usd = trigger_ref.get("ai_max_usd")
+            job_ai_engine = (
+                self._отримати_інтелект_ші(
+                    dry_run=bool(job_ai_dry) if job_ai_dry is not None else None,
+                    max_usd_per_run=float(job_ai_max_usd) if isinstance(job_ai_max_usd, (int, float)) else None,
+                )
+                if job_with_ai
+                else None
+            )
+            ai_farm_summary: dict[str, Any] | None = None
+            farm_name_for_ai = ""
+            farm_field_summaries: list[dict[str, Any]] = []
 
             if org_id and field_id:
                 if ПМ._чи_заборонене_поле(field_id):
                     raise ПомилкаШлюзуМозку("завдання вказує на закрите межею поле")
-                прив_ключі = {(str(b.get("organization_id") or ""), str(b.get("field_id") or "")) for b in self._прив_язки()}
+                bindings_all = self._прив_язки()
+                прив_ключі = {(str(b.get("organization_id") or ""), str(b.get("field_id") or "")) for b in bindings_all}
                 if (org_id, field_id) not in прив_ключі:
                     raise ПомилкаШлюзуМозку("поле не відкрите обробнику")
+                farm_name_for_ai = next(
+                    (str(b.get("farm") or "") for b in bindings_all if b["organization_id"] == org_id and b["field_id"] == field_id),
+                    "",
+                )
                 mem = self._побудувати_пам_ять(org_id, field_id, target_season, примусово_експорт=True)
                 profs = explicit_profs or ("розбір_сезону", "ротація")
                 for prof in profs:
-                    записані_прогони.append(self._записати_профіль(mem, prof, job_id=job_id, job_cache=job_cache))
+                    записані_прогони.append(
+                        self._записати_профіль(
+                            mem,
+                            prof,
+                            job_id=job_id,
+                            job_cache=job_cache,
+                            with_ai=job_with_ai,
+                            ai_use_opus=job_ai_opus,
+                            ai_dry_run=job_ai_dry,
+                            ai_farm_name=farm_name_for_ai,
+                            ai_engine=job_ai_engine,
+                        )
+                    )
             elif org_id and not field_id:
-                # Масове завдання на конкретне господарство (W0 Г2): підтримуємо всі 12 профілів і `повний_сезон`,
+                # Масове завдання на конкретне господарство (W0 Г2 + W2 AI): підтримуємо всі 12 профілів і `повний_сезон`,
                 # суворо фільтруємо за `org_id` та опційним `trigger_ref.field_ids`, не чіпаючи інші господарства!
                 req_fids = trigger_ref.get("field_ids")
                 sel_fids = {str(x).strip() for x in req_fids if str(x).strip()} if (isinstance(req_fids, list) and req_fids) else None
@@ -1021,9 +1221,56 @@ class ОбробникЧергиМозку:
                     if sel_fids is not None and b_fid not in sel_fids:
                         недоторкані.append((b_org, b_fid))
                         continue
+                    if not farm_name_for_ai and b.get("farm"):
+                        farm_name_for_ai = str(b.get("farm") or "")
                     mem = self._побудувати_пам_ять(b_org, b_fid, target_season, примусово_експорт=True)
                     for prof in farm_profs:
-                        записані_прогони.append(self._записати_профіль(mem, prof, job_id=job_id, job_cache=job_cache))
+                        записані_прогони.append(
+                            self._записати_профіль(
+                                mem,
+                                prof,
+                                job_id=job_id,
+                                job_cache=job_cache,
+                                with_ai=job_with_ai,
+                                ai_use_opus=job_ai_opus,
+                                ai_dry_run=job_ai_dry,
+                                ai_farm_name=farm_name_for_ai,
+                                ai_engine=job_ai_engine,
+                            )
+                        )
+                    if job_with_ai:
+                        b_calc = job_cache.get((b_org, b_fid, int(mem.season), "бюджет_варіанти"))
+                        an_calc = job_cache.get((b_org, b_fid, int(mem.season), "розбір_сезону"))
+                        if isinstance(b_calc, dict):
+                            vs = b_calc.get("варіанти") or []
+                            ріш = vs[0].get("рішення_етапу") if vs and isinstance(vs[0], dict) else {}
+                            w3 = ріш.get("три_погоди") or {}
+                            farm_field_summaries.append({
+                                "field_id": mem.field_id,
+                                "field_name": mem.field_name,
+                                "area_ha": mem.area_ha,
+                                "crop": ріш.get("культура"),
+                                "normal_diff_uah_ha": (w3.get("нормальний") or {}).get("різниця_грн_га"),
+                                "dry_diff_uah_ha": (w3.get("сухий") or {}).get("різниця_грн_га"),
+                                "wet_diff_uah_ha": (w3.get("вологий") or {}).get("різниця_грн_га"),
+                                "loss_gap_uah_ha": ((an_calc or {}).get("page") or {}).get("сила_поля", {}).get("розрив_грн_га"),
+                            })
+                if job_with_ai and "бюджет_варіанти" in farm_profs:
+                    farm_budgets = [
+                        v
+                        for (k_org, _k_fid, _k_seas, k_prof), v in job_cache.items()
+                        if k_org == org_id and k_prof == "бюджет_варіанти" and isinstance(v, dict)
+                    ]
+                    if farm_budgets:
+                        ai_farm_summary = self.збудувати_резюме_господарства_ші(
+                            farm_budgets=farm_budgets,
+                            field_summaries=farm_field_summaries,
+                            organization_name=farm_name_for_ai,
+                            season=target_season,
+                            use_opus=job_ai_opus,
+                            dry_run=job_ai_dry,
+                            ai_engine=job_ai_engine,
+                        )
             else:
                 зачеплені, недоторкані = self._визначити_зачеплені_профілі_й_поля(
                     reason=reason,
@@ -1036,7 +1283,18 @@ class ОбробникЧергиМозку:
                     else:
                         eff_profs = tuple(p for p in profs if (not req_profile or p == req_profile))
                     for prof in eff_profs:
-                        записані_прогони.append(self._записати_профіль(mem, prof, job_id=job_id, job_cache=job_cache))
+                        записані_прогони.append(
+                            self._записати_профіль(
+                                mem,
+                                prof,
+                                job_id=job_id,
+                                job_cache=job_cache,
+                                with_ai=job_with_ai,
+                                ai_use_opus=job_ai_opus,
+                                ai_dry_run=job_ai_dry,
+                                ai_engine=job_ai_engine,
+                            )
+                        )
 
             зачеплені_назви = sorted({r["field_name"] for r in записані_прогони})
             msg = (
@@ -1045,7 +1303,7 @@ class ОбробникЧергиМозку:
                 f"недоторканих полів: {len(недоторкані)}"
             )
             self.шлюз.викликати("finish", {"job_id": job_id, "message": msg})
-            підсумок = {
+            підсумок: dict[str, Any] = {
                 "job_id": job_id,
                 "reason": reason,
                 "trigger_ref": copy.deepcopy(trigger_ref),
@@ -1056,6 +1314,10 @@ class ОбробникЧергиМозку:
                 "snapshot_sha256": self.небо.snapshot_sha256,
                 "message": msg,
             }
+            if job_ai_engine is not None:
+                підсумок["ai_usage_summary"] = job_ai_engine.зведення_витрат()
+            if ai_farm_summary is not None:
+                підсумок["ai_farm_summary"] = ai_farm_summary
             self.журнал_виконання.append(підсумок)
             return підсумок
         except Exception as exc:
@@ -1568,6 +1830,10 @@ def _cli() -> int:
         default=None,
         help="Запустити без мережі на підставному шлюзі з локальної теки знімка бази",
     )
+    parser.add_argument("--з-ші", action="store_true", help="Увімкнути шар Anthropic AI (W2; типово вимкнено)")
+    parser.add_argument("--dry-run", action="store_true", help="Автономний режим ШІ без мережі та витрат USD (mock-клієнт)")
+    parser.add_argument("--ai-max-usd", type=float, default=3.0, help="Жорстка стеля витрат ШІ на запуск у USD (типово 3.0)")
+    parser.add_argument("--ai-opus", action="store_true", help="Використати claude-opus-5-5 для глибокого аудиту (Q2)")
     args = parser.parse_args()
 
     if args.відбиток:
@@ -1579,7 +1845,14 @@ def _cli() -> int:
     else:
         gw = ШлюзМозкуHTTP(url=args.шлюз_url, шлях_ключа=args.ключ)
 
-    worker = ОбробникЧергиМозку(gw, default_season=args.сезон)
+    worker = ОбробникЧергиМозку(
+        gw,
+        default_season=args.сезон,
+        ai_enabled=bool(args.з_ші or args.dry_run),
+        ai_dry_run=bool(args.dry_run),
+        ai_max_usd_per_run=float(args.ai_max_usd),
+        ai_use_opus=bool(args.ai_opus),
+    )
     if args.усі:
         res = worker.перерахувати_всі_прив_язані(season=args.сезон, organization_id=args.організація)
         print(
