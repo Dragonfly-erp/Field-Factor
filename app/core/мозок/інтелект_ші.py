@@ -460,7 +460,8 @@ class МаскаКонтекстуШІ:
             al = str(alias or "").strip()
             if rf and len(rf) >= 2 and al:
                 self.replacements[rf] = al
-                self.reverse_field_aliases[al] = rf
+                # Перша передана назва — людська назва поля (UUID передається другим і не затирає назву)
+                self.reverse_field_aliases.setdefault(al, rf)
 
         for fn in (farm_names or []):
             s = str(fn or "").strip()
@@ -482,10 +483,14 @@ class МаскаКонтекстуШІ:
             pat = re.compile(r"(?i)(?<![A-Za-zА-Яа-яІіЇїЄєҐґ0-9_])" + re.escape(raw_key) + r"(?![A-Za-zА-Яа-яІіЇїЄєҐґ0-9_])")
             self._patterns.append((pat, alias, raw_key))
 
-        self._unmask_patterns: list[tuple[re.Pattern[str], str]] = [
-            (re.compile(r"(?<![\w\-])" + re.escape(al) + r"(?!\d)"), real)
-            for al, real in sorted(self.reverse_field_aliases.items(), key=lambda kv: len(kv[0]), reverse=True)
-        ]
+        self._unmask_patterns: list[tuple[re.Pattern[str], str]] = []
+        for al, real in sorted(self.reverse_field_aliases.items(), key=lambda kv: len(kv[0]), reverse=True):
+            if al.startswith("Поле-"):
+                suf = re.escape(al[len("Поле-"):])
+                pat_u = re.compile(r"(?i)(?<![A-Za-zА-Яа-яІіЇїЄєҐґ0-9_\-])Пол(?:е|я|ю|і|ем)-" + suf + r"(?![A-Za-zА-Яа-яІіЇїЄєҐґ0-9])")
+            else:
+                pat_u = re.compile(r"(?<![\w\-])" + re.escape(al) + r"(?!\d)")
+            self._unmask_patterns.append((pat_u, real))
 
     @staticmethod
     def _прибрати_гео(obj: Any) -> Any:
@@ -1143,18 +1148,23 @@ def зібрати_пакет_крос_аудиту(
             if isinstance(item, dict) and item.get("loss_id"):
                 allowed_ids.add(str(item["loss_id"]))
 
-    # Перевірка порогу ескалації на Opus 5.5 (Q2)
+    # Перевірка порогу точкової ескалації на Opus 5.5 (Q2: масово Sonnet, Opus лише при суттєвій нерозв'язаній розбіжності)
     esc_reasons: list[str] = []
-    blocking_sigs = [s for s in базові_сигнали if isinstance(s, dict) and s.get("severity") == "блокуючий_конфлікт"]
-    high_sigs = [s for s in базові_сигнали if isinstance(s, dict) and s.get("severity") == "високий_ризик"]
     peak_risk = обраний.get("пік_ризику_3_погод")
-    if blocking_sigs:
-        esc_reasons.append(f"блокуючий крос-сигнал ({len(blocking_sigs)})")
-    if len(high_sigs) >= 2:
-        esc_reasons.append(f"множинні сигнали високого ризику ({len(high_sigs)})")
-    if isinstance(peak_risk, (int, float)) and float(peak_risk) >= 0.70:
-        esc_reasons.append(f"високий пік ризику у 3 погодах ({float(peak_risk):.2f})")
-    if len(pipeline_res.get("відсіяні_воротами") or []) >= 2 and not (pipeline_res.get("парето_фронт") or []):
+    resolved_sig_ids = {
+        str(lg.get("signal_id") or "")
+        for lg in (обраний.get("журнал_узгодження") or [])
+        if isinstance(lg, dict) and lg.get("signal_id") and str(lg.get("статус") or "") not in ("немає_альтернатив", "відкладено_до_3Б_не_реалізовано")
+    }
+    unresolved_blocking = [
+        s for s in базові_сигнали
+        if isinstance(s, dict)
+        and s.get("severity") == "блокуючий_конфлікт"
+        and str(s.get("signal_id") or "") not in resolved_sig_ids
+    ]
+    if unresolved_blocking:
+        esc_reasons.append(f"нерозв'язаний блокуючий конфлікт ({len(unresolved_blocking)})")
+    if len(pipeline_res.get("відсіяні_воротами") or []) >= 1 and not (pipeline_res.get("парето_фронт") or []):
         esc_reasons.append("усі пакети відсіяно воротами")
 
     raw_payload = {
@@ -2164,7 +2174,7 @@ class ІнтелектШІ:
         packet: ЗрізФактівЯдра,
         *,
         use_opus: bool = False,
-        unmask_local: bool = False,
+        unmask_local: bool = True,
     ) -> dict[str, Any]:
         task = packet.task
         schema = _СХЕМИ_ЗА_ЗАДАЧЕЮ[task]
@@ -2352,7 +2362,7 @@ class ІнтелектШІ:
         farm_name: str = "",
         person_names: list[str] | None = None,
         use_opus: bool = False,
-        unmask_local: bool = False,
+        unmask_local: bool = True,
     ) -> dict[str, Any]:
         """(а) Агрономічний висновок розбору поля для Паспорта поля."""
         packet = зібрати_пакет_розбору_поля(memory, rozbir_res, farm_name=farm_name, person_names=person_names)
@@ -2368,7 +2378,7 @@ class ІнтелектШІ:
         farm_name: str = "",
         person_names: list[str] | None = None,
         use_opus: bool = False,
-        unmask_local: bool = False,
+        unmask_local: bool = True,
     ) -> dict[str, Any]:
         """(б) Крос-аудит рішень S1..S7 (арбітр переговорів і пошук прихованих протиріч без зміни формул)."""
         packet = зібрати_пакет_крос_аудиту(
@@ -2391,7 +2401,7 @@ class ІнтелектШІ:
         target_season: int = 2027,
         person_names: list[str] | None = None,
         use_opus: bool = False,
-        unmask_local: bool = False,
+        unmask_local: bool = True,
     ) -> dict[str, Any]:
         """(в) Резюме для власника по господарству/бюджету (3 висновки, 3 ризики, 3 важелі маржі, 0 «прибуток»)."""
         packet = зібрати_пакет_господарства(

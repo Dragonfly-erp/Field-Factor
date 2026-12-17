@@ -517,6 +517,54 @@ class TestW2AnthropicBrainAdapter(unittest.TestCase):
         self.assertFalse(ok(900.0, "тис.", 0))
         self.assertFalse(ok(1300000.0, None, 0))
 
+    def test_09_local_unmasking_and_selective_opus_routing(self) -> None:
+        """Локальний результат повертає реальну назву поля (у всіх відмінках Поле-А), а Opus викликається лише точково."""
+        if not self.has_snapshot:
+            self.skipTest("немає локального знімка бази")
+
+        def responder_with_declensions(_req):
+            return {
+                "parsed_json": {
+                    "індивідуальність_поля": "Поле-А має кислу реакцію ґрунту; для Поля-А потрібне вапнування, а в Полі-А є резерв.",
+                    "головний_висновок": "На Полі-А зафіксовано розрив продуктивності.",
+                    "ланцюги_причин": [{"причина": "Кислотність", "роль": "головна", "втрата_грн_га": None, "пояснення": "Поле-А потребує корекції pH.", "refs": ["S3"]}],
+                    "гіпотези_нез_ясованого": [{"гіпотеза": "Перевірити щільність на Полі-А", "оцінка_ШІ_не_перевірено": True, "що_зібрати": ["Пенетрометрія"], "чому_важливо": "Уточнить обробіток.", "refs": ["S5"]}],
+                    "що_робити_наступного_сезону": [{"пріоритет": 1, "дія": "Вапнування Поля-А", "ефект_або_мета": "Стабілізація pH", "refs": ["S3"]}],
+                    "оцінка_ШІ_не_перевірено": True,
+                }
+            }
+
+        cl = ШІ.ЗаглушкаКлієнтаШІ(responder=responder_with_declensions, zero_cost=True)
+        eng = ШІ.ІнтелектШІ(client=cl, dry_run=True, auto_escalate_opus=True)
+        out = eng.пояснити_розбір_поля(self.mem_agro, self.res_an, farm_name=self.agro_farm_name)
+        # У зовнішній запит пішло замасковане Поле-А
+        self.assertIn("Поле-А", cl.recorded_requests[0]["user_content"])
+        self.assertNotIn(self.mem_agro.field_name, cl.recorded_requests[0]["user_content"])
+        # У локальному результаті для екрана повернуто реальну назву поля (не UUID і не Поле-А)
+        dump = json.dumps(out, ensure_ascii=False)
+        self.assertNotIn("Поле-А", dump)
+        self.assertNotIn("Поля-А", dump)
+        self.assertNotIn("Полі-А", dump)
+        self.assertIn(self.mem_agro.field_name, dump)
+        self.assertNotIn(self.mem_agro.field_id, out["індивідуальність_поля"])
+
+        # Селективна маршрутизація Opus: звичайний аудит з узгодженими переговорами йде на Sonnet 5.5
+        eng_route = ШІ.ІнтелектШІ(dry_run=True, auto_escalate_opus=True)
+        pipe_norm = copy.deepcopy(self.res_pipe)
+        pipe_norm["базові_сигнали_перегляду"] = [{"signal_id": "SIG-1", "severity": "високий_ризик", "emitter_stage": "захист", "target_stage": "обробіток"}]
+        out_sonnet = eng_route.крос_аудит_планування(self.mem_agro, pipe_norm, rozbir_res=self.res_an, farm_name=self.agro_farm_name)
+        self.assertFalse(out_sonnet["fallback_used"])
+        self.assertEqual(out_sonnet["ai_meta"]["requested_model"], eng_route.sonnet_model)
+        self.assertFalse(out_sonnet["ai_meta"]["opus_escalated"])
+
+        # Нерозв'язаний блокуючий конфлікт → точкова ескалація на Opus 5.5
+        pipe_block = copy.deepcopy(self.res_pipe)
+        pipe_block["базові_сигнали_перегляду"] = [{"signal_id": "SIG-BLOCK-UNRESOLVED", "severity": "блокуючий_конфлікт", "emitter_stage": "захист", "target_stage": "ротація"}]
+        out_opus = eng_route.крос_аудит_планування(self.mem_agro, pipe_block, rozbir_res=self.res_an, farm_name=self.agro_farm_name)
+        self.assertFalse(out_opus["fallback_used"])
+        self.assertEqual(out_opus["ai_meta"]["requested_model"], eng_route.opus_model)
+        self.assertTrue(out_opus["ai_meta"]["opus_escalated"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
