@@ -864,6 +864,112 @@ class ОбробникЧергиМозку:
             use_opus=bool(use_opus or self.ai_use_opus),
         )
 
+    def виконати_сценарій_що_якщо(
+        self,
+        mem: ПМ.FieldMemoryView,
+        scenario: dict[str, Any] | None,
+        *,
+        farm_name: str = "",
+        with_ai: bool = True,
+        use_opus: bool = False,
+        dry_run: bool | None = None,
+        ai_engine: Any = None,
+    ) -> dict[str, Any]:
+        """Форма 3 · Пульт «Що-якщо»: детермінований перерахунок S1..S7 («Було → Стало») + пояснення ШІ ($0.20/виклик, $2/день).
+        Базові записи `brain_run` поля НЕ перезаписуються."""
+        from app.core.мозок import інтелект_ші as ШІ
+        from app.core.мозок import сценарій_що_якщо as ЩЯ
+
+        res_kw = self._ресурси_для_живлення(mem.organization_id)
+        rozbir = РЗ.розібрати_сезон_поля(mem, sky=self.небо, реєстр_правил=self.правила)
+        core_res = ЩЯ.порахувати_сценарій_що_якщо(
+            mem,
+            scenario,
+            target_season=int(mem.season) + 1,
+            snapshot_sha256=self.небо.snapshot_sha256,
+            реєстр_правил=self.правила,
+            розбір_поля=rozbir,
+            **res_kw,
+        )
+        ai_res: dict[str, Any] | None = None
+        if with_ai:
+            eff_dry = self.ai_dry_run if dry_run is None else bool(dry_run)
+            eng = ai_engine or ШІ.створити_інтелект_форми3(
+                dry_run=eff_dry,
+                max_usd_per_day=ШІ.ФОРМА3_МАКС_USD_ДЕНЬ,
+                max_usd_per_run=ШІ.ФОРМА3_МАКС_USD_WHATIF,
+            )
+            ai_res = eng.пояснити_сценарій_що_якщо(
+                mem,
+                core_res,
+                farm_name=farm_name,
+                use_opus=bool(use_opus or self.ai_use_opus),
+            )
+        return {
+            "form3_version": "1.0",
+            "mode": "what_if_scenario",
+            "field_id": mem.field_id,
+            "field_name": mem.field_name,
+            "season": int(mem.season),
+            "target_season": int(mem.season) + 1,
+            "core": core_res,
+            "ai": ai_res,
+        }
+
+    def відповісти_на_питання_поля(
+        self,
+        mem: ПМ.FieldMemoryView,
+        question: str,
+        *,
+        farm_name: str = "",
+        dry_run: bool | None = None,
+        ai_engine: Any = None,
+    ) -> dict[str, Any]:
+        """Форма 3 · Контекстне питання «Чому?» (Варіант В): швидка відповідь по фактах ядра (Sonnet 5.5, $0.05/запит, $2/день)."""
+        from app.core.мозок import інтелект_ші as ШІ
+        from app.core.мозок import менеджер_планування as МПл
+
+        res_kw = self._ресурси_для_живлення(mem.organization_id)
+        rozbir = РЗ.розібрати_сезон_поля(mem, sky=self.небо, реєстр_правил=self.правила)
+        mgr = МПл.МенеджерПланування(
+            реєстр_правил=self.правила,
+            extra_kwargs={**res_kw, "розбір_поля": rozbir},
+        )
+        run_n = mgr.прогнати_сценарій_поля(
+            mem,
+            target_season=int(mem.season) + 1,
+            weather_scenario="нормальний",
+            snapshot_sha256=self.небо.snapshot_sha256,
+        )
+        ctx_n = run_n["базовий_контекст"]
+        bud_res = ctx_n.stage_outputs.get("бюджет") or {}
+        crop_t = ((ctx_n.couplings.get("crop_plan").value if ctx_n.couplings.get("crop_plan") else None) or {}).get("crop_t")
+        pipe_brief = {"selected_package": {"культура_сезону": crop_t}}
+
+        eff_dry = self.ai_dry_run if dry_run is None else bool(dry_run)
+        eng = ai_engine or ШІ.створити_інтелект_форми3(
+            dry_run=eff_dry,
+            max_usd_per_day=ШІ.ФОРМА3_МАКС_USD_ДЕНЬ,
+            max_usd_per_run=ШІ.ФОРМА3_МАКС_USD_QA,
+        )
+        ai_res = eng.відповісти_на_питання_поля(
+            mem,
+            question,
+            rozbir_res=rozbir,
+            pipeline_res=pipe_brief,
+            budget_res=bud_res,
+            farm_name=farm_name,
+        )
+        return {
+            "form3_version": "1.0",
+            "mode": "field_quick_qa",
+            "field_id": mem.field_id,
+            "field_name": mem.field_name,
+            "season": int(mem.season),
+            "question": str(question or "").strip()[:500],
+            "ai": ai_res,
+        }
+
     def перерахувати_всі_прив_язані(
         self,
         *,
@@ -1189,6 +1295,43 @@ class ОбробникЧергиМозку:
                     "",
                 )
                 mem = self._побудувати_пам_ять(org_id, field_id, target_season, примусово_експорт=True)
+                form3_mode = str(trigger_ref.get("mode") or "").strip().lower()
+                if form3_mode in ("what_if_scenario", "field_quick_qa"):
+                    if form3_mode == "what_if_scenario":
+                        f3_res = self.виконати_сценарій_що_якщо(
+                            mem,
+                            trigger_ref.get("scenario") if isinstance(trigger_ref.get("scenario"), dict) else {},
+                            farm_name=farm_name_for_ai,
+                            with_ai=bool(trigger_ref.get("with_ai", True)),
+                            use_opus=job_ai_opus,
+                            dry_run=job_ai_dry,
+                            ai_engine=job_ai_engine,
+                        )
+                    else:
+                        f3_res = self.відповісти_на_питання_поля(
+                            mem,
+                            str(trigger_ref.get("question") or ""),
+                            farm_name=farm_name_for_ai,
+                            dry_run=job_ai_dry,
+                            ai_engine=job_ai_engine,
+                        )
+                    msg_f3 = json.dumps(f3_res, ensure_ascii=False)
+                    self.шлюз.викликати("finish", {"job_id": job_id, "message": msg_f3})
+                    підсумок_f3: dict[str, Any] = {
+                        "job_id": job_id,
+                        "reason": reason,
+                        "trigger_ref": copy.deepcopy(trigger_ref),
+                        "status": "готово",
+                        "recalculated_runs": [],
+                        "recalculated_fields": [],
+                        "untouched_fields": [],
+                        "snapshot_sha256": self.небо.snapshot_sha256,
+                        "message": msg_f3,
+                        "form3_result": f3_res,
+                    }
+                    self.журнал_виконання.append(підсумок_f3)
+                    return підсумок_f3
+
                 profs = explicit_profs or ("розбір_сезону", "ротація")
                 for prof in profs:
                     записані_прогони.append(

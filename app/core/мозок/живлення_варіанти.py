@@ -698,6 +698,9 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
         коеф_n = float(((ЖПр.ЕФЕКТИВНІСТЬ_СПОСОБІВ.get(спосіб_внесення) or {}).get("коеф_по_елементах") or {}).get("N") or 1.0)
         if n_plan is not None and patch.get("use_localized_n_efficiency") and коеф_n > 1.0:
             n_plan = round(n_plan / коеф_n, 1)
+        if n_plan is not None and isinstance(patch.get("n_scale_factor"), (int, float)) and not isinstance(patch.get("n_scale_factor"), bool):
+            n_sf = max(0.1, min(1.5, float(patch["n_scale_factor"])))
+            n_plan = round(min(стеля_n, max(0.0, n_plan * n_sf)), 1)
 
         p_plan = _норма_ел("P2O5")
         k_plan = _норма_ел("K2O")
@@ -717,7 +720,8 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
                 вапно_кг = float(п_вап["норма_CaCO3_кг_га"])
         мін_вапно_кг = float(ЖПр.ТВЕРДІ_ПРАВИЛА["ЖВ-005"]["мін_доза_кг_га"])
         вапно_потрібне = bool(isinstance(вапно_кг, (int, float)) and вапно_кг >= мін_вапно_кг)
-        вапно_перший_прохід_т = round(min(1.5, float(вапно_кг) / 1000.0), 2) if вапно_потрібне else 0.0
+        вапно_відкладено = bool(patch.get("defer_liming")) and вапно_потрібне
+        вапно_перший_прохід_т = 0.0 if вапно_відкладено else (round(min(1.5, float(вапно_кг) / 1000.0), 2) if вапно_потрібне else 0.0)
 
         # 2. Перевірка крос-солверних правил та емісія `СигналПерегляду`
         сигнали: list[КП.СигналПерегляду] = []
@@ -798,7 +802,7 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
             zone_uneven = None
         else:
             def_risk = 0.42 if non_myco_conflict else (0.20 if (p_plan is not None and k_plan is not None) else 0.34)
-            acid_risk = (0.64 if (isinstance(ph_поля, (int, float)) and ph_поля < 5.3 and not вапно_потрібне) else (0.38 if (isinstance(ph_поля, (int, float)) and ph_поля < 5.6) else 0.14)) if ph_поля is not None else None
+            acid_risk = (0.64 if (isinstance(ph_поля, (int, float)) and ph_поля < 5.3 and (not вапно_потрібне or вапно_відкладено)) else (0.52 if (isinstance(ph_поля, (int, float)) and ph_поля < 5.6 and вапно_відкладено) else (0.38 if (isinstance(ph_поля, (int, float)) and ph_поля < 5.6) else 0.14))) if ph_поля is not None else None
             zone_uneven = (0.38 if кількість_зон >= 3 else 0.16) if кількість_зон > 0 else None
 
         water_n_risk = (0.45 if (сцен == "сухий" and (n_plan or 0) > стеля_n * 0.85) else 0.18) if n_plan is not None else None

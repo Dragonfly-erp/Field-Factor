@@ -488,6 +488,14 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
             if isinstance(ціна_інфо, dict)
             else (ціна_інфо[0] if isinstance(ціна_інфо, (tuple, list)) and ціна_інфо else ціна_інфо)
         )
+        b_patch: dict[str, Any] = {}
+        if cross_ctx and isinstance(cross_ctx.applied_patches.get("бюджет"), dict):
+            b_patch.update(cross_ctx.applied_patches["бюджет"])
+        if isinstance(kwargs.get("constraint_patch"), dict):
+            b_patch.update(kwargs["constraint_patch"])
+        if price_t is not None and isinstance(b_patch.get("price_scale_factor"), (int, float)) and not isinstance(b_patch.get("price_scale_factor"), bool):
+            p_sf = max(0.25, min(2.0, float(b_patch["price_scale_factor"])))
+            price_t = round(price_t * p_sf, 2)
 
         # Урожайність по 3 типах року (сухий · нормальний · вологий)
         raw_y3 = kwargs.get("врожай_3_погод") if isinstance(kwargs.get("врожай_3_погод"), dict) else {}

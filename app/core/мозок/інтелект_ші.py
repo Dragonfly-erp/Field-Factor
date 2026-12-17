@@ -55,6 +55,16 @@ from app.core.мозок import пам_ять as ПМ
 МОДЕЛЬ_SONNET_ТИПОВА = os.environ.get("FF_AI_SONNET_MODEL") or "claude-sonnet-5-5"
 МОДЕЛЬ_OPUS_ТИПОВА = os.environ.get("FF_AI_OPUS_MODEL") or "claude-opus-5-5"
 
+# Стелі витрат Форми 3 (погоджено Власником 17.12.2026: $2.00/день, $0.20/глибокий «Що-якщо», $0.05/швидке питання)
+ФОРМА3_МАКС_USD_ДЕНЬ = 2.00
+ФОРМА3_МАКС_USD_WHATIF = 0.20
+ФОРМА3_МАКС_USD_QA = 0.05
+
+
+def _шлях_лічильника_дня_форма3() -> pathlib.Path:
+    home = os.environ.get("USERPROFILE") or os.path.expanduser("~")
+    return pathlib.Path(home) / ".fieldfactor" / "ai_form3_daily_usage.json"
+
 # Ціни USD за 1 млн токенів: (вхід, вихід); кеш Anthropic: читання 0.1x входу, запис 1.25x входу.
 ЦІНИ_МОДЕЛЕЙ_USD_1M: dict[str, tuple[float, float]] = {
     "claude-sonnet-5-5": (2.0, 10.0),
@@ -1319,6 +1329,293 @@ def зібрати_пакет_господарства(
     )
 
 
+def _виявити_інтент_що_якщо(питання: str) -> dict[str, Any] | None:
+    """Детерміновано визначає, чи просить користувач змінити параметри технології (потрібен перерахунок S1..S7)."""
+    q = str(питання or "").strip()
+    ql = q.lower()
+    if not ql:
+        return None
+    has_whatif_cue = bool(
+        re.search(
+            r"(якщо|а\s+що|зменш|зниз|збільш|підвищ|замін|посіят|відклас|перенес|скасув|без\s+вапн|стрес|впаде\s+цін|падінн[яі]\s+цін)",
+            ql,
+        )
+    )
+    if not has_whatif_cue:
+        return None
+
+    proposed: dict[str, Any] = {}
+    # 1. Зміна азоту
+    m_n = re.search(r"азот[^\d\-+−]{0,20}([\-+−]?\s*\d{1,2})\s*%", ql)
+    if not m_n:
+        m_n = re.search(r"([\−\-+]\s*\d{1,2})\s*%[^\n]{0,20}азот", ql)
+    if m_n:
+        raw_d = float(m_n.group(1).replace(" ", "").replace("−", "-"))
+        if raw_d > 0 and re.search(r"(зменш|зниз|зріз|скорот|економ)", ql):
+            raw_d = -raw_d
+        proposed["n_delta_pct"] = round(max(-50.0, min(30.0, raw_d)), 1)
+        if proposed["n_delta_pct"] == -20.0:
+            proposed["preset_id"] = "n_minus_20"
+    elif re.search(r"(зменш|зниз|зріз|скорот|економ).{0,25}азот", ql):
+        proposed["n_delta_pct"] = -20.0
+        proposed["preset_id"] = "n_minus_20"
+
+    # 2. Відкладення вапнування
+    if re.search(r"(відклас|перенес|без\s+вапн|не\s+вносит.{0,12}вапн|скасув.{0,12}вапн)", ql):
+        proposed["defer_liming"] = True
+        proposed.setdefault("preset_id", "defer_liming")
+
+    # 3. Стрес ціни
+    m_p = re.search(r"цін[аиу][^\d\-+−]{0,20}([\-+−]?\s*\d{1,2})\s*%", ql)
+    if m_p:
+        raw_p = float(m_p.group(1).replace(" ", "").replace("−", "-"))
+        if raw_p > 0 and re.search(r"(впад|зниз|падін|мінус|стрес|дешев)", ql):
+            raw_p = -raw_p
+        proposed["price_delta_pct"] = round(max(-50.0, min(50.0, raw_p)), 1)
+        if proposed["price_delta_pct"] == -15.0:
+            proposed.setdefault("preset_id", "price_minus_15")
+    elif re.search(r"(стрес\s+цін|впаде\s+цін|падінн[яі]\s+цін)", ql):
+        proposed["price_delta_pct"] = -15.0
+        proposed.setdefault("preset_id", "price_minus_15")
+
+    # 4. Заміна культури
+    crop_patterns: tuple[tuple[str, str], ...] = (
+        ("Соняшник", r"соняшник"),
+        ("Соя", r"(?<![а-яіїєґ])со[яюїє]"),
+        ("Кукурудза", r"кукурудз"),
+        ("Пшениця озима", r"пшениц"),
+        ("Ріпак озимий", r"ріпак"),
+        ("Горох", r"горох"),
+        ("Ячмінь ярий", r"ячмін|ячмен"),
+    )
+    if re.search(r"(замін|посіят|перейт|постав|сіят|замість)", ql):
+        for canon_crop, pat in crop_patterns:
+            if re.search(pat, ql):
+                proposed["force_crop"] = canon_crop
+                proposed.setdefault("preset_id", "alt_crop")
+                break
+
+    if not proposed:
+        return None
+    proposed.setdefault("preset_id", "custom")
+    return proposed
+
+
+def зібрати_пакет_що_якщо(
+    memory: ПМ.FieldMemoryView,
+    whatif_core_result: dict[str, Any],
+    *,
+    farm_name: str = "",
+    person_names: list[str] | None = None,
+) -> ЗрізФактівЯдра:
+    """Формує замаскований зріз детермінованого результату «Було → Стало» S1..S7 для Форми 3 (`what_if_scenario`)."""
+    _перевірити_заборонене_поле(memory)
+    field_key = f"{memory.organization_id}:{memory.field_id}:{memory.season}:what_if"
+    field_aliases = {
+        memory.field_name or memory.field_id: "Поле-А",
+        memory.field_id: "Поле-А",
+    }
+    mask = МаскаКонтекстуШІ(
+        farm_names=[farm_name] if farm_name else [],
+        field_aliases=field_aliases,
+        person_names=person_names,
+    )
+
+    params = dict(whatif_core_result.get("параметри") or {})
+    base_s = dict(whatif_core_result.get("база") or {})
+    scen_s = dict(whatif_core_result.get("сценарій") or {})
+    delta_wx = dict(whatif_core_result.get("дельта_погод") or {})
+
+    allowed_ids: set[str] = {
+        "S1", "S2", "S3", "S4", "S5", "S6", "S7",
+        "WHATIF-BASE",
+        str(scen_s.get("ід") or "WHATIF-SCENARIO"),
+        "WHATIF-GATE",
+        "WHATIF-3WX",
+        "WHATIF-Ж6",
+    }
+    for blk in (base_s, scen_s):
+        for sig in (blk.get("активні_сигнали") or []):
+            if isinstance(sig, dict) and sig.get("signal_id"):
+                allowed_ids.add(str(sig["signal_id"]))
+
+    ph_f = memory.факт("soil.ph_h2o")
+    om_f = memory.факт("soil.om_pct")
+    if ph_f:
+        allowed_ids.add("soil.ph_h2o")
+    if om_f:
+        allowed_ids.add("soil.om_pct")
+
+    raw_payload = {
+        "task": "what_if_scenario",
+        "field_alias": "Поле-А",
+        "season": int(whatif_core_result.get("сезон_розбору") or memory.season),
+        "target_season": int(whatif_core_result.get("рік_плану") or (int(memory.season) + 1)),
+        "площа_га": round(float(memory.area_ha or 0.0), 2),
+        "ґрунт": {
+            "soil.ph_h2o": ph_f.value if ph_f else None,
+            "soil.om_pct": om_f.value if om_f else None,
+        },
+        "параметри_сценарію": params,
+        "база": base_s,
+        "сценарій": scen_s,
+        "дельта_погод": delta_wx,
+        "дельта_очікуваної_різниці_грн_га": whatif_core_result.get("дельта_очікуваної_різниці_грн_га"),
+        "дельта_піку_ризику": whatif_core_result.get("дельта_піку_ризику"),
+        "дельта_n_кг_га": whatif_core_result.get("дельта_n_кг_га"),
+        "чесні_застереження": list(whatif_core_result.get("чесні_застереження") or []),
+        "allowed_ids": sorted(allowed_ids),
+    }
+
+    masked_payload = mask.сховати_об_єкт(raw_payload)
+    allowed_nums: set[float] = set()
+    _зібрати_числа_з_об_єкта(masked_payload, allowed_nums)
+
+    # Точкова ескалація на Opus 5.5 лише при блокуванні воріт або блокуючому конфлікті (Q2)
+    esc_reasons: list[str] = []
+    if scen_s.get("заблоковано_воротами"):
+        esc_reasons.append("сценарій заблоковано воротами S1..S7")
+    if any(
+        isinstance(s, dict) and s.get("severity") == "блокуючий_конфлікт"
+        for s in (scen_s.get("активні_сигнали") or [])
+    ):
+        esc_reasons.append("блокуючий міжкроковий конфлікт у сценарії")
+
+    return ЗрізФактівЯдра(
+        task="what_if_scenario",
+        field_key=field_key,
+        facts_payload=masked_payload,
+        allowed_ids=allowed_ids,
+        allowed_numbers=allowed_nums,
+        mask=mask,
+        escalation_recommended=bool(esc_reasons),
+        escalation_reasons=esc_reasons,
+    )
+
+
+def зібрати_пакет_швидкого_питання(
+    memory: ПМ.FieldMemoryView,
+    question: str,
+    *,
+    rozbir_res: dict[str, Any] | None = None,
+    pipeline_res: dict[str, Any] | None = None,
+    budget_res: dict[str, Any] | None = None,
+    farm_name: str = "",
+    person_names: list[str] | None = None,
+) -> ЗрізФактівЯдра:
+    """Формує замаскований пакет наявних фактів `brain_field_latest` + питання користувача для Форми 3 (`field_quick_qa`)."""
+    _перевірити_заборонене_поле(memory)
+    q_clean = str(question or "").strip()[:500]
+    if ПМ._чи_заборонене_поле(q_clean):
+        raise ПомилкаШІ("питання згадує закрите межею поле")
+
+    field_key = f"{memory.organization_id}:{memory.field_id}:{memory.season}:quick_qa"
+    field_aliases = {
+        memory.field_name or memory.field_id: "Поле-А",
+        memory.field_id: "Поле-А",
+    }
+    mask = МаскаКонтекстуШІ(
+        farm_names=[farm_name] if farm_name else [],
+        field_aliases=field_aliases,
+        person_names=person_names,
+    )
+
+    allowed_ids: set[str] = {"S1", "S2", "S3", "S4", "S5", "S6", "S7", "FIELD-FACTS", "FIELD-MISSING"}
+    facts_compact: dict[str, Any] = {}
+    for k in (
+        "field.area_ha", "field.index_I", "soil.ph_h2o", "soil.ph_kcl", "soil.om_pct",
+        "soil.p_mg_kg", "soil.k_mg_kg", "soil.s_mg_kg", "soil.compaction_mpa", "soil.awc_mm_m",
+        "season.crop", "season.variety", "season.yield_t_ha", "season.sowing_date",
+        "season.same_crop_streak", "season.years_since_same_crop", "nutrition.n_total_kg_ha",
+    ):
+        f = memory.факт(k)
+        if f is not None and f.value is not None:
+            facts_compact[k] = f.value
+            allowed_ids.add(k)
+
+    roz_page = ((rozbir_res or {}).get("page") if isinstance(rozbir_res, dict) else None) or (rozbir_res or {})
+    sp = roz_page.get("сила_поля") or {}
+    rads = roz_page.get("два_радари") or {}
+    loss_axes = ((rads.get("причини_втрат") or {}).get("осі") or [])
+    loss_compact: list[dict[str, Any]] = []
+    for ax in loss_axes:
+        if isinstance(ax, dict):
+            code = str(ax.get("код") or "")
+            if code:
+                allowed_ids.add(code)
+            loss_compact.append({
+                "код": code,
+                "назва": ax.get("назва"),
+                "грн_га": ax.get("грн_га"),
+            })
+    missing_atoms = [str(x) for x in (roz_page.get("немає_в_базі") or [])[:10]]
+    three_acts = [
+        {"назва": a.get("назва"), "ефект_грн_га": a.get("оцінка_ефекту_грн_га"), "why_id": a.get("why_id")}
+        for a in (roz_page.get("три_дії") or [])[:3]
+        if isinstance(a, dict)
+    ]
+    for a in three_acts:
+        if a.get("why_id"):
+            allowed_ids.add(str(a["why_id"]))
+
+    pipe_page = ((pipeline_res or {}).get("page") if isinstance(pipeline_res, dict) else None) or (pipeline_res or {})
+    sel_pkg = pipe_page.get("selected_package") or pipe_page.get("обраний_пакет") or {}
+    bud_page = ((budget_res or {}).get("page") if isinstance(budget_res, dict) else None) or (budget_res or {})
+    bud_v0 = ((bud_page.get("варіанти") or [None])[0] or {}).get("рішення_етапу") or {}
+    if bud_v0:
+        allowed_ids.add("BUDGET-3WX")
+
+    core_facts_only = {
+        "field_alias": "Поле-А",
+        "season": int(memory.season),
+        "target_season": int(memory.season) + 1,
+        "площа_га": round(float(memory.area_ha or 0.0), 2),
+        "історія_культур": {str(yr): c for yr, c in sorted((memory.crop_history or {}).items())[-5:]},
+        "facts": facts_compact,
+        "сила_поля": {
+            "індекс_I": sp.get("індекс_поля_I"),
+            "факт_т_га": sp.get("факт_т_га"),
+            "мірило_т_га": (sp.get("мірило_сезону") or {}).get("центр_т_га"),
+            "розрив_грн_га": (sp.get("розрив_до_мірила") or {}).get("грн_га"),
+        },
+        "причини_втрат": loss_compact,
+        "три_дії": three_acts,
+        "немає_в_базі": missing_atoms,
+        "обраний_пакет_плану": {
+            "культура": sel_pkg.get("культура_сезону") or bud_v0.get("культура"),
+            "пік_ризику_3_погод": sel_pkg.get("пік_ризику_3_погод"),
+            "очікувана_різниця_грн_га": bud_v0.get("очікувана_різниця_грн_га") or sel_pkg.get("очікувана_маржа_сер_грн_га"),
+            "три_погоди": bud_v0.get("три_погоди") or {},
+            "інтелектуальна_віддача_Ж6_грн_га": (bud_v0.get("інтелектуальна_віддача_плану") or {}).get("закрито_рішеннями_грн_га"),
+        },
+    }
+
+    masked_core = mask.сховати_об_єкт(core_facts_only)
+    allowed_nums: set[float] = set()
+    # ВАЖЛИВО: allowed_numbers збираємо ЛИШЕ з фактів ядра, НЕ з тексту питання користувача!
+    _зібрати_числа_з_об_єкта(masked_core, allowed_nums)
+
+    detected_whatif = _виявити_інтент_що_якщо(q_clean)
+    raw_payload = {
+        "task": "field_quick_qa",
+        "питання_користувача": mask.сховати_текст(q_clean),
+        "виявлений_інтент_що_якщо": detected_whatif,
+        **masked_core,
+        "allowed_ids": sorted(allowed_ids),
+    }
+
+    return ЗрізФактівЯдра(
+        task="field_quick_qa",
+        field_key=field_key,
+        facts_payload=raw_payload,
+        allowed_ids=allowed_ids,
+        allowed_numbers=allowed_nums,
+        mask=mask,
+        escalation_recommended=False,  # Швидкі питання завжди йдуть на Sonnet 5.5
+        escalation_reasons=[],
+    )
+
+
 # ------------------------------------------------------------------ JSON-схеми 3 виходів ШІ
 СХЕМА_РОЗБІР_ПОЛЯ: dict[str, Any] = {
     "title_latin": "field_review_ai_v1",
@@ -1504,10 +1801,74 @@ def зібрати_пакет_господарства(
     },
 }
 
+СХЕМА_ЩО_ЯКЩО: dict[str, Any] = {
+    "title_latin": "what_if_scenario_ai_v1",
+    "type": "object",
+    "additionalProperties": False,
+    "required": [
+        "вердикт_сценарію",
+        "головний_інсайт",
+        "вузьке_місце_і_аудит",
+        "попередження_воріт",
+        "що_зібрати",
+        "refs",
+        "оцінка_ШІ_не_перевірено",
+    ],
+    "properties": {
+        "вердикт_сценарію": {
+            "type": "string",
+            "enum": ["доцільно_розглянути", "ризиковано_перевірити", "не_рекомендовано_воротами"],
+        },
+        "головний_інсайт": {"type": "string"},
+        "вузьке_місце_і_аудит": {"type": "string"},
+        "попередження_воріт": {"type": "string"},
+        "що_зібрати": {"type": "array", "items": {"type": "string"}},
+        "refs": {"type": "array", "items": {"type": "string"}},
+        "оцінка_ШІ_не_перевірено": {"type": "boolean"},
+    },
+}
+
+СХЕМА_ШВИДКЕ_ПИТАННЯ: dict[str, Any] = {
+    "title_latin": "field_quick_qa_ai_v1",
+    "type": "object",
+    "additionalProperties": False,
+    "required": [
+        "режим_відповіді",
+        "коротка_відповідь",
+        "що_зібрати",
+        "пропонований_сценарій",
+        "refs",
+        "оцінка_ШІ_не_перевірено",
+    ],
+    "properties": {
+        "режим_відповіді": {
+            "type": "string",
+            "enum": ["пояснення_фактів", "немає_даних", "потрібен_перерахунок_S1_S7"],
+        },
+        "коротка_відповідь": {"type": "string"},
+        "що_зібрати": {"type": "array", "items": {"type": "string"}},
+        "пропонований_сценарій": {
+            "type": ["object", "null"],
+            "additionalProperties": False,
+            "properties": {
+                "preset_id": {"type": "string"},
+                "force_crop": {"type": ["string", "null"]},
+                "n_delta_pct": {"type": ["number", "null"]},
+                "defer_liming": {"type": ["boolean", "null"]},
+                "price_delta_pct": {"type": ["number", "null"]},
+            },
+        },
+        "refs": {"type": "array", "items": {"type": "string"}},
+        "оцінка_ШІ_не_перевірено": {"type": "boolean"},
+    },
+}
+
 _СХЕМИ_ЗА_ЗАДАЧЕЮ: dict[str, dict[str, Any]] = {
     "field_review": СХЕМА_РОЗБІР_ПОЛЯ,
     "planning_audit": СХЕМА_КРОС_АУДИТ,
     "farm_summary": СХЕМА_РЕЗЮМЕ_ГОСПОДАРСТВА,
+    "what_if_scenario": СХЕМА_ЩО_ЯКЩО,
+    "field_quick_qa": СХЕМА_ШВИДКЕ_ПИТАННЯ,
 }
 
 
@@ -1520,7 +1881,7 @@ _ІГНОР_ТОКЕНИ_RE = re.compile(
     flags=re.IGNORECASE,
 )
 _ЧИСЛО_У_ТЕКСТІ_RE = re.compile(
-    r"(?<![A-Za-zА-Яа-яІіЇїЄєҐґ_\-])(\d[\d\s\u00a0]*(?:[.,]\d+)?)(?:\s*(млн|тис\.?|%))?"
+    r"(?<![A-Za-zА-Яа-яІіЇїЄєҐґ_0-9])(\d[\d\s\u00a0]*(?:[.,]\d+)?)(?:\s*(млн|тис\.?|%))?"
 )
 
 
@@ -1598,7 +1959,10 @@ def _витягти_і_перевірити_числа(
 
     def _walk(node: Any, key_name: str = "") -> None:
         nonlocal total
-        if key_name in ("refs", "пріоритет", "конфлікт_id", "етап", "етапи", "оцінка_ШІ_не_перевірено"):
+        if key_name in (
+            "refs", "пріоритет", "конфлікт_id", "етап", "етапи", "оцінка_ШІ_не_перевірено",
+            "пропонований_сценарій", "n_delta_pct", "price_delta_pct",
+        ):
             return
         if isinstance(node, bool) or node is None:
             return
@@ -1751,6 +2115,15 @@ def валідувати_відповідь_ші(
             arr = candidate.get(list_key)
             if not isinstance(arr, list) or len(arr) == 0:
                 violations.append(f"empty_section:{list_key}")
+    elif task == "what_if_scenario":
+        if not isinstance(candidate.get("що_зібрати"), list) or not candidate.get("що_зібрати"):
+            violations.append("what_if_missing_what_to_collect")
+    elif task == "field_quick_qa":
+        if not str(candidate.get("коротка_відповідь") or "").strip():
+            violations.append("qa_empty_answer")
+        if candidate.get("режим_відповіді") == "немає_даних":
+            if not isinstance(candidate.get("що_зібрати"), list) or not candidate.get("що_зібрати"):
+                violations.append("qa_missing_data_without_what_to_collect")
 
     return {
         "passed": len(violations) == 0,
@@ -2056,6 +2429,126 @@ def _розпакувати_пакет_з_user_content(user_content: str) -> dic
     return {}
 
 
+def _детермінований_висновок_що_якщо(packet: ЗрізФактівЯдра, *, as_ai_dry_run: bool = False) -> dict[str, Any]:
+    p = packet.facts_payload
+    base_s = p.get("база") or {}
+    scen_s = p.get("сценарій") or {}
+    delta_wx = p.get("дельта_погод") or {}
+    norm_d = (delta_wx.get("нормальний") or {}).get("дельта_різниці_грн_га")
+    dry_d = (delta_wx.get("сухий") or {}).get("дельта_різниці_грн_га")
+    norm_val = ((scen_s.get("три_погоди") or {}).get("нормальний") or {}).get("різниця_грн_га")
+    blocked = bool(scen_s.get("заблоковано_воротами"))
+    gate_reasons = scen_s.get("причини_блокування") or []
+    scen_id = str(scen_s.get("ід") or "WHATIF-SCENARIO")
+    if scen_id not in packet.allowed_ids:
+        scen_id = "S7"
+
+    if blocked:
+        verdict = "не_рекомендовано_воротами"
+        gate_warn = "; ".join(str(x) for x in gate_reasons) or "Сценарій не проходить тверді ворота S1..S7."
+    elif isinstance(norm_d, (int, float)) and norm_d < 0:
+        verdict = "ризиковано_перевірити"
+        gate_warn = "Твердих порушень воріт немає, але очікувана Різниця нижча за базовий план."
+    else:
+        verdict = "доцільно_розглянути"
+        gate_warn = "Тверді ворота S1..S7 пройдено."
+
+    if isinstance(norm_val, (int, float)) and isinstance(norm_d, (int, float)):
+        sign_n = "+" if norm_d >= 0 else ""
+        insight = (
+            f"Для {p.get('field_alias', 'Поле-А')} у нормальний рік сценарій дає Різницю {norm_val:.0f} грн/га "
+            f"({sign_n}{norm_d:.0f} грн/га до базового плану)."
+        )
+        if isinstance(dry_d, (int, float)):
+            sign_d = "+" if dry_d >= 0 else ""
+            insight += f" У сухий рік зміна Різниці становить {sign_d}{dry_d:.0f} грн/га."
+    else:
+        insight = f"Сценарій для {p.get('field_alias', 'Поле-А')} перераховано ядром S1..S7; частина цін відсутня в базі, тому Різниця не вигадується."
+
+    risk_txt = (
+        f"Піковий індекс ризику по 3 погодах становить {scen_s.get('пік_ризику_3_погод')}. "
+        + (" ".join(str(x) for x in (p.get("чесні_застереження") or [])[:2]))
+    ).strip()
+
+    collect = [
+        "Підтвердити фактичну вологість ґрунту та обстеження поля перед фіксацією змін у плані.",
+    ]
+    if scen_s.get("відсутні_ціни"):
+        collect.insert(0, "Внести відсутні ціни ресурсів у розділ «Ресурси → Ціни».")
+
+    return {
+        "вердикт_сценарію": verdict,
+        "головний_інсайт": _санітувати_заборонені_слова(insight),
+        "вузьке_місце_і_аудит": _санітувати_заборонені_слова(risk_txt or "Крос-перевірку S1..S7 виконано ядром."),
+        "попередження_воріт": _санітувати_заборонені_слова(gate_warn),
+        "що_зібрати": [_санітувати_заборонені_слова(x) for x in collect],
+        "refs": [r for r in ("WHATIF-BASE", scen_id, "WHATIF-3WX", "S7") if r in packet.allowed_ids] or ["S7"],
+        "оцінка_ШІ_не_перевірено": bool(as_ai_dry_run),
+    }
+
+
+def _детермінована_відповідь_на_питання(packet: ЗрізФактівЯдра, *, as_ai_dry_run: bool = False) -> dict[str, Any]:
+    p = packet.facts_payload
+    q_txt = str(p.get("питання_користувача") or "").lower()
+    intent = p.get("виявлений_інтент_що_якщо")
+    missing = p.get("немає_в_базі") or []
+    facts = p.get("facts") or {}
+    pkg = p.get("обраний_пакет_плану") or {}
+    sp = p.get("сила_поля") or {}
+
+    if isinstance(intent, dict) and intent:
+        prop = {
+            "preset_id": str(intent.get("preset_id") or "custom"),
+            "force_crop": intent.get("force_crop"),
+            "n_delta_pct": intent.get("n_delta_pct"),
+            "defer_liming": intent.get("defer_liming"),
+            "price_delta_pct": intent.get("price_delta_pct"),
+        }
+        return {
+            "режим_відповіді": "потрібен_перерахунок_S1_S7",
+            "коротка_відповідь": (
+                "Запит передбачає зміну технологічних параметрів — за законом «Один мозок» ШІ не рахує нову "
+                "Різницю навмання. Натисніть кнопку нижче, щоб перерахувати цей сценарій детермінованим ядром S1..S7."
+            ),
+            "що_зібрати": ["Запустити перерахунок сценарію ядром S1..S7 у пульті «Що-якщо»."],
+            "пропонований_сценарій": prop,
+            "refs": [r for r in ("FIELD-FACTS", "S1", "S7") if r in packet.allowed_ids] or ["S1"],
+            "оцінка_ШІ_не_перевірено": bool(as_ai_dry_run),
+        }
+
+    asks_missing = bool(re.search(r"(волог|запас\s+волог|бракує|немає\s+в\s+базі|чого\s+не\s+вистачає)", q_txt))
+    if asks_missing and (missing or facts.get("soil.awc_mm_m") is None):
+        miss_list = [str(x) for x in missing[:3]] or ["Заміряти фактичний запас продуктивної вологи в шарі ґрунту та оновити Паспорт поля."]
+        return {
+            "режим_відповіді": "немає_даних",
+            "коротка_відповідь": (
+                f"У базі по {p.get('field_alias', 'Поле-А')} відсутні потрібні факти для точної відповіді "
+                f"(зокрема: {'; '.join(miss_list[:2])}). Програма не підставляє нуль і не вигадує оцінку."
+            ),
+            "що_зібрати": [_санітувати_заборонені_слова(x) for x in miss_list],
+            "пропонований_сценарій": None,
+            "refs": [r for r in ("FIELD-MISSING", "FIELD-FACTS") if r in packet.allowed_ids] or ["FIELD-FACTS"],
+            "оцінка_ШІ_не_перевірено": bool(as_ai_dry_run),
+        }
+
+    parts: list[str] = [f"По {p.get('field_alias', 'Поле-А')} у плані зафіксовано культуру «{pkg.get('культура') or 'не визначено'}»."]
+    if facts.get("soil.ph_h2o") is not None:
+        parts.append(f"Фактичний pH ґрунту становить {facts['soil.ph_h2o']}.")
+    if sp.get("розрив_грн_га") is not None:
+        parts.append(f"Керований розрив минулого сезону — {sp['розрив_грн_га']} грн/га.")
+    if pkg.get("очікувана_різниця_грн_га") is not None:
+        parts.append(f"Очікувана Різниця за базовим планом — {pkg['очікувана_різниця_грн_га']} грн/га.")
+    refs = [r for r in ("FIELD-FACTS", "soil.ph_h2o", "BUDGET-3WX", "S1") if r in packet.allowed_ids] or ["FIELD-FACTS"]
+    return {
+        "режим_відповіді": "пояснення_фактів",
+        "коротка_відповідь": _санітувати_заборонені_слова(" ".join(parts)),
+        "що_зібрати": [_санітувати_заборонені_слова(str(x)) for x in (missing[:2] or ["Перевірити стан посівів через обстеження поля."])],
+        "пропонований_сценарій": None,
+        "refs": refs,
+        "оцінка_ШІ_не_перевірено": bool(as_ai_dry_run),
+    }
+
+
 def _побудувати_dry_run_відповідь(task: str, payload: dict[str, Any]) -> dict[str, Any]:
     allowed_ids = set(str(x) for x in (payload.get("allowed_ids") or ["S1", "S7"]))
     allowed_nums: set[float] = set()
@@ -2065,6 +2558,10 @@ def _побудувати_dry_run_відповідь(task: str, payload: dict[st
         return _детермінований_висновок_розбору(pkt, as_ai_dry_run=True)
     if task == "planning_audit":
         return _детермінований_крос_аудит(pkt, as_ai_dry_run=True)
+    if task == "what_if_scenario":
+        return _детермінований_висновок_що_якщо(pkt, as_ai_dry_run=True)
+    if task == "field_quick_qa":
+        return _детермінована_відповідь_на_питання(pkt, as_ai_dry_run=True)
     return _детерміноване_резюме_господарства(pkt, as_ai_dry_run=True)
 
 
@@ -2088,6 +2585,26 @@ _ІНСТРУКЦІЇ_ЗАДАЧ: dict[str, str] = {
         "Сформуй рівно 3 головні висновки, 3 головні ризики та 3 важелі збереження маржі/економії суто на реальних "
         "числах господарства з пакета (з повагою до Закону Ж6 про неадитивність інтелектуальної віддачі). "
         "ЗАБОРОНЕНО слово «прибуток» і слово «скаутинг». Кожен пункт має містити `refs` із `allowed_ids`."
+    ),
+    "what_if_scenario": (
+        "ЗАДАЧА (Форма 3 · Пульт «Що-якщо»): Пояснення перерахованого ядром S1..S7 сценарію «Було → Стало».\n"
+        "Усі цифри вже пораховані ядром у блоках `база`, `сценарій` і `дельта_погод`. "
+        "Коротко й практично поясни Власнику й агроному: головний інсайт зміни Різниці в 3 погодах, "
+        "вузьке місце та міжкрокові ризики S1..S7, попередження воріт (якщо є) та 1–3 конкретні дії `що_зібрати`. "
+        "НІКОЛИ не рахуй окупність вапнування, не додавай Ж6 до Різниці й не вигадуй нових чисел. "
+        "Обов'язково вкажи `refs` із `allowed_ids` і `оцінка_ШІ_не_перевірено: true`."
+    ),
+    "field_quick_qa": (
+        "ЗАДАЧА (Форма 3 · Контекстне питання «Чому?»): Швидка відповідь по готових фактах поля з `brain_field_latest`.\n"
+        "ТРИ СУВОРІ РЕЖИМИ:\n"
+        "1) Якщо в пакеті є факти для відповіді — `режим_відповіді: \"пояснення_фактів\"`, відповідай за 2–4 речення "
+        "лише на числах і фактах із пакета, `пропонований_сценарій: null`.\n"
+        "2) Якщо користувач питає про відсутні в базі дані (напр. фактична волога ґрунту 0–100 см) — "
+        "`режим_відповіді: \"немає_даних\"`, чесно скажи що даних немає (не підставляй 0) і вкажи конкретне `що_зібрати`.\n"
+        "3) Якщо користувач просить змінити культуру, норму азоту, вапнування або ціну (див. також `виявлений_інтент_що_якщо`) — "
+        "`режим_відповіді: \"потрібен_перерахунок_S1_S7\"`, НЕ вигадуй нових чисел, заповни `пропонований_сценарій` "
+        "і запропонуй запустити перерахунок ядром S1..S7.\n"
+        "ЗАБОРОНЕНО слово «прибуток» і слово «скаутинг». Обов'язково `refs` із `allowed_ids` і `оцінка_ШІ_не_перевірено: true`."
     ),
 }
 
@@ -2167,6 +2684,10 @@ class ІнтелектШІ:
             return _детермінований_висновок_розбору(packet, as_ai_dry_run=False)
         if packet.task == "planning_audit":
             return _детермінований_крос_аудит(packet, as_ai_dry_run=False)
+        if packet.task == "what_if_scenario":
+            return _детермінований_висновок_що_якщо(packet, as_ai_dry_run=False)
+        if packet.task == "field_quick_qa":
+            return _детермінована_відповідь_на_питання(packet, as_ai_dry_run=False)
         return _детерміноване_резюме_господарства(packet, as_ai_dry_run=False)
 
     def _виконати_запит(
@@ -2175,6 +2696,9 @@ class ІнтелектШІ:
         *,
         use_opus: bool = False,
         unmask_local: bool = True,
+        max_tokens_override: int | None = None,
+        effort_override: str | None = None,
+        max_usd_call_override: float | None = None,
     ) -> dict[str, Any]:
         task = packet.task
         schema = _СХЕМИ_ЗА_ЗАДАЧЕЮ[task]
@@ -2185,13 +2709,20 @@ class ІнтелектШІ:
         packet.mask.перевірити_відсутність_витоку(user_content)
 
         model, effort = self._обрати_модель(packet, use_opus=use_opus)
+        if effort_override:
+            effort = effort_override
+        eff_max_tokens = int(max_tokens_override) if max_tokens_override else self.max_output_tokens
         est_bytes = len(json.dumps(system_blocks, ensure_ascii=False).encode("utf-8")) + len(user_content.encode("utf-8"))
         est_usd = 0.0 if (self.dry_run and isinstance(self.client, ЗаглушкаКлієнтаШІ) and self.client.zero_cost) else оцінити_стелю_виклику_usd(
-            model, est_bytes, self.max_output_tokens
+            model, est_bytes, eff_max_tokens
         )
 
-        # Перевірка жорстких лімітів вартості до виклику
+        # Перевірка жорстких лімітів вартості до виклику (включно зі стелею одного виклику Форми 3)
         try:
+            if max_usd_call_override is not None and est_usd > float(max_usd_call_override) + 1e-9:
+                raise ЛімітВитратШІ(
+                    f"перевищено стелю одного виклику ({est_usd:.4f} > {float(max_usd_call_override):.2f} USD)"
+                )
             self.tracker.перевірити_ліміт(packet.field_key, est_usd)
         except ЛімітВитратШІ as exc:
             return self._зібрати_fallback_результат(
@@ -2212,7 +2743,7 @@ class ІнтелектШІ:
                 system_blocks=system_blocks,
                 user_content=user_content,
                 json_schema=schema,
-                max_tokens=self.max_output_tokens,
+                max_tokens=eff_max_tokens,
                 effort=effort,
                 timeout_sec=self.timeout_sec,
             )
@@ -2414,6 +2945,66 @@ class ІнтелектШІ:
         )
         return self._виконати_запит(packet, use_opus=use_opus, unmask_local=unmask_local)
 
+    def пояснити_сценарій_що_якщо(
+        self,
+        memory: ПМ.FieldMemoryView,
+        whatif_core_result: dict[str, Any],
+        *,
+        farm_name: str = "",
+        person_names: list[str] | None = None,
+        use_opus: bool = False,
+        unmask_local: bool = True,
+        max_usd_call: float = ФОРМА3_МАКС_USD_WHATIF,
+    ) -> dict[str, Any]:
+        """(Форма 3 · Пульт «Що-якщо») Структурований інсайт поверх детермінованого «Було → Стало» S1..S7 (стеля $0.20)."""
+        packet = зібрати_пакет_що_якщо(
+            memory,
+            whatif_core_result,
+            farm_name=farm_name,
+            person_names=person_names,
+        )
+        eff_opus = bool(use_opus) or (self.auto_escalate_opus and packet.escalation_recommended)
+        return self._виконати_запит(
+            packet,
+            use_opus=use_opus,
+            unmask_local=unmask_local,
+            max_tokens_override=4500,
+            effort_override="medium" if eff_opus else "low",
+            max_usd_call_override=float(max_usd_call),
+        )
+
+    def відповісти_на_питання_поля(
+        self,
+        memory: ПМ.FieldMemoryView,
+        question: str,
+        *,
+        rozbir_res: dict[str, Any] | None = None,
+        pipeline_res: dict[str, Any] | None = None,
+        budget_res: dict[str, Any] | None = None,
+        farm_name: str = "",
+        person_names: list[str] | None = None,
+        unmask_local: bool = True,
+        max_usd_call: float = ФОРМА3_МАКС_USD_QA,
+    ) -> dict[str, Any]:
+        """(Форма 3 · Контекстне питання «Чому?») Швидка відповідь по фактах ядра (Sonnet 5.5, стеля $0.05/запит)."""
+        packet = зібрати_пакет_швидкого_питання(
+            memory,
+            question,
+            rozbir_res=rozbir_res,
+            pipeline_res=pipeline_res,
+            budget_res=budget_res,
+            farm_name=farm_name,
+            person_names=person_names,
+        )
+        return self._виконати_запит(
+            packet,
+            use_opus=False,
+            unmask_local=unmask_local,
+            max_tokens_override=2500,
+            effort_override="low",
+            max_usd_call_override=float(max_usd_call),
+        )
+
     def зведення_витрат(self) -> dict[str, Any]:
         return self.tracker.зведення()
 
@@ -2456,3 +3047,25 @@ def резюме_господарства(
 ) -> dict[str, Any]:
     eng = інтелект or ІнтелектШІ(dry_run=dry_run)
     return eng.резюме_господарства(farm_budget_agg, field_summaries, use_opus=use_opus, **kwargs)
+
+
+def створити_інтелект_форми3(
+    *,
+    dry_run: bool = False,
+    client: ТранспортШІ | None = None,
+    max_usd_per_day: float = ФОРМА3_МАКС_USD_ДЕНЬ,
+    max_usd_per_run: float = ФОРМА3_МАКС_USD_WHATIF,
+    daily_log_path: str | pathlib.Path | None = None,
+    **kwargs: Any,
+) -> ІнтелектШІ:
+    """Фабрика інтелекту Форми 3 з жорсткими лімітами Власника ($2.00/день, $0.20/перерахунок «Що-якщо»)."""
+    eff_log = daily_log_path if daily_log_path is not None else (None if dry_run else _шлях_лічильника_дня_форма3())
+    return ІнтелектШІ(
+        client=client,
+        dry_run=dry_run,
+        max_usd_per_field=max(float(max_usd_per_run), float(max_usd_per_day)),
+        max_usd_per_run=float(max_usd_per_run),
+        max_usd_per_day=float(max_usd_per_day),
+        daily_log_path=eff_log,
+        **kwargs,
+    )
