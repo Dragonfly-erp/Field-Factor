@@ -757,6 +757,43 @@ class ЗаглушкаКлієнтаШІ:
 
 
 # ------------------------------------------------------------------ зрізи фактів ядра (evidence-driven)
+_КЛЮЧІ_ПЛОЩІ = frozenset({"area_ha", "площа_з_контуром_га", "площа_га", "площа"})
+_МЕЖА_ВЕЛИКИХ_ЧИСЕЛ_ДЛЯ_ПАР = 40
+
+
+def _похідні_числа(allowed: set[float], payload: Any) -> set[float]:
+    """Суми, різниці та «на гектар» грошових чисел ядра, пораховані ПРОГРАМОЮ (не ШІ).
+
+    ШІ має право назвати «сухий рік дає на 873 тис. грн менше» — якщо це точна різниця двох чисел ядра
+    (слово Власника 17.12: корисне не відкидати). Програма показує, звідки число; вигадане число не пройде."""
+    big = sorted({int(round(abs(v))) for v in allowed if 1000.0 <= abs(v) <= 1e10}, reverse=True)
+    big = big[:_МЕЖА_ВЕЛИКИХ_ЧИСЕЛ_ДЛЯ_ПАР]
+    out: set[float] = set()
+    for i, a in enumerate(big):
+        for b in big[i + 1:]:
+            out.add(float(a - b))
+            out.add(float(a + b))
+    areas: list[float] = []
+
+    def _walk(node: Any, key: str = "") -> None:
+        if isinstance(node, dict):
+            for k, v in node.items():
+                _walk(v, str(k))
+        elif isinstance(node, list):
+            for v in node:
+                _walk(v, key)
+        elif isinstance(node, (int, float)) and not isinstance(node, bool):
+            if key in _КЛЮЧІ_ПЛОЩІ and float(node) > 0:
+                areas.append(float(node))
+
+    _walk(payload)
+    pool = set(float(x) for x in big) | out
+    for ar in areas[:6]:
+        for x in pool:
+            out.add(round(x / ar, 1))
+    return out
+
+
 @dataclass
 class ЗрізФактівЯдра:
     task: str
@@ -767,6 +804,11 @@ class ЗрізФактівЯдра:
     mask: МаскаКонтекстуШІ = field(default_factory=МаскаКонтекстуШІ)
     escalation_recommended: bool = False
     escalation_reasons: list[str] = field(default_factory=list)
+    derived_numbers: set[float] = field(default_factory=set)
+
+    def __post_init__(self) -> None:
+        if not self.derived_numbers:
+            self.derived_numbers = _похідні_числа(self.allowed_numbers, self.facts_payload)
 
 
 def _зібрати_числа_з_об_єкта(obj: Any, target: set[float]) -> None:
@@ -1481,8 +1523,17 @@ def _перевірити_заборонені_слова(obj: Any) -> list[str]
     return found
 
 
-def _число_підтверджено(val: float, suffix: str | None, allowed_nums: set[float]) -> bool:
-    """Перевіряє, чи число (з урахуванням округлення й масштабів млн/тис) є в наборі чисел ядра."""
+def _число_підтверджено(
+    val: float,
+    suffix: str | None,
+    allowed_nums: set[float],
+    derived: set[float] | None = None,
+    decimals: int = 0,
+) -> bool:
+    """Перевіряє, чи число (з урахуванням округлення й масштабів млн/тис) є в наборі чисел ядра.
+
+    `derived` — суми, різниці й «на гектар» чисел ядра, пораховані ПРОГРАМОЮ (див. `_похідні_числа`);
+    збіг із ними — лише в межах округлення, яке показав сам ШІ (`decimals` знаків після коми)."""
     # Службові малі лічильники (1..7 кроків/пунктів), нуль та роки (2015..2035) не є галюцинацією формул
     if val in (0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0) and not suffix:
         return True
@@ -1506,10 +1557,25 @@ def _число_підтверджено(val: float, suffix: str | None, allowed
                 return True
             if abs(round(cand) - round(ref)) == 0 and abs(cand - ref) <= 1.0:
                 return True
+
+    if derived:
+        scale = 1.0
+        if suffix:
+            sl = suffix.lower()
+            scale = 1_000_000.0 if sl.startswith("млн") else (1_000.0 if sl.startswith("тис") else 1.0)
+        # Допуск — половина останнього показаного розряду (як у людському округленні)
+        tol_d = 0.5 * (10.0 ** (-max(0, int(decimals)))) * scale * 1.001
+        tol_d = max(tol_d, 0.5)
+        for cand in candidates:
+            for ref in derived:
+                if abs(cand - ref) <= tol_d:
+                    return True
     return False
 
 
-def _витягти_і_перевірити_числа(obj: Any, allowed_nums: set[float]) -> tuple[int, list[str]]:
+def _витягти_і_перевірити_числа(
+    obj: Any, allowed_nums: set[float], derived: set[float] | None = None
+) -> tuple[int, list[str]]:
     """Сканує всі рядки й числа у відповіді ШІ та повертає `(всього_чисел, непідтверджені)`."""
     total = 0
     unverified: list[str] = []
@@ -1523,7 +1589,7 @@ def _витягти_і_перевірити_числа(obj: Any, allowed_nums: s
         if isinstance(node, (int, float)):
             v = abs(float(node))
             total += 1
-            if not _число_підтверджено(v, None, allowed_nums):
+            if not _число_підтверджено(v, None, allowed_nums, derived, 1):
                 unverified.append(f"{key_name}={node}")
             return
         if isinstance(node, str):
@@ -1543,7 +1609,8 @@ def _витягти_і_перевірити_числа(obj: Any, allowed_nums: s
                 if 2015.0 <= v <= 2035.0 and v == int(v) and not suffix:
                     continue
                 total += 1
-                if not _число_підтверджено(v, suffix, allowed_nums):
+                _дробова = raw_num.split(".", 1)[1] if "." in raw_num else ""
+                if not _число_підтверджено(v, suffix, allowed_nums, derived, len(_дробова)):
                     tok = f"{m.group(1)} {suffix}".strip() if suffix else m.group(1).strip()
                     unverified.append(tok)
             return
@@ -1632,7 +1699,9 @@ def валідувати_відповідь_ші(
         violations.append(f"empty_refs_blocks:{empty_ref_blocks}")
 
     # 4. Перевірка чисел проти чисел ядра
-    total_nums, unverified_nums = _витягти_і_перевірити_числа(candidate, packet.allowed_numbers)
+    total_nums, unverified_nums = _витягти_і_перевірити_числа(
+        candidate, packet.allowed_numbers, packet.derived_numbers
+    )
     verified_ratio = round((total_nums - len(unverified_nums)) / total_nums, 4) if total_nums > 0 else 1.0
     if unverified_nums:
         violations.append(f"unverified_numbers:{','.join(unverified_nums[:6])}")
@@ -1656,7 +1725,9 @@ def валідувати_відповідь_ші(
                 violations.append("invalid_conflict_item")
                 continue
             if c.get("оцінка_ШІ_не_перевірено") is not True:
-                violations.append("conflict_missing_unverified_flag")
+                # Будь-яке протиріччя, знайдене ШІ, за визначенням не перевірене: ставимо позначку самі,
+                # а не відкидаємо корисний аудит через забуте поле (слово Власника 17.12)
+                c["оцінка_ШІ_не_перевірено"] = True
     elif task == "farm_summary":
         for list_key in ("головні_висновки", "головні_ризики", "важелі_збереження_маржі"):
             arr = candidate.get(list_key)

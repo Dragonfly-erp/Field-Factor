@@ -501,6 +501,22 @@ class TestW2AnthropicBrainAdapter(unittest.TestCase):
         self.assertEqual(done_ai[0]["ai_usage_summary"]["calls_count"], 3)
         self.assertEqual(done_ai[0]["ai_usage_summary"]["total_usd"], 0.0)
 
+    def test_08_derived_sums_differences_per_ha_pass_invented_do_not(self) -> None:
+        """Різниця сухий/нормальний року, її частка на гектар і підсумок «тис./млн» проходять; вигадане — ні (17.12)."""
+        from app.core.мозок import інтелект_ші as ШІ
+
+        al = {4587627.0, 5461086.0, 5846667.0, 104.9}
+        d = ШІ._похідні_числа(al, {"площа_з_контуром_га": 104.9})
+        ok = lambda v, s, dec: ШІ._число_підтверджено(v, s, al, d, dec)
+        self.assertTrue(ok(873459.0, None, 0))   # 5 461 086 − 4 587 627
+        self.assertTrue(ok(873.0, "тис.", 0))
+        self.assertTrue(ok(0.87, "млн", 2))
+        self.assertTrue(ok(8327.0, None, 0))     # різниця ÷ 104,9 га
+        self.assertTrue(ok(1259040.0, None, 0))  # 5 846 667 − 4 587 627
+        self.assertFalse(ok(12000.0, None, 0))
+        self.assertFalse(ok(900.0, "тис.", 0))
+        self.assertFalse(ok(1300000.0, None, 0))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
