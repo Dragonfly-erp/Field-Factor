@@ -353,13 +353,13 @@ class TestW2AnthropicBrainAdapter(unittest.TestCase):
         self.assertIn("forbidden_words", res_sc["fallback_reason"])
         self.assertNotIn("скаутинг", json.dumps(res_sc, ensure_ascii=False).lower())
 
-        # 6) Відсутній прапорець оцінка_ШІ_не_перевірено=True → відхилено + fallback
+        # 6) Забутий прапорець оцінка_ШІ_не_перевірено → програма ставить його сама, корисна відповідь не губиться (17.12)
         bad_flag = copy.deepcopy(base_valid)
         bad_flag["оцінка_ШІ_не_перевірено"] = False
         eng_fl = ШІ.ІнтелектШІ(client=ШІ.ЗаглушкаКлієнтаШІ(responder=lambda _r: {"parsed_json": bad_flag}))
         res_fl = eng_fl.резюме_господарства(farm_agg)
-        self.assertTrue(res_fl["fallback_used"])
-        self.assertIn("missing_ai_unverified_flag", res_fl["fallback_reason"])
+        self.assertFalse(res_fl["fallback_used"])
+        self.assertTrue(res_fl["оцінка_ШІ_не_перевірено"])
 
     def test_06_three_ai_outputs_and_q2_model_routing_on_real_field(self) -> None:
         """Усі 3 виходи ШІ на реальному полі ZH_01_172: Sonnet 5.5 масово, Opus 5.5 точково, 0 мутацій ядра."""

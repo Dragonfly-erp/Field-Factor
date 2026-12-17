@@ -1543,6 +1543,12 @@ def _число_підтверджено(
         return True
 
     candidates = [val]
+    if suffix == "%":
+        # Ядро зберігає частки як 0,23, а ШІ пише «23 %» (прогін №2, 17.12: так випав розбір поля d5863ee0);
+        # допуск — пів відсотка, щоб «5 %» не збігалося з будь-якою часткою поруч
+        frac = val / 100.0
+        if any(0.0 < ref <= 1.0 and abs(frac - ref) <= 0.005 for ref in allowed_nums):
+            return True
     if suffix:
         sl = suffix.lower()
         if sl.startswith("млн"):
@@ -1708,7 +1714,9 @@ def валідувати_відповідь_ші(
 
     # 5. Прапорець `оцінка_ШІ_не_перевірено` та `що_зібрати` для гіпотез
     if candidate.get("оцінка_ШІ_не_перевірено") is not True:
-        violations.append("missing_ai_unverified_flag")
+        # Відповідь ШІ за визначенням не перевірена ядром: ставимо позначку самі, а не губимо корисний висновок
+        # через забуте поле (прогін №2, 17.12: так випав розбір поля 04a4467e)
+        candidate["оцінка_ШІ_не_перевірено"] = True
 
     if task == "field_review":
         for h in candidate.get("гіпотези_нез_ясованого") or []:
@@ -2105,7 +2113,7 @@ class ІнтелектШІ:
         max_usd_per_run: float = 3.00,
         max_usd_per_day: float = 10.00,
         auto_escalate_opus: bool = True,
-        max_output_tokens: int = 8000,
+        max_output_tokens: int = 10000,
         timeout_sec: int = 120,
         daily_log_path: str | pathlib.Path | None = None,
         api_key: str | None = None,
