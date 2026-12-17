@@ -393,6 +393,86 @@ class TestForm3WhatIfAndQA(unittest.TestCase):
         self.assertEqual(msg2["ai"]["режим_відповіді"], "потрібен_перерахунок_S1_S7")
         self.assertEqual(msg2["ai"]["пропонований_сценарій"]["price_delta_pct"], -15.0)
 
+    def test_07_claim_filter_isolates_sandbox_and_form3_from_global_jobs(self) -> None:
+        self._require_snapshot()
+        gw = ШЧ.ПідставнийШлюзЗіЗнімка(ЗНІМОК)
+        gw.farm_resources_by_org[self.agro_org_id] = {
+            "resources": ТЕСТ_РЕСУРСИ,
+            "machines": [],
+            "op_rates": [],
+            "cost_items": [],
+        }
+        # Кладемо попереду 14 глобальних завдань (organization_id=None, reason='правило') + 1 іншого господарства
+        for idx in range(1, 15):
+            gw.brain_jobs.append({
+                "id": idx,
+                "organization_id": None,
+                "field_id": None,
+                "season": None,
+                "reason": "правило",
+                "trigger_ref": {"rule_id": f"ВЛ-ТЕСТ-{idx}"},
+                "status": "чекає",
+            })
+        gw.brain_jobs.append({
+            "id": 15,
+            "organization_id": "other-live-org-id",
+            "field_id": "other-field-id",
+            "season": 2025,
+            "reason": "вручну",
+            "trigger_ref": {"mode": "what_if_scenario", "scenario": {"preset_id": "n_minus_20"}},
+            "status": "чекає",
+        })
+        # І лише 16-м — цільове завдання нашої пісочниці Форми 3
+        gw.brain_jobs.append({
+            "id": 16,
+            "organization_id": self.agro_org_id,
+            "field_id": self.agro_field_id,
+            "season": 2025,
+            "reason": "вручну",
+            "trigger_ref": {
+                "source": "field_card_qa",
+                "mode": "field_quick_qa",
+                "with_ai": True,
+                "ai_dry_run": True,
+                "question": "Чому обрано цю культуру?",
+            },
+            "status": "чекає",
+        })
+
+        worker = ШЧ.ОбробникЧергиМозку(
+            gw,
+            ai_enabled=True,
+            ai_dry_run=True,
+            claim_organization_id=self.agro_org_id,
+            claim_modes=("what_if_scenario", "field_quick_qa"),
+        )
+        worker.оновити_знання_зі_шлюзу(оновити_довідники=True, оновити_правила=True)
+        done = worker.обробити_чергу()
+
+        # Виконано РІВНО 1 завдання (#16); усі 14 глобальних + 1 чуже залишилися «чекає» недоторканими!
+        self.assertEqual(len(done), 1)
+        self.assertEqual(done[0]["job_id"], 16)
+        self.assertEqual(len(gw.brain_runs), 0)
+        for j in gw.brain_jobs[:15]:
+            self.assertEqual(j["status"], "чекає")
+        self.assertEqual(gw.brain_jobs[15]["status"], "готово")
+
+        # Подвійний запобіжник: якщо старий шлюз ігнорує фільтр і повертає глобальне завдання, worker зупиняється!
+        class _StaleGateway:
+            def викликати(self, action: str, payload: dict | None = None):
+                if action == "claim":
+                    return {"job": {"id": 999, "organization_id": None, "field_id": None, "reason": "правило", "trigger_ref": {}}}
+                raise AssertionError(f"несподіваний виклик {action}")
+
+        guarded = ШЧ.ОбробникЧергиМозку(
+            _StaleGateway(),
+            claim_organization_id=self.agro_org_id,
+            claim_modes=("what_if_scenario", "field_quick_qa"),
+        )
+        with self.assertRaises(ШЧ.ПомилкаШлюзуМозку) as ctx_err:
+            guarded.обробити_одне_завдання()
+        self.assertIn("запобіжник ізоляції", str(ctx_err.exception))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

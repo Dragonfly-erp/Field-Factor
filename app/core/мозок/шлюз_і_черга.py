@@ -29,6 +29,7 @@ import os
 import pathlib
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from typing import Any, Protocol
@@ -387,6 +388,8 @@ class ОбробникЧергиМозку:
         ai_max_usd_per_field: float = 0.35,
         ai_max_usd_per_run: float = 3.00,
         ai_use_opus: bool = False,
+        claim_organization_id: str | None = None,
+        claim_modes: tuple[str, ...] | list[str] | None = None,
     ) -> None:
         self.шлюз = шлюз
         self.default_season = int(default_season)
@@ -398,6 +401,12 @@ class ОбробникЧергиМозку:
         self.ai_max_usd_per_field = float(ai_max_usd_per_field)
         self.ai_max_usd_per_run = float(ai_max_usd_per_run)
         self.ai_use_opus = bool(ai_use_opus)
+        self.claim_organization_id = str(claim_organization_id).strip() if claim_organization_id else None
+        self.claim_modes: tuple[str, ...] | None = (
+            tuple(str(m).strip().lower() for m in claim_modes if str(m).strip())
+            if claim_modes
+            else None
+        )
         self._довідники_шлюзу: dict[str, list[dict[str, Any]]] | None = None
         self._правила: ПВ.РеєстрПравилВласника | None = None
         self._небо: СМ.ЗібранеНебо | None = None
@@ -1220,8 +1229,14 @@ class ОбробникЧергиМозку:
         return зачеплені_поля, недоторкані_поля
 
     def обробити_одне_завдання(self) -> dict[str, Any] | None:
-        """Забирає одне завдання через `claim`, виконує вибірковий перерахунок, записує `write_run` і закриває `finish`."""
-        raw_claim = self.шлюз.викликати("claim", {})
+        """Забирає одне завдання через `claim` (з необов'язковим фільтром за `organization_id` і `modes`),
+        виконує вибірковий перерахунок, записує `write_run` або JSON Форми 3 і закриває `finish`."""
+        claim_pl: dict[str, Any] = {}
+        if self.claim_organization_id:
+            claim_pl["organization_id"] = self.claim_organization_id
+        if self.claim_modes:
+            claim_pl["modes"] = list(self.claim_modes)
+        raw_claim = self.шлюз.викликати("claim", claim_pl)
         job: dict[str, Any] | None = None
         if isinstance(raw_claim, dict):
             if "job" in raw_claim:
@@ -1238,6 +1253,19 @@ class ОбробникЧергиМозку:
         field_id = str(job.get("field_id") or "").strip() or None
         target_season = int(job.get("season") or self.default_season)
         req_profile = str(job.get("profile") or trigger_ref.get("profile") or "").strip() or None  # 16.12: сторінки планування кладуть профіль у trigger_ref
+
+        # Подвійний запобіжник ізоляції: якщо на обробнику задано фільтр господарства/режиму,
+        # НІКОЛИ не виконувати загальне (organization_id=None) або чуже завдання навіть при старому шлюзі!
+        if self.claim_organization_id and org_id != self.claim_organization_id:
+            raise ПомилкаШлюзуМозку(
+                f"запобіжник ізоляції: очікувано organization_id={self.claim_organization_id}, отримано {org_id!r} (job #{job_id}); оновіть фільтр claim у brain-worker"
+            )
+        if self.claim_modes:
+            got_mode = str(trigger_ref.get("mode") or "").strip().lower()
+            if got_mode not in self.claim_modes:
+                raise ПомилкаШлюзуМозку(
+                    f"запобіжник ізоляції: очікувано mode in {self.claim_modes}, отримано {got_mode!r} (job #{job_id}); оновіть фільтр claim у brain-worker"
+                )
 
         try:
             # Оновлюємо правила та/або змінені набори довідників зі шлюзу перед перерахунком
@@ -1657,11 +1685,26 @@ class ПідставнийШлюзЗіЗнімка:
             return [copy.deepcopy(v) for _, v in sorted(self.owner_rules_table.items())]
 
         if action == "claim":
+            want_org = str(pl.get("organization_id") or "").strip() or None
+            raw_modes = pl.get("modes")
+            want_modes = (
+                {str(m).strip().lower() for m in raw_modes if str(m).strip()}
+                if isinstance(raw_modes, (list, tuple)) and raw_modes
+                else None
+            )
             for j in self.brain_jobs:
-                if j["status"] == "чекає":
-                    j["status"] = "рахується"
-                    j["started_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
-                    return {"job": copy.deepcopy(j)}
+                if j["status"] != "чекає":
+                    continue
+                if want_org is not None and str(j.get("organization_id") or "").strip() != want_org:
+                    continue
+                if want_modes is not None:
+                    jt = j.get("trigger_ref") if isinstance(j.get("trigger_ref"), dict) else {}
+                    jm = str(jt.get("mode") or "").strip().lower()
+                    if jm not in want_modes:
+                        continue
+                j["status"] = "рахується"
+                j["started_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+                return {"job": copy.deepcopy(j)}
             return {"job": None}
 
         if action == "write_run":
@@ -1964,7 +2007,10 @@ def _cli() -> int:
     grp.add_argument("--усі", action="store_true", help="Перерахувати всі прив'язані поля для першого наповнення brain_run")
     grp.add_argument("--відбиток", action="store_true", help="Показати лише SHA-256 відбиток ключа пристрою")
     parser.add_argument("--сезон", type=int, default=2026, help="Сезон розбору (типово 2026)")
-    parser.add_argument("--організація", type=str, default=None, help="Обмежити перерахунок (--усі) одним organization_id")
+    parser.add_argument("--організація", type=str, default=None, help="Обмежити (--усі або --черга) одним organization_id")
+    parser.add_argument("--лише-форма3", action="store_true", help="У режимі --черга брати лише завдання Форми 3 (what_if_scenario, field_quick_qa)")
+    parser.add_argument("--слухати", action="store_true", help="У режимі --черга безперервно слухати нові завдання до Ctrl+C")
+    parser.add_argument("--інтервал-сек", type=float, default=2.5, help="Пауза опитування у режимі --слухати (типово 2.5 с)")
     parser.add_argument("--ключ", type=str, default=None, help="Нетиповий шлях до brain_device.key")
     parser.add_argument("--шлюз-url", type=str, default=None, help="Нетипова адреса функції brain-worker")
     parser.add_argument(
@@ -1988,6 +2034,7 @@ def _cli() -> int:
     else:
         gw = ШлюзМозкуHTTP(url=args.шлюз_url, шлях_ключа=args.ключ)
 
+    claim_modes = ("what_if_scenario", "field_quick_qa") if args.лише_форма3 else None
     worker = ОбробникЧергиМозку(
         gw,
         default_season=args.сезон,
@@ -1995,6 +2042,8 @@ def _cli() -> int:
         ai_dry_run=bool(args.dry_run),
         ai_max_usd_per_run=float(args.ai_max_usd),
         ai_use_opus=bool(args.ai_opus),
+        claim_organization_id=args.організація if args.черга else None,
+        claim_modes=claim_modes if args.черга else None,
     )
     if args.усі:
         res = worker.перерахувати_всі_прив_язані(season=args.сезон, organization_id=args.організація)
@@ -2013,6 +2062,40 @@ def _cli() -> int:
             )
         )
         return 0
+
+    if args.слухати:
+        poll_s = max(1.0, float(args.інтервал_сек))
+        print(
+            json.dumps(
+                {
+                    "режим": "слухач_черги",
+                    "organization_id": worker.claim_organization_id,
+                    "modes": list(worker.claim_modes) if worker.claim_modes else None,
+                    "poll_sec": poll_s,
+                },
+                ensure_ascii=False,
+            ),
+            flush=True,
+        )
+        try:
+            while True:
+                one = worker.обробити_одне_завдання()
+                if one is not None:
+                    print(
+                        json.dumps(
+                            {
+                                "job_id": one["job_id"],
+                                "status": one["status"],
+                                "mode": (one.get("trigger_ref") or {}).get("mode"),
+                            },
+                            ensure_ascii=False,
+                        ),
+                        flush=True,
+                    )
+                else:
+                    time.sleep(poll_s)
+        except KeyboardInterrupt:
+            return 0
 
     done = worker.обробити_чергу()
     print(
