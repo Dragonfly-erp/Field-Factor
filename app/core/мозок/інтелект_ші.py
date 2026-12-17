@@ -2034,7 +2034,7 @@ class ІнтелектШІ:
         max_usd_per_run: float = 3.00,
         max_usd_per_day: float = 10.00,
         auto_escalate_opus: bool = True,
-        max_output_tokens: int = 2400,
+        max_output_tokens: int = 8000,
         timeout_sec: int = 120,
         daily_log_path: str | pathlib.Path | None = None,
         api_key: str | None = None,
