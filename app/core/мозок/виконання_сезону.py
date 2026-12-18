@@ -485,9 +485,9 @@ def _визначити_крок_з_тексту(step_raw: Any, op_raw: Any) -> 
         return "посів"
     if any(w in blob for w in ("живлен", "добрив", "піджив", "вапн", "fert", "lime")):
         return "живлення"
-    if any(w in blob for w in ("захист", "обприск", "гербіц", "фунгіц", "інсект", "десик", "ззр", "spray")):
+    if any(w in blob for w in ("захист", "догляд", "обприск", "гербіц", "фунгіц", "інсект", "десик", "ззр", "spray", "care")):
         return "захист"
-    if any(w in blob for w in ("обробіт", "оранк", "диск", "культив", "глибокорозп", "борон", "till")):
+    if any(w in blob for w in ("обробіт", "оранк", "диск", "культив", "глибокорозп", "борон", "лущ", "till")):
         return "обробіток"
     if any(w in blob for w in ("збиран", "обмолот", "жнива", "harv")):
         return "збирання"
@@ -508,27 +508,59 @@ def _нормалізувати_статус_excel(val: Any) -> str:
 
 
 def _зіставити_заголовки(headers: list[Any]) -> dict[str, int]:
+    # Точні синоніми з КОЛОНКИ_ФОРМИ_САЙТУ_FieldFactor.csv (аркуші «Роботи», «Матеріали», «Поля та роки») + вільні журнали
+    excluded_exact: set[str] = {
+        "точність дати", "приблизна дата", "значення дати", "норма / всього",
+        "джерело площі", "рік джерела площі", "первинні реквізити роботи json",
+        "первинні реквізити матеріалу json", "походження копії json", "первинний склад json",
+        "різниця, га", "різниця, %",
+    }
     aliases: dict[str, tuple[str, ...]] = {
-        "field": ("поле", "назва поля", "field_name", "field_id", "field"),
-        "date": ("дата", "дата операції", "date_event", "date"),
-        "step": ("крок", "етап", "блок", "step"),
-        "op": ("операція", "робота", "назва операції", "task_name", "operation"),
-        "task_ref": ("task_ref", "код завдання", "ід завдання"),
-        "product": ("препарат", "добриво", "сорт", "гібрид", "матеріал", "продукт", "product"),
-        "rate": ("норма", "доза", "rate"),
-        "unit": ("одиниця", "од.", "unit"),
-        "area": ("площа", "площа, га", "площа га", "area_ha", "area"),
-        "cost_ha": ("вартість грн/га", "ціна грн/га", "витрати грн/га", "cost_uah_ha"),
+        "field": ("поле", "назва поля", "field_name", "field"),
+        "field_id": ("id поля", "field_id", "ід поля"),
+        "date": ("дата / початок", "дата", "дата операції", "date_event", "date"),
+        "date_end": ("дата завершення роботи", "кінець періоду"),
+        "step": ("розділ", "крок", "етап", "блок", "step"),
+        "op": ("робота", "операція", "назва операції", "тип операції догляду", "task_name", "operation"),
+        "task_ref": ("id роботи", "task_ref", "код завдання", "ід завдання"),
+        "product": ("препарат / добриво", "сорт / гібрид", "препарат", "добриво", "сорт", "гібрид", "матеріал", "продукт", "product"),
+        "rate": ("кількість", "норма висіву", "норма", "доза", "rate"),
+        "unit": ("одиниця продукту", "одиниця висіву", "одиниця врожайності", "одиниця", "од.", "unit"),
+        "area": ("площа, га", "площа поля, га", "площа га", "площа", "area_ha", "area"),
+        "cost_ha": ("вартість грн/га", "ціна грн/га", "витрати грн/га", "дизпаливо: попередня вартість, грн/га", "cost_uah_ha"),
+        "yield_t_ha": ("залікова врожайність", "урожайність", "yield"),
+        "fuel_l_ha": ("дизпаливо, л/га", "пальне, л/га"),
+        "wage_ha": ("оплата праці за вибраною технікою, грн/га", "оплата праці, грн/га"),
+        "aggregate": ("агрегат", "техніка"),
+        "depth_cm": ("глибина обробітку, см", "глибина сівби, см"),
+        "water_l_ha": ("вода, л/га",),
+        "fao": ("фао",),
+        "mtn_g": ("маса 1000 насінин, г",),
+        "n_kg_ha": ("внесено n, кг/га",),
+        "p2o5_kg_ha": ("внесено p₂o₅, кг/га", "внесено p2o5, кг/га"),
+        "k2o_kg_ha": ("внесено k₂o, кг/га", "внесено k2o, кг/га"),
+        "mgo_kg_ha": ("внесено mgo, кг/га",),
+        "s_kg_ha": ("внесено s, кг/га",),
         "status": ("статус", "status"),
-        "notes": ("примітка", "коментар", "notes"),
+        "notes": ("примітка", "примітка до препарату", "коментар", "notes"),
     }
     col_map: dict[str, int] = {}
+    # 1-й прохід: точні збіги (мають пріоритет над підрядками)
     for idx, h in enumerate(headers):
         hn = _норм_текст(h)
-        if not hn:
+        if not hn or hn in excluded_exact:
             continue
         for key, als in aliases.items():
-            if key not in col_map and any(a == hn or (len(a) >= 4 and a in hn) for a in als):
+            if key not in col_map and hn in als:
+                col_map[key] = idx
+                break
+    # 2-й прохід: м'який підрядковий збіг (лише для нерозпізнаних колонок)
+    for idx, h in enumerate(headers):
+        hn = _норм_текст(h)
+        if not hn or hn in excluded_exact or idx in col_map.values():
+            continue
+        for key, als in aliases.items():
+            if key not in col_map and any(len(a) >= 4 and a in hn for a in als):
                 col_map[key] = idx
                 break
     return col_map
@@ -564,19 +596,48 @@ def розібрати_журнал_операцій_excel(
         wb_src: Any = io.BytesIO(шлях_або_потік) if isinstance(шлях_або_потік, (bytes, bytearray)) else str(шлях_або_потік)
         wb = openpyxl.load_workbook(wb_src, data_only=True, read_only=True)
         try:
-            preferred = ("польові роботи", "журнал", "виконання", "operations")
+            preferred = ("польові роботи", "роботи", "журнал", "виконання", "operations")
             chosen_ws = wb.sheetnames[0]
-            for sn in wb.sheetnames:
-                if any(p in sn.strip().lower() for p in preferred):
-                    chosen_ws = sn
+            for pref in preferred:
+                hit = next((sn for sn in wb.sheetnames if pref == sn.strip().lower() or pref in sn.strip().lower()), None)
+                if hit is not None:
+                    chosen_ws = hit
                     break
             sheet_name = chosen_ws
             ws = wb[chosen_ws]
             for r in ws.iter_rows(values_only=True):
                 raw_rows.append(list(r))
+            # Якщо це багатоаркушевий експорт форми сайту («Роботи» + «Матеріали»), підтягуємо матеріали по «ID роботи»
+            mat_ws_name = next((sn for sn in wb.sheetnames if "матеріал" in sn.strip().lower()), None)
+            mat_by_work_id: dict[str, list[dict[str, Any]]] = {}
+            if mat_ws_name and mat_ws_name != chosen_ws:
+                mat_rows = [list(r) for r in wb[mat_ws_name].iter_rows(values_only=True)]
+                if mat_rows:
+                    m_map = _зіставити_заголовки(mat_rows[0])
+                    m_wid = m_map.get("task_ref")
+                    if m_wid is not None:
+                        for mr in mat_rows[1:]:
+                            wid = str(mr[m_wid] or "").strip() if m_wid < len(mr) else ""
+                            if not wid:
+                                continue
+                            def _mc(k: str) -> Any:
+                                j = m_map.get(k)
+                                return mr[j] if (j is not None and j < len(mr)) else None
+                            mat_by_work_id.setdefault(wid, []).append({
+                                "продукт": str(_mc("product") or "").strip() or None,
+                                "норма": _fnum(_mc("rate")),
+                                "одиниця": str(_mc("unit") or "").strip() or None,
+                                "n_кг_га": _fnum(_mc("n_kg_ha")),
+                                "p2o5_кг_га": _fnum(_mc("p2o5_kg_ha")),
+                                "k2o_кг_га": _fnum(_mc("k2o_kg_ha")),
+                                "mgo_кг_га": _fnum(_mc("mgo_kg_ha")),
+                                "s_кг_га": _fnum(_mc("s_kg_ha")),
+                                "примітка": str(_mc("notes") or "").strip() or None,
+                            })
         finally:
             wb.close()
     else:
+        mat_by_work_id = {}
         if isinstance(шлях_або_потік, (bytes, bytearray)):
             text = bytes(шлях_або_потік).decode("utf-8-sig")
         else:
@@ -608,57 +669,92 @@ def розібрати_журнал_операцій_excel(
         if not any(x is not None and str(x).strip() != "" for x in row):
             continue
         raw_field = str(_cell(row, "field") or "").strip()
-        if not raw_field:
+        raw_field_id = str(_cell(row, "field_id") or "").strip()
+        if not raw_field and not raw_field_id:
             помилки.append({"рядок": row_num, "причина": "порожня назва поля"})
             continue
-        fid = norm_fmap.get(_норм_текст(raw_field))
+        fid = norm_fmap.get(_норм_текст(raw_field)) if raw_field else None
+        if fid is None and raw_field_id and (raw_field_id in known_fids or not карта_полів):
+            fid = raw_field_id
         if fid is None and raw_field in known_fids:
             fid = raw_field
         if fid is None and not карта_полів:
-            fid = raw_field
+            fid = raw_field or raw_field_id
         if fid is None:
-            нерозпізнані.add(raw_field)
-            помилки.append({"рядок": row_num, "поле": raw_field, "причина": "поле не знайдено у карта_полів"})
+            нерозпізнані.add(raw_field or raw_field_id)
+            помилки.append({"рядок": row_num, "поле": raw_field or raw_field_id, "причина": "поле не знайдено у карта_полів"})
             continue
 
-        dt_obj = _парсити_дату_опційно(_cell(row, "date"))
+        dt_obj = _парсити_дату_опційно(_cell(row, "date")) or _парсити_дату_опційно(_cell(row, "date_end"))
         if dt_obj is None:
-            помилки.append({"рядок": row_num, "поле": raw_field, "причина": f"некоректна дата: {_cell(row, 'date')!r}"})
+            помилки.append({"рядок": row_num, "поле": raw_field or raw_field_id, "причина": f"некоректна дата: {_cell(row, 'date')!r}"})
             continue
 
         op_txt = str(_cell(row, "op") or "").strip()
         step = _визначити_крок_з_тексту(_cell(row, "step"), op_txt)
         if step is None:
-            помилки.append({"рядок": row_num, "поле": raw_field, "причина": f"не вдалося визначити крок для операції {op_txt!r}"})
+            помилки.append({"рядок": row_num, "поле": raw_field or raw_field_id, "причина": f"не вдалося визначити крок для операції {op_txt!r}"})
             continue
 
         status = _нормалізувати_статус_excel(_cell(row, "status"))
-        task_ref = str(_cell(row, "task_ref") or "").strip() or f"{fid}:{season_i}:{step}:excel_r{row_num}"
-        product = str(_cell(row, "product") or "").strip() or None
+        work_id_raw = str(_cell(row, "task_ref") or "").strip()
+        task_ref = work_id_raw or f"{fid}:{season_i}:{step}:excel_r{row_num}"
+        linked_mats = mat_by_work_id.get(work_id_raw, []) if work_id_raw else []
+        first_mat = linked_mats[0] if linked_mats else {}
+        product = str(_cell(row, "product") or "").strip() or first_mat.get("продукт") or None
         rate_v = _fnum(_cell(row, "rate"))
-        unit_v = str(_cell(row, "unit") or "").strip() or None
+        if rate_v is None:
+            rate_v = first_mat.get("норма")
+        unit_v = str(_cell(row, "unit") or "").strip() or first_mat.get("одиниця") or None
         area_v = _fnum(_cell(row, "area"))
         cost_ha = _fnum(_cell(row, "cost_ha"))
-        notes_v = str(_cell(row, "notes") or "").strip() or None
+        notes_v = str(_cell(row, "notes") or "").strip() or first_mat.get("примітка") or None
+
+        fact_dict: dict[str, Any] = {
+            "продукт": product,
+            "операція": op_txt or None,
+            "норма_факт": rate_v,
+            "одиниця": unit_v,
+            "площа_факт_га": area_v,
+            "вартість_факт_грн_га": round(cost_ha, 2) if cost_ha is not None else None,
+        }
+        # Додаткові фактичні реквізити з форми історії сайту (лише якщо заповнені — нуль вигаданих нулів)
+        for fk, ck in (
+            ("урожайність_т_га", "yield_t_ha"),
+            ("дизпаливо_л_га", "fuel_l_ha"),
+            ("оплата_праці_грн_га", "wage_ha"),
+            ("глибина_см", "depth_cm"),
+            ("вода_л_га", "water_l_ha"),
+            ("фао", "fao"),
+            ("мтн_г", "mtn_g"),
+            ("n_кг_га", "n_kg_ha"),
+            ("p2o5_кг_га", "p2o5_kg_ha"),
+            ("k2o_кг_га", "k2o_kg_ha"),
+            ("mgo_кг_га", "mgo_kg_ha"),
+            ("s_кг_га", "s_kg_ha"),
+        ):
+            val_num = _fnum(_cell(row, ck))
+            if val_num is None and fk in first_mat:
+                val_num = first_mat.get(fk)
+            if val_num is not None:
+                fact_dict[fk] = val_num
+        agg_txt = str(_cell(row, "aggregate") or "").strip()
+        if agg_txt:
+            fact_dict["агрегат"] = agg_txt
+        if len(linked_mats) > 1:
+            fact_dict["матеріали"] = linked_mats
 
         записи.append({
             "organization_id": str(organization_id),
             "season": season_i,
             "field_id": fid,
-            "field_name_raw": raw_field,
+            "field_name_raw": raw_field or raw_field_id,
             "plan_approval_ref": f"{organization_id}:{season_i}:{step}",
             "snapshot_sha256": "",
             "step": step,
             "task_ref": task_ref,
             "status": status,
-            "fact": {
-                "продукт": product,
-                "операція": op_txt or None,
-                "норма_факт": rate_v,
-                "одиниця": unit_v,
-                "площа_факт_га": area_v,
-                "вартість_факт_грн_га": round(cost_ha, 2) if cost_ha is not None else None,
-            },
+            "fact": fact_dict,
             "date_event": dt_obj.isoformat(),
             "date_known": dk_now,
             "source": "excel",

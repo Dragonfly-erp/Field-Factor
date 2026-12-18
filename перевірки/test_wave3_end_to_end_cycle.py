@@ -328,7 +328,13 @@ console.log(JSON.stringify({{
         self.assertIn("X-Frame-Options: SAMEORIGIN", php)
         self.assertIn("if (!$full)", php)
         self.assertIn("/rest/v1/farm_intake_state?", php)
-        self.assertNotRegex(php, r"ff_request\s*\(\s*['\"](POST|PATCH|DELETE)")
+        # Запис із tracks.php дозволено ЛИШЕ у field_tracks_plan (міграція 15) із CSRF + same-origin; жодних записів у farm_intake_state / plan_* / farm_machine.
+        writes = re.findall(r"ff_request\s*\(\s*['\"](?:POST|PATCH|DELETE)['\"]\s*,\s*['\"]([^'\"]+)['\"]", php)
+        for target in writes:
+            self.assertTrue(target.startswith("/rest/v1/field_tracks_plan"), msg=f"Неочікуваний запис із tracks.php: {target}")
+        if writes:
+            self.assertIn("ff_csrf()", php)
+            self.assertIn("ff_same_origin_json()", php)
         self.assertIsNone(re.search(r"прибут|скаут", php, re.IGNORECASE))
 
 
