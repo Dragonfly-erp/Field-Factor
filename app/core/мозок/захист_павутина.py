@@ -318,6 +318,109 @@ def розв_язати_ключі_шо(
     return sorted(keys)
 
 
+# Явні таксономічні мости для протруйників: у Небі родина `Elateridae spp.`,
+# у порівняльних таблицях протруйників (LfL, IOR-PIB) — рід `Agriotes spp.`.
+_ТАКСОНОМІЧНІ_МОСТИ_ПРОТРУЙНИКІВ: dict[str, tuple[str, ...]] = {
+    "elateridae spp": ("agriotes spp", "elateridae spp"),
+    "elateridae": ("agriotes spp", "elateridae spp"),
+}
+
+
+def _розширити_ключі_протруйника(sho_keys: list[str]) -> tuple[list[str], dict[str, str]]:
+    out: set[str] = set(sho_keys)
+    bridges: dict[str, str] = {}
+    for k in sho_keys:
+        kl = str(k).strip().lower()
+        for src_k, targets in _ТАКСОНОМІЧНІ_МОСТИ_ПРОТРУЙНИКІВ.items():
+            if kl == src_k or kl.startswith(src_k):
+                for tk in targets:
+                    if tk != kl:
+                        out.add(tk)
+                        bridges[tk] = "Elateridae → Agriotes spp."
+    return sorted(out), bridges
+
+
+def підібрати_протруйник_з_матриці(
+    культура: str | None,
+    sho_targets: list[dict[str, Any]],
+    *,
+    заборонені_маркери: tuple[str, ...] | list[str] = (),
+    небо: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Підбирає діючі речовини протруйника з `пари_протруйників` матриці ефективності.
+
+    Повертає чесне `статус="немає_даних_протруйників"` для культур без таблиці (напр. ріпак озимий).
+    """
+    к_ме = нормалізувати_культуру_для_матриці(культура)
+    if not к_ме:
+        return {"статус": "немає_даних_протруйників", "культура_матриці": None, "рекомендовані_др": [], "покриті_цілі": {}, "джерела": []}
+    м = МЕ.побудувати(к_ме)
+    пари = (м or {}).get("пари_протруйників") or {}
+    if not пари:
+        return {"статус": "немає_даних_протруйників", "культура_матриці": к_ме, "рекомендовані_др": [], "покриті_цілі": {}, "джерела": []}
+
+    target_keys: set[str] = set()
+    bridge_map: dict[str, str] = {}
+    for s in sho_targets or []:
+        raw_k = розв_язати_ключі_шо(s, к_ме, небо=небо)
+        ext_k, br = _розширити_ключі_протруйника(raw_k)
+        target_keys.update(ext_k)
+        bridge_map.update(br)
+    if not target_keys:
+        return {"статус": "немає_збігів_цілей", "культура_матриці": к_ме, "рекомендовані_др": [], "покриті_цілі": {}, "джерела": []}
+
+    by_ai: dict[str, dict[str, dict[str, Any]]] = {}
+    for (cell_obj, ai_key), cell in пари.items():
+        if not (cell_obj in target_keys or МЕ.збіг(cell_obj, target_keys)):
+            continue
+        comps = [str(a).strip().lower() for a in (cell.get("речовини") or []) if a]
+        if any(_чи_заборонена_др_англ(a, заборонені_маркери) for a in comps):
+            continue
+        by_ai.setdefault(ai_key, {})[cell_obj] = cell
+
+    if not by_ai:
+        return {"статус": "немає_збігів_цілей", "культура_матриці": к_ме, "рекомендовані_др": [], "покриті_цілі": {}, "джерела": []}
+
+    best_key = None
+    best_score = None
+    for ai_key, cells in by_ai.items():
+        good_cnt = sum(1 for c in cells.values() if int(c.get("ранг") or 0) >= 4)
+        rank_sum = sum(int(c.get("ранг") or 0) for c in cells.values())
+        conflicts_cnt = sum(1 for c in cells.values() if c.get("суперечність"))
+        # Віддаємо перевагу чистим назвам без `;` чи `/` при рівному рейтингу
+        is_clean = 0 if (";" in ai_key or "/" in ai_key) else 1
+        sc = (good_cnt, rank_sum, is_clean, -conflicts_cnt, -len(ai_key))
+        if best_score is None or sc > best_score:
+            best_score = sc
+            best_key = ai_key
+
+    assert best_key is not None
+    chosen_cells = by_ai[best_key]
+    covered: dict[str, dict[str, Any]] = {}
+    srcs: set[str] = set()
+    for obj_k, cell in sorted(chosen_cells.items()):
+        r_int = int(cell.get("ранг") or 0) if cell.get("ранг") is not None else None
+        if cell.get("джерело"):
+            srcs.add(str(cell["джерело"]))
+        covered[obj_k] = {
+            "клас": str(cell.get("клас") or "невідомо"),
+            "ранг": r_int,
+            "покриття_відс": _РАНГ_У_ПОКРИТТЯ.get(r_int) if r_int is not None else None,
+            "джерело": cell.get("джерело"),
+            "суперечність": bool(cell.get("суперечність")),
+            "таксономічний_міст": bridge_map.get(obj_k),
+        }
+    rec_ais = [p.strip() for p in best_key.split("+") if p.strip()]
+    return {
+        "статус": "підібрано",
+        "культура_матриці": к_ме,
+        "рекомендовані_др": rec_ais,
+        "ключ_матриці": best_key,
+        "покриті_цілі": covered,
+        "джерела": sorted(srcs),
+    }
+
+
 def оцінити_дію_на_обʼєкт(
     культура: str | None,
     ais_ukr: list[str] | tuple[str, ...],
@@ -345,6 +448,7 @@ def оцінити_дію_на_обʼєкт(
         "обʼєкт_матриці": None,
         "латинські_ключі": [],
         "нотатки_резистентності": [],
+        "таксономічний_міст": None,
     }
     к_ме = нормалізувати_культуру_для_матриці(культура)
     if not к_ме:
@@ -352,6 +456,9 @@ def оцінити_дію_на_обʼєкт(
     sho_keys = розв_язати_ключі_шо(sho, к_ме, небо=небо)
     if not sho_keys:
         return порожній
+    bridge_map: dict[str, str] = {}
+    if клас_обробки == "протруйник":
+        sho_keys, bridge_map = _розширити_ключі_протруйника(sho_keys)
     порожній["латинські_ключі"] = sho_keys
 
     en_set: set[str] = set()
@@ -373,7 +480,7 @@ def оцінити_дію_на_обʼєкт(
         if not (cell_obj in sho_set or МЕ.збіг(cell_obj, sho_set)):
             continue
         comps = set(cell.get("речовини") or [])
-        if not comps or not (comps <= en_set):
+        if not comps or not (comps <= en_set or (клас_обробки == "протруйник" and ai_key.strip().lower() in en_set)):
             continue
         # Точний збіг усіх компонент перед одинарним успадкуванням, кращий ранг, пріоритетніше джерело
         is_exact = 0 if len(comps) == len(ais_ukr or []) else 1
@@ -407,6 +514,7 @@ def оцінити_дію_на_обʼєкт(
         "обʼєкт_матриці": best.get("обʼєкт"),
         "латинські_ключі": sho_keys,
         "нотатки_резистентності": res_notes,
+        "таксономічний_міст": bridge_map.get(best["обʼєкт"]),
     }
 
 
@@ -415,20 +523,30 @@ def оцінити_покриття_програми(
     заходи_5: list[dict[str, Any]],
     sho_targets: list[dict[str, Any]],
     *,
+    протруйник_др: list[str] | tuple[str, ...] | None = None,
     небо: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Оцінює реальне матричне покриття цілей ШО активними проходами `заходи_5`.
+    """Оцінює реальне матричне покриття цілей ШО активними проходами `заходи_5` та протруйником.
 
-    Жодних підставних чисел (74/90/95%): де пари в `матриця_ефективності` відсутні —
-    чесно ставить `покриття_відс=None`, `клас_ефективності="невідомо"`, `статус="невідомо"`.
+    Жодних підставних чисел (74/90/95%): де пари в `матриця_ефективності` і `пари_протруйників`
+    відсутні — чесно ставить `покриття_відс=None`, `клас_ефективності="невідомо"`, `статус="невідомо"`.
     """
     к_ме = нормалізувати_культуру_для_матриці(культура)
     покриття_шо: list[dict[str, Any]] = []
     відомі_покриття: list[int] = []
     підтверджено = 0
+    підтверджено_протруйником = 0
     невідомо = 0
     дір = 0
     суперечностей = 0
+    seed_ais = [str(a) for a in (протруйник_др or ()) if a]
+
+    def _спробувати_протруйник(sho_item: dict[str, Any], lat_keys_acc: set[str]) -> dict[str, Any] | None:
+        if not seed_ais:
+            return None
+        oc_p = оцінити_дію_на_обʼєкт(культура, seed_ais, sho_item, клас_обробки="протруйник", небо=небо)
+        lat_keys_acc.update(oc_p.get("латинські_ключі") or [])
+        return oc_p if oc_p["знайдено"] else None
 
     for s in (sho_targets or [])[:8]:
         styp = str(s.get("тип") or "").lower()
@@ -438,7 +556,40 @@ def оцінити_покриття_програми(
             z for z in (заходи_5 or [])
             if z.get("діючі_речовини") and z.get("активно_у_сценарії") and z.get("id") in слоти
         ]
+        all_lat_keys: set[str] = set(розв_язати_ключі_шо(s, к_ме, небо=небо))
         if not matching_passes:
+            oc_seed = _спробувати_протруйник(s, all_lat_keys)
+            if oc_seed is not None:
+                cov_s = oc_seed["покриття_відс"]
+                if cov_s is not None:
+                    відомі_покриття.append(cov_s)
+                підтверджено += 1
+                підтверджено_протруйником += 1
+                if oc_seed["суперечність"]:
+                    суперечностей += 1
+                r_s = oc_seed["ранг"] or 0
+                статус_s = "закрито" if r_s >= 4 else ("частково" if r_s == 3 else "діра")
+                if статус_s == "діра":
+                    дір += 1
+                покриття_шо.append({
+                    "sho_id": s.get("sho_id"),
+                    "назва": s.get("назва"),
+                    "тип": s.get("тип"),
+                    "джерело": s.get("джерело") or "небо_шо",
+                    "покриття_відс": cov_s,
+                    "закривають_заходи": ["протруйник"],
+                    "найкращий_захід": "протруйник",
+                    "спосіб_закриття": "протруйник",
+                    "таксономічний_міст": oc_seed.get("таксономічний_міст"),
+                    "статус": статус_s,
+                    "клас_ефективності": oc_seed["клас"],
+                    "ранг_ефективності": oc_seed["ранг"],
+                    "джерело_ефективності": oc_seed["джерело"],
+                    "суперечність": bool(oc_seed["суперечність"]),
+                    "слабша_на_резистентних": bool(oc_seed["слабша_на_резистентних"]),
+                    "латинські_ключі": sorted(all_lat_keys),
+                })
+                continue
             дір += 1
             відомі_покриття.append(0)
             покриття_шо.append({
@@ -454,12 +605,11 @@ def оцінити_покриття_програми(
                 "джерело_ефективності": None,
                 "суперечність": False,
                 "слабша_на_резистентних": False,
-                "латинські_ключі": розв_язати_ключі_шо(s, к_ме, небо=небо),
+                "латинські_ключі": sorted(all_lat_keys),
             })
             continue
 
         оцінки_проходів: list[tuple[dict[str, Any], dict[str, Any]]] = []
-        all_lat_keys: set[str] = set()
         for z in matching_passes:
             ais_z = [str(d.get("назва") or "") for d in (z.get("діючі_речовини") or []) if d.get("назва")]
             oc = оцінити_дію_на_обʼєкт(культура, ais_z, s, клас_обробки=клас_обр, небо=небо)
@@ -468,6 +618,38 @@ def оцінити_покриття_програми(
                 оцінки_проходів.append((z, oc))
 
         if not оцінки_проходів:
+            oc_seed = _спробувати_протруйник(s, all_lat_keys)
+            if oc_seed is not None:
+                cov_s = oc_seed["покриття_відс"]
+                if cov_s is not None:
+                    відомі_покриття.append(cov_s)
+                підтверджено += 1
+                підтверджено_протруйником += 1
+                if oc_seed["суперечність"]:
+                    суперечностей += 1
+                r_s = oc_seed["ранг"] or 0
+                статус_s = "закрито" if r_s >= 4 else ("частково" if r_s == 3 else "діра")
+                if статус_s == "діра":
+                    дір += 1
+                покриття_шо.append({
+                    "sho_id": s.get("sho_id"),
+                    "назва": s.get("назва"),
+                    "тип": s.get("тип"),
+                    "джерело": s.get("джерело") or "небо_шо",
+                    "покриття_відс": cov_s,
+                    "закривають_заходи": ["протруйник"],
+                    "найкращий_захід": "протруйник",
+                    "спосіб_закриття": "протруйник",
+                    "таксономічний_міст": oc_seed.get("таксономічний_міст"),
+                    "статус": статус_s,
+                    "клас_ефективності": oc_seed["клас"],
+                    "ранг_ефективності": oc_seed["ранг"],
+                    "джерело_ефективності": oc_seed["джерело"],
+                    "суперечність": bool(oc_seed["суперечність"]),
+                    "слабша_на_резистентних": bool(oc_seed["слабша_на_резистентних"]),
+                    "латинські_ключі": sorted(all_lat_keys),
+                })
+                continue
             невідомо += 1
             покриття_шо.append({
                 "sho_id": s.get("sho_id"),
@@ -539,6 +721,7 @@ def оцінити_покриття_програми(
         "покриття_шо": покриття_шо,
         "середнє_покриття_шо_відс": avg_cov,
         "кількість_підтверджено_матрицею": підтверджено,
+        "кількість_підтверджено_протруйником": підтверджено_протруйником,
         "кількість_невідомо": невідомо,
         "кількість_дір": дір,
         "кількість_суперечностей": суперечностей,
