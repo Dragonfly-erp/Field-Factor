@@ -200,7 +200,7 @@ def витягти_планові_завдання(
         if seed_cost is None:
             seed_cost = _fnum(dec_s2.get("вартість_посіву_грн_га"))
         norm_plan = _fnum(dec_s2.get("норма_по_га"))
-        norm_unit = str(dec_s2.get("посівна_одиниця") or "п.о./га") if norm_plan is not None else "нас./га"
+        norm_unit = (dec_s2.get("посівна_одиниця") if isinstance(dec_s2.get("посівна_одиниця"), str) and dec_s2.get("посівна_одиниця") else "п.о./га") if norm_plan is not None else "нас./га"
         if norm_plan is None:
             norm_plan = _fnum(dec_s2.get("норма_насінин_га"))
         tasks.append(_base_task(
