@@ -434,7 +434,10 @@ class ПланКонтекстПоля:
                 "рішення_етапу": copy.deepcopy(v.get("рішення_етапу")),
                 "радар_ризиків": copy.deepcopy(v.get("радар_ризиків")),
                 "радар_цінності": copy.deepcopy(v.get("радар_цінності")),
-                "сигнали_перегляду": copy.deepcopy(v.get("сигнали_перегляду") or []),
+                "сигнали_перегляду": [
+                    s.to_dict() if hasattr(s, "to_dict") else copy.deepcopy(s)
+                    for s in (v.get("сигнали_перегляду") or [])
+                ],
                 "що_зібрати": copy.deepcopy(v.get("що_зібрати") or []),
             })
         return {

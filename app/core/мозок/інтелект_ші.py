@@ -124,29 +124,59 @@ def _шлях_лічильника_дня_форма3() -> pathlib.Path:
     "«pH ґрунту»). Повертай СУВОРО валідний JSON за заданою схемою без зайвого тексту."
 )
 
-# Словник олюднення технічних ключів атомів у текстах відповідей ШІ (W0)
+# Словник олюднення технічних ключів атомів у текстах відповідей ШІ (W0 + W1-E 3D)
 _ЛЮДСЬКІ_НАЗВИ_АТОМІВ: dict[str, str] = {
+    "nutrition.p2o5_applied_kg_ha": "внесений фосфор (P2O5) за сезон",
+    "nutrition.k2o_applied_kg_ha": "внесений калій (K2O) за сезон",
+    "nutrition.s_total_kg_ha": "внесена сірка за сезон",
     "nutrition.n_total_kg_ha": "внесений азот за сезон",
+    "nutrition.ns_ratio": "співвідношення азоту до сірки (N:S)",
     "soil.ph_h2o": "pH ґрунту",
     "soil.ph_kcl": "pH сольовий",
     "soil.om_pct": "вміст гумусу",
     "soil.p_mg_kg": "фосфор ґрунту",
+    "soil.p_method": "метод аналізу фосфору",
     "soil.k_mg_kg": "калій ґрунту",
     "soil.s_mg_kg": "сірка ґрунту",
+    "soil.mg_mg_kg": "магній ґрунту",
+    "soil.ca_mg_kg": "кальцій ґрунту",
+    "soil.cec_meq_100g": "ємність катіонного обміну (ЄКО)",
+    "soil.clay_pct": "вміст глини у ґрунті",
     "soil.compaction_mpa": "ущільнення ґрунту",
     "soil.awc_mm_m": "запас продуктивної вологи",
+    "weather.flowering_days_ge_32c": "днів зі спекою понад 32°C у цвітіння",
+    "weather.flowering_rain_mm": "опади в період цвітіння",
+    "weather.prev_summer_precip_mm": "опади попереднього літа",
+    "weather.seedbed_14d_precip_mm": "опади за 14 діб після сівби",
+    "weather.winter_min_temp_snowless_c": "мінімальна температура безсніжної зими",
+    "weather.winter_precip_mm": "зимові опади",
     "field.index_I": "індекс поля I",
     "field.area_ha": "площа поля",
     "season.yield_t_ha": "врожайність сезону",
     "season.crop": "культура сезону",
+    "season.predecessor_crop": "попередник",
     "season.variety": "гібрид або сорт",
+    "season.fao": "група стиглості ФАО",
     "season.sowing_date": "дата сівби",
     "season.sowing_delay_days": "запізнення сівби",
+    "season.harvest_date": "дата збирання",
+    "season.harvest_moisture_pct": "вологість зерна при збиранні",
+    "season.irrigated": "режим зрошення",
     "season.same_crop_streak": "повтор тієї ж культури",
     "season.years_since_same_crop": "інтервал повернення культури",
-    "season.harvest_moisture_pct": "вологість зерна при збиранні",
+    "passport.irrigation": "зрошення за паспортом поля",
+    "predecessor.straw_on_surface": "солома попередника на поверхні",
+    "operations.passes": "історія польових операцій",
+    "biocenosis.sho_history": "історія шкодочинних об'єктів",
+    "biocenosis.weed_above_threshold": "перевищення порогу бур'янів",
+    "protection.repeated_hrac_in_window": "повтор групи HRAC у захисті",
+    "protection.in_crop_applications": "обробки по вегетації",
     "protection.applications": "обробки захисту",
 }
+
+_ЛЮДСЬКІ_НАЗВИ_СОРТОВАНІ: tuple[tuple[str, str], ...] = tuple(
+    sorted(_ЛЮДСЬКІ_НАЗВИ_АТОМІВ.items(), key=lambda kv: len(kv[0]), reverse=True)
+)
 
 
 def _олюднити_ключі_атомів_об_єкт(obj: Any) -> Any:
@@ -160,7 +190,7 @@ def _олюднити_ключі_атомів_об_єкт(obj: Any) -> Any:
         return [_олюднити_ключі_атомів_об_єкт(x) for x in obj]
     if isinstance(obj, str):
         res = obj
-        for tech_k, human_lbl in _ЛЮДСЬКІ_НАЗВИ_АТОМІВ.items():
+        for tech_k, human_lbl in _ЛЮДСЬКІ_НАЗВИ_СОРТОВАНІ:
             if tech_k in res:
                 res = res.replace(f"`{tech_k}`", human_lbl).replace(tech_k, human_lbl)
         return res
@@ -494,6 +524,27 @@ class ЛічильникВитратШІ:
             }
 
 
+_ЗАХИЩЕНІ_ТОКЕНИ_МАСКИ: frozenset[str] = frozenset({
+    "соя", "кукурудза", "пшениця", "пшениця озима", "ріпак", "ріпак озимий",
+    "горох", "соняшник", "ячмінь", "ячмінь ярий", "жито", "жито озиме", "гречка",
+    "прометрин", "гліфосат", "імідазолінони", "атразин", "бентазон", "метрібузин",
+    "ацетохлор", "тебуконазол", "азоксистробін",
+    "азот", "фосфор", "калій", "сірка", "цинк", "вапно",
+    "сухий", "нормальний", "вологий", "база", "економ", "баланс",
+    "ротація", "посів", "живлення", "захист", "обробіток", "збирання", "бюджет",
+})
+
+_КЛЮЧІ_ІДЕНТИЧНОСТІ_ПОЛЯ: frozenset[str] = frozenset({
+    "field_name", "назва_поля", "field_id", "name", "field",
+})
+
+
+def _чи_двозначна_назва_поля(rf: str) -> bool:
+    """Числа на зразок '100' або агрономічні слова ('Соя', 'Прометрин') не можна глобально підміняти у числах/культурах."""
+    low = rf.strip().lower()
+    return bool(re.fullmatch(r"\d+(?:[.,]\d+)?", low)) or (low in _ЗАХИЩЕНІ_ТОКЕНИ_МАСКИ)
+
+
 # ------------------------------------------------------------------ маскування приватності (AI_РОЛЬ №12)
 class МаскаКонтекстуШІ:
     """Маскує реальні назви господарства, полів, людей та прибирає геокоординати перед викликом API."""
@@ -507,14 +558,18 @@ class МаскаКонтекстуШІ:
     ) -> None:
         self.replacements: dict[str, str] = {}
         self.reverse_field_aliases: dict[str, str] = {}
+        self._ambiguous_field_names: dict[str, tuple[str, str]] = {}
 
         for real_f, alias in (field_aliases or {}).items():
             rf = str(real_f or "").strip()
             al = str(alias or "").strip()
             if rf and len(rf) >= 2 and al:
-                self.replacements[rf] = al
                 # Перша передана назва — людська назва поля (UUID передається другим і не затирає назву)
                 self.reverse_field_aliases.setdefault(al, rf)
+                if _чи_двозначна_назва_поля(rf):
+                    self._ambiguous_field_names[rf.lower()] = (rf, al)
+                else:
+                    self.replacements[rf] = al
 
         for fn in (farm_names or []):
             s = str(fn or "").strip()
@@ -565,13 +620,29 @@ class МаскаКонтекстуШІ:
         res = text
         for pat, alias, _ in self._patterns:
             res = pat.sub(alias, res)
+        if self._ambiguous_field_names:
+            for _, (real_nm, alias) in self._ambiguous_field_names.items():
+                pat_ctx = re.compile(
+                    r"(?i)(\bпол(?:е|я|ю|і|ем)\s+)" + re.escape(real_nm) + r"(?![A-Za-zА-Яа-яІіЇїЄєҐґ0-9_])"
+                )
+                res = pat_ctx.sub(r"\1" + alias, res)
         return res
+
+    def _маскувати_значення(self, node: Any, parent_key: str = "") -> Any:
+        if isinstance(node, dict):
+            return {str(k): self._маскувати_значення(v, str(k)) for k, v in node.items()}
+        if isinstance(node, list):
+            return [self._маскувати_значення(v, parent_key) for v in node]
+        if isinstance(node, str):
+            low = node.strip().lower()
+            if parent_key in _КЛЮЧІ_ІДЕНТИЧНОСТІ_ПОЛЯ and low in self._ambiguous_field_names:
+                return self._ambiguous_field_names[low][1]
+            return self.сховати_текст(node)
+        return node
 
     def сховати_об_єкт(self, obj: Any) -> Any:
         cleaned = self._прибрати_гео(obj)
-        serialized = json.dumps(cleaned, ensure_ascii=False, default=str)
-        masked_text = self.сховати_текст(serialized)
-        return json.loads(masked_text)
+        return self._маскувати_значення(cleaned)
 
     def перевірити_відсутність_витоку(self, payload: Any) -> None:
         text = payload if isinstance(payload, str) else json.dumps(payload, ensure_ascii=False, default=str)
@@ -586,8 +657,13 @@ class МаскаКонтекстуШІ:
         return res
 
     def відкрити_об_єкт(self, obj: Any) -> Any:
-        serialized = json.dumps(obj, ensure_ascii=False)
-        return json.loads(self.відкрити_текст(serialized))
+        if isinstance(obj, dict):
+            return {k: self.відкрити_об_єкт(v) for k, v in obj.items()}
+        if isinstance(obj, list):
+            return [self.відкрити_об_єкт(v) for v in obj]
+        if isinstance(obj, str):
+            return self.відкрити_текст(obj)
+        return obj
 
 
 # ------------------------------------------------------------------ транспорт Anthropic Messages API + mock
@@ -961,6 +1037,549 @@ def _перевірити_заборонене_поле(mem: Any) -> None:
         raise ПомилкаШІ("закрите поле іспиту заблоковано для шару ШІ")
 
 
+_ЛІМІТ_ПАКЕТА_БАЙТ = 5632
+_ЛІМІТ_ПАКЕТА_ФОРМА3_БАЙТ = 3584
+
+_ПОРОЖНІЙ_СТЕЙТ_КОНСТАНТИ: tuple[str, ...] = ()
+
+
+def _обрізати_текст(val: Any, max_len: int = 120) -> str:
+    s = " ".join(str(val or "").split())
+    if len(s) <= max_len:
+        return s
+    return s[: max_len - 1].rstrip() + "…"
+
+
+def _json_bytes(obj: Any) -> int:
+    return len(json.dumps(obj, ensure_ascii=False, default=str).encode("utf-8"))
+
+
+def _витягти_p_метод_та_ґрунт(memory: ПМ.FieldMemoryView) -> dict[str, Any]:
+    zones = getattr(memory, "soil_zones", None) or ()
+    raw = getattr(memory, "soil_raw_for_core", None) or {}
+    z0 = zones[0] if (zones and isinstance(zones[0], dict)) else {}
+    out: dict[str, Any] = {}
+    p_meth = z0.get("P_метод") or raw.get("P_метод")
+    if p_meth:
+        out["soil.p_method"] = str(p_meth)
+    mg = z0.get("Mg") if z0.get("Mg") is not None else raw.get("Mg")
+    if isinstance(mg, (int, float)) and not isinstance(mg, bool):
+        out["soil.mg_mg_kg"] = round(float(mg), 1)
+    cec = z0.get("CEC") if z0.get("CEC") is not None else raw.get("CEC")
+    if isinstance(cec, (int, float)) and not isinstance(cec, bool):
+        out["soil.cec_meq_100g"] = round(float(cec), 1)
+    return out
+
+
+_РОЗШИРЕНІ_АТОМИ_ПОВНІ: tuple[str, ...] = (
+    "season.crop",
+    "season.yield_t_ha",
+    "season.predecessor_crop",
+    "season.variety",
+    "season.fao",
+    "season.sowing_date",
+    "season.sowing_delay_days",
+    "season.harvest_moisture_pct",
+    "season.same_crop_streak",
+    "season.years_since_same_crop",
+    "season.irrigated",
+    "passport.irrigation",
+    "field.index_I",
+    "soil.ph_h2o",
+    "soil.ph_kcl",
+    "soil.p_mg_kg",
+    "soil.k_mg_kg",
+    "soil.s_mg_kg",
+    "soil.om_pct",
+    "soil.clay_pct",
+    "soil.awc_mm_m",
+    "soil.compaction_mpa",
+    "weather.flowering_days_ge_32c",
+    "weather.flowering_rain_mm",
+    "weather.prev_summer_precip_mm",
+    "weather.seedbed_14d_precip_mm",
+    "weather.winter_min_temp_snowless_c",
+    "weather.winter_precip_mm",
+    "nutrition.n_total_kg_ha",
+    "nutrition.p2o5_applied_kg_ha",
+    "nutrition.k2o_applied_kg_ha",
+    "nutrition.ns_ratio",
+    "predecessor.straw_on_surface",
+    "protection.repeated_hrac_in_window",
+)
+
+_РОЗШИРЕНІ_АТОМИ_ФОРМА3: tuple[str, ...] = (
+    "soil.ph_h2o",
+    "soil.ph_kcl",
+    "soil.om_pct",
+    "soil.p_mg_kg",
+    "soil.k_mg_kg",
+    "soil.s_mg_kg",
+    "soil.awc_mm_m",
+    "soil.compaction_mpa",
+    "soil.clay_pct",
+    "weather.flowering_days_ge_32c",
+    "weather.flowering_rain_mm",
+    "weather.prev_summer_precip_mm",
+    "weather.seedbed_14d_precip_mm",
+    "weather.winter_min_temp_snowless_c",
+    "weather.winter_precip_mm",
+    "season.crop",
+    "season.predecessor_crop",
+    "season.yield_t_ha",
+    "season.same_crop_streak",
+    "nutrition.n_total_kg_ha",
+    "predecessor.straw_on_surface",
+    "protection.repeated_hrac_in_window",
+)
+
+
+def _зібрати_розширені_факти(
+    memory: ПМ.FieldMemoryView,
+    allowed_ids: set[str],
+    *,
+    compact_for_form3: bool = False,
+) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    keys = _РОЗШИРЕНІ_АТОМИ_ФОРМА3 if compact_for_form3 else _РОЗШИРЕНІ_АТОМИ_ПОВНІ
+    for aid in keys:
+        rec = memory.факт(aid) if hasattr(memory, "факт") else None
+        if rec is not None and rec.value is not None:
+            out[aid] = rec.value
+            allowed_ids.add(aid)
+
+    for gk, gv in _витягти_p_метод_та_ґрунт(memory).items():
+        if compact_for_form3 and gk != "soil.p_method":
+            continue
+        out.setdefault(gk, gv)
+        allowed_ids.add(gk)
+
+    if not compact_for_form3:
+        op_rec = memory.факт("operations.passes") if hasattr(memory, "факт") else None
+        if op_rec is not None and op_rec.value is not None:
+            out["operations.passes"] = len(op_rec.value) if isinstance(op_rec.value, list) else 1
+            allowed_ids.add("operations.passes")
+        sho_rec = memory.факт("biocenosis.sho_history") if hasattr(memory, "факт") else None
+        if sho_rec is not None and sho_rec.value is not None:
+            if isinstance(sho_rec.value, list):
+                names = [str(x.get("назва") or x) if isinstance(x, dict) else str(x) for x in sho_rec.value[:3]]
+                out["biocenosis.sho_history"] = [n for n in names if n]
+            else:
+                out["biocenosis.sho_history"] = sho_rec.value
+            allowed_ids.add("biocenosis.sho_history")
+    return out
+
+
+def _компактний_why_граф(
+    why: dict[str, Any] | None,
+    allowed_ids: set[str],
+    max_items: int = 6,
+) -> list[dict[str, Any]]:
+    if not isinstance(why, dict):
+        return []
+    out: list[dict[str, Any]] = []
+    for wid, wobj in why.items():
+        if not wid or not isinstance(wobj, dict):
+            continue
+        allowed_ids.add(str(wid))
+        rids: list[str] = []
+        for r in (wobj.get("правила_Власника") or []):
+            if isinstance(r, dict) and r.get("rule_id"):
+                rid = str(r["rule_id"])
+                rids.append(rid)
+                allowed_ids.add(rid)
+        missing = [str(x) for x in (wobj.get("чого_бракує") or [])[:3] if x]
+        for ma in missing:
+            allowed_ids.add(ma)
+        text = wobj.get("висновок") or wobj.get("пояснення") or wobj.get("причина") or ""
+        out.append({
+            "why_id": str(wid),
+            "висновок": _обрізати_текст(text, 110),
+            "rule_ids": rids[:3],
+            "чого_бракує": missing,
+        })
+        if len(out) >= max_items:
+            break
+    return out
+
+
+_КАНОНІЧНІ_СТИКИ_8: tuple[str, ...] = (
+    "crop_plan",
+    "canopy_and_sowing",
+    "soil_moisture_profile",
+    "nitrogen_and_fertility",
+    "residue_and_tillage_state",
+    "phytosanitary_state",
+    "harvest_and_release_window",
+    "operations_resources_money",
+)
+
+_КЛЮЧІ_СТИКІВ: dict[str, tuple[str, ...]] = {
+    "crop_plan": ("crop_t", "predecessor", "expected_revenue_uah_ha"),
+    "canopy_and_sowing": ("crop", "variety", "fao", "sowing_date"),
+    "soil_moisture_profile": ("deep_moisture_deficit_mm", "weather_scenario", "tillage_moisture_loss_mm"),
+    "nitrogen_and_fertility": ("N_credit_kg_ha", "residue_CN", "mycorrhiza_status", "N_rate_kg_ha", "P2O5_rate_kg_ha"),
+    "residue_and_tillage_state": ("residue_CN", "tillage_system", "max_depth_cm", "straw_n_compensated_by_tillage"),
+    "phytosanitary_state": ("carryover_verdict", "protection_measures_count", "sdhi_count"),
+    "harvest_and_release_window": ("harvest_start_date", "margin_days", "harvest_moisture_pct"),
+    "operations_resources_money": ("sowing_cost_uah_ha", "nutrition_cost_uah_ha", "total_direct_cost_s2_s4_uah_ha"),
+}
+
+
+def _компактний_стик(name: str, raw_val: Any) -> Any:
+    if not isinstance(raw_val, dict):
+        return raw_val
+    allow = _КЛЮЧІ_СТИКІВ.get(name)
+    out: dict[str, Any] = {}
+    keys_iter = allow if allow else tuple(raw_val.keys())[:4]
+    for k in keys_iter:
+        if k not in raw_val:
+            continue
+        v = raw_val[k]
+        if isinstance(v, list):
+            out[k] = v[:2]
+        elif isinstance(v, dict):
+            out[k] = {dk: dv for dk, dv in list(v.items())[:2]}
+        else:
+            out[k] = v
+    return out
+
+
+def _дістати_рішення_етапу(wx_ctx: dict[str, Any], st_ua: str, budget_res: dict[str, Any] | None = None) -> tuple[dict[str, Any], dict[str, Any], list[str]]:
+    """Повертає `(рішення, варіант_meta, альтернативи)` із `stage_decisions` (першоджерело) та компактного `stage_outputs`."""
+    decs = wx_ctx.get("stage_decisions") or {}
+    outs = wx_ctx.get("stage_outputs") or {}
+    st_dec_wrap = decs.get(st_ua) if isinstance(decs.get(st_ua), dict) else {}
+    st_out = outs.get(st_ua) if isinstance(outs.get(st_ua), dict) else {}
+    if st_ua == "бюджет" and not st_out and isinstance(budget_res, dict):
+        st_out = budget_res
+
+    vars_list = st_out.get("варіанти") or []
+    top_var = vars_list[0] if (vars_list and isinstance(vars_list[0], dict)) else {}
+    dec = st_dec_wrap.get("рішення") if isinstance(st_dec_wrap.get("рішення"), dict) else (
+        top_var.get("рішення_етапу") if isinstance(top_var.get("рішення_етапу"), dict) else {}
+    )
+    alts = [
+        _обрізати_текст(v.get("назва") or v.get("варіант_ід") or v.get("id"), 60)
+        for v in vars_list[1:3]
+        if isinstance(v, dict)
+    ]
+    return dec, {"st_dec_wrap": st_dec_wrap, "st_out": st_out, "top_var": top_var}, alts
+
+
+def _зібрати_weather_3x_matrix(by_weather: dict[str, Any]) -> dict[str, Any]:
+    """Лише компактні дельти для «сухий» і «вологий» відносно «нормальний» + зріз вологості/статусів."""
+    if not isinstance(by_weather, dict) or not by_weather:
+        return {}
+
+    def _snap(wx_key: str) -> dict[str, Any]:
+        ctx = by_weather.get(wx_key) or {}
+        bud_dec, _, _ = _дістати_рішення_етапу(ctx, "бюджет")
+        nutr_dec, _, _ = _дістати_рішення_етапу(ctx, "живлення")
+        harv_dec, _, _ = _дістати_рішення_етапу(ctx, "збирання")
+        wx_row = ((bud_dec.get("три_погоди") or {}).get(wx_key) or {}) if isinstance(bud_dec, dict) else {}
+        statuses = ctx.get("stage_statuses") or {}
+        blocked = [k for k, v in statuses.items() if str(v) == "blocked"]
+        return {
+            "margin": wx_row.get("різниця_грн_га"),
+            "cost": wx_row.get("витрати_усього_грн_га"),
+            "drying": wx_row.get("вартість_сушіння_грн_га") if wx_row.get("вартість_сушіння_грн_га") is not None else harv_dec.get("вартість_сушіння_грн_га"),
+            "moist": harv_dec.get("вологість_збирання_відс"),
+            "n": nutr_dec.get("N_кг_га"),
+            "blocked": blocked,
+        }
+
+    norm = _snap("нормальний")
+    out: dict[str, Any] = {
+        "base_normal": {
+            "margin_uah_ha": norm["margin"],
+            "cost_uah_ha": norm["cost"],
+            "n_kg_ha": norm["n"],
+            "harvest_moisture_pct": norm["moist"],
+        },
+        "deltas_vs_normal": {},
+    }
+    for wx in ("сухий", "вологий"):
+        cur = _snap(wx)
+        delta_row: dict[str, Any] = {"blocked_stages": cur["blocked"]}
+        if isinstance(cur["margin"], (int, float)) and isinstance(norm["margin"], (int, float)):
+            delta_row["delta_margin_uah_ha"] = round(float(cur["margin"]) - float(norm["margin"]), 1)
+        if isinstance(cur["cost"], (int, float)) and isinstance(norm["cost"], (int, float)):
+            delta_row["delta_cost_uah_ha"] = round(float(cur["cost"]) - float(norm["cost"]), 1)
+        if isinstance(cur["n"], (int, float)) and isinstance(norm["n"], (int, float)):
+            delta_row["delta_n_kg_ha"] = round(float(cur["n"]) - float(norm["n"]), 1)
+        if isinstance(cur["drying"], (int, float)) and isinstance(norm["drying"], (int, float)):
+            delta_row["delta_drying_uah_ha"] = round(float(cur["drying"]) - float(norm["drying"]), 1)
+        if cur["moist"] is not None:
+            delta_row["harvest_moisture_pct"] = cur["moist"]
+        out["deltas_vs_normal"][wx] = delta_row
+    return out
+
+
+def _зібрати_causal_web(
+    memory: ПМ.FieldMemoryView,
+    *,
+    rozbir_res: dict[str, Any] | None = None,
+    pipeline_res: dict[str, Any] | None = None,
+    by_weather: dict[str, Any] | None = None,
+    facts_map: dict[str, Any] | None = None,
+    allowed_ids: set[str] | None = None,
+    max_edges: int = 16,
+) -> list[dict[str, Any]]:
+    """Будує пріоритизований компактний граф причинних зв'язків `causal_web` без роздування байтів."""
+    aid_set = allowed_ids if isinstance(allowed_ids, set) else set()
+    facts = facts_map or {}
+    edges: list[tuple[int, float, dict[str, Any]]] = []
+
+    def _add_edge(prio: int, uah: float | None, edge: dict[str, Any]) -> None:
+        c_ref = (edge.get("cause") or {}).get("ref")
+        m_ref = (edge.get("mechanism_or_rule") or {}).get("ref")
+        s_ref = (edge.get("affected") or {}).get("stage_ref")
+        l_ref = (edge.get("effect") or {}).get("loss_ref")
+        sig_ref = (edge.get("effect") or {}).get("signal_ref")
+        for r in (c_ref, m_ref, s_ref, l_ref, sig_ref):
+            if r:
+                aid_set.add(str(r))
+        for rr in ((edge.get("mechanism_or_rule") or {}).get("rule_refs") or ()):
+            if rr:
+                aid_set.add(str(rr))
+        for mv in (edge.get("missing_to_verify") or ()):
+            if mv:
+                aid_set.add(str(mv))
+        edges.append((prio, abs(float(uah or 0.0)), edge))
+
+    # 1. Втрати поіменно з розбору поля
+    if isinstance(rozbir_res, dict):
+        page = rozbir_res.get("page") if isinstance(rozbir_res.get("page"), dict) else rozbir_res
+        why = rozbir_res.get("why") if isinstance(rozbir_res.get("why"), dict) else {}
+        rule_refs_all = []
+        missing_all = []
+        for wobj in why.values():
+            if isinstance(wobj, dict):
+                for r in (wobj.get("правила_Власника") or []):
+                    if isinstance(r, dict) and r.get("rule_id"):
+                        rule_refs_all.append(str(r["rule_id"]))
+                for ma in (wobj.get("чого_бракує") or []):
+                    if ma and str(ma) not in missing_all:
+                        missing_all.append(str(ma))
+
+        for item in ((page.get("пакети_планування_8") or {}).get("втрати_поіменно") or [])[:8]:
+            if not isinstance(item, dict):
+                continue
+            lid = str(item.get("loss_id") or "")
+            mid = str(item.get("mechanism_id") or item.get("механізм_ід") or "S1")
+            uah = item.get("втрата_грн_га") or item.get("гроші_грн_га")
+            stage = str(item.get("етап_власник") or "S3")
+            st_code = {"ротація": "S1", "посів": "S2", "живлення": "S3", "захист": "S4", "обробіток": "S5", "збирання": "S6", "бюджет": "S7"}.get(stage.lower(), stage)
+            _add_edge(2, float(uah) if isinstance(uah, (int, float)) else 0.0, {
+                "cause": {"ref": str(item.get("fact_id") or "field.index_I"), "label": _обрізати_текст(item.get("назва") or lid, 48)},
+                "mechanism_or_rule": {"ref": mid, **({"rule_refs": rule_refs_all[:1]} if rule_refs_all else {})},
+                "affected": {"stage_ref": st_code, "coupling": str(item.get("стик") or "operations_resources_money")},
+                "effect": {
+                    **({"loss_ref": lid} if lid else {}),
+                    **({"uah_ha": round(float(uah), 1)} if isinstance(uah, (int, float)) else {}),
+                    "risk": str(item.get("впевненість") or "оцінка_ядра"),
+                },
+                **({"missing_to_verify": missing_all[:1]} if missing_all else {}),
+            })
+
+    # 2. Міжкрокові сигнали перегляду з куб_3d
+    if isinstance(pipeline_res, dict):
+        sigs = pipeline_res.get("базові_сигнали_перегляду") or (pipeline_res.get("page") or {}).get("initial_signals") or []
+        stage_to_code = {"ротація": "S1", "посів": "S2", "живлення": "S3", "захист": "S4", "обробіток": "S5", "збирання": "S6", "бюджет": "S7"}
+        for s in sigs[:6]:
+            if not isinstance(s, dict):
+                continue
+            sid = str(s.get("signal_id") or "")
+            sev = str(s.get("severity") or "")
+            prio = 5 if sev == "блокуючий_конфлікт" else (4 if sev == "високий_ризик" else 3)
+            em = stage_to_code.get(str(s.get("emitter_stage") or "").lower(), str(s.get("emitter_stage") or "S4"))
+            tg = stage_to_code.get(str(s.get("target_stage") or "").lower(), str(s.get("target_stage") or "S5"))
+            imp = s.get("quantified_impact") or {}
+            uah_imp = imp.get("uah_ha") if isinstance(imp, dict) else None
+            rrefs = [str(x) for x in (s.get("evidence_refs") or ())[:1]]
+            _add_edge(prio, float(uah_imp) if isinstance(uah_imp, (int, float)) else 0.0, {
+                "cause": {"ref": em, "label": _обрізати_текст(s.get("reason_human") or s.get("target_decision_ref"), 52)},
+                "mechanism_or_rule": {"ref": str((s.get("evidence_refs") or [sid])[0] or em), **({"rule_refs": rrefs} if rrefs else {})},
+                "affected": {"stage_ref": tg, "coupling": str(s.get("target_decision_ref") or "phytosanitary_state")},
+                "effect": {
+                    **({"signal_ref": sid} if sid else {}),
+                    **({"uah_ha": uah_imp} if uah_imp is not None else {}),
+                    "risk": sev or "сигнал",
+                },
+            })
+
+    # 3. 3D-взаємодії ґрунт × погода × S1..S7
+    ph_val = facts.get("soil.ph_h2o")
+    if ph_val is None:
+        r_ph = memory.факт("soil.ph_h2o")
+        ph_val = r_ph.value if r_ph else None
+    p_meth = facts.get("soil.p_method") or _витягти_p_метод_та_ґрунт(memory).get("soil.p_method")
+    if isinstance(ph_val, (int, float)) and float(ph_val) <= 5.5:
+        _add_edge(4, 1500.0, {
+            "cause": {"ref": "soil.ph_h2o", "label": f"Кислий pH {ph_val} блокує P"},
+            "mechanism_or_rule": {"ref": "ВЛ-ВАПНО-МАКС-ПРОХІД", "rule_refs": ["ЖВ-005"]},
+            "affected": {"stage_ref": "S3", "coupling": "nitrogen_and_fertility"},
+            "effect": {"risk": "високий"},
+            **({"missing_to_verify": ["soil.ph_kcl"]} if facts.get("soil.ph_kcl") is None else {}),
+        })
+    if p_meth:
+        _add_edge(3, 0.0, {
+            "cause": {"ref": "soil.p_method", "label": f"Витяжка P: {p_meth}"},
+            "mechanism_or_rule": {"ref": "S3", "rule_refs": ["К-34"]},
+            "affected": {"stage_ref": "S3", "coupling": "nitrogen_and_fertility"},
+            "effect": {"risk": "несумісно" if str(p_meth).lower() in ("kirsanov", "chirikov", "unknown") else "сумісно"},
+        })
+
+    heat_d = facts.get("weather.flowering_days_ge_32c")
+    if isinstance(heat_d, (int, float)) and float(heat_d) >= 3:
+        _add_edge(4, 0.0, {
+            "cause": {"ref": "weather.flowering_days_ge_32c", "label": f"Спека у цвітінні ({heat_d} діб >32°C)"},
+            "mechanism_or_rule": {"ref": "S2", "rule_refs": ["S6"]},
+            "affected": {"stage_ref": "S7", "coupling": "harvest_and_release_window"},
+            "effect": {"risk": "високий_посуха"},
+        })
+
+    streak = facts.get("season.same_crop_streak")
+    hrac_rep = facts.get("protection.repeated_hrac_in_window")
+    straw = facts.get("predecessor.straw_on_surface")
+    if (isinstance(streak, (int, float)) and float(streak) >= 2) or hrac_rep or straw:
+        _add_edge(4, 0.0, {
+            "cause": {"ref": "predecessor.straw_on_surface" if straw else "season.same_crop_streak", "label": "Тиск монокультури / HRAC / соломи"},
+            "mechanism_or_rule": {"ref": "S1", "rule_refs": ["S4", "S5"]},
+            "affected": {"stage_ref": "S3" if straw else "S4", "coupling": "residue_and_tillage_state" if straw else "phytosanitary_state"},
+            "effect": {"risk": "міжкроковий_конфлікт"},
+        })
+
+    edges.sort(key=lambda t: (t[0], t[1]), reverse=True)
+    result: list[dict[str, Any]] = []
+    for idx, (_, _, ed) in enumerate(edges[:max_edges], 1):
+        eid = f"CW-{idx:02d}"
+        aid_set.add(eid)
+        result.append({"edge_id": eid, **ed})
+    return result
+
+
+def _обрізати_пакет_до_ліміту_байтів(payload: dict[str, Any], max_bytes: int) -> dict[str, Any]:
+    """Гарантує фактичний розмір UTF-8 JSON <= `max_bytes`, знімаючи найменш пріоритетні блоки."""
+    if _json_bytes(payload) <= max_bytes:
+        return payload
+
+    # 1. Спочатку стискаємо роздуті довідкові словники (`сила_поля`, `причини_втрат`), не чіпаючи `causal_web`, `couplings_8` і `weather_3x_matrix`
+    sp = payload.get("сила_поля")
+    if isinstance(sp, dict) and len(sp) > 5 and _json_bytes(payload) > max_bytes:
+        payload["сила_поля"] = {
+            "індекс_поля_I": sp.get("індекс_поля_I") if "індекс_поля_I" in sp else sp.get("індекс_I"),
+            "факт_т_га": sp.get("факт_т_га"),
+            "мірило_т_га": (sp.get("мірило_сезону") or {}).get("центр_т_га") if isinstance(sp.get("мірило_сезону"), dict) else sp.get("мірило_т_га"),
+            "розрив_грн_га": (sp.get("розрив_до_мірила") or {}).get("грн_га") if isinstance(sp.get("розрив_до_мірила"), dict) else sp.get("розрив_грн_га"),
+        }
+
+    pr = payload.get("причини_втрат")
+    if isinstance(pr, dict) and _json_bytes(payload) > max_bytes:
+        axes_raw = pr.get("осі") or []
+        payload["причини_втрат"] = {
+            "втрачено_грн_га": pr.get("втрачено_грн_га"),
+            "не_зясовано_грн_га": pr.get("не_зясовано_грн_га"),
+            "осі": [
+                {"код": ax.get("код"), "назва": _обрізати_текст(ax.get("назва"), 42), "грн_га": ax.get("грн_га")}
+                for ax in axes_raw[:6]
+                if isinstance(ax, dict)
+            ],
+        }
+    elif isinstance(pr, list) and len(pr) > 3 and _json_bytes(payload) > max_bytes:
+        payload["причини_втрат"] = pr[:3]
+
+    # 2. Скорочуємо causal_web до топ-3 ребер, щоб зберегти ядро зв'язків перед обрізанням решти
+    cw = payload.get("causal_web")
+    if isinstance(cw, list):
+        while len(cw) > 3 and _json_bytes(payload) > max_bytes:
+            cw.pop()
+
+    # 3. Стискаємо другорядні поля в етапах S1..S7 та допоміжні зрізи, зберігаючи couplings_8, weather_3x_matrix і топ-3 causal_web!
+    if isinstance(payload.get("stages_S1_to_S7"), dict) and _json_bytes(payload) > max_bytes:
+        for st_item in payload["stages_S1_to_S7"].values():
+            if isinstance(st_item, dict):
+                st_item.pop("альтернативи", None)
+                st_item.pop("що_зібрати", None)
+                st_item.pop("закриття_втрат", None)
+
+    trim_steps: list[tuple[str, int]] = [
+        ("rozbir_summary", 0),
+        ("why_summary", 2),
+        ("короткий_зріз_етапів", 0),
+        ("живлення_і_вапно", 0),
+        ("три_питання", 1),
+        ("втрати_поіменно", 3),
+        ("механізми_невідомі", 5),
+        ("механізми_активні", 5),
+        ("стан_поля_осі", 3),
+        ("три_дії", 2),
+        ("немає_в_базі", 4),
+        ("active_signals", 3),
+    ]
+    for key, keep_n in trim_steps:
+        if _json_bytes(payload) <= max_bytes:
+            break
+        val = payload.get(key)
+        if isinstance(val, list) and len(val) > keep_n:
+            payload[key] = val[:keep_n] if keep_n > 0 else []
+        elif isinstance(val, dict) and keep_n == 0 and val:
+            payload.pop(key, None)
+
+    if isinstance(cw, list):
+        while len(cw) > 2 and _json_bytes(payload) > max_bytes:
+            cw.pop()
+
+    if isinstance(payload.get("allowed_ids"), list) and len(payload["allowed_ids"]) > 25 and _json_bytes(payload) > max_bytes:
+        payload["allowed_ids"] = payload["allowed_ids"][:25]
+
+    # Якщо все ще перевищує ліміт — прибираємо другорядні зрізи, зберігаючи `couplings_8`, `weather_3x_matrix` і топ-2 `causal_web`
+    for secondary_list, keep_n in (("втрати_поіменно", 1), ("стан_поля_осі", 0), ("три_питання", 0), ("active_signals", 1), ("why_summary", 0), ("немає_в_базі", 2)):
+        if _json_bytes(payload) <= max_bytes:
+            break
+        val = payload.get(secondary_list)
+        if isinstance(val, list) and len(val) > keep_n:
+            payload[secondary_list] = val[:keep_n] if keep_n > 0 else []
+    if _json_bytes(payload) > max_bytes and isinstance(payload.get("selected_package"), dict):
+        payload["selected_package"].pop("журнал_узгодження", None)
+    if _json_bytes(payload) > max_bytes and isinstance(payload.get("обраний_пакет_плану"), dict):
+        payload["обраний_пакет_плану"].pop("три_погоди", None)
+
+    # Лише якщо все ще перевищення — урізаємо решту
+    if isinstance(cw, list):
+        while len(cw) > 0 and _json_bytes(payload) > max_bytes:
+            cw.pop()
+    for late_key in ("weather_3x_matrix", "couplings_8"):
+        if _json_bytes(payload) > max_bytes and late_key in payload:
+            payload.pop(late_key, None)
+
+    # 4. Захист переповнення Форми 3 або синтетично роздутих пакетів
+    if _json_bytes(payload) > max_bytes:
+        if isinstance(payload.get("чесні_застереження"), list):
+            payload["чесні_застереження"] = payload["чесні_застереження"][:1]
+        for bulky_k in ("база", "сценарій"):
+            bobj = payload.get(bulky_k)
+            if isinstance(bobj, dict) and _json_bytes(payload) > max_bytes:
+                bobj.pop("активні_сигнали", None)
+                bobj.pop("причини_блокування", None)
+                tri = bobj.get("три_погоди")
+                if isinstance(tri, dict):
+                    bobj["три_погоди"] = {"нормальний": tri.get("нормальний")} if "нормальний" in tri else {}
+        for lst_k in ("active_signals", "стан_поля_осі", "три_дії", "втрати_поіменно", "причини_втрат", "немає_в_базі"):
+            if isinstance(payload.get(lst_k), list) and _json_bytes(payload) > max_bytes:
+                payload[lst_k] = payload[lst_k][:1]
+        for aid_cap in (15, 8, 0):
+            if isinstance(payload.get("allowed_ids"), list) and len(payload["allowed_ids"]) > aid_cap and _json_bytes(payload) > max_bytes:
+                payload["allowed_ids"] = payload["allowed_ids"][:aid_cap]
+        if _json_bytes(payload) > max_bytes and isinstance(payload.get("facts"), dict):
+            fdict = payload["facts"]
+            while fdict and _json_bytes(payload) > max_bytes:
+                fdict.pop(next(reversed(fdict)))
+
+    return payload
+
+
 def зібрати_пакет_розбору_поля(
     memory: ПМ.FieldMemoryView,
     rozbir_res: dict[str, Any],
@@ -968,7 +1587,7 @@ def зібрати_пакет_розбору_поля(
     farm_name: str = "",
     person_names: list[str] | None = None,
 ) -> ЗрізФактівЯдра:
-    """Формує верифікований зріз фактів з `FieldMemoryView` + `розбір_сезону` для Форми (а) Паспорт поля."""
+    """Формує верифікований 3D-зріз фактів з `FieldMemoryView` + `розбір_сезону` для Форми (а) Паспорт поля."""
     _перевірити_заборонене_поле(memory)
     page = rozbir_res.get("page") if isinstance(rozbir_res.get("page"), dict) else rozbir_res
     why = rozbir_res.get("why") if isinstance(rozbir_res.get("why"), dict) else {}
@@ -983,33 +1602,7 @@ def зібрати_пакет_розбору_поля(
     )
 
     allowed_ids: set[str] = {"S1", "S2", "S3", "S4", "S5", "S6", "S7"}
-    facts_atoms: dict[str, Any] = {}
-    key_atoms = (
-        "season.crop",
-        "season.yield_t_ha",
-        "season.predecessor_crop",
-        "season.variety",
-        "season.fao",
-        "season.sowing_date",
-        "season.sowing_delay_days",
-        "season.harvest_moisture_pct",
-        "season.same_crop_streak",
-        "season.years_since_same_crop",
-        "field.index_I",
-        "soil.ph_h2o",
-        "soil.p_mg_kg",
-        "soil.k_mg_kg",
-        "soil.om_pct",
-        "soil.awc_mm_m",
-        "soil.compaction_mpa",
-        "nutrition.n_total_kg_ha",
-        "protection.repeated_hrac_in_window",
-    )
-    for aid in key_atoms:
-        rec = memory.факт(aid) if hasattr(memory, "факт") else None
-        if rec is not None and rec.value is not None:
-            facts_atoms[aid] = rec.value
-            allowed_ids.add(aid)
+    facts_atoms = _зібрати_розширені_факти(memory, allowed_ids, compact_for_form3=False)
 
     сила = copy.deepcopy(page.get("сила_поля") or {})
     радари = page.get("два_радари") or {}
@@ -1027,42 +1620,33 @@ def зібрати_пакет_розбору_поля(
             "вилка_грн_га": a.get("вилка_грн_га"),
             "why_id": a.get("why_id"),
         }
-        for a in (page.get("три_дії") or [])
+        for a in (page.get("три_дії") or [])[:4]
         if isinstance(a, dict)
     ]
     три_питання = [
         {
-            "питання": q.get("питання"),
-            "що_зробити": q.get("що_зробити"),
-            "missing_atoms": q.get("missing_atoms") or [],
-            "механізми_що_чекають": q.get("механізми_що_чекають") or [],
+            "питання": _обрізати_текст(q.get("питання"), 120),
+            "що_зробити": _обрізати_текст(q.get("що_зробити"), 120),
+            "missing_atoms": (q.get("missing_atoms") or [])[:4],
+            "механізми_що_чекають": (q.get("механізми_що_чекають") or [])[:4],
             "гроші_під_питанням_грн_га": q.get("гроші_під_питанням_грн_га"),
             "why_id": q.get("why_id"),
         }
-        for q in (page.get("три_питання") or [])
+        for q in (page.get("три_питання") or [])[:4]
         if isinstance(q, dict)
     ]
     мех = page.get("механізми_неба") or {}
-    активні_мех = list(мех.get("активні_так") or [])
-    невідомі_мех = list(мех.get("не_відомо") or [])
-    конфлікт_мех = list(мех.get("конфлікт") or [])
+    активні_мех = list(мех.get("активні_так") or [])[:12]
+    невідомі_мех = list(мех.get("не_відомо") or [])[:12]
+    конфлікт_мех = list(мех.get("конфлікт") or [])[:10]
     вапно_і_книга = copy.deepcopy(page.get("живлення_книги_і_вапно") or {})
     пакети_8 = page.get("пакети_планування_8") or {}
-    втрати_поіменно = copy.deepcopy(пакети_8.get("втрати_поіменно") or [])
+    втрати_поіменно = copy.deepcopy((пакети_8.get("втрати_поіменно") or [])[:8])
 
-    # Збираємо allowed_ids з усіх фактів, механізмів, why_id, правил Власника і loss_id
     for mid in (*активні_мех, *невідомі_мех, *конфлікт_мех):
         if mid:
             allowed_ids.add(str(mid))
-    for wid, wobj in why.items():
-        allowed_ids.add(str(wid))
-        if isinstance(wobj, dict):
-            for r in wobj.get("правила_Власника") or []:
-                if isinstance(r, dict) and r.get("rule_id"):
-                    allowed_ids.add(str(r["rule_id"]))
-            for ma in wobj.get("чого_бракує") or []:
-                if isinstance(ma, str) and ma:
-                    allowed_ids.add(ma)
+    why_summary = _компактний_why_граф(why, allowed_ids, max_items=6)
     for item in втрати_поіменно:
         if isinstance(item, dict) and item.get("loss_id"):
             allowed_ids.add(str(item["loss_id"]))
@@ -1071,6 +1655,14 @@ def зібрати_пакет_розбору_поля(
     for q in три_питання:
         for ma in q.get("missing_atoms") or []:
             allowed_ids.add(str(ma))
+
+    causal_web = _зібрати_causal_web(
+        memory,
+        rozbir_res=rozbir_res,
+        facts_map=facts_atoms,
+        allowed_ids=allowed_ids,
+        max_edges=14,
+    )
 
     raw_payload = {
         "task": "field_review",
@@ -1089,10 +1681,12 @@ def зібрати_пакет_розбору_поля(
         "механізми_конфлікт": конфлікт_мех,
         "живлення_і_вапно": вапно_і_книга,
         "втрати_поіменно": втрати_поіменно,
-        "немає_в_базі": list(page.get("немає_в_базі") or []),
+        "why_summary": why_summary,
+        "causal_web": causal_web,
+        "немає_в_базі": [str(x) for x in (page.get("немає_в_базі") or [])[:10]],
         "allowed_ids": sorted(allowed_ids),
     }
-    masked_payload = mask.сховати_об_єкт(raw_payload)
+    masked_payload = _обрізати_пакет_до_ліміту_байтів(mask.сховати_об_єкт(raw_payload), _ЛІМІТ_ПАКЕТА_БАЙТ)
 
     allowed_nums: set[float] = set()
     _зібрати_числа_з_об_єкта(masked_payload, allowed_nums)
@@ -1127,7 +1721,7 @@ def зібрати_пакет_крос_аудиту(
     farm_name: str = "",
     person_names: list[str] | None = None,
 ) -> ЗрізФактівЯдра:
-    """Формує верифікований зріз для Форми (б) Крос-аудит рішень S1..S7."""
+    """Формує верифікований 3D-зріз (`stage_decisions`, 8 стиків, 3 погоди, `causal_web`) для Форми (б) Крос-аудит S1..S7."""
     _перевірити_заборонене_поле(memory)
     mask = МаскаКонтекстуШІ(
         farm_names=[farm_name] if farm_name else [],
@@ -1144,18 +1738,24 @@ def зібрати_пакет_крос_аудиту(
     }
 
     обраний = copy.deepcopy(pipeline_res.get("обраний_пакет") or (pipeline_res.get("page") or {}).get("selected_package") or {})
-    базові_сигнали = copy.deepcopy(pipeline_res.get("базові_сигнали_перегляду") or (pipeline_res.get("page") or {}).get("initial_signals") or [])
+    базові_сигнали = copy.deepcopy((pipeline_res.get("базові_сигнали_перегляду") or (pipeline_res.get("page") or {}).get("initial_signals") or [])[:8])
     куб = pipeline_res.get("куб_3d") or {}
     by_weather = куб.get("by_weather") or {}
     norm_wx = by_weather.get("нормальний") or {}
     couplings = norm_wx.get("couplings") or {}
-    stage_outputs = norm_wx.get("stage_outputs") or {}
+    stage_statuses = norm_wx.get("stage_statuses") or {}
 
     def _cval(name: str) -> Any:
         c = couplings.get(name)
         return c.get("value") if isinstance(c, dict) else c
 
-    # Стислий зріз 7 етапів S1..S7 без роздування токенів
+    couplings_8: dict[str, Any] = {
+        cname: _компактний_стик(cname, _cval(cname))
+        for cname in _КАНОНІЧНІ_СТИКИ_8
+    }
+    weather_3x_matrix = _зібрати_weather_3x_matrix(by_weather)
+
+    # Стислий зріз 7 етапів S1..S7 із `stage_decisions` (W1-E фікс замість неіснуючого `stage_outputs`)
     stage_summaries: dict[str, Any] = {}
     stage_code_map = {
         "ротація": "S1",
@@ -1167,69 +1767,48 @@ def зібрати_пакет_крос_аудиту(
         "бюджет": "S7",
     }
     for st_ua, st_code in stage_code_map.items():
-        out = stage_outputs.get(st_ua) or {}
-        if st_ua == "бюджет" and not out and isinstance(budget_res, dict):
-            out = budget_res
-        vars_list = out.get("варіанти") or []
-        top_var = vars_list[0] if vars_list and isinstance(vars_list[0], dict) else {}
-        ріш = top_var.get("рішення_етапу") if isinstance(top_var.get("рішення_етапу"), dict) else {}
+        ріш, meta, alts = _дістати_рішення_етапу(norm_wx, st_ua, budget_res=budget_res)
+        st_out = meta["st_out"]
+        top_var = meta["top_var"]
+        st_dec_wrap = meta["st_dec_wrap"]
         summary_item: dict[str, Any] = {
-            "stage_id": st_code,
-            "етап": st_ua,
-            "варіант": top_var.get("назва") or top_var.get("варіант_ід") or top_var.get("id"),
-            "закриття_втрат": out.get("закриття_втрат_поля"),
-            "що_зібрати": [
-                str(x.get("що") or x.get("назва") or x) if isinstance(x, dict) else str(x)
-                for x in (out.get("що_зібрати") or [])[:4]
-            ],
+            "status": stage_statuses.get(st_ua),
+            "варіант": _обрізати_текст(st_dec_wrap.get("варіант_назва") or top_var.get("назва") or ріш.get("стратегія") or ріш.get("назва_варіанта") or ріш.get("назва_системи") or st_code, 30),
         }
         if st_ua == "ротація":
-            summary_item["культура"] = обраний.get("культура_сезону") or ріш.get("культура")
+            summary_item["культура"] = обраний.get("культура_сезону") or ріш.get("культура_сезону") or ріш.get("культура")
         elif st_ua == "посів":
-            summary_item["гібрид"] = ріш.get("гібрид") or ріш.get("сорт")
+            summary_item["гібрид"] = ріш.get("сорт_гібрид") or ріш.get("гібрид") or ріш.get("сорт")
             summary_item["фао"] = ріш.get("фао")
-            summary_item["норма_висіву"] = ріш.get("норма_висіву_тис_га") or ріш.get("густота_тис_га")
-            summary_item["вартість_насіння_грн_га"] = ріш.get("вартість_насіння_грн_га")
+            summary_item["норма_висіву"] = ріш.get("норма_насінин_га") or ріш.get("норма_кг_га")
+            summary_item["вартість_насіння"] = ріш.get("вартість_насіння_грн_га")
         elif st_ua == "живлення":
-            summary_item["n_кг_га"] = ріш.get("n_кг_га") or ріш.get("N_кг_га")
-            summary_item["вапно_т_га"] = ріш.get("вапно_т_га")
-            summary_item["вартість_грн_га"] = ріш.get("вартість_добрив_грн_га") or ріш.get("вартість_грн_га")
+            summary_item["методика"] = ріш.get("методика")
+            summary_item["p_сумісність"] = ріш.get("p_сумісність_витяжки")
+            summary_item["n_кг_га"] = ріш.get("N_кг_га") if ріш.get("N_кг_га") is not None else ріш.get("n_кг_га")
+            summary_item["p2o5_кг_га"] = ріш.get("P2O5_кг_га")
+            summary_item["вапно_т_га"] = ріш.get("вапно_перший_прохід_т_га") if ріш.get("вапно_перший_прохід_т_га") is not None else ріш.get("вапно_т_га")
+            summary_item["вартість"] = ріш.get("вартість_живлення_грн_га") or ріш.get("вартість_добрив_грн_га")
         elif st_ua == "захист":
-            summary_item["залишковий_ризик_шо"] = ріш.get("залишковий_ризик_шо")
-            summary_item["базова_вартість_грн_га"] = ріш.get("базова_вартість_грн_га")
-            summary_item["ґрунтові_гербіциди"] = ріш.get("ґрунтові_гербіциди") or ріш.get("грунтові_гербіциди")
-            summary_item["групи_hrac"] = ріш.get("групи_hrac")
+            summary_item["пресет"] = ріш.get("пресет")
+            summary_item["ризик_шо"] = ріш.get("залишковий_ризик_шо")
+            summary_item["вартість"] = ріш.get("базова_вартість_грн_га")
         elif st_ua == "обробіток":
-            summary_item["система"] = ріш.get("система") or ріш.get("назва_системи")
-            summary_item["глибина_см"] = ріш.get("глибина_см")
-            summary_item["покриття_рештками_відс"] = ріш.get("покриття_рештками_відс")
-            summary_item["вартість_грн_га"] = ріш.get("вартість_грн_га")
+            summary_item["система"] = _обрізати_текст(ріш.get("назва_системи") or ріш.get("код_системи") or ріш.get("система"), 30)
+            summary_item["глибина_см"] = ріш.get("макс_глибина_см") or ріш.get("глибина_см")
+            summary_item["мульча_відс"] = ріш.get("мульча_на_поверхні_відс") or ріш.get("покриття_рештками_відс")
+            summary_item["вартість"] = ріш.get("базова_вартість_грн_га") or ріш.get("вартість_грн_га")
         elif st_ua == "збирання":
-            summary_item["вологість_збирання_відс"] = ріш.get("вологість_збирання_відс")
-            summary_item["вартість_сушіння_грн_га"] = ріш.get("вартість_сушіння_грн_га")
-            summary_item["вартість_збирання_грн_га"] = ріш.get("вартість_збирання_грн_га")
+            summary_item["вологість_відс"] = ріш.get("вологість_збирання_відс")
+            summary_item["сушіння"] = ріш.get("вартість_сушіння_грн_га")
+            summary_item["вартість"] = ріш.get("вартість_збирання_грн_га")
         elif st_ua == "бюджет":
-            summary_item["очікувана_різниця_грн_га"] = ріш.get("очікувана_різниця_грн_га")
-            summary_item["три_погоди"] = {
-                wx: {
-                    "виручка_грн_га": ((ріш.get("три_погоди") or {}).get(wx) or {}).get("виручка_грн_га"),
-                    "витрати_грн_га": ((ріш.get("три_погоди") or {}).get(wx) or {}).get("витрати_усього_грн_га"),
-                    "різниця_грн_га": ((ріш.get("три_погоди") or {}).get(wx) or {}).get("різниця_грн_га"),
-                }
-                for wx in ("сухий", "нормальний", "вологий")
-            }
-            summary_item["інтелектуальна_віддача_плану"] = ріш.get("інтелектуальна_віддача_плану")
-            summary_item["відсутні_ціни"] = ріш.get("відсутні_ціни") or []
+            summary_item["різниця_га"] = ріш.get("очікувана_різниця_грн_га")
+            if ріш.get("відсутні_ціни"):
+                summary_item["відсутні_ціни"] = (ріш.get("відсутні_ціни") or [])[:4]
+        stage_summaries[st_code] = {k: v for k, v in summary_item.items() if v is not None}
 
-        stage_summaries[st_code] = summary_item
-
-    # Ключові факти поля для виявлення прихованих протиріч (гербіцид × рештки × pH × погода)
-    soil_facts: dict[str, Any] = {}
-    for aid in ("soil.ph_h2o", "soil.om_pct", "soil.awc_mm_m", "soil.compaction_mpa", "season.crop", "season.predecessor_crop"):
-        rec = memory.факт(aid) if hasattr(memory, "факт") else None
-        if rec is not None and rec.value is not None:
-            soil_facts[aid] = rec.value
-            allowed_ids.add(aid)
+    soil_facts = _зібрати_розширені_факти(memory, allowed_ids, compact_for_form3=False)
 
     for sig in базові_сигнали:
         if isinstance(sig, dict) and sig.get("signal_id"):
@@ -1238,15 +1817,37 @@ def зібрати_пакет_крос_аудиту(
         if isinstance(lg, dict) and lg.get("signal_id"):
             allowed_ids.add(str(lg["signal_id"]))
 
+    rozbir_summary: dict[str, Any] = {}
     if isinstance(rozbir_res, dict):
         p_an = rozbir_res.get("page") if isinstance(rozbir_res.get("page"), dict) else rozbir_res
+        why_an = rozbir_res.get("why") if isinstance(rozbir_res.get("why"), dict) else {}
         for mid in ((p_an.get("механізми_неба") or {}).get("активні_так") or []):
             allowed_ids.add(str(mid))
-        for item in ((p_an.get("пакети_планування_8") or {}).get("втрати_поіменно") or []):
-            if isinstance(item, dict) and item.get("loss_id"):
-                allowed_ids.add(str(item["loss_id"]))
+        top_losses = []
+        for item in ((p_an.get("пакети_планування_8") or {}).get("втрати_поіменно") or [])[:5]:
+            if isinstance(item, dict):
+                if item.get("loss_id"):
+                    allowed_ids.add(str(item["loss_id"]))
+                top_losses.append({
+                    "loss_id": item.get("loss_id"),
+                    "назва": _обрізати_текст(item.get("назва"), 60),
+                    "uah_ha": item.get("втрата_грн_га") or item.get("гроші_грн_га"),
+                })
+        rozbir_summary = {
+            "why_summary": _компактний_why_граф(why_an, allowed_ids, max_items=4),
+            "top_losses": top_losses,
+        }
 
-    # Перевірка порогу точкової ескалації на Opus 5.5 (Q2: масово Sonnet, Opus лише при суттєвій нерозв'язаній розбіжності)
+    causal_web = _зібрати_causal_web(
+        memory,
+        rozbir_res=rozbir_res,
+        pipeline_res=pipeline_res,
+        by_weather=by_weather,
+        facts_map=soil_facts,
+        allowed_ids=allowed_ids,
+        max_edges=4,
+    )
+
     esc_reasons: list[str] = []
     peak_risk = обраний.get("пік_ризику_3_погод")
     resolved_sig_ids = {
@@ -1277,20 +1878,32 @@ def зібрати_пакет_крос_аудиту(
             "культура_сезону": обраний.get("культура_сезону"),
             "очікувана_маржа_сер_грн_га": обраний.get("очікувана_маржа_сер_грн_га"),
             "пік_ризику_3_погод": peak_risk,
-            "осі_власника_3": обраний.get("осі_власника_3"),
-            "журнал_узгодження": обраний.get("журнал_узгодження") or [],
+            "журнал_узгодження": (обраний.get("журнал_узгодження") or [])[:5],
         },
         "pareto_counts": {
             "pareto": len(pipeline_res.get("парето_фронт") or []),
             "dominated": len(pipeline_res.get("доміновані_парето") or []),
             "gated_out": len(pipeline_res.get("відсіяні_воротами") or []),
         },
-        "active_signals": базові_сигнали,
-        "money_coupling": _cval("operations_resources_money"),
+        "active_signals": [
+            {
+                "signal_id": s.get("signal_id"),
+                "severity": s.get("severity"),
+                "emitter_stage": s.get("emitter_stage"),
+                "target_stage": s.get("target_stage"),
+                "reason_human": _обрізати_текст(s.get("reason_human"), 90),
+            }
+            for s in базові_сигнали[:5]
+            if isinstance(s, dict)
+        ],
+        "couplings_8": couplings_8,
+        "weather_3x_matrix": weather_3x_matrix,
         "stages_S1_to_S7": stage_summaries,
+        "rozbir_summary": rozbir_summary,
+        "causal_web": causal_web,
         "allowed_ids": sorted(allowed_ids),
     }
-    masked_payload = mask.сховати_об_єкт(raw_payload)
+    masked_payload = _обрізати_пакет_до_ліміту_байтів(mask.сховати_об_єкт(raw_payload), _ЛІМІТ_ПАКЕТА_БАЙТ)
 
     allowed_nums: set[float] = set()
     _зібрати_числа_з_об_єкта(masked_payload, allowed_nums)
@@ -1425,7 +2038,7 @@ def _виявити_інтент_що_якщо(питання: str) -> dict[str,
         return None
     has_whatif_cue = bool(
         re.search(
-            r"(якщо|а\s+що|зменш|зниз|збільш|підвищ|замін|посіят|відклас|перенес|скасув|без\s+вапн|стрес|впаде\s+цін|падінн[яі]\s+цін)",
+            r"(якщо|а\s+що|зменш|зниз|зріз|скорот|збільш|підвищ|замін|посіят|відклас|перенес|скасув|без\s+вапн|стрес|впаде\s+цін|падінн[яі]\s+цін)",
             ql,
         )
     )
@@ -1491,6 +2104,52 @@ def _виявити_інтент_що_якщо(питання: str) -> dict[str,
     return proposed
 
 
+def _компактний_блок_що_якщо(blk: dict[str, Any], *, keep_signals: bool = True) -> dict[str, Any]:
+    """Стискає `база`/`сценарій` для Форми 3 (<=3.5 КБ), зберігаючи поля валідатора й нормальну Різницю."""
+    tri_in = blk.get("три_погоди") if isinstance(blk.get("три_погоди"), dict) else {}
+    tri_out = (
+        {
+            "нормальний": {
+                k: tri_in["нормальний"][k]
+                for k in ("різниця_грн_га", "ціна_грн_т")
+                if k in tri_in["нормальний"]
+            }
+        }
+        if isinstance(tri_in.get("нормальний"), dict)
+        else {}
+    )
+    sigs_out = (
+        [
+            {
+                k: s.get(k)
+                for k in ("signal_id", "severity", "emitter_stage", "target_stage")
+                if s.get(k) is not None
+            }
+            for s in (blk.get("активні_сигнали") or [])[:2]
+            if isinstance(s, dict)
+        ]
+        if keep_signals
+        else []
+    )
+    out: dict[str, Any] = {
+        k: blk[k]
+        for k in (
+            "ід", "культура", "n_кг_га", "вапно_перший_прохід_т_га",
+            "заблоковано_воротами", "різниця_потребує_кривої_N",
+            "пік_ризику_3_погод",
+        )
+        if k in blk
+    }
+    if blk.get("причини_блокування"):
+        out["причини_блокування"] = [_обрізати_текст(x, 60) for x in blk["причини_блокування"][:2]]
+    if blk.get("відсутні_ціни"):
+        out["відсутні_ціни"] = list(blk["відсутні_ціни"])[:2]
+    out["три_погоди"] = tri_out
+    if sigs_out:
+        out["активні_сигнали"] = sigs_out
+    return out
+
+
 def зібрати_пакет_що_якщо(
     memory: ПМ.FieldMemoryView,
     whatif_core_result: dict[str, Any],
@@ -1498,7 +2157,7 @@ def зібрати_пакет_що_якщо(
     farm_name: str = "",
     person_names: list[str] | None = None,
 ) -> ЗрізФактівЯдра:
-    """Формує замаскований зріз детермінованого результату «Було → Стало» S1..S7 для Форми 3 (`what_if_scenario`)."""
+    """Формує замаскований 3D-зріз детермінованого результату «Було → Стало» S1..S7 для Форми 3 (`what_if_scenario`)."""
     _перевірити_заборонене_поле(memory)
     field_key = f"{memory.organization_id}:{memory.field_id}:{memory.season}:what_if"
     field_aliases = {
@@ -1512,40 +2171,43 @@ def зібрати_пакет_що_якщо(
     )
 
     params = dict(whatif_core_result.get("параметри") or {})
-    base_s = dict(whatif_core_result.get("база") or {})
-    scen_s = dict(whatif_core_result.get("сценарій") or {})
-    delta_wx = dict(whatif_core_result.get("дельта_погод") or {})
+    base_raw = dict(whatif_core_result.get("база") or {})
+    scen_raw = dict(whatif_core_result.get("сценарій") or {})
+    base_s = _компактний_блок_що_якщо(base_raw, keep_signals=False)
+    scen_s = _компактний_блок_що_якщо(scen_raw, keep_signals=True)
+    delta_wx = {
+        wx: {
+            k: whatif_core_result["дельта_погод"][wx][k]
+            for k in ("дельта_різниці_грн_га", "дельта_витрат_грн_га")
+            if k in whatif_core_result["дельта_погод"][wx]
+        }
+        for wx in ("сухий", "нормальний", "вологий")
+        if isinstance((whatif_core_result.get("дельта_погод") or {}).get(wx), dict)
+    }
 
     allowed_ids: set[str] = {
         "S1", "S2", "S3", "S4", "S5", "S6", "S7",
         "WHATIF-BASE",
-        str(scen_s.get("ід") or "WHATIF-SCENARIO"),
+        str(scen_raw.get("ід") or "WHATIF-SCENARIO"),
         "WHATIF-GATE",
         "WHATIF-3WX",
         "WHATIF-Ж6",
     }
-    for blk in (base_s, scen_s):
+    for blk in (base_raw, scen_raw):
         for sig in (blk.get("активні_сигнали") or []):
             if isinstance(sig, dict) and sig.get("signal_id"):
                 allowed_ids.add(str(sig["signal_id"]))
 
-    ph_f = memory.факт("soil.ph_h2o")
-    om_f = memory.факт("soil.om_pct")
-    if ph_f:
-        allowed_ids.add("soil.ph_h2o")
-    if om_f:
-        allowed_ids.add("soil.om_pct")
+    soil_3d = _зібрати_розширені_факти(memory, allowed_ids, compact_for_form3=True)
+    causal_web = _зібрати_causal_web(memory, facts_map=soil_3d, allowed_ids=allowed_ids, max_edges=4)
 
     raw_payload = {
         "task": "what_if_scenario",
         "field_alias": "Поле-А",
         "season": int(whatif_core_result.get("сезон_розбору") or memory.season),
         "target_season": int(whatif_core_result.get("рік_плану") or (int(memory.season) + 1)),
-        "площа_га": round(float(memory.area_ha or 0.0), 2),
-        "ґрунт": {
-            "soil.ph_h2o": ph_f.value if ph_f else None,
-            "soil.om_pct": om_f.value if om_f else None,
-        },
+        "площа_га": round(float(memory.area_ha), 2) if isinstance(memory.area_ha, (int, float)) else None,
+        "ґрунт": soil_3d,
         "параметри_сценарію": params,
         "база": base_s,
         "сценарій": scen_s,
@@ -1553,11 +2215,12 @@ def зібрати_пакет_що_якщо(
         "дельта_очікуваної_різниці_грн_га": whatif_core_result.get("дельта_очікуваної_різниці_грн_га"),
         "дельта_піку_ризику": whatif_core_result.get("дельта_піку_ризику"),
         "дельта_n_кг_га": whatif_core_result.get("дельта_n_кг_га"),
-        "чесні_застереження": list(whatif_core_result.get("чесні_застереження") or []),
+        "чесні_застереження": [_обрізати_текст(x, 120) for x in (whatif_core_result.get("чесні_застереження") or [])[:3]],
+        "causal_web": causal_web,
         "allowed_ids": sorted(allowed_ids),
     }
 
-    masked_payload = mask.сховати_об_єкт(raw_payload)
+    masked_payload = _обрізати_пакет_до_ліміту_байтів(mask.сховати_об_єкт(raw_payload), _ЛІМІТ_ПАКЕТА_ФОРМА3_БАЙТ)
     allowed_nums: set[float] = set()
     _зібрати_числа_з_об_єкта(masked_payload, allowed_nums)
 
@@ -1593,7 +2256,7 @@ def зібрати_пакет_швидкого_питання(
     farm_name: str = "",
     person_names: list[str] | None = None,
 ) -> ЗрізФактівЯдра:
-    """Формує замаскований пакет наявних фактів `brain_field_latest` + питання користувача для Форми 3 (`field_quick_qa`)."""
+    """Формує замаскований 3D-пакет фактів ядра + питання користувача для Форми 3 (`field_quick_qa`)."""
     _перевірити_заборонене_поле(memory)
     q_clean = str(question or "").strip()[:500]
     if ПМ._чи_заборонене_поле(q_clean):
@@ -1611,24 +2274,19 @@ def зібрати_пакет_швидкого_питання(
     )
 
     allowed_ids: set[str] = {"S1", "S2", "S3", "S4", "S5", "S6", "S7", "FIELD-FACTS", "FIELD-MISSING"}
-    facts_compact: dict[str, Any] = {}
-    for k in (
-        "field.area_ha", "field.index_I", "soil.ph_h2o", "soil.ph_kcl", "soil.om_pct",
-        "soil.p_mg_kg", "soil.k_mg_kg", "soil.s_mg_kg", "soil.compaction_mpa", "soil.awc_mm_m",
-        "season.crop", "season.variety", "season.yield_t_ha", "season.sowing_date",
-        "season.same_crop_streak", "season.years_since_same_crop", "nutrition.n_total_kg_ha",
-    ):
-        f = memory.факт(k)
+    facts_compact = _зібрати_розширені_факти(memory, allowed_ids, compact_for_form3=True)
+    for k_extra in ("field.area_ha", "field.index_I", "season.variety"):
+        f = memory.факт(k_extra)
         if f is not None and f.value is not None:
-            facts_compact[k] = f.value
-            allowed_ids.add(k)
+            facts_compact[k_extra] = f.value
+            allowed_ids.add(k_extra)
 
     roz_page = ((rozbir_res or {}).get("page") if isinstance(rozbir_res, dict) else None) or (rozbir_res or {})
     sp = roz_page.get("сила_поля") or {}
     rads = roz_page.get("два_радари") or {}
     loss_axes = ((rads.get("причини_втрат") or {}).get("осі") or [])
     loss_compact: list[dict[str, Any]] = []
-    for ax in loss_axes:
+    for ax in loss_axes[:6]:
         if isinstance(ax, dict):
             code = str(ax.get("код") or "")
             if code:
@@ -1638,9 +2296,9 @@ def зібрати_пакет_швидкого_питання(
                 "назва": ax.get("назва"),
                 "грн_га": ax.get("грн_га"),
             })
-    missing_atoms = [str(x) for x in (roz_page.get("немає_в_базі") or [])[:10]]
+    missing_atoms = [str(x) for x in (roz_page.get("немає_в_базі") or [])[:6]]
     three_acts = [
-        {"назва": a.get("назва"), "ефект_грн_га": a.get("оцінка_ефекту_грн_га"), "why_id": a.get("why_id")}
+        {"назва": _обрізати_текст(a.get("назва"), 70), "ефект_грн_га": a.get("оцінка_ефекту_грн_га"), "why_id": a.get("why_id")}
         for a in (roz_page.get("три_дії") or [])[:3]
         if isinstance(a, dict)
     ]
@@ -1655,11 +2313,34 @@ def зібрати_пакет_швидкого_питання(
     if bud_v0:
         allowed_ids.add("BUDGET-3WX")
 
+    norm_wx = ((pipeline_res or {}).get("куб_3d") or {}).get("by_weather", {}).get("нормальний") or {}
+    stages_brief: dict[str, Any] = {}
+    if norm_wx:
+        sow_d, _, _ = _дістати_рішення_етапу(norm_wx, "посів")
+        nutr_d, _, _ = _дістати_рішення_етапу(norm_wx, "живлення")
+        till_d, _, _ = _дістати_рішення_етапу(norm_wx, "обробіток")
+        stages_brief = {
+            "посів": sow_d.get("сорт_гібрид") or sow_d.get("культура"),
+            "живлення_N": nutr_d.get("N_кг_га"),
+            "живлення_P": nutr_d.get("P2O5_кг_га"),
+            "методика": nutr_d.get("методика"),
+            "обробіток": till_d.get("назва_системи") or till_d.get("код_системи"),
+        }
+
+    causal_web = _зібрати_causal_web(
+        memory,
+        rozbir_res=rozbir_res,
+        pipeline_res=pipeline_res,
+        facts_map=facts_compact,
+        allowed_ids=allowed_ids,
+        max_edges=6,
+    )
+
     core_facts_only = {
         "field_alias": "Поле-А",
         "season": int(memory.season),
         "target_season": int(memory.season) + 1,
-        "площа_га": round(float(memory.area_ha or 0.0), 2),
+        "площа_га": round(float(memory.area_ha), 2) if isinstance(memory.area_ha, (int, float)) else None,
         "історія_культур": {str(yr): c for yr, c in sorted((memory.crop_history or {}).items())[-5:]},
         "facts": facts_compact,
         "сила_поля": {
@@ -1678,6 +2359,8 @@ def зібрати_пакет_швидкого_питання(
             "три_погоди": bud_v0.get("три_погоди") or {},
             "інтелектуальна_віддача_Ж6_грн_га": (bud_v0.get("інтелектуальна_віддача_плану") or {}).get("закрито_рішеннями_грн_га"),
         },
+        "короткий_зріз_етапів": stages_brief,
+        "causal_web": causal_web,
     }
 
     masked_core = mask.сховати_об_єкт(core_facts_only)
@@ -1693,6 +2376,7 @@ def зібрати_пакет_швидкого_питання(
         **masked_core,
         "allowed_ids": sorted(allowed_ids),
     }
+    raw_payload = _обрізати_пакет_до_ліміту_байтів(raw_payload, _ЛІМІТ_ПАКЕТА_ФОРМА3_БАЙТ)
 
     return ЗрізФактівЯдра(
         task="field_quick_qa",

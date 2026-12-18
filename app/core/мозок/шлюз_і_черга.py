@@ -171,6 +171,123 @@ def _розгорнути_запитані_профілі(
 _HEX64_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 
 
+_ФОРМА3_МАКС_ПОВІДОМЛЕННЯ_БАЙТ = 14336
+
+
+def _упакувати_повідомлення_форми3(
+    f3_res: dict[str, Any],
+    max_bytes: int = _ФОРМА3_МАКС_ПОВІДОМЛЕННЯ_БАЙТ,
+) -> str:
+    """Гарантує компактний (<= max_bytes) та валідний JSON для `brain_job.message` Форми 3."""
+    payload = copy.deepcopy(f3_res) if isinstance(f3_res, dict) else {"value": f3_res}
+
+    def _b_len(obj: Any) -> int:
+        return len(json.dumps(obj, ensure_ascii=False, default=str).encode("utf-8"))
+
+    if _b_len(payload) <= max_bytes:
+        raw = json.dumps(payload, ensure_ascii=False, default=str)
+        json.loads(raw)
+        return raw
+
+    trimmed: list[str] = []
+
+    def _pop_nested(container: Any, path: tuple[str, ...]) -> bool:
+        cur = container
+        for p in path[:-1]:
+            if not isinstance(cur, dict) or p not in cur:
+                return False
+            cur = cur[p]
+        if isinstance(cur, dict) and path[-1] in cur:
+            cur.pop(path[-1], None)
+            return True
+        return False
+
+    drop_paths: tuple[tuple[str, ...], ...] = (
+        ("куб_3d",),
+        ("raw_packet",),
+        ("core", "куб_3d"),
+        ("core", "raw_packet"),
+        ("ai", "raw_text"),
+        ("ai", "validation_details"),
+        ("деталі_етапів",),
+        ("core", "деталі_етапів"),
+    )
+    for dp in drop_paths:
+        if _b_len(payload) <= max_bytes:
+            break
+        if _pop_nested(payload, dp):
+            trimmed.append(".".join(dp))
+
+    # Скорочуємо довгі списки й рядки у базовому та сценарному блоках (зберігаючи головний інсайт і гроші)
+    for path in (
+        ("core", "чесні_застереження"),
+        ("core", "база", "активні_сигнали"),
+        ("core", "сценарій", "активні_сигнали"),
+        ("база", "активні_сигнали"),
+        ("сценарій", "активні_сигнали"),
+    ):
+        if _b_len(payload) <= max_bytes:
+            break
+        cur = payload
+        for p in path[:-1]:
+            cur = cur.get(p) if isinstance(cur, dict) else None
+        if isinstance(cur, dict) and isinstance(cur.get(path[-1]), list) and len(cur[path[-1]]) > 4:
+            cur[path[-1]] = cur[path[-1]][:4]
+            trimmed.append(".".join(path) + "[:4]")
+
+    if _b_len(payload) > max_bytes:
+        def _shorten_strings(node: Any, limit: int = 300) -> Any:
+            if isinstance(node, dict):
+                return {k: _shorten_strings(v, limit) for k, v in node.items()}
+            if isinstance(node, list):
+                return [_shorten_strings(x, limit) for x in node]
+            if isinstance(node, str) and len(node) > limit:
+                return node[: limit - 1] + "…"
+            return node
+
+        for root_k in ("база", "сценарій"):
+            if isinstance(payload.get(root_k), dict):
+                payload[root_k] = _shorten_strings(payload[root_k], 300)
+                trimmed.append(f"{root_k}.strings<=300")
+            if isinstance(payload.get("core"), dict) and isinstance(payload["core"].get(root_k), dict):
+                payload["core"][root_k] = _shorten_strings(payload["core"][root_k], 300)
+                trimmed.append(f"core.{root_k}.strings<=300")
+
+    if _b_len(payload) > max_bytes and isinstance(payload.get("core"), dict):
+        for extra_k in list(payload["core"].keys()):
+            if extra_k not in ("параметри", "дельта_погод", "дельта_очікуваної_різниці_грн_га", "база", "сценарій"):
+                payload["core"].pop(extra_k, None)
+                trimmed.append(f"core.{extra_k}")
+            if _b_len(payload) <= max_bytes:
+                break
+
+    if _b_len(payload) > max_bytes and isinstance(payload.get("core"), dict):
+        for root_k in ("база", "сценарій"):
+            if isinstance(payload["core"].get(root_k), dict):
+                payload["core"][root_k] = {
+                    k: payload["core"][root_k].get(k)
+                    for k in ("ід", "три_погоди", "n_кг_га", "вапно_перший_прохід_т_га", "заблоковано_воротами")
+                    if k in payload["core"][root_k]
+                }
+                trimmed.append(f"core.{root_k}.compact")
+            if _b_len(payload) <= max_bytes:
+                break
+
+    if trimmed:
+        payload["обрізано"] = trimmed
+        while _b_len(payload) > max_bytes and isinstance(payload.get("ai"), dict):
+            drop_ai = next((k for k in ("validation", "ai_meta", "ланцюги_причин", "що_зібрати") if k in payload["ai"]), None)
+            if drop_ai is None:
+                break
+            payload["ai"].pop(drop_ai, None)
+            if f"ai.{drop_ai}" not in trimmed:
+                trimmed.append(f"ai.{drop_ai}")
+
+    raw = json.dumps(payload, ensure_ascii=False, default=str)
+    json.loads(raw)
+    return raw
+
+
 class ПомилкаШлюзуМозку(RuntimeError):
     """Помилка доступу до ключа пристрою або виклику шлюзу `brain-worker`."""
 
@@ -1229,6 +1346,22 @@ class ОбробникЧергиМозку:
 
         return зачеплені_поля, недоторкані_поля
 
+    def надіслати_пульс_слухача(self, *, worker_name: str = "form3_listener") -> bool:
+        """Необов'язковий пульс слухача (не падає, якщо шлюз ще не має окремої таблиці пульсу)."""
+        try:
+            self.шлюз.викликати(
+                "heartbeat",
+                {
+                    "worker_name": str(worker_name or "form3_listener"),
+                    "organization_id": self.claim_organization_id,
+                    "modes": list(self.claim_modes or ()),
+                    "ts": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                },
+            )
+            return True
+        except Exception:
+            return False
+
     def обробити_одне_завдання(self) -> dict[str, Any] | None:
         """Забирає одне завдання через `claim` (з необов'язковим фільтром за `organization_id` і `modes`),
         виконує вибірковий перерахунок, записує `write_run` або JSON Форми 3 і закриває `finish`."""
@@ -1350,7 +1483,7 @@ class ОбробникЧергиМозку:
                             dry_run=job_ai_dry,
                             ai_engine=f3_eng,
                         )
-                    msg_f3 = json.dumps(f3_res, ensure_ascii=False)
+                    msg_f3 = _упакувати_повідомлення_форми3(f3_res)
                     self.шлюз.викликати("finish", {"job_id": job_id, "message": msg_f3})
                     підсумок_f3: dict[str, Any] = {
                         "job_id": job_id,
