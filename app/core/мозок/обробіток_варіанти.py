@@ -795,7 +795,8 @@ class ОбробітокРозвязувач(РБ.БазовийРозвязув
         ущ = ctx["ущільнення"]
         п_обр = ctx["правила_обр"]
         сцен = ctx["сценарій_погоди"]
-        area_ha = max(1.0, float(ctx["memory"].area_ha or 100.0))
+        raw_area = ctx["memory"].area_ha
+        area_ha = float(raw_area) if (isinstance(raw_area, (int, float)) and float(raw_area) > 0) else None
 
         base_passes = 0
         cond_passes = 0
@@ -844,7 +845,7 @@ class ОбробітокРозвязувач(РБ.БазовийРозвязув
                 else:
                     fuel_known = False
 
-            if op["продуктивність_га_добу"]:
+            if op["продуктивність_га_добу"] and area_ha is not None:
                 d_need = (area_ha * cnt) / max(5.0, float(op["продуктивність_га_добу"]))
                 if op["сезонне_вікно"] == "весна":
                     spring_days += d_need
@@ -923,7 +924,8 @@ class ОбробітокРозвязувач(РБ.БазовийРозвязув
             cost_status = "тариф не вказано"
 
         fuel_total_ha = round(fuel_base, 1) if (fuel_known and fuel_base > 0) else None
-        peak_util_pct = round(max(autumn_days / 20.0, spring_days / 12.0) * 100.0) if (machines_known and (autumn_days > 0 or spring_days > 0)) else None
+        has_load = bool(machines_known and area_ha is not None and (autumn_days > 0 or spring_days > 0))
+        peak_util_pct = round(max(autumn_days / 20.0, spring_days / 12.0) * 100.0) if has_load else None
 
         # 6 канонічних осей Радара 1 (ризики ↓, [0..1]; unknown -> None!)
         r_moist = round(min(0.92, max(0.08, (avg_moist_mm / 58.0) + (0.12 if сцен == "сухий" else 0.0) - (0.08 if surface_res_pct >= 30 else 0.0))), 3)
@@ -1016,12 +1018,13 @@ class ОбробітокРозвязувач(РБ.БазовийРозвязув
             "втрата_вологи_мм": [moist_min, moist_max],
             "вапно_зароблено_12_15см": lime_incorp_ok,
             "пальне_база_л_га": fuel_total_ha,
-            "пальне_усього_л": round(fuel_total_ha * area_ha, 0) if fuel_total_ha is not None else None,
+            "пальне_усього_л": round(fuel_total_ha * area_ha, 0) if (fuel_total_ha is not None and area_ha is not None) else None,
             "завантаженість_техніки": {
                 "техніка_задана": machines_known,
-                "осінь_діб": round(autumn_days, 1) if machines_known else None,
-                "весна_діб": round(spring_days, 1) if machines_known else None,
+                "осінь_діб": round(autumn_days, 1) if (machines_known and area_ha is not None) else None,
+                "весна_діб": round(spring_days, 1) if (machines_known and area_ha is not None) else None,
                 "пікове_завантаження_відс": peak_util_pct,
+                "причина_не_пораховано": ("немає_площі" if (machines_known and area_ha is None) else None),
             },
             "базова_вартість_грн_га": cost_base_uah,
             "статус_ціни": cost_status,
@@ -1143,6 +1146,24 @@ class ОбробітокРозвязувач(РБ.БазовийРозвязув
                 ops_a.append(mk("aux_lime_incorp", depth=12, note="Окремий мілкий прохід заробки вапна по зораному (ОБР-125)"))
             ops_a.extend(presow_ops())
             tpl_a = ("plow", "Оранка оборотна з підготовкою ложа", "Примусово обрано")
+        elif patch.get("conserve_moisture") and not ущ["доведено"]:
+            if eff_cls == "легкий":
+                ops_a = [mk("aux_stubble", depth=6, timing="post_harvest")]
+                if ctx["вапно_активне"]:
+                    ops_a.append(mk("aux_lime_incorp", depth=12, timing="post_harvest"))
+                ops_a.append(mk("main_striptill", depth=22))
+                if not is_winter:
+                    ops_a.append(mk("aux_moist_close", depth=4))
+                ops_a.extend(presow_ops())
+                tpl_a = ("striptill", "Вологозберігаючий Strip-Till (консервація вологи)", "Консервація вологи")
+            else:
+                ops_a = [
+                    mk("aux_stubble", depth=6),
+                    mk("main_disc_shallow", depth=12 if ctx["вапно_активне"] else 10, note="Одночасна заробка вапна у 12 см (ОБР-125)" if ctx["вапно_активне"] else None),
+                    mk("aux_moist_close", depth=4),
+                    *presow_ops(),
+                ]
+                tpl_a = ("shallow_disc", "Консервувальний мілкий обробіток (збереження ≥ 30 % мульчі)", "Консервація вологи")
         elif eff_cls in ("середній", "важкий") and incorp_signal:
             ops_a = [mk("aux_mulch", depth=7)]
             if ctx["вапно_активне"]:

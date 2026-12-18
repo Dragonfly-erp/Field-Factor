@@ -160,11 +160,25 @@ def розрахунок_зони(
         "чому": "Midwest Labs Handbook (PDF 16–18) дає кредит ENR і NO3, але не містить потреби N на 1 т урожаю",
     }
 
-    # 2. P2O5 (Table 5, PDF с. 34)
-    p_idx = _p_rating_idx(зона.get("P_bray"), зона.get("P_olsen"))
+    # 2. P2O5 (Table 5, PDF с. 34: Bray P1 або Olsen P, без підміни CAL/Kirsanov/M3)
+    p_method = str(зона.get("P_метод") or "").strip().lower()
+    p_idx = (
+        None
+        if p_method in ("mehlich3", "cal", "kirsanov", "chirikov", "unknown", "egner_riehm")
+        else _p_rating_idx(
+            None if p_method == "olsen" else зона.get("P_bray"),
+            None if p_method == "bray1" else зона.get("P_olsen"),
+        )
+    )
     p_row = _TABLE5_P2O5.get(культура)
     if not p_row:
         елементи["P2O5"] = {"норма": None, "стан": "невідомо", "чому": f"немає в Table 5 для «{культура}»"}
+    elif p_method in ("mehlich3", "cal", "kirsanov", "chirikov", "unknown", "egner_riehm"):
+        елементи["P2O5"] = {
+            "норма": None,
+            "стан": "невідомо",
+            "чому": f"несумісна витяжка P ({p_method}) для методики MidwestLabs (потрібен Bray-1 або Olsen)",
+        }
     elif p_idx is None:
         елементи["P2O5"] = {"норма": None, "стан": "невідомо", "чому": "немає аналізу P"}
     else:

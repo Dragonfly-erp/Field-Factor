@@ -91,12 +91,17 @@ def розрахунок_зони(
         n_lb = max(30.0, (ie_dry / fe) * bu_acre - se * no3_lb - om * som_cred)
         елементи["N"] = {"норма": round(n_lb * _LB_ACRE_TO_KG_HA, 1), "стан": "пораховано", "джерело": f"MF-2586 с. 5–8: ({ie_dry}/{fe})×EY − {se}×NO3 − {som_cred}×OM"}
 
-    # 2. P2O5 (MF2586 PDF с. 11–14): M-3 або Bray-1 (Olsen × 1.6)
-    p_m3 = зона.get("P_bray") if зона.get("P_bray") is not None else (
-        float(зона["P_olsen"]) * 1.6 if isinstance(зона.get("P_olsen"), (int, float)) else None
-    )
-    if p_m3 is None:
-        елементи["P2O5"] = {"норма": None, "стан": "невідомо", "чому": "немає аналізу P"}
+    # 2. P2O5 (MF2586 PDF с. 11–14): M-3 або Bray-1 (без тихої конверсії Olsen × 1.6)
+    p_method = str(зона.get("P_метод") or "").strip().lower()
+    p_m3 = зона.get("P_m3") if зона.get("P_m3") is not None else зона.get("P_bray")
+    if p_method in ("olsen", "cal", "kirsanov", "chirikov", "unknown", "egner_riehm"):
+        елементи["P2O5"] = {
+            "норма": None,
+            "стан": "невідомо",
+            "чому": f"несумісна витяжка P ({p_method}) для методики Kansas (потрібен Mehlich-3 або Bray-1)",
+        }
+    elif p_m3 is None:
+        елементи["P2O5"] = {"норма": None, "стан": "невідомо", "чому": "немає аналізу P (Mehlich-3 або Bray-1)"}
     else:
         pv = float(p_m3)
         y_cols, p_tbl = _P_SUFF_TABLES[культура]

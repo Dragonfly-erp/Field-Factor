@@ -75,11 +75,8 @@ def розрахунок_зони(
         }
 
     rem = ВИНОС_НА_1Т[культура]
+    p_method = str(зона.get("P_метод") or "").strip().lower()
     p_olsen = зона.get("P_olsen")
-    if p_olsen is None and isinstance(зона.get("P_bray"), (int, float)):
-        # Стандартне співвідношення Olsen = Bray-1 / 1.6 (лише як оцінка, якщо немає прямого Olsen)
-        p_olsen = round(float(зона["P_bray"]) / 1.6, 2)
-
     елементи: dict[str, Any] = {
         "N": {
             "норма": None,
@@ -92,8 +89,14 @@ def розрахунок_зони(
             "чому": "OMAFRA Pub 611 не містить таблиць нормування K2O (лише винос у Table 7-10; норми в Pub 811)",
         },
     }
-
-    if p_olsen is None:
+    if p_method and p_method != "olsen":
+        p_olsen = None
+        елементи["P2O5"] = {
+            "норма": None,
+            "стан": "невідомо",
+            "чому": f"несумісна витяжка P ({p_method}) для методики Онтаріо (потрібен виключно Olsen P)",
+        }
+    elif p_olsen is None:
         елементи["P2O5"] = {"норма": None, "стан": "невідомо", "чому": "немає аналізу Olsen P (P_olsen)"}
     else:
         pv = float(p_olsen)

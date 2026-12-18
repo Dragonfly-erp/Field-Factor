@@ -105,21 +105,23 @@ def розрахунок_зони(
     grp = _soil_group(зона)
     rem = _REMOVAL_KG_T.get(культура)
 
-    # P2O5 (Tabelle 4 PDF с. 5: лише CAL-P або за відсутності CAL-P — неперерахований Bray з приміткою)
+    # P2O5 (Tabelle 4 PDF с. 5: виключно CAL-P без тихої підміни іншими витяжками)
     p_cal = зона.get("P_cal")
-    p_bray = зона.get("P_bray")
-    if p_cal is not None:
+    p_method = str(зона.get("P_метод") or "").strip().lower()
+    if p_cal is not None and (not p_method or p_method == "cal"):
         p_100g = float(p_cal)
         p_note = f"CAL-P {p_100g:.1f} mg/100g"
-    elif p_bray is not None and "olsen" not in str(зона.get("P_метод") or "").lower():
-        p_100g = float(p_bray) / 10.0
-        p_note = f"примітка: використано Bray-P як {p_100g:.1f} mg/100g без перерахунку (таблиця вимагає CAL-P)"
     else:
         p_100g = None
         p_note = ""
 
     if p_100g is None:
-        елементи["P2O5"] = {"норма": None, "стан": "невідомо", "чому": "немає аналізу CAL-P (перерахунку з Olsen у TLLLR немає)"}
+        msg_p = (
+            f"несумісна витяжка P ({p_method}) для методики Німеччина TLLLR/VDLUFA (потрібен CAL-P)"
+            if (p_method and p_method != "cal")
+            else "немає аналізу CAL-P (перерахунку з інших витяжок у TLLLR немає)"
+        )
+        елементи["P2O5"] = {"норма": None, "стан": "невідомо", "чому": msg_p}
     else:
         adj_p, cls_p = _lookup(_P_CAL_CLASSES, p_100g)
         if cls_p in ("D", "E"):

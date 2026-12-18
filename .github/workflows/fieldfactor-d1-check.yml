@@ -112,6 +112,11 @@ on:
       - "tests/test_d2_independent_acceptance.py"
       - "перевірки/test_*сівби.py"
       - "app/main.py"
+      - "app/core/мозок/**"
+      - "перевірки/test_wave0_p0_safety.py"
+      - "перевірки/test_wave1_*.py"
+      - "перевірки/еталон_мозку.py"
+      - "перевірки/еталон_мозку/**"
       # Аудит 22.10 (F12): сховище фактів, ревізії, картотека й публікація звіту теж запускають CI.
       - "app/core/history.py"
       - "app/core/catalog.py"
@@ -645,3 +650,10 @@ jobs:
           python -X utf8 -B перевірки/журнал_база.py
           python -X utf8 -B перевірки/ядро_сторож.py
           python -X utf8 -B перевірки/test_сканер_сторінок_планування.py
+      - name: Brain of the field (wave 0 safety, wave 1 core, etalon) — only where the knowledge base file exists
+        if: ${{ hashFiles('робота/_база_знань/знання.sqlite') != '' }}
+        run: |
+          python -X utf8 -B setup/run_tests.py "перевірки/test_wave0_p0_safety.py" "перевірки/test_wave1_core_foundation.py"
+          python -X utf8 -B перевірки/еталон_мозку.py
+      - name: Brain of the field compiles (no knowledge base needed)
+        run: python -X utf8 -m compileall -q app/core/мозок

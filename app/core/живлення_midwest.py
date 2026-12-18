@@ -99,10 +99,17 @@ def розрахунок_зони(
     # 2. Фосфор (P2O5) — Mehlich-3, річне Buildup = (CL - STP) * 5 (БЕЗ /4; Olsen×1.30 видалено)
     rem = _MIDWEST_REMOVAL_KG_T.get(культура)
     p_lim = _P_LIMITS_M3.get(культура)
+    p_method = str(зона.get("P_метод") or "").strip().lower()
     p_m3_raw = зона.get("P_m3")
-    p_bray = зона.get("P_bray")
+    p_bray = None if p_method == "mehlich3" else зона.get("P_bray")
     if not rem or not p_lim:
         елементи["P2O5"] = {"норма": None, "стан": "невідомо", "чому": f"немає в Tri-State Bulletin 974 для «{культура}»"}
+    elif p_method in ("olsen", "cal", "kirsanov", "chirikov", "unknown", "egner_riehm"):
+        елементи["P2O5"] = {
+            "норма": None,
+            "стан": "невідомо",
+            "чому": f"несумісна витяжка P ({p_method}) для методики Midwest (потрібен Mehlich-3 або Bray-1)",
+        }
     elif p_m3_raw is None and p_bray is None:
         елементи["P2O5"] = {"норма": None, "стан": "невідомо", "чому": "немає аналізу P Mehlich-3 або Bray-P1 (перерахунку Olsen у 974/ANR-75 немає)"}
     else:

@@ -248,10 +248,17 @@ def розрахунок_зони(
     # 2. P2O5 (Table 40 PDF 64, Table 18/20 PDF 45–46 — окремий Olsen slope без конверсії)
     rem = _WARD_REMOVAL_KG_T.get(культура, {})
     t40 = _TABLE40_P.get(культура)
-    p_bray = зона.get("P_bray")
+    p_bray = зона.get("P_bray") if зона.get("P_bray") is not None else зона.get("P_m3")
     p_olsen = зона.get("P_olsen")
+    p_method = str(зона.get("P_метод") or "").strip().lower()
+    if p_method == "olsen":
+        p_bray = None
+    elif p_method in ("bray1", "mehlich3"):
+        p_olsen = None
     if t40 is None:
         елементи["P2O5"] = {"норма": None, "стан": "невідомо", "чому": f"культура «{культура}» відсутня у Ward 2020 Table 40"}
+    elif p_method in ("cal", "kirsanov", "chirikov", "unknown", "egner_riehm"):
+        елементи["P2O5"] = {"норма": None, "стан": "невідомо", "чому": f"несумісна витяжка P ({p_method}) для методики WARD (потрібен Bray-1/Mehlich-3 або Olsen)"}
     elif p_bray is None and p_olsen is None:
         елементи["P2O5"] = {"норма": None, "стан": "невідомо", "чому": "немає аналізу P (Bray-1/M-3 або Olsen)"}
     else:

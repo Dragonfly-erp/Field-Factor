@@ -59,15 +59,160 @@ def _культура_книги(культура: str) -> str | None:
 )
 
 МЕТОДИКИ: list[dict[str, Any]] = [
-    {"id": "SWAT", "назва": "Методика SWAT (Книга господарства)", "підключено": True, "статус": "активна", "обсяг": "N, P, K, S, Mg, Zn, B, вапно", "джерело": "app/core/живлення_книги.py"},
-    {"id": "WARD", "назва": "WARD (Ward Laboratories)", "підключено": True, "статус": "активна", "обсяг": "N, P, K, S, Zn, B", "джерело": "app/core/живлення_ward.py · Ward Guide"},
-    {"id": "Midwest", "назва": "Midwest (Tri-State Bull. 974)", "підключено": True, "статус": "активна", "обсяг": "P, K (N частково)", "джерело": "app/core/живлення_midwest.py · OSU/MSU/Purdue"},
-    {"id": "Німеччина", "назва": "Німеччина (TLLLR / VDLUFA)", "підключено": True, "статус": "активна", "обсяг": "P, K, Mg", "джерело": "app/core/живлення_vdlufa.py · TLLLR Thüringen PDF"},
-    {"id": "MidwestLabs", "назва": "Midwest Labs (Agronomy Handbook)", "підключено": True, "статус": "активна", "обсяг": "N, P, K (BCSR), S", "джерело": "app/core/живлення_midwest_labs.py · Midwest Labs PDF"},
-    {"id": "Kansas", "назва": "Kansas State (K-State MF-2586)", "підключено": True, "статус": "активна", "обсяг": "N, P, K (посуха/степ)", "джерело": "app/core/живлення_kansas.py · K-State MF-2586"},
-    {"id": "Онтаріо", "назва": "Онтаріо (OMAFRA Pub 611)", "підключено": True, "статус": "активна", "обсяг": "P (Olsen) + винос; N, K — не з'ясовано", "джерело": "app/core/живлення_ontario.py · OMAFRA Pub 611"},
-    {"id": "Польща", "назва": "Польща (IUNG-PIB IU 251 + 249)", "підключено": True, "статус": "активна", "обсяг": "P, K, Mg, S, B, Zn", "джерело": "app/core/живлення_poland.py · IUNG-PIB IU 251/249"},
+    {"id": "SWAT", "назва": "Методика SWAT (Книга господарства)", "підключено": True, "статус": "активна", "обсяг": "N, P, K, S, Mg, Zn, B, вапно", "сумісні_витяжки_P": ["bray1", "olsen"], "джерело": "app/core/живлення_книги.py"},
+    {"id": "WARD", "назва": "WARD (Ward Laboratories)", "підключено": True, "статус": "активна", "обсяг": "N, P, K, S, Zn, B", "сумісні_витяжки_P": ["bray1", "mehlich3", "olsen"], "джерело": "app/core/живлення_ward.py · Ward Guide"},
+    {"id": "Midwest", "назва": "Midwest (Tri-State Bull. 974)", "підключено": True, "статус": "активна", "обсяг": "P, K (N частково)", "сумісні_витяжки_P": ["mehlich3", "bray1"], "джерело": "app/core/живлення_midwest.py · OSU/MSU/Purdue"},
+    {"id": "Німеччина", "назва": "Німеччина (TLLLR / VDLUFA)", "підключено": True, "статус": "активна", "обсяг": "P, K, Mg", "сумісні_витяжки_P": ["cal"], "джерело": "app/core/живлення_vdlufa.py · TLLLR Thüringen PDF"},
+    {"id": "MidwestLabs", "назва": "Midwest Labs (Agronomy Handbook)", "підключено": True, "статус": "активна", "обсяг": "N, P, K (BCSR), S", "сумісні_витяжки_P": ["bray1", "olsen"], "джерело": "app/core/живлення_midwest_labs.py · Midwest Labs PDF"},
+    {"id": "Kansas", "назва": "Kansas State (K-State MF-2586)", "підключено": True, "статус": "активна", "обсяг": "N, P, K (посуха/степ)", "сумісні_витяжки_P": ["mehlich3", "bray1"], "джерело": "app/core/живлення_kansas.py · K-State MF-2586"},
+    {"id": "Онтаріо", "назва": "Онтаріо (OMAFRA Pub 611)", "підключено": True, "статус": "активна", "обсяг": "P (Olsen) + винос; N, K — не з'ясовано", "сумісні_витяжки_P": ["olsen"], "джерело": "app/core/живлення_ontario.py · OMAFRA Pub 611"},
+    {"id": "Польща", "назва": "Польща (IUNG-PIB IU 251 + 249)", "підключено": True, "статус": "активна", "обсяг": "P, K, Mg, S, B, Zn", "сумісні_витяжки_P": ["egner_riehm", "mehlich3", "bray1"], "джерело": "app/core/живлення_poland.py · IUNG-PIB IU 251/249"},
 ]
+
+_НАЗВИ_ВИТЯЖОК_P: dict[str, str] = {
+    "bray1": "Bray-1",
+    "olsen": "Olsen",
+    "mehlich3": "Mehlich-3",
+    "cal": "CAL",
+    "egner_riehm": "Egner-Riehm",
+    "kirsanov": "Кірсанова (заборонений у продукті)",
+    "chirikov": "Чірікова (заборонений у продукті)",
+    "unknown": "невідомий метод лабораторії",
+}
+
+СУМІСНІСТЬ_ВИТЯЖОК_P: dict[str, dict[str, Any]] = {
+    "SWAT": {
+        "сумісні": ("bray1", "olsen"),
+        "прямі": ("bray1",),
+        "орієнтовні": {"olsen": "орієнтовно (книга SWAT: Bray-еквівалент = Olsen × p_olsen_bray, NDSU)"},
+        "потребує": "Bray-1 (або Olsen за формулою книги SWAT)",
+    },
+    "WARD": {
+        "сумісні": ("bray1", "mehlich3", "olsen"),
+        "прямі": ("bray1", "mehlich3", "olsen"),
+        "орієнтовні": {},
+        "потребує": "Mehlich-3 / Bray-1 або Olsen",
+    },
+    "Midwest": {
+        "сумісні": ("mehlich3", "bray1"),
+        "прямі": ("mehlich3",),
+        "орієнтовні": {"bray1": "орієнтовно (перерахунок Bray-1 → M3 ×1.35, OSU ANR-75 Table 1)"},
+        "потребує": "Mehlich-3 або Bray-1",
+    },
+    "Німеччина": {
+        "сумісні": ("cal",),
+        "прямі": ("cal",),
+        "орієнтовні": {},
+        "потребує": "CAL-P",
+    },
+    "MidwestLabs": {
+        "сумісні": ("bray1", "olsen"),
+        "прямі": ("bray1", "olsen"),
+        "орієнтовні": {},
+        "потребує": "Bray-1 або Olsen",
+    },
+    "Kansas": {
+        "сумісні": ("mehlich3", "bray1"),
+        "прямі": ("mehlich3", "bray1"),
+        "орієнтовні": {},
+        "потребує": "Mehlich-3 або Bray-1",
+    },
+    "Онтаріо": {
+        "сумісні": ("olsen",),
+        "прямі": ("olsen",),
+        "орієнтовні": {},
+        "потребує": "Olsen P",
+    },
+    "Польща": {
+        "сумісні": ("egner_riehm", "mehlich3", "bray1"),
+        "прямі": ("egner_riehm", "mehlich3", "bray1"),
+        "орієнтовні": {},
+        "потребує": "Egner-Riehm, Mehlich-3 або Bray-1",
+    },
+}
+
+_ЗЕРНОВІ_КУЛЬТУРИ_15N = ("пшениц", "кукурудз", "ячмін", "жито", "жит", "овес", "вівс", "тритикал", "просо", "гречк", "сорго")
+
+
+def визначити_метод_витяжки_p(зона: dict[str, Any]) -> str | None:
+    """Повертає канонічний метод витяжки P зони або `None`, якщо аналізу фосфору немає."""
+    if not isinstance(зона, dict):
+        return None
+    raw_m = str(зона.get("P_метод") or "").strip().lower()
+    if raw_m:
+        return raw_m
+    if зона.get("P_cal") is not None:
+        return "cal"
+    if зона.get("P_m3") is not None:
+        return "mehlich3"
+    if зона.get("P_egner") is not None:
+        return "egner_riehm"
+    if зона.get("P_bray") is not None:
+        return "bray1"
+    if зона.get("P_olsen") is not None:
+        return "olsen"
+    if зона.get("P_kirsanov") is not None:
+        return "kirsanov"
+    if зона.get("P_chirikov") is not None:
+        return "chirikov"
+    if зона.get("P_unknown") is not None:
+        return "unknown"
+    return None
+
+
+def перевірити_сумісність_витяжки_p(методика_id: str, зона: dict[str, Any]) -> dict[str, Any]:
+    """Ворота сумісності обраної методики та фактичної витяжки P без тихої підміни (рішення 15.12 / 18.12)."""
+    spec = СУМІСНІСТЬ_ВИТЯЖОК_P.get(методика_id) or СУМІСНІСТЬ_ВИТЯЖОК_P["SWAT"]
+    факт = визначити_метод_витяжки_p(зона)
+    if факт is None:
+        return {
+            "сумісна": False,
+            "код": "немає_аналізу_P",
+            "фактична_витяжка": None,
+            "потрібна_витяжка": spec["потребує"],
+            "примітка_орієнтовно": None,
+            "сумісні_методики": [],
+            "причина": "немає лабораторного аналізу фосфору",
+        }
+    сумісні_методики = [
+        mid for mid, ms in СУМІСНІСТЬ_ВИТЯЖОК_P.items()
+        if факт in ms["сумісні"]
+    ]
+    if факт in ("kirsanov", "chirikov", "unknown") or факт not in spec["сумісні"]:
+        факт_люд = _НАЗВИ_ВИТЯЖОК_P.get(факт, факт)
+        підказка = (
+            f"Сумісні методики: {', '.join(сумісні_методики)}"
+            if сумісні_методики
+            else "Жодна з 8 методик не приймає цю витяжку — потрібен аналіз за Bray-1 / Mehlich-3 / Olsen / CAL"
+        )
+        return {
+            "сумісна": False,
+            "код": "несумісна_витяжка_P",
+            "фактична_витяжка": факт,
+            "потрібна_витяжка": spec["потребує"],
+            "примітка_орієнтовно": None,
+            "сумісні_методики": сумісні_методики,
+            "причина": f"методика {методика_id} потребує витяжки {spec['потребує']}, лабораторія дала {факт_люд}. {підказка}",
+        }
+    return {
+        "сумісна": True,
+        "код": "ok",
+        "фактична_витяжка": факт,
+        "потрібна_витяжка": spec["потребує"],
+        "примітка_орієнтовно": spec["орієнтовні"].get(факт),
+        "сумісні_методики": сумісні_методики,
+        "причина": None,
+    }
+
+
+def стеля_азоту_на_тонну_зерна(культура: str, мірило_т_га: float | None) -> float | None:
+    """Стеля 15 кг N/т зерна (слово Власника 10.12) для зернових культур за наявного мірила."""
+    if not isinstance(мірило_т_га, (int, float)) or float(мірило_т_га) <= 0:
+        return None
+    kl = str(культура or "").strip().lower()
+    if any(tok in kl for tok in _ЗЕРНОВІ_КУЛЬТУРИ_15N):
+        return round(15.0 * float(мірило_т_га), 1)
+    return None
 
 _ЕЛ_МАКРО_МІКРО = ("N", "P2O5", "K2O", "S", "MgO", "Zn", "B")
 
@@ -221,7 +366,7 @@ def _мірило_для_культури(memory: ПМ.FieldMemoryView, куль
 
 
 def _вхід_зони_з_памяті(z: dict[str, Any], crop_book: str, yreg: float | None, yplan: float | None) -> dict[str, Any]:
-    """Перетворює зону з `FieldMemoryView.soil_zones` у вхід `живлення_книги.розрахунок`."""
+    """Перетворює зону з `FieldMemoryView.soil_zones` у вхід `живлення_книги.розрахунок` без підміни витяжок."""
     cec = z.get("CEC")
     k_mg = z.get("K")
     mg_mg = z.get("Mg")
@@ -231,6 +376,7 @@ def _вхід_зони_з_памяті(z: dict[str, Any], crop_book: str, yreg: 
     mgp = z.get("Mgp")
     if mgp is None and mg_mg is not None and cec:
         mgp = float(mg_mg) / _MG_МГ / float(cec) * 100.0
+    p_метод = визначити_метод_витяжки_p(z)
     return {
         "crop": crop_book,
         "yreg": yreg,
@@ -238,8 +384,14 @@ def _вхід_зони_з_памяті(z: dict[str, Any], crop_book: str, yreg: 
         "BD": z.get("BD"),
         "NO3": z.get("NO3"),
         "NH4": z.get("NH4"),
-        "P_bray": z.get("P_bray"),
-        "P_olsen": z.get("P_olsen"),
+        "P_bray": z.get("P_bray") if (not p_метод or p_метод == "bray1") else None,
+        "P_olsen": z.get("P_olsen") if (not p_метод or p_метод == "olsen") else None,
+        "P_m3": z.get("P_m3"),
+        "P_cal": z.get("P_cal"),
+        "P_kirsanov": z.get("P_kirsanov"),
+        "P_chirikov": z.get("P_chirikov"),
+        "P_unknown": z.get("P_unknown"),
+        "P_метод": p_метод,
         "K": k_mg,
         "Ca": z.get("Ca"),
         "Mg": mg_mg,
@@ -283,8 +435,9 @@ def оцінити_правила_живлення(
     target_season: int | None = None,
     snapshot_sha256: str = "",
     сценарій_погоди: str = "нормальний",
+    реєстр_правил: Any = None,
 ) -> dict[str, Any]:
-    """Формує профіль «живлення» для `brain_run` на методиці SWAT та 7 методиках без підставних чисел."""
+    """Формує профіль «живлення» для `brain_run` на 8 методиках із воротами `P_метод` без підставних чисел."""
     рік_плану = int(target_season) if target_season is not None else int(memory.season) + 1
     сцен_норм = сценарій_погоди if сценарій_погоди in ("сухий", "нормальний", "вологий") else "нормальний"
     зони = list(memory.soil_zones or [])
@@ -302,13 +455,19 @@ def оцінити_правила_живлення(
                 den += w
         return round(num / den, 2) if den > 0 else None
 
+    методи_витяжки = sorted({m for m in (визначити_метод_витяжки_p(з) for з in зони) if m})
     ґрунт_зведення = {
         "аналіз_є": аналіз_є,
         "кількість_зон": len(зони),
         "дата_відбору": дата_протоколу,
         "pH": _зважено("pH_H2O") if _зважено("pH_H2O") is not None else _зважено("pH"),
         "pH_буф": _зважено("pH_буф"),
+        "P_метод": методи_витяжки[0] if len(методи_витяжки) == 1 else ("змішаний" if методи_витяжки else None),
+        "P_методи_всі": методи_витяжки,
         "P_bray": _зважено("P_bray"),
+        "P_olsen": _зважено("P_olsen"),
+        "P_m3": _зважено("P_m3"),
+        "P_cal": _зважено("P_cal"),
         "K": _зважено("K"),
         "OM": _зважено("OM"),
         "CEC": _зважено("CEC"),
@@ -376,43 +535,63 @@ def оцінити_правила_живлення(
 
         ваги = [float(з.get("площа_га") or з.get("площа") or 1.0) for з in зони]
         зони_розрах = []
-        for з in зони:
+        swat_p_checks = [перевірити_сумісність_витяжки_p("SWAT", з) for з in зони]
+        for з, p_chk in zip(зони, swat_p_checks):
             вх = _вхід_зони_з_памяті(з, crop_book, мірило, мірило)
             р = ЖК.розрахунок(вх, заміни={"mel_min": _МІНІМУМ_МЕЛІОРАНТУ_КГ_ГА}, поле=memory.field_name)
+            dr = dict(р.get("д.р.", {}))
+            if not p_chk["сумісна"]:
+                dr["P2O5"] = {"знач": None, "чому": p_chk["причина"], "код": p_chk["код"]}
             зони_розрах.append({
                 "зона": з.get("назва") or з.get("зона") or "Зона 1",
                 "площа_га": float(з.get("площа_га") or з.get("площа") or 1.0),
-                "д.р.": р.get("д.р.", {}),
+                "д.р.": dr,
                 "продукти": р.get("продукти", {}),
                 "позначки": р.get("позначки", []),
+                "p_chk": p_chk,
             })
 
         елементи_вихід: dict[str, Any] = {}
         бракує_всього: list[str] = []
         for ел in ЖК.ЕЛЕМЕНТИ:
-            зн, причини = [], []
+            зн, причини, коди_пр = [], [], []
             for зр in зони_розрах:
                 rec = (зр["д.р."] or {}).get(ел)
                 if not rec or rec.get("знач") is None:
                     причини.append((rec or {}).get("чому") or "не пораховано")
+                    if (rec or {}).get("код"):
+                        коди_пр.append(str(rec["код"]))
                 else:
                     зн.append(float(rec["знач"]))
             if причини:
                 бракує_всього.extend(причини)
-                елементи_вихід[ел] = {
+                el_out: dict[str, Any] = {
                     "норма": None,
                     "стан": "невідомо",
                     "одиниця": _ОДИНИЦІ_КНИГИ.get(ел, "кг/га"),
                     "чому": "; ".join(sorted(set(причини))),
                 }
+                if ел == "P2O5":
+                    if коди_пр:
+                        el_out["код_причини"] = коди_пр[0]
+                    compat_m = sorted({m for chk in swat_p_checks for m in (chk.get("сумісні_методики") or [])})
+                    if compat_m:
+                        el_out["сумісні_методики"] = compat_m
+                елементи_вихід[ел] = el_out
             else:
                 норма_сер = sum(v * w for v, w in zip(зн, ваги)) / sum(ваги)
-                елементи_вихід[ел] = {
+                el_out = {
                     "норма": round(норма_сер, 2),
                     "стан": "пораховано",
                     "одиниця": _ОДИНИЦІ_КНИГИ.get(ел, "кг/га"),
                     "зони": [round(v, 2) for v in зн],
                 }
+                if ел == "P2O5":
+                    notes_p = sorted({str(chk["примітка_орієнтовно"]) for chk in swat_p_checks if chk.get("примітка_орієнтовно")})
+                    if notes_p:
+                        el_out["орієнтовно"] = True
+                        el_out["примітка"] = "; ".join(notes_p)
+                елементи_вихід[ел] = el_out
 
         n_val = (елементи_вихід.get("N") or {}).get("норма")
         p_val = (елементи_вихід.get("P2O5") or {}).get("норма")
@@ -440,10 +619,15 @@ def оцінити_правила_живлення(
             "чого_бракує": sorted(set(бракує_всього)),
         }
 
-        # Додатковий розрахунок за методиками WARD, Midwest, Німеччина, MidwestLabs, Kansas, Онтаріо, Польща (стеля N з ЖВ-040)
+        # Додатковий розрахунок за методиками WARD, Midwest, Німеччина, MidwestLabs, Kansas, Онтаріо, Польща (стеля N з ЖВ-040 + 15 кг N/т)
         полив_поля = bool((memory.atoms.get("passport.irrigation") and memory.atoms["passport.irrigation"].value))
+        cap_grain_15n = стеля_азоту_на_тонну_зерна(культура, мірило)
         стелі_сцен = {
-            sc: стеля_азоту_кг_га(культура, sc, полив=полив_поля)
+            sc: (
+                min(cap_grain_15n, стеля_азоту_кг_га(культура, sc, полив=полив_поля, реєстр_правил=реєстр_правил))
+                if cap_grain_15n is not None
+                else стеля_азоту_кг_га(культура, sc, полив=полив_поля, реєстр_правил=реєстр_правил)
+            )
             for sc in ("сухий", "нормальний", "вологий")
         }
         max_n_core = стелі_сцен[сцен_норм]
@@ -468,16 +652,21 @@ def оцінити_правила_живлення(
             n_swat_rec["обрізано_ЖВ040"] = swat_by_sc[сцен_норм]["обрізано_ЖВ040"]
             n_swat_rec["норма_за_сценаріями"] = swat_by_sc
 
-        def _агрегувати_методику(модуль_фн, версія_пр: str, елементи_список: tuple[str, ...]) -> dict[str, Any]:
+        def _агрегувати_методику(модуль_фн, версія_пр: str, елементи_список: tuple[str, ...], *, методика_id: str) -> dict[str, Any]:
             by_strat: dict[str, Any] = {}
             lime_core = елементи_вихід.get("вапно")
             w_tot = sum(ваги)
+            p_checks = [перевірити_сумісність_витяжки_p(методика_id, з) for з in зони]
             for страт in ("Достатність", "Підтримання", "Наростання"):
                 z_res = [модуль_фн(з, культура, мірило, стратегія=страт, вапно_ядра=lime_core) for з in зони]
                 m_el: dict[str, Any] = {}
                 for ел in елементи_список:
-                    raw_z, miss, srcs = [], [], []
-                    for зр in z_res:
+                    raw_z, miss, miss_codes, srcs = [], [], [], []
+                    for зр, p_chk in zip(z_res, p_checks):
+                        if ел == "P2O5" and not p_chk["сумісна"]:
+                            miss.append(p_chk["причина"] or "несумісна витяжка P")
+                            miss_codes.append(p_chk["код"])
+                            continue
                         rec = (зр.get("елементи") or {}).get(ел)
                         if not rec or rec.get("норма") is None:
                             miss.append((rec or {}).get("чому") or "невідомо")
@@ -487,6 +676,11 @@ def оцінити_правила_живлення(
                                 srcs.append(str(rec["джерело"]))
                     if miss or w_tot <= 0 or len(raw_z) != len(ваги):
                         m_el[ел] = {"норма": None, "стан": "невідомо", "чому": "; ".join(sorted(set(miss)))}
+                        if ел == "P2O5" and miss_codes:
+                            m_el[ел]["код_причини"] = miss_codes[0]
+                            compat_m = sorted({m for chk in p_checks for m in (chk.get("сумісні_методики") or [])})
+                            if compat_m:
+                                m_el[ел]["сумісні_методики"] = compat_m
                     else:
                         raw_mean = round(sum(v * wg for v, wg in zip(raw_z, ваги)) / w_tot, 2)
                         if ел == "N":
@@ -510,22 +704,28 @@ def оцінити_правила_живлення(
                                 "версія_правил": версія_пр,
                             }
                         else:
-                            m_el[ел] = {
+                            rec_out: dict[str, Any] = {
                                 "норма": raw_mean,
                                 "стан": "пораховано",
                                 "джерело": "; ".join(sorted(set(srcs))),
                                 "версія_правил": версія_пр,
                             }
+                            if ел == "P2O5":
+                                notes_p = sorted({str(chk["примітка_орієнтовно"]) for chk in p_checks if chk.get("примітка_орієнтовно")})
+                                if notes_p:
+                                    rec_out["орієнтовно"] = True
+                                    rec_out["примітка"] = "; ".join(notes_p)
+                            m_el[ел] = rec_out
                 by_strat[страт] = m_el
             return by_strat
 
-        ward_by_strat = _агрегувати_методику(ЖВ_WARD.розрахунок_зони, ЖВ_WARD.ВЕРСІЯ_ПРАВИЛ, ("N", "P2O5", "K2O", "S", "Zn", "B", "вапно"))
-        mw_by_strat = _агрегувати_методику(ЖВ_MW.розрахунок_зони, ЖВ_MW.ВЕРСІЯ_ПРАВИЛ, ("N", "P2O5", "K2O", "вапно"))
-        de_by_strat = _агрегувати_методику(ЖВ_DE.розрахунок_зони, ЖВ_DE.ВЕРСІЯ_ПРАВИЛ, ("N", "P2O5", "K2O", "MgO", "вапно"))
-        mwl_by_strat = _агрегувати_методику(ЖВ_MWL.розрахунок_зони, ЖВ_MWL.ВЕРСІЯ_ПРАВИЛ, ("N", "P2O5", "K2O", "S", "вапно"))
-        ks_by_strat = _агрегувати_методику(ЖВ_KS.розрахунок_зони, ЖВ_KS.ВЕРСІЯ_ПРАВИЛ, ("N", "P2O5", "K2O", "вапно"))
-        on_by_strat = _агрегувати_методику(ЖВ_ON.розрахунок_зони, ЖВ_ON.ВЕРСІЯ_ПРАВИЛ, ("N", "P2O5", "K2O", "вапно"))
-        pl_by_strat = _агрегувати_методику(ЖВ_PL.розрахунок_зони, ЖВ_PL.ВЕРСІЯ_ПРАВИЛ, ("N", "P2O5", "K2O", "MgO", "S", "B", "Zn", "вапно"))
+        ward_by_strat = _агрегувати_методику(ЖВ_WARD.розрахунок_зони, ЖВ_WARD.ВЕРСІЯ_ПРАВИЛ, ("N", "P2O5", "K2O", "S", "Zn", "B", "вапно"), методика_id="WARD")
+        mw_by_strat = _агрегувати_методику(ЖВ_MW.розрахунок_зони, ЖВ_MW.ВЕРСІЯ_ПРАВИЛ, ("N", "P2O5", "K2O", "вапно"), методика_id="Midwest")
+        de_by_strat = _агрегувати_методику(ЖВ_DE.розрахунок_зони, ЖВ_DE.ВЕРСІЯ_ПРАВИЛ, ("N", "P2O5", "K2O", "MgO", "вапно"), методика_id="Німеччина")
+        mwl_by_strat = _агрегувати_методику(ЖВ_MWL.розрахунок_зони, ЖВ_MWL.ВЕРСІЯ_ПРАВИЛ, ("N", "P2O5", "K2O", "S", "вапно"), методика_id="MidwestLabs")
+        ks_by_strat = _агрегувати_методику(ЖВ_KS.розрахунок_зони, ЖВ_KS.ВЕРСІЯ_ПРАВИЛ, ("N", "P2O5", "K2O", "вапно"), методика_id="Kansas")
+        on_by_strat = _агрегувати_методику(ЖВ_ON.розрахунок_зони, ЖВ_ON.ВЕРСІЯ_ПРАВИЛ, ("N", "P2O5", "K2O", "вапно"), методика_id="Онтаріо")
+        pl_by_strat = _агрегувати_методику(ЖВ_PL.розрахунок_зони, ЖВ_PL.ВЕРСІЯ_ПРАВИЛ, ("N", "P2O5", "K2O", "MgO", "S", "B", "Zn", "вапно"), методика_id="Польща")
 
         культури_вихід[культура] = {
             "культура": культура,
@@ -577,7 +777,7 @@ def оцінити_правила_живлення(
             "тверді_правила": ТВЕРДІ_ПРАВИЛА,
             "стелі_N_за_сценаріями": {
                 к_н: {
-                    **{sc: стеля_азоту_кг_га(к_н, sc, полив=bool((memory.atoms.get("passport.irrigation") and memory.atoms["passport.irrigation"].value))) for sc in ("сухий", "нормальний", "вологий")},
+                    **{sc: стеля_азоту_кг_га(к_н, sc, полив=bool((memory.atoms.get("passport.irrigation") and memory.atoms["passport.irrigation"].value)), реєстр_правил=реєстр_правил) for sc in ("сухий", "нормальний", "вологий")},
                     "полив": bool((memory.atoms.get("passport.irrigation") and memory.atoms["passport.irrigation"].value)),
                 }
                 for к_н in КАНДИДАТИ_ЖИВЛЕННЯ

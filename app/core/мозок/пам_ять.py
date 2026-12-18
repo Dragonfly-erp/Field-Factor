@@ -75,6 +75,79 @@ def _чи_заборонене_поле(f_obj: Any) -> bool:
     return False
 
 
+_EARTH_RADIUS_M = 6371008.8
+
+
+def _площа_кільця_га(coords: Any) -> float:
+    """Сферична площа одного замкненого кільця GeoJSON [lon, lat] у гектарах (формула Chamberlain-Duquette)."""
+    if not isinstance(coords, (list, tuple)) or len(coords) < 3:
+        return 0.0
+    pts: list[tuple[float, float]] = []
+    for p in coords:
+        if isinstance(p, (list, tuple)) and len(p) >= 2:
+            lon = _число_або_none(p[0])
+            lat = _число_або_none(p[1])
+            if lon is not None and lat is not None:
+                pts.append((math.radians(lon), math.radians(lat)))
+    if len(pts) < 3:
+        return 0.0
+    if pts[0] != pts[-1]:
+        pts.append(pts[0])
+    total = 0.0
+    n = len(pts)
+    for i in range(n - 1):
+        lon1, lat1 = pts[i]
+        lon2, lat2 = pts[i + 1]
+        total += (lon2 - lon1) * (2.0 + math.sin(lat1) + math.sin(lat2))
+    area_m2 = abs(total) * (_EARTH_RADIUS_M * _EARTH_RADIUS_M) / 2.0
+    return area_m2 / 10000.0
+
+
+def _площа_полігону_га(rings: Any) -> float:
+    if not isinstance(rings, (list, tuple)) or not rings:
+        return 0.0
+    outer = _площа_кільця_га(rings[0])
+    holes = sum(_площа_кільця_га(h) for h in rings[1:])
+    return max(0.0, outer - holes)
+
+
+def _площа_з_геометрії_га(raw_geom: Any) -> float | None:
+    """Обчислює чесну площу (га) з GeoJSON Polygon / MultiPolygon / Feature / GeometryCollection."""
+    if raw_geom is None:
+        return None
+    if isinstance(raw_geom, str):
+        try:
+            raw_geom = json.loads(raw_geom)
+        except ValueError:
+            return None
+    if isinstance(raw_geom, (list, tuple)):
+        vals = [v for v in (_площа_з_геометрії_га(g) for g in raw_geom) if isinstance(v, (int, float)) and v > 0]
+        return round(sum(vals), 2) if vals else None
+    if not isinstance(raw_geom, dict):
+        return None
+    gtype = str(raw_geom.get("type") or "").strip()
+    if gtype == "Feature":
+        return _площа_з_геометрії_га(raw_geom.get("geometry"))
+    if gtype == "FeatureCollection":
+        vals = [v for v in (_площа_з_геометрії_га(f) for f in (raw_geom.get("features") or [])) if isinstance(v, (int, float)) and v > 0]
+        return round(sum(vals), 2) if vals else None
+    if gtype == "GeometryCollection":
+        vals = [v for v in (_площа_з_геометрії_га(g) for g in (raw_geom.get("geometries") or [])) if isinstance(v, (int, float)) and v > 0]
+        return round(sum(vals), 2) if vals else None
+    if gtype == "Polygon":
+        ha = _площа_полігону_га(raw_geom.get("coordinates"))
+        return round(ha, 2) if ha > 0 else None
+    if gtype == "MultiPolygon":
+        coords = raw_geom.get("coordinates")
+        if not isinstance(coords, (list, tuple)):
+            return None
+        ha = sum(_площа_полігону_га(poly) for poly in coords)
+        return round(ha, 2) if ha > 0 else None
+    if "geometry" in raw_geom:
+        return _площа_з_геометрії_га(raw_geom.get("geometry"))
+    return None
+
+
 def _число_або_none(val: Any) -> float | None:
     if isinstance(val, bool) or val is None:
         return None
@@ -1151,8 +1224,21 @@ def запис_сайту_у_пам_ять(
     field_name = str(target_field.get("name") or field_id)
     if target_field.get("code") and str(target_field["code"]) not in field_name:
         field_name = f"{target_field['code']} · {field_name}"
+    raw_geom = target_field.get("geometry") if target_field.get("geometry") is not None else target_field.get("geometries")
+    has_geom = bool(raw_geom)
     area_parsed = _число_або_none(target_field.get("area"))
-    area_ha = area_parsed if (area_parsed is not None and area_parsed > 0) else None
+    area_source = "farm_summary"
+    if area_parsed is not None and area_parsed > 0:
+        area_ha = area_parsed
+        if has_geom:
+            area_source = "contour_gis"
+    else:
+        geom_ha = _площа_з_геометрії_га(raw_geom)
+        if geom_ha is not None and geom_ha > 0:
+            area_ha = geom_ha
+            area_source = "геометрія_межі"
+        else:
+            area_ha = None
 
     mem = FieldMemoryView(
         organization_id=org_id,
@@ -1177,7 +1263,6 @@ def запис_сайту_у_пам_ять(
         provenance_tag=provenance_tag,
     )
 
-    has_geom = bool(target_field.get("geometry") or target_field.get("geometries"))
     if area_ha is not None:
         ev_d = f"{season}-01-01"
         mem.записати_атом(
@@ -1188,8 +1273,8 @@ def запис_сайту_у_пам_ять(
                 unit="га",
                 date_event=ev_d,
                 date_known=max(ev_d, min(table_known_date, eff_as_of)),
-                source_kind="contour_gis" if has_geom else "farm_summary",
-                source_ref=f"farm_intake_state:{mem.field_id}.area",
+                source_kind="contour_gis" if (has_geom or area_source == "геометрія_межі") else "farm_summary",
+                source_ref=f"geometry:{mem.field_id}" if area_source == "геометрія_межі" else f"farm_intake_state:{mem.field_id}.area",
             )
         )
     else:

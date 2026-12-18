@@ -289,12 +289,38 @@ def _оцінити_сумісність_техніки(
     }
 
 
+def _нормалізувати_методику_живлення(raw: Any) -> str:
+    s = str(raw or "SWAT").strip()
+    low = s.lower()
+    aliases = {
+        "swat": "SWAT",
+        "ward": "WARD",
+        "midwest": "Midwest",
+        "німеччина": "Німеччина",
+        "germany": "Німеччина",
+        "vdlufa": "Німеччина",
+        "tlllr": "Німеччина",
+        "midwestlabs": "MidwestLabs",
+        "midwest labs": "MidwestLabs",
+        "midwest_labs": "MidwestLabs",
+        "kansas": "Kansas",
+        "k-state": "Kansas",
+        "онтаріо": "Онтаріо",
+        "ontario": "Онтаріо",
+        "omafra": "Онтаріо",
+        "польща": "Польща",
+        "poland": "Польща",
+        "iung": "Польща",
+    }
+    return aliases.get(low, s if s in {m["id"] for m in ЖПр.МЕТОДИКИ} else "SWAT")
+
+
 def _підібрати_фізичний_кошик(
     *,
     catalog: list[dict[str, Any]],
     res_map: dict[str, dict[str, Any]],
     op_rates: list[dict[str, Any]],
-    area_ha: float,
+    area_ha: float | None,
     strategy_name: str,
     n_goal: float | None,
     p_goal: float | None,
@@ -306,11 +332,16 @@ def _підібрати_фізичний_кошик(
     розд_вапно: bool,
     стеля_n: float,
     lime_rule_price_t: float | None,
+    lime_app_rate_ha: float | None = None,
+    pk_mult_override: float | None = None,
     enforce_salt_cap: bool = True,
 ) -> dict[str, Any]:
     """Формує фізичні операції з добривами з `добрива.json`, складську відомість та дотримання ЖВ-005/006/010/040."""
-    # Ваги стратегії: Достатність (~1.0), Підтримання (~1.12 P/K), Наростання (~1.25 P/K)
-    pk_mult = 1.0 if strategy_name == "Достатність" else (1.12 if strategy_name == "Підтримання" else 1.25)
+    # Для 7 зовнішніх методик стратегія вже врахована в формулах методики (`pk_mult_override=1.0`);
+    # для базової SWAT (у книзі немає окремих таблиць Підтримання/Наростання) — орієнтовний множник.
+    pk_mult = float(pk_mult_override) if pk_mult_override is not None else (
+        1.0 if strategy_name == "Достатність" else (1.12 if strategy_name == "Підтримання" else 1.25)
+    )
     p_need = round(float(p_goal) * pk_mult, 1) if isinstance(p_goal, (int, float)) and p_goal > 0 else 0.0
     k_need = round(float(k_goal) * pk_mult, 1) if isinstance(k_goal, (int, float)) and k_goal > 0 else 0.0
     s_need = round(float(s_goal), 1) if isinstance(s_goal, (int, float)) and s_goal > 0 else 0.0
@@ -332,11 +363,19 @@ def _підібрати_фізичний_кошик(
 
         rate_op = None
         if not shared_sowing:
-            op_key = "розкид" if way in ("broadcast", "liming") else "обприск"
-            for r in op_rates:
-                if op_key in str(r.get("operation") or "").lower() and _fnum(r.get("rate_uah_ha")) is not None:
-                    rate_op = float(r["rate_uah_ha"])
-                    break
+            if way == "liming":
+                for r in op_rates:
+                    if "вапн" in str(r.get("operation") or "").lower() and _fnum(r.get("rate_uah_ha")) is not None:
+                        rate_op = float(r["rate_uah_ha"])
+                        break
+                if rate_op is None and isinstance(lime_app_rate_ha, (int, float)):
+                    rate_op = float(lime_app_rate_ha)
+            else:
+                op_key = "розкид" if way == "broadcast" else "обприск"
+                for r in op_rates:
+                    if op_key in str(r.get("operation") or "").lower() and _fnum(r.get("rate_uah_ha")) is not None:
+                        rate_op = float(r["rate_uah_ha"])
+                        break
 
         res_info = _пошук_ресурсу(res_map, prod["назва"], prod["rec_id"])
         price_t: float | None = res_info["price_uah_t"] if res_info else None
@@ -346,10 +385,15 @@ def _підібрати_фізичний_кошик(
             price_src = "правило Власника ВЛ-ВАПНО-ЦІНА"
 
         cost_ha = round((phys_kg_ha / 1000.0) * price_t, 2) if price_t is not None else None
-        need_t = round((phys_kg_ha * area_ha) / 1000.0, 3)
+        has_area = isinstance(area_ha, (int, float)) and float(area_ha) > 0.0
+        need_t = round((phys_kg_ha * float(area_ha)) / 1000.0, 3) if has_area else None
         stock_t = res_info["stock_t"] if res_info else None
         contract_t = res_info["contract_t"] if res_info else None
-        buy_t = round(max(0.0, need_t - float(stock_t or 0.0) - float(contract_t or 0.0)), 3)
+        buy_t = (
+            round(max(0.0, need_t - float(stock_t or 0.0) - float(contract_t or 0.0)), 3)
+            if need_t is not None
+            else None
+        )
 
         ops.append({
             "rec_id": prod["rec_id"],
@@ -538,11 +582,12 @@ def _правила_живлення_кеш(
     memory: ПМ.FieldMemoryView,
     рік_плану: int,
     сценарій_погоди: str = "нормальний",
+    реєстр_правил: Any = None,
 ) -> dict[str, Any]:
     zones_sig = tuple(
         (
             round(float(z.get("pH") or z.get("pH_H2O") or 0.0), 2),
-            round(float(z.get("P_bray") or z.get("P_olsen") or z.get("P_m3") or 0.0), 1),
+            round(float(z.get("P_bray") or z.get("P_olsen") or z.get("P_m3") or z.get("P_cal") or z.get("P_kirsanov") or z.get("P_chirikov") or z.get("P_unknown") or 0.0), 1),
             str(z.get("P_метод") or ""),
             round(float(z.get("K") or 0.0), 1),
             round(float(z.get("OM") or 0.0), 2),
@@ -551,12 +596,14 @@ def _правила_живлення_кеш(
         for z in (memory.soil_zones or ())
         if isinstance(z, dict)
     )
+    reg_sig = id(реєстр_правил) if реєстр_правил is not None else 0
     ключ = (
         memory.field_id,
         memory.memory_revision,
         zones_sig,
         int(рік_плану),
         str(сценарій_погоди or "нормальний"),
+        reg_sig,
     )
     if ключ not in _КЕШ_ПРАВИЛ_ЖИВЛЕННЯ:
         if len(_КЕШ_ПРАВИЛ_ЖИВЛЕННЯ) >= 512:
@@ -565,6 +612,7 @@ def _правила_живлення_кеш(
             memory,
             target_season=рік_плану,
             сценарій_погоди=str(сценарій_погоди or "нормальний"),
+            реєстр_правил=реєстр_правил,
         )
     return _КЕШ_ПРАВИЛ_ЖИВЛЕННЯ[ключ]
 
@@ -604,12 +652,13 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
 
         культура = kwargs.get("культура") or crop_coup.get("crop_t") or sow_coup.get("crop") or "Кукурудза"
         сценарій_погоди = str(kwargs.get("сценарій_погоди") or (cross_ctx.weather_scenario if cross_ctx else moist_coup.get("weather_scenario") or "нормальний"))
-        правила_живл = _правила_живлення_кеш(memory, рік_плану, сценарій_погоди)
         реєстр_правил = (
             kwargs.get("реєстр_правил")
             if isinstance(kwargs.get("реєстр_правил"), ПВ.РеєстрПравилВласника)
             else ПВ.РеєстрПравилВласника.завантажити_типові()
         )
+        правила_живл = _правила_живлення_кеш(memory, рік_плану, сценарій_погоди, реєстр_правил=реєстр_правил)
+        методика = _нормалізувати_методику_живлення(kwargs.get("методика") or patch.get("nutrition_method") or "SWAT")
         return {
             "memory": memory,
             "cross_ctx": cross_ctx,
@@ -624,7 +673,7 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
             "fert_coup": fert_coup,
             "res_coup": res_coup,
             "patch": patch,
-            "методика": str(kwargs.get("методика") or "SWAT"),
+            "методика": методика,
             "catalog": _завантажити_довідник_добрив(kwargs.get("fertilizer_catalog")),
             "res_map": _карта_ресурсів_господарства(kwargs.get("farm_resources")),
             "farm_machines": list(kwargs.get("farm_machines") or []),
@@ -670,19 +719,37 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
         ph_поля = ґрунт.get("pH")
         кількість_зон = int(ґрунт.get("кількість_зон") or 0)
 
+        методика_id = _нормалізувати_методику_живлення(ctx["методика"])
         запис_к: dict[str, Any] = {}
         for kk, kv in (page.get("культури") or {}).items():
             if НР._збіг_культури(к, kk):
                 запис_к = kv
                 break
-        елементи = запис_к.get("елементи") or {}
+        мірило_т_га = запис_к.get("мірило_т_га")
+        елементи_swat = запис_к.get("елементи") or {}
+        методики_всі = запис_к.get("методики") or {}
 
-        def _норма_ел(ел: str) -> float | None:
-            r = елементи.get(ел) or {}
+        def _елементи_стратегії(strat_name: str) -> dict[str, Any]:
+            if методика_id == "SWAT":
+                return елементи_swat
+            by_s = методики_всі.get(методика_id) or {}
+            return by_s.get(strat_name) or by_s.get("Підтримання") or by_s.get("Достатність") or {}
+
+        def _норма_з(el_map: dict[str, Any], ел: str) -> float | None:
+            r = el_map.get(ел) or {}
             return float(r["норма"]) if isinstance(r.get("норма"), (int, float)) else None
 
-        # 1. Азот із урахуванням ЖВ-040 (читаємо з реєстру правил Власника!), кредиту бобових, соломи C:N та локального способу
-        стеля_n = ЖПр.стеля_азоту_кг_га(к, сцен, реєстр_правил=ctx.get("реєстр_правил"))
+        елементи = _елементи_стратегії("Достатність")
+
+        def _норма_ел(ел: str) -> float | None:
+            return _норма_з(елементи, ел)
+
+        # 1. Азот із урахуванням ЖВ-040 (реєстр правил Власника + 15 кг N/т зерна), кредиту бобових, соломи C:N та локального способу
+        полив_поля = bool(ctx["memory"].atoms.get("passport.irrigation") and ctx["memory"].atoms["passport.irrigation"].value)
+        стеля_n = ЖПр.стеля_азоту_кг_га(к, сцен, полив=полив_поля, реєстр_правил=ctx.get("реєстр_правил"))
+        cap_15n = ЖПр.стеля_азоту_на_тонну_зерна(к, мірило_т_га)
+        if cap_15n is not None:
+            стеля_n = min(стеля_n, cap_15n)
         if isinstance(patch.get("cap_nitrogen_rate_kg_ha"), (int, float)):
             стеля_n = min(стеля_n, float(patch["cap_nitrogen_rate_kg_ha"]))
 
@@ -694,30 +761,33 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
         небо = НР.завантажити_небо()
         cn_thr = float((((небо.get("модель_ризику") or {}).get("абіотичні_правила") or {}).get("іммобілізація_азоту_високий_CN") or {}).get("поріг_cn") or 65)
         needs_straw_starter_n = bool(isinstance(res_cn, (int, float)) and float(res_cn) >= cn_thr)
-
-        n_swat = _норма_ел("N")
-        if n_swat is not None:
-            n_target = max(0.0, n_swat - n_credit + (15.0 if needs_straw_starter_n else 0.0))
-            if сцен == "сухий" and def_mm >= 40.0:
-                n_target = min(n_target, стеля_n * 0.90)
-            n_plan = round(min(стеля_n, n_target), 1)
-        else:
-            # Без аналізу ґрунту P/K = None, а для N фіксуємо лише верхню допустиму межу ЖВ-040 якщо запитано в патчі, інакше None
-            n_plan = round(float(patch["cap_nitrogen_rate_kg_ha"]), 1) if isinstance(patch.get("cap_nitrogen_rate_kg_ha"), (int, float)) else None
-
+        straw_n_already_done = bool(ctx["res_coup"].get("straw_n_compensated_by_tillage"))
+        straw_n_active = (not straw_n_already_done) and bool(needs_straw_starter_n or patch.get("straw_n_compensated"))
         спосіб_внесення = str(patch.get("application_way") or ("sow_1fert" if ctx["sow_coup"].get("starter_hopper_mode") == "sow_1fert" else "broadcast"))
         коеф_n = float(((ЖПр.ЕФЕКТИВНІСТЬ_СПОСОБІВ.get(спосіб_внесення) or {}).get("коеф_по_елементах") or {}).get("N") or 1.0)
-        if n_plan is not None and patch.get("use_localized_n_efficiency") and коеф_n > 1.0:
-            n_plan = round(n_plan / коеф_n, 1)
-        if n_plan is not None and isinstance(patch.get("n_scale_factor"), (int, float)) and not isinstance(patch.get("n_scale_factor"), bool):
-            n_sf = max(0.1, min(1.5, float(patch["n_scale_factor"])))
-            n_plan = round(min(стеля_n, max(0.0, n_plan * n_sf)), 1)
 
+        def _рахувати_n(el_map: dict[str, Any]) -> float | None:
+            n_base = _норма_з(el_map, "N")
+            if n_base is not None:
+                n_target = max(0.0, n_base - n_credit + (15.0 if straw_n_active else 0.0))
+                if сцен == "сухий" and def_mm >= 40.0:
+                    n_target = min(n_target, стеля_n * 0.90)
+                val = round(min(стеля_n, n_target), 1)
+            else:
+                val = round(float(patch["cap_nitrogen_rate_kg_ha"]), 1) if isinstance(patch.get("cap_nitrogen_rate_kg_ha"), (int, float)) else None
+            if val is not None and patch.get("use_localized_n_efficiency") and коеф_n > 1.0:
+                val = round(val / коеф_n, 1)
+            if val is not None and isinstance(patch.get("n_scale_factor"), (int, float)) and not isinstance(patch.get("n_scale_factor"), bool):
+                n_sf = max(0.1, min(1.5, float(patch["n_scale_factor"])))
+                val = round(min(стеля_n, max(0.0, val * n_sf)), 1)
+            return val
+
+        n_plan = _рахувати_n(елементи)
         p_plan = _норма_ел("P2O5")
         k_plan = _норма_ел("K2O")
         s_plan = _норма_ел("S")
         zn_plan = _норма_ел("Zn")
-        вапно_кг = _норма_ел("вапно")
+        вапно_кг = _норма_ел("вапно") or _норма_з(елементи_swat, "вапно")
         if вапно_кг is None and аналіз_є and ph_поля is not None:
             п_вап = ЛМ.потреба(
                 None,
@@ -832,8 +902,9 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
             },
         )
 
-        # Ціна вапна за ВЛ-ВАПНО-ЦІНА-Т (тільки для меліоранту; мінеральні добрива — ЛИШЕ з farm_resources!)
+        # Ціна та вартість внесення вапна за ВЛ-ВАПНО-ЦІНА-Т / ВЛ-ВАПНО-ВНЕСЕННЯ-ГА
         lime_rule_price = None
+        lime_app_rate = None
         reg_rules = ctx.get("реєстр_правил") if isinstance(ctx.get("реєстр_правил"), ПВ.РеєстрПравилВласника) else ПВ.РеєстрПравилВласника.завантажити_типові()
         for rk in ("ВЛ-ВАПНО-ЦІНА-Т", "ВЛ-ВАПНО-ЦІНА"):
             try:
@@ -842,8 +913,12 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
                     break
             except KeyError:
                 continue
+        try:
+            lime_app_rate = _fnum(reg_rules.значення("ВЛ-ВАПНО-ВНЕСЕННЯ-ГА"))
+        except KeyError:
+            lime_app_rate = None
 
-        area_ha = float(ctx["memory"].area_ha or 100.0)
+        area_ha = ctx["memory"].area_ha
         enforce_salt = bool(patch.get("enforce_salt_cap", True))
         strategies = ["Достатність", "Підтримання", "Наростання"] if (аналіз_є and not patch.get("force_co_apply_lime_np")) else ["Достатність"]
 
@@ -880,24 +955,42 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
         for idx_v, strat in enumerate(strategies):
             way_v = спосіб_внесення if idx_v == 0 else ("sow_2fert" if (idx_v == 1 and спосіб_внесення != "sow_2fert") else "broadcast")
             split_v = bool(patch.get("split_nitrogen")) or (idx_v >= 1)
+            el_s = _елементи_стратегії(strat)
+            n_s = _рахувати_n(el_s)
+            p_s = _норма_з(el_s, "P2O5")
+            k_s = _норма_з(el_s, "K2O")
+            s_s = _норма_з(el_s, "S")
+            zn_s = _норма_з(el_s, "Zn")
+            p_rec_s = el_s.get("P2O5") or {}
+            p_compat_ok = p_rec_s.get("код_причини") != "несумісна_витяжка_P"
+            p_miss_reason = None if p_compat_ok else str(p_rec_s.get("чому") or "несумісна витяжка P")
+            p_compat_methods = list(p_rec_s.get("сумісні_методики") or [])
+            approx_notes: list[str] = []
+            if p_rec_s.get("орієнтовно") and p_rec_s.get("примітка"):
+                approx_notes.append(str(p_rec_s["примітка"]))
+            if методика_id == "SWAT" and strat != "Достатність":
+                approx_notes.append(f"орієнтовно (множник стратегії «{strat}» для SWAT без окремої таблиці в книзі)")
+
             basket = _підібрати_фізичний_кошик(
                 catalog=ctx["catalog"],
                 res_map=ctx["res_map"],
                 op_rates=ctx["op_rates"],
                 area_ha=area_ha,
                 strategy_name=strat,
-                n_goal=n_plan,
-                p_goal=p_plan if аналіз_є else None,
-                k_goal=k_plan if аналіз_є else None,
-                s_goal=s_plan if аналіз_є else None,
-                zn_goal=zn_plan if аналіз_є else None,
+                n_goal=n_s,
+                p_goal=p_s if аналіз_є else None,
+                k_goal=k_s if аналіз_є else None,
+                s_goal=s_s if аналіз_є else None,
+                zn_goal=zn_s if аналіз_є else None,
                 вапно_т_га=вапно_перший_прохід_т if аналіз_є else 0.0,
                 спосіб_внесення=way_v,
                 розд_вапно=розд_вапно,
                 стеля_n=стеля_n,
                 lime_rule_price_t=lime_rule_price,
+                lime_app_rate_ha=lime_app_rate,
+                pk_mult_override=(None if методика_id == "SWAT" else 1.0),
                 enforce_salt_cap=enforce_salt,
-            ) if (аналіз_є or n_plan is not None) else {
+            ) if (аналіз_є or n_s is not None) else {
                 "кошик_добрив": [],
                 "відомість_закупівлі": [],
                 "сума_елементів_кг_га": {"N": 0.0, "P2O5": 0.0, "K2O": 0.0, "S": 0.0},
@@ -951,18 +1044,24 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
             рішення_етапу = {
                 "культура": к,
                 "аналіз_ґрунту_наявний": аналіз_є,
-                "методика": ctx["методика"],
+                "методика": методика_id,
                 "стратегія": strat,
                 "стеля_N_ЖВ040_кг_га": стеля_n,
-                "N_кг_га": sum_el["N"] if basket["кошик_добрив"] else n_plan,
-                "P2O5_кг_га": sum_el["P2O5"] if basket["кошик_добрив"] else p_plan,
-                "K2O_кг_га": sum_el["K2O"] if basket["кошик_добрив"] else k_plan,
-                "S_кг_га": sum_el["S"] if basket["кошик_добрив"] else s_plan,
-                "Zn_кг_га": zn_plan,
+                "N_кг_га": None if n_s is None else (sum_el["N"] if basket["кошик_добрив"] else n_s),
+                "P2O5_кг_га": None if p_s is None else (sum_el["P2O5"] if basket["кошик_добрив"] else p_s),
+                "K2O_кг_га": None if k_s is None else (sum_el["K2O"] if basket["кошик_добрив"] else k_s),
+                "S_кг_га": None if s_s is None else (sum_el["S"] if basket["кошик_добрив"] else s_s),
+                "Zn_кг_га": zn_s,
+                "p_сумісність_витяжки": p_compat_ok,
+                "p_причина_не_пораховано": p_miss_reason,
+                "сумісні_методики_P": p_compat_methods,
+                "орієнтовно_позначки": approx_notes,
                 "вапно_перший_прохід_т_га": вапно_перший_прохід_т if аналіз_є else None,
+                "вапно_окупність_рахується": False,
                 "спосіб_внесення": way_v,
                 "вапно_розведено_з_NP_ЖВ006": розд_вапно,
                 "дрібне_внесення_N": split_v,
+                "компенсація_соломи_N": bool(straw_n_active or straw_n_already_done),
                 "кредит_бобових_N_кг_га": n_credit,
                 "сіль_в_рядку_кг_га": basket["сіль_в_рядку_кг_га"],
                 "вартість_живлення_грн_га": fert_cost,
@@ -975,15 +1074,15 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
                     "тип": "живлення",
                     "культура": к,
                     "спосіб": way_v,
-                    "N_кг_га": n_plan,
-                    "P2O5_кг_га": p_plan,
-                    "K2O_кг_га": k_plan,
+                    "N_кг_га": n_s,
+                    "P2O5_кг_га": p_s,
+                    "K2O_кг_га": k_s,
                     "вапно_т_га": вапно_перший_прохід_т if аналіз_є else None,
                 }
             ]
             вар = КР.варіант(
-                ід=f"nutr_{к}_{strat}_{way_v}_{n_plan if n_plan is not None else 'no_soil'}",
-                назва=f"{strat} · Живлення «{к}» ({ctx['методика']}, {way_v})",
+                ід=f"nutr_{к}_{методика_id}_{strat}_{way_v}_{n_s if n_s is not None else 'no_soil'}",
+                назва=f"{strat} · Живлення «{к}» ({методика_id}, {way_v})",
                 логіка=f"Стеля ЖВ-040 ({сцен})={стеля_n:.0f} кг/га; кредит N={n_credit:.0f}; ЖВ-006 розведено={розд_вапно}; сіль={basket['сіль_в_рядку_кг_га']:.1f} ≤ 25 кг/га",
                 дії=дії,
                 потреби=потреби,
@@ -1023,11 +1122,14 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
             вар["сигнали_перегляду"] = сигнали
             вар["ризики"] = ризики_етапу
             вар["вигоди"] = [{"назва": f"Враховано азотний кредит попередника ({n_credit:.0f} кг/га)"}] if n_credit > 0 else []
-            вар["що_зібрати"] = (
+            need_list = (
                 [{"канал": "E4", "назва": "Лабораторний аналіз ґрунту (pH, P, K, ОР, ЄКО)"}]
                 if not аналіз_є
                 else ([{"канал": "E3", "назва": "Ціни добрив у farm_resource"}] if fert_cost is None else [])
             )
+            if not p_compat_ok and p_miss_reason:
+                need_list.append({"канал": "E4", "назва": p_miss_reason, "код": "несумісна_витяжка_P"})
+            вар["що_зібрати"] = need_list
             вар["обмеження_для_наступних"] = {
                 "N_кг_га": рішення_етапу["N_кг_га"],
                 "нп03_активний": np03_active,
@@ -1066,6 +1168,7 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
                 "lime_first_pass_t_ha": ріш["вапно_перший_прохід_т_га"],
                 "application_way": ріш["спосіб_внесення"],
                 "split_nitrogen": ріш["дрібне_внесення_N"],
+                "straw_n_compensated": bool(ріш.get("компенсація_соломи_N")),
             },
             status="known" if ріш["аналіз_ґрунту_наявний"] else "partial",
             owner_stage="живлення",
@@ -1095,7 +1198,20 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
         patch = signal.constraint_patch or {}
         base_patch = dict(cross_ctx.applied_patches.get("живлення") or {})
         cap_n = patch.get("cap_nitrogen_rate_kg_ha")
-        альтернативи = [
+        альтернативи = []
+        if patch.get("straw_n_compensated"):
+            альтернативи.append({
+                "ід": "nutr_alt_straw_starter_n",
+                "етап_власник": "живлення",
+                "назва": "Стартова компенсація +15 кг N/га під іммобілізацію соломи (C:N ≥ 65)",
+                "пояснення": "Знімає мікробну іммобілізацію азоту після заробки великої маси соломи (сигнал S5 → S3).",
+                "constraint_patch": {
+                    **base_patch,
+                    "straw_n_compensated": True,
+                    "separate_liming_pass": True,
+                },
+            })
+        альтернативи.extend([
             {
                 "ід": "nutr_alt_split_and_cap_n",
                 "етап_власник": "живлення",
@@ -1133,8 +1249,8 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
                     "split_nitrogen": True,
                 },
             },
-        ]
-        return альтернативи
+        ])
+        return альтернативи[:3]
 
 
 def оцінити_варіанти_живлення(

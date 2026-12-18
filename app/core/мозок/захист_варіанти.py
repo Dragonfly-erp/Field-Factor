@@ -557,25 +557,89 @@ def _підібрати_сумісні_заходи_шо(
 
 
 def _зібрати_історію_шо_поля(memory: ПМ.FieldMemoryView, kwargs: dict[str, Any]) -> list[dict[str, Any]]:
-    """Збирає ШО з історії поля (`kwargs['історія_шо']`, атома `biocenosis.sho_history` або `memory.operations`)."""
+    """Збирає ШО з історії поля (`kwargs['історія_шо']`, `biocenosis.sho_history` або атомів `protection.applications`/`operations.passes`)."""
     out: list[dict[str, Any]] = []
     if isinstance(kwargs.get("історія_шо"), list):
         for item in kwargs["історія_шо"]:
             if isinstance(item, dict) and (item.get("назва") or item.get("sho_id")):
                 out.append(dict(item))
     if not out and hasattr(memory, "факт"):
-        sho_atom = memory.факт("biocenosis.sho_history")
-        if sho_atom is not None and isinstance(sho_atom.value, list):
-            for item in sho_atom.value:
-                if isinstance(item, dict) and (item.get("назва") or item.get("sho_id")):
+        for atom_key in ("biocenosis.sho_history", "protection.applications", "operations.passes", "operations.journal"):
+            at = memory.факт(atom_key)
+            if at is None or not isinstance(at.value, list):
+                continue
+            for item in at.value:
+                if not isinstance(item, dict):
+                    continue
+                if isinstance(item.get("записи_шо"), list):
+                    for sub in item["записи_шо"]:
+                        if isinstance(sub, dict) and (sub.get("назва") or sub.get("sho_id")):
+                            out.append(dict(sub))
+                elif item.get("назва") or item.get("sho_id"):
                     out.append(dict(item))
-    if not out and isinstance(getattr(memory, "operations", None), list):
-        for op in memory.operations:
-            if isinstance(op, dict) and isinstance(op.get("записи_шо"), list):
-                for item in op["записи_шо"]:
-                    if isinstance(item, dict):
-                        out.append(dict(item))
+            if out:
+                break
     return out
+
+
+_ПРІОРИТЕТ_ДЖЕРЕЛ_ЗЗР = "BVL / JKI (Німеччина) → PPDB → EFSA / EPPO"
+
+
+def _мітка_реєстрації_др(psp: dict[str, Any]) -> str:
+    ua = str(psp.get("статус_україна") or "").strip().lower()
+    eu = str(psp.get("статус_єс") or "").strip().lower()
+    ua_txt = "UA: дозволено" if ua in ("registered", "approved", "allowed", "дозволено") else (f"UA: {ua}" if ua else "UA: н/д")
+    if eu in ("approved_eu", "approved", "схвалено"):
+        eu_txt = "EU: схвалено"
+    elif eu in ("banned_eu", "not_approved", "заборонено", "не схвалено"):
+        eu_txt = "EU: не схвалено"
+    else:
+        eu_txt = f"EU: {eu}" if eu else "EU: н/д"
+    return f"{ua_txt} / {eu_txt}"
+
+
+def _оцінити_легкість_ґрунту(memory: ПМ.FieldMemoryView) -> tuple[bool, str | None]:
+    raw = memory.soil_raw_for_core or {}
+    texts = [str(raw.get("текстура") or raw.get("texture_usda") or raw.get("грунт_текстура") or "")]
+    for z in (memory.soil_zones or ()):
+        if isinstance(z, dict):
+            texts.append(str(z.get("текстура") or z.get("texture_usda") or ""))
+    joined = " ".join(texts).lower()
+    if any(w in joined for w in ("піс", "супіс", "легк", "sand")):
+        return True, "текстура легка / супісок"
+    clay = raw.get("clay_pct") or raw.get("глина_відс")
+    if isinstance(clay, (int, float)) and float(clay) < 15.0:
+        return True, f"глина {float(clay):.1f}% (<15%)"
+    cec = raw.get("CEC") or raw.get("cec")
+    if not isinstance(cec, (int, float)) and memory.soil_zones:
+        vals = [float(z.get("CEC") or z.get("cec")) for z in memory.soil_zones if isinstance(z, dict) and isinstance(z.get("CEC") or z.get("cec"), (int, float))]
+        if vals:
+            cec = sum(vals) / len(vals)
+    if isinstance(cec, (int, float)) and float(cec) < 12.0:
+        return True, f"ЄКО {float(cec):.1f} мг-екв (<12)"
+    return False, None
+
+
+def _прометрин_критичний_для_поля(ais: list[str], passports: list[dict[str, Any]], ctx: dict[str, Any]) -> str | None:
+    """Перевіряє закон Власника ЗЗР: прометрин залишається в схемах України, але блокується на легких ґрунтах із низьким ОР і вологою."""
+    has_prometryn = any("прометрин" in str(a).lower() or "prometryn" in str(a).lower() for a in ais)
+    has_mobile_triazine = has_prometryn or any(
+        isinstance(p.get("koc"), (int, float)) and float(p["koc"]) < 180 and "тріазин" in str(p.get("хімічна_група") or "").lower()
+        for p in passports
+    )
+    if not has_mobile_triazine:
+        return None
+    is_light, light_why = ctx.get("легкий_ґрунт"), ctx.get("легкий_ґрунт_причина")
+    om = ctx.get("ор_відс")
+    wet_risk = (ctx.get("сценарій_погоди") == "вологий") or (
+        isinstance(ctx.get("опади_сівба_14д_мм"), (int, float)) and float(ctx["опади_сівба_14д_мм"]) >= 35.0
+    )
+    if is_light and isinstance(om, (int, float)) and float(om) < 2.0 and wet_risk:
+        return (
+            f"Паспорт д.р. ({_ПРІОРИТЕТ_ДЖЕРЕЛ_ЗЗР}): «прометрин» (DT50≈60 д., Koc≈400, UA: дозволено / EU: не схвалено) "
+            f"відхилено саме на цьому полі — {light_why}, низький ОР={float(om):.1f}% (<2.0%) та високий ризик промивання у вологих умовах"
+        )
+    return None
 
 
 class ЗахистРозвязувач(РБ.БазовийРозвязувач):
@@ -643,6 +707,11 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
 
         реєстр_правил = kwargs.get("реєстр_правил") if isinstance(kwargs.get("реєстр_правил"), ПВ.РеєстрПравилВласника) else ПВ.РеєстрПравилВласника.завантажити_типові()
         правила_зах = реєстр_правил.правила_захисту()
+        легк, легк_прич = _оцінити_легкість_ґрунту(memory)
+        precip_at = memory.факт("weather.seedbed_14d_precip_mm") if hasattr(memory, "факт") else None
+        precip_14 = kwargs.get("seedbed_14d_precip_mm")
+        if precip_14 is None and precip_at is not None:
+            precip_14 = precip_at.value
 
         return {
             "memory": memory,
@@ -658,6 +727,9 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
             "історія_шо": _зібрати_історію_шо_поля(memory, kwargs),
             "ph_ґрунту": kwargs.get("ph_ґрунту") if kwargs.get("ph_ґрунту") is not None else РВар._витягти_ph_поля(memory),
             "ор_відс": kwargs.get("ор_відс") if kwargs.get("ор_відс") is not None else РВар._витягти_ор_поля(memory),
+            "легкий_ґрунт": легк,
+            "легкий_ґрунт_причина": легк_прич,
+            "опади_сівба_14д_мм": float(precip_14) if isinstance(precip_14, (int, float)) else None,
             "water_ph": float(kwargs["water_ph"]) if isinstance(kwargs.get("water_ph"), (int, float)) else None,
             "обробіток": kwargs.get("обробіток") or res_coup.get("tillage_system"),
             "crop_coup": crop_coup,
@@ -763,14 +835,35 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
         перевірки_системи: list[dict[str, Any]] = []
         блокуючі_правила: list[str] = []
         попередження_правила: list[str] = []
+        відхилені_схеми_паспортом: list[dict[str, Any]] = []
         моа_лічильник: dict[str, int] = {}
+        patch = ctx.get("patch") or {}
 
         for tpl in СТОКОВІ_ЗАХОДИ_5:
             pid = tpl["id"]
-            cands = схеми_к.get(pid) or []
+            cands = list(схеми_к.get(pid) or [])
             chosen = next((c for c in cands if c.get("tier") == preset_key), None)
             if chosen is None and cands and preset_key != "економ":
                 chosen = cands[0]
+
+            # Оживлення constraint_patch (`avoid_persistent_carryover_ai`, `require_multi_moa_mix`)
+            if cands and patch.get("avoid_persistent_carryover_ai"):
+                safe_no_pers = []
+                for cand in cands:
+                    c_ais = [a for a in (cand.get("ais") or []) if not _чи_заборонено_власником(a, маркери_імі)]
+                    c_psps = [_паспорт_др(a, небо) for a in c_ais]
+                    c_dt50 = max((float(p.get("dt50_днів") or 0.0) for p in c_psps), default=0.0)
+                    c_fwd = перевірити_післядію_вперед(c_ais, наст_культура, небо, сценарій_погоди=сцен, ph_ґрунту=ctx["ph_ґрунту"])
+                    if c_dt50 < 45.0 and c_fwd.get("вердикт") == "ДОЗВОЛЕНО":
+                        safe_no_pers.append(cand)
+                if safe_no_pers and chosen not in safe_no_pers:
+                    chosen = next((c for c in safe_no_pers if c.get("tier") == preset_key), safe_no_pers[0])
+                cands = safe_no_pers or cands
+
+            if cands and patch.get("require_multi_moa_mix"):
+                multi_cands = [c for c in cands if len(c.get("ais") or []) >= 2]
+                if multi_cands and chosen not in multi_cands:
+                    chosen = next((c for c in multi_cands if c.get("tier") == preset_key), multi_cands[0])
 
             if chosen is None:
                 заходи_5.append({
@@ -785,6 +878,35 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
 
             ais = [a for a in (chosen.get("ais") or []) if not _чи_заборонено_власником(a, маркери_імі)]
             passports = [_паспорт_др(a, небо) for a in ais]
+
+            # Попольова паспортна перевірка ґрунтової схеми (`прометрин` на легкому ґрунті з низьким ОР + вологою)
+            if pid == "p1":
+                prom_why = _прометрин_критичний_для_поля(ais, passports, ctx)
+                if prom_why:
+                    alt_safe = None
+                    for cand in cands:
+                        if cand.get("id") == chosen.get("id"):
+                            continue
+                        c_ais = [a for a in (cand.get("ais") or []) if not _чи_заборонено_власником(a, маркери_імі)]
+                        c_psps = [_паспорт_др(a, небо) for a in c_ais]
+                        if _прометрин_критичний_для_поля(c_ais, c_psps, ctx) is None:
+                            alt_safe = cand
+                            break
+                    відхилені_схеми_паспортом.append({
+                        "захід_ід": pid,
+                        "відхилена_схема_ід": chosen.get("id"),
+                        "д_р": ais,
+                        "причина": prom_why,
+                        "замінено_на": alt_safe.get("id") if alt_safe else None,
+                    })
+                    if alt_safe is not None:
+                        попередження_правила.append(prom_why + f" → автоматично замінено на «{alt_safe.get('id')}».")
+                        chosen = alt_safe
+                        ais = [a for a in (chosen.get("ais") or []) if not _чи_заборонено_власником(a, маркери_імі)]
+                        passports = [_паспорт_др(a, небо) for a in ais]
+                    else:
+                        блокуючі_правила.append(prom_why + " — безпечного замінника в базовій схемі немає.")
+
             moas: list[str] = []
             for psp in passports:
                 for m in (psp.get("moa_codes") or []):
@@ -793,7 +915,9 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
                         moas.append(ms)
 
             mode = str(chosen.get("mode") or ("reserve" if pid in ("p4", "p5") and crop_key != "пшениця" else "base"))
-            # Закон Власника `ВЛ-ЗАХИСТ-ПШЕНИЦЯ-T1-БАЗА`
+            if patch.get("conditional_threshold_mode") and pid in ("p3", "p4"):
+                mode = "reserve"
+            # Закон Власника `ВЛ-ЗАХИСТ-ПШЕНИЦЯ-T1-БАЗА` (не перекривається пороговим режимом!)
             if crop_key == "пшениця":
                 if pid == "p3":
                     mode = "base" if wheat_t1_always_base else ("reserve" if preset_key == "економ" else mode)
@@ -911,7 +1035,10 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
                         "dt50_днів": psp.get("dt50_днів"),
                         "koc": psp.get("koc"),
                         "moa_codes": psp.get("moa_codes") or [],
+                        "статус_україна": psp.get("статус_україна"),
                         "статус_єс": psp.get("статус_єс"),
+                        "реєстрація_мітка": _мітка_реєстрації_др(psp),
+                        "пріоритет_джерел": _ПРІОРИТЕТ_ДЖЕРЕЛ_ЗЗР,
                     }
                     for a, psp in zip(ais, passports)
                 ],
@@ -1104,6 +1231,8 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
             "phi_макс_днів": max_phi,
             "блокуючі_правила": блокуючі_правила,
             "попередження_правила": попередження_правила,
+            "відхилені_схеми_паспортом": відхилені_схеми_паспортом,
+            "пріоритет_джерел_ззр": _ПРІОРИТЕТ_ДЖЕРЕЛ_ЗЗР,
             "інсайти_для_виконання": інсайти_виконання,
             "втрати_містка_грн_га": ctx["втрати_містка_грн_га"],
             "закрито_втрат_містка_грн_га": закрито_втрат_містка,

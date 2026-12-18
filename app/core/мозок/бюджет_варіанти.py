@@ -288,25 +288,52 @@ def _зібрати_статті_з_контексту(
         or dec_s2.get("сорт")
         or ""
     ).strip()
-    if s2_name or seed_ha is not None:
-        s2_qty = (
-            _fnum(dec_s2.get("потреба_по"))
-            or _fnum(dec_s2.get("посівних_одиниць_усього"))
-            or (round(area_ha * float(_fnum(dec_s2.get("норма_по_га"))), 1) if (area_ha > 0 and _fnum(dec_s2.get("норма_по_га"))) else None)
+    if s2_name or seed_ha is not None or dec_s2.get("причина_не_пораховано"):
+        seed_price_u = str(dec_s2.get("одиниця_ціни_насіння") or "").strip().lower()
+        is_seed_weight = (
+            seed_price_u in ("т", "t", "тонна", "тонн", "кг", "kg")
+            or _fnum(dec_s2.get("норма_т_га")) is not None
+            or _fnum(dec_s2.get("ціна_т_грн")) is not None
         )
-        s2_unit_price = _fnum(dec_s2.get("ціна_по_грн")) or (
-            round((seed_ha * area_ha) / s2_qty, 2) if (seed_ha is not None and s2_qty and s2_qty > 0 and area_ha > 0) else None
-        )
-        proc_items.append({
-            "категорія": "насіння",
-            "закупівля": "база",
-            "назва": s2_name or f"Насіння ({dec_s2.get('культура') or 'культура плану'})",
-            "одиниця": "п.о.",
-            "кількість": s2_qty,
-            "ціна_грн": s2_unit_price,
-            "вартість_грн_га": seed_ha,
-            "місяць_оплати": "02",
-        })
+        if is_seed_weight:
+            norm_t_ha = _fnum(dec_s2.get("норма_т_га"))
+            s2_qty_t = _fnum(dec_s2.get("потреба_т"))
+            if s2_qty_t is None and area_ha > 0 and norm_t_ha is not None:
+                s2_qty_t = round(area_ha * float(norm_t_ha), 3)
+            s2_unit_price_t = _fnum(dec_s2.get("ціна_т_грн")) or (
+                round((seed_ha * area_ha) / s2_qty_t, 2) if (seed_ha is not None and s2_qty_t and s2_qty_t > 0 and area_ha > 0) else None
+            )
+            proc_items.append({
+                "категорія": "насіння",
+                "закупівля": "база",
+                "назва": s2_name or f"Насіння ({dec_s2.get('культура') or 'культура плану'})",
+                "одиниця": "т",
+                "кількість": s2_qty_t if (area_ha > 0) else None,
+                "ціна_грн": s2_unit_price_t,
+                "вартість_грн_га": seed_ha,
+                "місяць_оплати": "02",
+                "причина_не_пораховано": dec_s2.get("причина_не_пораховано"),
+            })
+        else:
+            s2_qty = (
+                _fnum(dec_s2.get("потреба_по"))
+                or _fnum(dec_s2.get("посівних_одиниць_усього"))
+                or (round(area_ha * float(_fnum(dec_s2.get("норма_по_га"))), 1) if (area_ha > 0 and _fnum(dec_s2.get("норма_по_га"))) else None)
+            )
+            s2_unit_price = _fnum(dec_s2.get("ціна_по_грн")) or (
+                round((seed_ha * area_ha) / s2_qty, 2) if (seed_ha is not None and s2_qty and s2_qty > 0 and area_ha > 0) else None
+            )
+            proc_items.append({
+                "категорія": "насіння",
+                "закупівля": "база",
+                "назва": s2_name or f"Насіння ({dec_s2.get('культура') or 'культура плану'})",
+                "одиниця": "п.о.",
+                "кількість": s2_qty if (area_ha > 0) else None,
+                "ціна_грн": s2_unit_price,
+                "вартість_грн_га": seed_ha,
+                "місяць_оплати": "02",
+                "причина_не_пораховано": dec_s2.get("причина_не_пораховано"),
+            })
     if s3_actions:
         for a3 in s3_actions:
             nm3 = str(a3.get("продукт") or "").strip()
@@ -398,6 +425,7 @@ def _зібрати_статті_з_контексту(
         "упевненості_втрат": confs_found,
         "економія_складу_грн": round(stock_savings_uah, 0),
         "відомість_закупівель": proc_items,
+        "причина_не_пораховано_насіння": dec_s2.get("причина_не_пораховано") or money_c.get("sowing_uncomputed_reason"),
         "дефіцитів_технології": sum(
             len((st_out.get("ворота") or {}).get("причини") or [])
             for st_out in (out_s2, out_s3, out_s4, out_s5, out_s6)
@@ -628,7 +656,10 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
             ("захист (база)", ст["захист_база_грн_га"]),
         ):
             if val is None:
-                missing_prices.append(lbl)
+                if lbl == "насіння" and ст.get("причина_не_пораховано_насіння") == "відсутня_M1000":
+                    missing_prices.append("насіння (відсутня МТН)")
+                else:
+                    missing_prices.append(lbl)
 
         base_components = [v for v in (ст["насіння_грн_га"], ст["добрива_грн_га"], ст["вапно_грн_га"], ст["захист_база_грн_га"]) if v is not None]
         base_ha_norm = round(sum(base_components), 2) if base_components else 0.0
@@ -881,6 +912,7 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
             },
             "інтелектуальна_віддача_плану": інтелектуальна_віддача,
             "відсутні_ціни": missing_prices,
+            "причина_не_пораховано_насіння": ст.get("причина_не_пораховано_насіння"),
             "застосовані_правила_власника": п_бюд["rule_ids"],
         }
 

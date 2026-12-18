@@ -212,12 +212,21 @@ def розрахунок_зони(
     else:
         base_p, base_k, base_mg = _interp_tabela5(rows, float(ціль_т_га))
 
-        # P2O5
-        p_raw = зона.get("P_bray") if зона.get("P_bray") is not None else (
-            float(зона["P_olsen"]) * 1.6 if isinstance(зона.get("P_olsen"), (int, float)) else None
+        # P2O5 (без тихої конверсії Olsen * 1.6 — приймаємо Egner-Riehm / Bray-1 / Mehlich-3)
+        p_method = str(зона.get("P_метод") or "").strip().lower()
+        p_raw = (
+            зона.get("P_egner")
+            if зона.get("P_egner") is not None
+            else (зона.get("P_bray") if зона.get("P_bray") is not None else зона.get("P_m3"))
         )
-        if p_raw is None:
-            елементи["P2O5"] = {"норма": None, "стан": "невідомо", "чому": "немає аналізу P"}
+        if p_method in ("olsen", "cal", "kirsanov", "chirikov", "unknown"):
+            елементи["P2O5"] = {
+                "норма": None,
+                "стан": "невідомо",
+                "чому": f"несумісна витяжка P ({p_method}) для методики Польща (потрібен Egner-Riehm, Mehlich-3 або Bray-1)",
+            }
+        elif p_raw is None:
+            елементи["P2O5"] = {"норма": None, "стан": "невідомо", "чому": "немає аналізу P (Egner-Riehm / Mehlich-3 / Bray-1)"}
         else:
             p2o5_100g = float(p_raw) * _P_TO_P2O5 / 10.0
             if p2o5_100g > 40.0:

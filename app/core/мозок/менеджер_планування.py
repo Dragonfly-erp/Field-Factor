@@ -620,8 +620,16 @@ class МенеджерПланування:
     ) -> dict[str, Any]:
         """Портфельне планування господарства (`господарство × рік`) із розрахунком компромісу «жертва коня»."""
         результати_полів: list[dict[str, Any]] = []
-        загальна_площа = sum(float(m.area_ha or 100.0) for m in fields_memories) or 1.0
+        valid_areas = [
+            float(m.area_ha)
+            for m in fields_memories
+            if not (ПМ._чи_заборонене_поле(m.field_id) or ПМ._чи_заборонене_поле(m.field_name))
+            and isinstance(m.area_ha, (int, float))
+            and float(m.area_ha) > 0
+        ]
+        загальна_площа: float | None = sum(valid_areas) if valid_areas else None
         площа_за_культурою: dict[str, float] = {}
+        поля_без_площі: list[dict[str, Any]] = []
         жертви_коня: list[dict[str, Any]] = []
 
         for mem in fields_memories:
@@ -629,13 +637,19 @@ class МенеджерПланування:
                 continue
             res_f = self.спланувати_поле_3d(mem, target_season=target_season, farm_preset=farm_preset)
             фронт = res_f["парето_фронт"]
-            area_f = float(mem.area_ha or 100.0)
+            area_f: float | None = float(mem.area_ha) if (isinstance(mem.area_ha, (int, float)) and float(mem.area_ha) > 0) else None
             обраний = фронт[0] if фронт else res_f["обраний_пакет"]
 
-            if обраний and len(фронт) >= 2:
+            if area_f is None:
+                поля_без_площі.append({
+                    "field_id": mem.field_id,
+                    "field_name": mem.field_name,
+                    "причина": "немає_площі",
+                })
+            elif обраний and len(фронт) >= 2 and загальна_площа:
                 c1 = str(обраний.get("культура_сезону") or "")
                 cur_share = (площа_за_культурою.get(c1, 0.0) + area_f) / загальна_площа
-                if c1 and cur_share > макс_частка_культури and len(fields_memories) >= 3:
+                if c1 and cur_share > макс_частка_культури and len(valid_areas) >= 3:
                     # Шукаємо другу недоміновану альтернативу з іншою культурою («жертва коня» заради структури господарства!)
                     alt_pkg = next((p for p in фронт[1:] if p.get("культура_сезону") and p.get("культура_сезону") != c1), None)
                     if alt_pkg:
@@ -653,26 +667,32 @@ class МенеджерПланування:
                         })
                         обраний = alt_pkg
 
-            if обраний and обраний.get("культура_сезону"):
+            if area_f is not None and обраний and обраний.get("культура_сезону"):
                 ck = str(обраний["культура_сезону"])
                 площа_за_культурою[ck] = round(площа_за_культурою.get(ck, 0.0) + area_f, 2)
             результати_полів.append({
                 "field_id": mem.field_id,
                 "field_name": mem.field_name,
                 "площа_га": area_f,
+                "причина_не_пораховано": "немає_площі" if area_f is None else None,
                 "обраний_пакет": обраний,
                 "кількість_парето_пакетів": len(фронт),
                 "кількість_сигналів": len(res_f["базові_сигнали_перегляду"]),
             })
 
-        структура_відс = {k: round(v / загальна_площа * 100.0, 1) for k, v in sorted(площа_за_культурою.items())}
+        структура_відс = (
+            {k: round(v / загальна_площа * 100.0, 1) for k, v in sorted(площа_за_культурою.items())}
+            if (загальна_площа is not None and загальна_площа > 0)
+            else {}
+        )
         return {
             "target_season": target_season,
             "farm_preset": farm_preset,
             "усього_полів": len(результати_полів),
-            "загальна_площа_га": round(загальна_площа, 2),
+            "загальна_площа_га": round(загальна_площа, 2) if загальна_площа is not None else None,
             "площа_за_культурою_га": площа_за_культурою,
             "структура_посівів_відс": структура_відс,
+            "поля_без_площі_не_враховано": поля_без_площі,
             "жертва_коня": жертви_коня,
             "поля": результати_полів,
             "snapshot_sha256": КП.стабільний_sha256({"s": target_season, "p": farm_preset, "str": структура_відс}, length=24),

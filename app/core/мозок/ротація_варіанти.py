@@ -457,7 +457,7 @@ class РотаціяРозвязувач(РБ.БазовийРозвязувач
                     ціни[k_extra] = float(v_extra)
 
             опори_врожаю = _побудувати_опори_врожаю_культур(memory, культури_5)
-            area_ha = float(memory.area_ha or 100.0)
+            area_ha = float(memory.area_ha) if (isinstance(memory.area_ha, (int, float)) and float(memory.area_ha) > 0) else None
             дані = {
                 "рік": рік_плану,
                 "farm": {
@@ -469,8 +469,8 @@ class РотаціяРозвязувач(РБ.БазовийРозвязувач
                     {
                         "ключ": memory.field_id,
                         "поле": memory.field_name,
-                        "площа_га": area_ha,
-                        "площа_з": "контур" if area_ha > 0 else None,
+                        "площа_га": area_ha or 0.0,
+                        "площа_з": "контур" if (area_ha is not None and area_ha > 0) else None,
                         "аналіз_ґрунту": bool(memory.soil_zones),
                         "журнал_операцій": bool(memory.atoms.get("operations.journal_present") and memory.atoms["operations.journal_present"].value),
                         "сезони": сезони,
@@ -546,7 +546,7 @@ class РотаціяРозвязувач(РБ.БазовийРозвязувач
         кт = ctx["кт"]
         mem: ПМ.FieldMemoryView = ctx["memory"]
         рік_плану_int = int(ctx["рік_плану"])
-        area_ha = float(mem.area_ha or 100.0)
+        area_ha = float(mem.area_ha) if (isinstance(mem.area_ha, (int, float)) and float(mem.area_ha) > 0) else 0.0
         cache_key = _ключ_кешу_добору(
             field_id=mem.field_id,
             target_season=рік_плану_int,
@@ -681,7 +681,11 @@ class РотаціяРозвязувач(РБ.БазовийРозвязувач
             t0_state = _стан_року_з_неба(небо_оц["стан_у_часі"], рік_плану_int)
             sw_nutr = t0_state.get("soil_water_nutrient_carryover") or {}
 
-            вир_га = round(вир_сезону / max(1.0, area_ha), 0) if (isinstance(вир_сезону, (int, float)) and area_ha > 0) else None
+            вир_га = round(вир_сезону / area_ha, 0) if (isinstance(вир_сезону, (int, float)) and area_ha is not None and area_ha > 0) else None
+            if вир_га is None and культура_плану and кт.get("поля"):
+                в_пр_га = РГ.виручка(кт, кт["поля"][0], культура_плану)
+                if isinstance(в_пр_га.get("грн_га"), (int, float)):
+                    вир_га = float(в_пр_га["грн_га"])
             вир_3р = float(ст["виручка_разом_грн"]) if isinstance(ст.get("виручка_разом_грн"), (int, float)) else None
             вар["рішення_етапу"] = {
                 "культура_сезону": культура_плану,
@@ -793,9 +797,12 @@ class РотаціяРозвязувач(РБ.БазовийРозвязувач
             cross_ctx.state_over_time = {int(k): v for k, v in стан_часу.items() if str(k).isdigit()}
         st_t0 = cross_ctx.state_over_time.get(рік_п) or {}
         sw = st_t0.get("soil_water_nutrient_carryover") or {}
-        area_ha = float(ctx["memory"].area_ha or 100.0)
-        rev_total = float(обраний.get("потенційна_виручка_грн") or 0.0)
-        rev_ha = round(rev_total / max(1.0, area_ha), 0) if rev_total > 0 else None
+        raw_area = ctx["memory"].area_ha
+        area_ha = float(raw_area) if (isinstance(raw_area, (int, float)) and float(raw_area) > 0) else None
+        rev_ha = ріш.get("очікувана_виручка_грн_га")
+        if not isinstance(rev_ha, (int, float)):
+            rev_total = обраний.get("потенційна_виручка_грн")
+            rev_ha = round(float(rev_total) / area_ha, 0) if (isinstance(rev_total, (int, float)) and float(rev_total) > 0 and area_ha) else None
 
         prev_crop = ріш.get("попередник")
         chosen_crop = ріш.get("культура_сезону")

@@ -15,7 +15,10 @@
 """
 from __future__ import annotations
 
+import csv
 import datetime as _дт
+import functools
+import pathlib
 from typing import Any
 
 from app.core import контракт_розвязувача as КР
@@ -54,14 +57,147 @@ def _ресурси_насіння_карта(raw_res: Any) -> dict[str, dict[st
         pv = _fnum(it.get("price_uah")) if _fnum(it.get("price_uah")) is not None else (_fnum(it.get("ціна_грн")) if _fnum(it.get("ціна_грн")) is not None else _fnum(it.get("price")))
         st = _fnum(it.get("stock_t")) if _fnum(it.get("stock_t")) is not None else _fnum(it.get("залишок"))
         ct = _fnum(it.get("contract_t")) if _fnum(it.get("contract_t")) is not None else _fnum(it.get("контракти"))
+        m1000 = None
+        for mk in ("m1000_g", "мтн_г", "маса_1000_г", "tkw_g", "m1000"):
+            mv = _fnum(it.get(mk))
+            if mv is not None and mv > 0:
+                m1000 = mv
+                break
+        germ = None
+        for gk in ("germination_pct", "схожість_відс", "схожість"):
+            gv = _fnum(it.get(gk))
+            if gv is not None and 0 < gv <= 100:
+                germ = gv
+                break
+        pur = None
+        for pk in ("purity_pct", "чистота_відс", "чистота"):
+            puv = _fnum(it.get(pk))
+            if puv is not None and 0 < puv <= 100:
+                pur = puv
+                break
+        raw_unit = str(it.get("unit") or it.get("одиниця") or "п.о.").strip()
         out[nm] = {
             "price_uah": pv,
             "stock": st,
             "contract": ct,
-            "unit": str(it.get("unit") or "п.о."),
+            "unit": raw_unit or "п.о.",
+            "m1000_g": m1000,
+            "germination_pct": germ,
+            "purity_pct": pur,
             "src": str(it.get("src") or it.get("джерело") or "ресурси господарства"),
         }
     return out
+
+
+_ШЛЯХ_МТН_CSV = pathlib.Path(__file__).resolve().parents[3] / "пакети_даних" / "сорти_2026" / "мтн_позицій.csv"
+
+
+def _ключ_мтн_назви(val: Any) -> str:
+    return " ".join(str(val or "").strip().lower().replace("'", "").replace("’", "").split())
+
+
+def _csv_float(val: Any) -> float | None:
+    """Парсить число з CSV-рядка або числового значення без падіння."""
+    if isinstance(val, (int, float)) and not isinstance(val, bool):
+        return float(val)
+    if isinstance(val, str):
+        s = val.strip().replace(",", ".")
+        if not s:
+            return None
+        try:
+            return float(s)
+        except ValueError:
+            return None
+    return None
+
+
+@functools.lru_cache(maxsize=1)
+def _довідник_мтн_csv() -> dict[str, dict[str, dict[str, Any]]]:
+    """Читає `пакети_даних/сорти_2026/мтн_позицій.csv` без імпорту legacy-модулів."""
+    exact: dict[str, dict[str, Any]] = {}
+    species: dict[str, dict[str, Any]] = {}
+    if not _ШЛЯХ_МТН_CSV.is_file():
+        return {"exact": exact, "species": species}
+    try:
+        with _ШЛЯХ_МТН_CSV.open("r", encoding="utf-8-sig", newline="") as f:
+            for row in csv.DictReader(f):
+                crop_l = _ключ_мтн_назви(row.get("культура"))
+                name_raw = str(row.get("назва_джерела") or "").strip()
+                name_l = _ключ_мтн_назви(name_raw)
+                v_from = _csv_float(row.get("мтн_від"))
+                v_to = _csv_float(row.get("мтн_до"))
+                if not crop_l or v_from is None or v_from <= 0:
+                    continue
+                v_mid = round((v_from + (v_to if (v_to is not None and v_to > 0) else v_from)) / 2.0, 2)
+                rec = {
+                    "m1000_g": v_mid,
+                    "діапазон": [v_from, v_to if (v_to is not None and v_to > 0) else v_from],
+                    "джерело": str(row.get("джерело") or "мтн_позицій.csv"),
+                }
+                if name_raw.startswith("*"):
+                    species.setdefault(f"{crop_l}|{name_l}", rec)
+                    species.setdefault(crop_l, rec)
+                elif name_l:
+                    exact[f"{crop_l}|{name_l}"] = rec
+    except (OSError, ValueError):
+        return {"exact": {}, "species": {}}
+    return {"exact": exact, "species": species}
+
+
+def _визначити_m1000(
+    культура: str | None,
+    v_cult: dict[str, Any] | None,
+    seed_res: dict[str, Any] | None,
+    memory: ПМ.FieldMemoryView,
+) -> tuple[float | None, bool, str | None]:
+    """Повертає `(m1000_g, орієнтовно, джерело)` з суворим пріоритетом без вигадування чисел."""
+    if seed_res and isinstance(seed_res.get("m1000_g"), (int, float)) and float(seed_res["m1000_g"]) > 0:
+        return round(float(seed_res["m1000_g"]), 2), False, str(seed_res.get("src") or "партія господарства")
+
+    for ak in ("sowing.m1000_g", "seed.m1000_g", "sowing.mtn_g"):
+        at = memory.atoms.get(ak)
+        if at is not None:
+            av = _fnum(at.value)
+            if av is not None and av > 0:
+                return round(av, 2), False, str(at.source_ref or ak)
+
+    if v_cult:
+        for ck in ("мтн_г", "m1000_g", "tkw_g"):
+            cv = _fnum(v_cult.get(ck))
+            if cv is not None and cv > 0:
+                return round(cv, 2), False, str(v_cult.get("source_ref") or "сорти.json")
+
+    csv_idx = _довідник_мтн_csv()
+    crop_l = _ключ_мтн_назви(культура)
+    c_candidates = [crop_l]
+    if "озим" in crop_l and "пшениц" in crop_l:
+        c_candidates.append("пшениця озима")
+    if "ріпак" in crop_l:
+        c_candidates.append("ріпак озимий")
+    if "жито" in crop_l:
+        c_candidates.append("жито озиме")
+    if "гречк" in crop_l:
+        c_candidates.append("гречка")
+    if "соя" in crop_l or "сої" in crop_l:
+        c_candidates.append("соя")
+    if "горох" in crop_l:
+        c_candidates.append("горох")
+    if "соняш" in crop_l:
+        c_candidates.append("соняшник")
+
+    if v_cult and v_cult.get("назва"):
+        vn = _ключ_мтн_назви(v_cult["назва"])
+        for cc in c_candidates:
+            hit = csv_idx["exact"].get(f"{cc}|{vn}")
+            if hit:
+                return float(hit["m1000_g"]), False, hit["джерело"]
+
+    for cc in c_candidates:
+        sp_hit = csv_idx["species"].get(f"{cc}|*") or csv_idx["species"].get(cc)
+        if sp_hit:
+            return float(sp_hit["m1000_g"]), True, sp_hit["джерело"]
+
+    return None, False, None
 
 
 def _тариф_сівби(op_rates: list[dict[str, Any]]) -> tuple[float | None, float | None]:
@@ -282,9 +418,18 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
             else None
         )
 
-        # 3. Підбір сорту/гібрида із `сорти.json` та протруєння
+        # 3. Підбір сорту/гібрида із `сорти.json` та протруєння (з урахуванням S6->S2 prefer_earlier_maturity)
         req_trait = patch.get("require_genetic_trait")
         сорти_канд = _підібрати_сорти_з_бд(к, req_trait)
+        if patch.get("prefer_earlier_maturity") and сорти_канд:
+            def _rank_early(item: dict[str, Any]) -> tuple[int, float, str]:
+                f_val = _fnum(item.get("фао"))
+                if f_val is not None:
+                    return (0, f_val, str(item.get("назва") or ""))
+                st_txt = str(item.get("стиглість") or "").lower()
+                r_st = 1 if ("ультра" in st_txt or "дуже ран" in st_txt) else (2 if "ран" in st_txt else (3 if "середньоран" in st_txt else 4))
+                return (1, float(r_st), str(item.get("назва") or ""))
+            сорти_канд = sorted(сорти_канд, key=_rank_early)
         обраний_сорт = сорти_канд[0] if сорти_канд else None
         if patch.get("force_cultivar_rec_id"):
             for sc in сорти_канд:
@@ -301,8 +446,9 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
         бункер_старту = "sow_1fert" if patch.get("require_starter_furrow_hopper") else "none"
         фао = обраний_сорт.get("фао") if обраний_сорт else None
 
-        # 4. Фізична потреба насіння, реальна ціна з farm_resources (нуль вигаданих чисел!) та VRS
-        area_ha = float(ctx["memory"].area_ha or 100.0)
+        # 4. Фізична потреба насіння, реальна ціна з farm_resources (нуль вигаданих чисел і M1000!) та VRS
+        raw_area = ctx["memory"].area_ha
+        area_ha: float | None = float(raw_area) if (isinstance(raw_area, (int, float)) and float(raw_area) > 0) else None
         pu_obj = пр.get("посівна_одиниця") if isinstance(пр.get("посівна_одиниця"), dict) else {}
         pu_seeds = _fnum(pu_obj.get("насінин"))
         op_rate_ha, op_fuel_l = _тариф_сівби(ctx["op_rates"])
@@ -364,21 +510,80 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
             v_fao = v_cult.get("фао") if v_cult else None
             v_traits = list((v_cult.get("ознаки_стійкості") or {}).keys()) if (v_cult and (req_trait or patch.get("use_resistant_cultivar"))) else []
             v_pu_ha = round(float(v_dens) / pu_seeds, 3) if (isinstance(v_dens, (int, float)) and pu_seeds and pu_seeds > 0) else None
-            v_pu_total = round(v_pu_ha * area_ha, 2) if v_pu_ha is not None else None
+            v_pu_total = round(v_pu_ha * area_ha, 2) if (v_pu_ha is not None and area_ha is not None) else None
             seed_res = _ціна_насіння(v_cult.get("назва") if v_cult else None)
-            seed_price_pu = seed_res["price_uah"] if seed_res else None
-            seed_cost_ha = round(v_pu_ha * seed_price_pu, 2) if (v_pu_ha is not None and seed_price_pu is not None) else None
+            seed_price_raw = seed_res["price_uah"] if seed_res else None
+            price_unit = str((seed_res or {}).get("unit") or "").strip().lower()
+
+            is_weight_unit = price_unit in ("т", "t", "тонна", "тонн", "кг", "kg")
+            is_ha_unit = price_unit in ("га", "ha", "грн/га")
+            m1000_g, m1000_approx, m1000_src = _визначити_m1000(к, v_cult, seed_res, ctx["memory"])
+            no_germ_corr = False
+            seed_kg_ha: float | None = None
+            seed_t_ha: float | None = None
+            seed_t_total: float | None = None
+            seed_price_pu: float | None = None
+            seed_price_t: float | None = None
+            seed_cost_ha: float | None = None
+            uncomputed_reason: str | None = None
+
+            if isinstance(v_dens, (int, float)) and float(v_dens) > 0:
+                norm_mln_ha = float(v_dens) / 1_000_000.0 if float(v_dens) >= 1000.0 else float(v_dens)
+                if m1000_g is not None and m1000_g > 0:
+                    germ = seed_res.get("germination_pct") if seed_res else None
+                    pur = seed_res.get("purity_pct") if seed_res else None
+                    if germ is None:
+                        ga = ctx["memory"].atoms.get("sowing.germination_pct")
+                        germ = _fnum(ga.value) if ga is not None else None
+                    if pur is None:
+                        pa = ctx["memory"].atoms.get("sowing.purity_pct")
+                        pur = _fnum(pa.value) if pa is not None else None
+                    denom = 1.0
+                    if isinstance(germ, (int, float)) and 0 < float(germ) <= 100:
+                        denom *= float(germ) / 100.0
+                    if isinstance(pur, (int, float)) and 0 < float(pur) <= 100:
+                        denom *= float(pur) / 100.0
+                    if germ is None and pur is None:
+                        no_germ_corr = True
+                    seed_kg_ha = round((norm_mln_ha * m1000_g) / denom, 2)
+                    seed_t_ha = round(seed_kg_ha / 1000.0, 4)
+                    seed_t_total = round(seed_t_ha * area_ha, 3) if area_ha is not None else None
+
+            if seed_res and seed_price_raw is not None:
+                if is_weight_unit:
+                    seed_price_t = round(float(seed_price_raw) * 1000.0, 2) if price_unit in ("кг", "kg") else float(seed_price_raw)
+                    if m1000_g is None or seed_t_ha is None:
+                        seed_cost_ha = None
+                        uncomputed_reason = "відсутня_M1000"
+                    else:
+                        seed_cost_ha = round(seed_t_ha * seed_price_t, 2)
+                elif is_ha_unit:
+                    seed_cost_ha = round(float(seed_price_raw), 2)
+                else:
+                    seed_price_pu = float(seed_price_raw)
+                    seed_cost_ha = round(v_pu_ha * seed_price_pu, 2) if v_pu_ha is not None else None
+
             sow_total_ha = (
                 round(seed_cost_ha + float(op_rate_ha or 0.0), 2)
                 if seed_cost_ha is not None
                 else None
             )
-            price_status = (
-                "повна" if (seed_cost_ha is not None and op_rate_ha is not None)
-                else ("лише насіння (тариф сівби не вказано)" if seed_cost_ha is not None else "ціна не вказана")
-            )
+            if uncomputed_reason == "відсутня_M1000":
+                price_status = "не пораховано (відсутня МТН)"
+            elif seed_cost_ha is not None and op_rate_ha is not None:
+                price_status = "повна"
+            elif seed_cost_ha is not None:
+                price_status = "лише насіння (тариф сівби не вказано)"
+            else:
+                price_status = "ціна не вказана"
+
             stock_pu = seed_res["stock"] if seed_res else None
-            buy_pu = round(max(0.0, float(v_pu_total) - float(stock_pu or 0.0) - float((seed_res or {}).get("contract") or 0.0)), 2) if v_pu_total is not None else None
+            if is_weight_unit:
+                buy_qty = round(max(0.0, float(seed_t_total) - float(stock_pu or 0.0) - float((seed_res or {}).get("contract") or 0.0)), 3) if seed_t_total is not None else None
+                buy_pu = None
+            else:
+                buy_pu = round(max(0.0, float(v_pu_total) - float(stock_pu or 0.0) - float((seed_res or {}).get("contract") or 0.0)), 2) if v_pu_total is not None else None
+                buy_qty = buy_pu
 
             cold_risk = 0.42 if (shift_days < 0) else (0.34 if shift_days >= 14 else 0.16)
             drought_heat_risk = (0.48 if (v_band or 0.5) > 0.55 else 0.28) if сцен == "сухий" else (0.18 if сцен == "нормальний" else 0.14)
@@ -432,16 +637,28 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
                 "норма_макс": н_макс,
                 "частка_смуги_густоти": v_band,
                 "посівна_одиниця": пр.get("посівна_одиниця"),
+                "одиниця_ціни_насіння": (seed_res or {}).get("unit") if seed_res else None,
+                "m1000_г": m1000_g,
+                "m1000_орієнтовно": m1000_approx if m1000_g is not None else False,
+                "m1000_джерело": m1000_src,
+                "без_поправки_на_схожість": no_germ_corr if m1000_g is not None else False,
+                "норма_кг_га": seed_kg_ha,
+                "норма_т_га": seed_t_ha,
+                "потреба_т": seed_t_total,
+                "ціна_т_грн": seed_price_t,
                 "норма_по_га": v_pu_ha,
                 "потреба_по": v_pu_total,
                 "залишок_складу_по": stock_pu,
                 "докупити_по": buy_pu,
+                "докупити_кількість": buy_qty,
                 "ціна_по_грн": seed_price_pu,
                 "вартість_насіння_грн_га": seed_cost_ha,
                 "тариф_сівби_грн_га": op_rate_ha,
                 "пальне_л_га": op_fuel_l,
                 "вартість_посіву_грн_га": sow_total_ha,
                 "статус_ціни": price_status,
+                "причина_не_пораховано": uncomputed_reason,
+                "орієнтовно_позначки": (["M1000 (видова оцінка)"] if (m1000_g is not None and m1000_approx) else []) + (["без поправки на схожість"] if (m1000_g is not None and no_germ_corr) else []),
                 "vrs_доступне": vrs_available,
                 "протруйник": протруйник,
                 "режим_стартового_бункера": бункер_старту,
@@ -500,6 +717,8 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
             що_зібрати = []
             if planter_conflict is None:
                 що_зібрати.append({"канал": "парк_сівалок", "назва": "Прив'язка сівалок господарства для розрахунку навантаження"})
+            if uncomputed_reason == "відсутня_M1000":
+                що_зібрати.append({"канал": "E3", "назва": f"Маса 1000 насінин (МТН, г) для партії «{к}» у Ресурсах"})
             if sow_total_ha is None:
                 що_зібрати.append({"канал": "E3", "назва": "Ціна насіння у farm_resource та тариф сівби у farm_operation_rate"})
             вар["що_зібрати"] = що_зібрати
@@ -568,8 +787,10 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
             "operations_resources_money",
             {
                 **prev_money,
+                "seed_cost_uah_ha": ріш.get("вартість_насіння_грн_га"),
                 "sowing_cost_uah_ha": sow_cost,
                 "sowing_price_status": ріш.get("статус_ціни"),
+                "sowing_uncomputed_reason": ріш.get("причина_не_пораховано"),
                 "starter_combined_with_sowing": ріш["режим_стартового_бункера"] != "none",
             },
             status="known" if sow_cost is not None else "partial",
@@ -608,6 +829,29 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
                     "require_genetic_trait": trait_q or "стійкість",
                     "force_cultivar_rec_id": top_c.get("rec_id") if top_c else None,
                     "require_seed_treatment": True,
+                },
+            })
+
+        # 1б) Гілка з ранішим ФАО / стиглістю за сигналом S6->S2 (`prefer_earlier_maturity`)
+        if patch.get("prefer_earlier_maturity") and сорти:
+            early_sorted = sorted(
+                сорти,
+                key=lambda item: (
+                    0 if _fnum(item.get("фао")) is not None else 1,
+                    float(_fnum(item.get("фао")) or 9999.0),
+                    str(item.get("назва") or ""),
+                ),
+            )
+            early_c = early_sorted[0]
+            альтернативи.append({
+                "ід": f"sow_alt_early_fao_{early_c.get('rec_id') or 'early'}",
+                "етап_власник": "посів",
+                "назва": f"Ранньостиглий гібрид/сорт «{early_c.get('назва')}» (ФАО {early_c.get('фао') or 'ранній'}) для звільнення поля під озимину",
+                "пояснення": "Зсуває дозрівання і збирання на раніший термін за сигналом етапу S6 Збирання.",
+                "constraint_patch": {
+                    **base_patch,
+                    "prefer_earlier_maturity": True,
+                    "force_cultivar_rec_id": early_c.get("rec_id"),
                 },
             })
 

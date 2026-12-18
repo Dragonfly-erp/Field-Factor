@@ -419,6 +419,32 @@ class ПланКонтекстПоля:
     def клонувати(self) -> ПланКонтекстПоля:
         return copy.deepcopy(self)
 
+    @staticmethod
+    def _компактний_вихід_етапу(out: Any) -> dict[str, Any]:
+        if not isinstance(out, dict):
+            return {}
+        vars_raw = [v for v in (out.get("варіанти") or []) if isinstance(v, dict)][:3]
+        compact_vars = []
+        for v in vars_raw:
+            compact_vars.append({
+                "ід": v.get("ід"),
+                "назва": v.get("назва"),
+                "стан": v.get("стан"),
+                "гроші": copy.deepcopy(v.get("гроші")),
+                "рішення_етапу": copy.deepcopy(v.get("рішення_етапу")),
+                "радар_ризиків": copy.deepcopy(v.get("радар_ризиків")),
+                "радар_цінності": copy.deepcopy(v.get("радар_цінності")),
+                "сигнали_перегляду": copy.deepcopy(v.get("сигнали_перегляду") or []),
+                "що_зібрати": copy.deepcopy(v.get("що_зібрати") or []),
+            })
+        return {
+            "profile": out.get("profile"),
+            "ворота": copy.deepcopy(out.get("ворота")),
+            "статус": out.get("статус"),
+            "закриття_втрат_поля": copy.deepcopy(out.get("закриття_втрат_поля")),
+            "варіанти": compact_vars,
+        }
+
     def to_dict(self) -> dict[str, Any]:
         return {
             "field_id": self.field_id,
@@ -431,6 +457,7 @@ class ПланКонтекстПоля:
             "stage_versions": dict(self.stage_versions),
             "stage_statuses": dict(self.stage_statuses),
             "stage_decisions": copy.deepcopy(self.stage_decisions),
+            "stage_outputs": {str(st): self._компактний_вихід_етапу(out) for st, out in self.stage_outputs.items()},
             "couplings": {k: v.to_dict() for k, v in self.couplings.items()},
             "state_over_time": copy.deepcopy(self.state_over_time),
             "active_signals": [s.to_dict() for s in self.active_signals],
