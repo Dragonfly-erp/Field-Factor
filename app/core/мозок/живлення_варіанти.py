@@ -235,7 +235,10 @@ def _оцінити_сумісність_техніки(
         nm = str(fm.get("name") or "").lower()
         mod = model_by_name.get(str(fm.get("model_name") or "").strip().lower())
         hoppers = fm.get("hoppers") if isinstance(fm.get("hoppers"), list) else (mod.get("hoppers") if mod and isinstance(mod.get("hoppers"), list) else [])
-        vra = bool(fm.get("vra_compatible") if "vra_compatible" in fm else (mod.get("vra_compatible") if mod else False))
+        vra = bool(
+            (fm.get("vra_compatible") if "vra_compatible" in fm else (mod.get("vra_compatible") if mod else False))
+            or str(fm.get("control_mode") or "").strip().lower() == "vra"
+        )
         if "сів" in op or "sow" in op or "сівалк" in op or "planter" in op:
             planters.append(str(fm.get("name") or "Сівалка"))
             if vra:
@@ -255,7 +258,7 @@ def _оцінити_сумісність_техніки(
                 l_cnt = int(fm.get("liquid_hoppers") or (1 if fm.get("has_liquid_starter") else 0))
             dry_hoppers = max(dry_hoppers, d_cnt)
             liq_hoppers = max(liq_hoppers, l_cnt)
-        elif "розкид" in op or "spread" in nm or "розкид" in nm:
+        elif "розкид" in op or "добрив" in op or "spread" in nm or "розкид" in nm or "za-ts" in nm or "za-m" in nm:
             has_spreader = True
             if vra:
                 vra_spreader = True
@@ -1131,6 +1134,51 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
             ) if idx_v > 0 or v_salt_bad else радар_1
 
             fert_cost = basket["вартість_живлення_грн_га"]
+            # Реальні зональні потреби з обраної методики живлення (без вигаданих чисел; None лишається None).
+            zone_needs_for_vra: list[dict[str, Any]] | None = None
+            n_zones_cnt = len(ctx["memory"].soil_zones or [])
+            if idx_v == 0 and аналіз_є and n_zones_cnt >= 2:
+                def _z_list(el_name: str) -> list[float | None]:
+                    rec_el = el_s.get(el_name) or {}
+                    arr = rec_el.get("зони")
+                    if isinstance(arr, list) and len(arr) == n_zones_cnt:
+                        return [float(x) if isinstance(x, (int, float)) else None for x in arr]
+                    return [None] * n_zones_cnt
+
+                z_n_raw = _z_list("N")
+                z_p_raw = _z_list("P2O5")
+                z_k_raw = _z_list("K2O")
+                z_s_raw = _z_list("S")
+                z_zn_raw = _z_list("Zn")
+                built_zn: list[dict[str, Any]] = []
+                any_zn = False
+                for zi in range(n_zones_cnt):
+                    nz_base = z_n_raw[zi]
+                    if nz_base is not None:
+                        nz_t = max(0.0, nz_base - n_credit + (15.0 if straw_n_active else 0.0))
+                        if сцен == "сухий" and def_mm >= 40.0:
+                            nz_t = min(nz_t, стеля_n * 0.90)
+                        nz_val: float | None = round(min(стеля_n, nz_t), 1)
+                        if patch.get("use_localized_n_efficiency") and коеф_n > 1.0:
+                            nz_val = round(nz_val / коеф_n, 1)
+                        if isinstance(patch.get("n_scale_factor"), (int, float)) and not isinstance(patch.get("n_scale_factor"), bool):
+                            n_sf = max(0.1, min(1.5, float(patch["n_scale_factor"])))
+                            nz_val = round(min(стеля_n, max(0.0, nz_val * n_sf)), 1)
+                    else:
+                        nz_val = None
+                    row_zn = {
+                        "N": nz_val,
+                        "P2O5": z_p_raw[zi],
+                        "K2O": z_k_raw[zi],
+                        "S": z_s_raw[zi],
+                        "Zn": z_zn_raw[zi],
+                    }
+                    if any(v is not None for v in row_zn.values()):
+                        any_zn = True
+                    built_zn.append(row_zn)
+                if any_zn:
+                    zone_needs_for_vra = built_zn
+
             vra_info = ЖЛп.порахувати_зональні_норми_vra(
                 soil_zones=ctx["memory"].soil_zones,
                 tech_compat=tech_compat,
@@ -1144,6 +1192,7 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
                 lime_app_rate_ha=lime_app_rate,
                 is_peat_soil=is_peat_soil,
                 crop_name=к,
+                zone_needs_override=zone_needs_for_vra,
                 role_fallback_fn=_підібрати_продукт,
             ) if idx_v == 0 else {"vra_доступно": False, "причина": "розраховується_для_базового_варіанта", "зони": []}
             v_r2 = РЕ.побудувати_радар_цінності(
