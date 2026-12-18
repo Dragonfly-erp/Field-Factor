@@ -334,7 +334,7 @@ console.log(JSON.stringify({{
             self.assertTrue(target.startswith("/rest/v1/field_tracks_plan"), msg=f"Неочікуваний запис із tracks.php: {target}")
         if writes:
             self.assertIn("ff_csrf()", php)
-            self.assertIn("ff_same_origin_json()", php)
+            self.assertIn("ff_same_origin_json(", php)
         self.assertIsNone(re.search(r"прибут|скаут", php, re.IGNORECASE))
 
 

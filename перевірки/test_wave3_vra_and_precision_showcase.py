@@ -111,8 +111,9 @@ console.log(JSON.stringify({{ unapproved, nullRate, ok: okRx.ok, geo, xml, csv, 
         vra_php = (SITE / "vra.php").read_text(encoding="utf-8")
         self.assertIn("ff_require()", vra_php)
         self.assertIn("ff_csrf()", vra_php)
-        self.assertIn("ff_same_origin_json()", vra_php)
-        self.assertIn("FF_HIDDEN_HASHES", vra_php)
+        self.assertIn("ff_same_origin_json(", vra_php)
+        self.assertIn("ff_is_hidden_field", vra_php)
+        self.assertIn("ff_farm_visible_field_ids", vra_php)
         self.assertIn("/rest/v1/field_vra_export", vra_php)
         self.assertNotRegex(vra_php, r"ff_request\s*\(\s*['\"](PATCH|DELETE)['\"].*field_vra_export")
         self.assertIsNone(re.search(r"прибут|скаут", vra_php, re.IGNORECASE))
@@ -164,8 +165,9 @@ console.log(JSON.stringify({{ htmlFull, htmlEmpty }}));
         for needle in (
             "ff_require()",
             "ff_csrf()",
-            "ff_same_origin_json()",
-            "FF_HIDDEN_HASHES",
+            "ff_same_origin_json(",
+            "ff_is_hidden_field",
+            "ff_farm_visible_field_ids",
             "/rest/v1/field_tracks_plan",
             "/rest/v1/farm_machine",
             "2097152",

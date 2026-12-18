@@ -653,6 +653,7 @@ def порахувати_зональні_норми_vra(
     areas: list[float] = []
     costs: list[float] = []
     all_priced = True
+    any_zone_goal = False
 
     for idx, z in enumerate(zones):
         z_area = _fnum(z.get("площа_га") if z.get("площа_га") is not None else z.get("area_ha"))
@@ -665,8 +666,11 @@ def порахувати_зональні_норми_vra(
         p_z = _fnum(override.get("P2O5"))
         k_z = _fnum(override.get("K2O"))
         s_z = _fnum(override.get("S"))
+        has_goal = any(v is not None for v in (n_z, p_z, k_z, s_z, zn_goal))
+        if has_goal:
+            any_zone_goal = True
 
-        if vra_mach is False:
+        if vra_mach is False or not has_goal:
             zone_rows.append({
                 "зона": str(z.get("назва") or z.get("name") or f"Зона {idx + 1}"),
                 "площа_га": z_area,
@@ -715,9 +719,27 @@ def порахувати_зональні_норми_vra(
     if vra_mach is False:
         return {
             "vra_доступно": False,
+            "статус": "не_доступно",
             "причина": "техніка_не_підтримує_vra",
             "кількість_зон": len(zones),
             "зони": zone_rows,
+            "середньозважена_вартість_грн_га": None,
+            "економія_vra_проти_рівномірного_грн_га": None,
+        }
+
+    any_positive_rate = any(
+        isinstance(r.get(k), (int, float)) and float(r[k]) > 0
+        for r in zone_rows
+        for k in ("N_кг_га", "P2O5_кг_га", "K2O_кг_га")
+    )
+    if not any_zone_goal or not any_positive_rate:
+        return {
+            "vra_доступно": False,
+            "статус": "не_пораховано",
+            "причина": "немає_зональних_потреб" if not any_zone_goal else "нульові_зональні_норми",
+            "кількість_зон": len(zones),
+            "зони": zone_rows,
+            "середньозважена_вартість_грн_га": None,
             "економія_vra_проти_рівномірного_грн_га": None,
         }
 
