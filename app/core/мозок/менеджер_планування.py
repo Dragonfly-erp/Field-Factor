@@ -17,6 +17,7 @@ from app.core.мозок import контекст_плану as КП
 from app.core.мозок import небо_ротації as НР
 from app.core.мозок import обробіток_варіанти as ОВар
 from app.core.мозок import пам_ять as ПМ
+from app.core.мозок import портфель_мілп as ПМілп
 from app.core.мозок import посів_варіанти as ПВар
 from app.core.мозок import правила_власника as ПВ
 from app.core.мозок import радари_етапів as РЕ
@@ -454,6 +455,15 @@ class МенеджерПланування:
             if st in ctx_norm.stage_outputs
         }
 
+        bud_norm_vars = ((ctx_norm.stage_outputs.get("бюджет") or {}).get("варіанти") or [])
+        bud_norm_dec = (bud_norm_vars[0].get("рішення_етапу") if bud_norm_vars else None) or {}
+        bud_norm_missing = [str(x) for x in (bud_norm_dec.get("відсутні_ціни") or [])]
+        bud_norm_wx = (bud_norm_dec.get("три_погоди") or {}).get("нормальний") or {}
+        cost_norm_ha = bud_norm_wx.get("витрати_усього_грн_га") if not bud_norm_missing else None
+        yield_norm_t = bud_norm_wx.get("урожай_т_га")
+        harv_norm_vars = ((ctx_norm.stage_outputs.get("збирання") or {}).get("варіанти") or [])
+        harv_norm_dec = (harv_norm_vars[0].get("рішення_етапу") if harv_norm_vars else None) or {}
+
         return {
             "ід_пакета": ід_пакета,
             "назва_пакета": назва_пакета,
@@ -462,6 +472,10 @@ class МенеджерПланування:
             "заблоковано_воротами": заблоковано,
             "причини_блоку": причини_блоку,
             "очікувана_маржа_сер_грн_га": avg_margin,
+            "витрати_усього_грн_га": cost_norm_ha,
+            "відсутні_ціни": bud_norm_missing,
+            "урожай_т_га": yield_norm_t,
+            "зняти_вологи_пп": harv_norm_dec.get("зняти_вологи_пп"),
             "пік_ризику_за_погодами": peaks_wx,
             "середній_ризик_за_погодами": avgs_wx,
             "пік_ризику_3_погод": round(max_peak_3wx, 3),
@@ -610,92 +624,183 @@ class МенеджерПланування:
             },
         }
 
+    def _альтернативи_культур_s1(
+        self,
+        memory: ПМ.FieldMemoryView,
+        рік_плану: int,
+        *,
+        ліміт: int = 3,
+    ) -> list[str]:
+        """Повертає до `ліміт` допустимих (не заблокованих воротами) культур із S1 для портфельної оптимізації."""
+        дод_кв = self._додаткові_параметри_виконання()
+        try:
+            s1_res = self.solvers["ротація"].виконати(
+                memory,
+                cross_ctx=None,
+                target_season=рік_плану,
+                сценарій_погоди="нормальний",
+                **дод_кв,
+            )
+        except Exception:
+            return []
+        crops: list[str] = []
+        seen: set[str] = set()
+        for var in (s1_res.get("варіанти") or []):
+            if not isinstance(var, dict) or var.get("заблоковано_воротами"):
+                continue
+            ріш = var.get("рішення_етапу") or {}
+            if str(ріш.get("вердикт_післядії") or "") == "ЗАБОРОНЕНО":
+                continue
+            crop = str(ріш.get("культура_сезону") or "").strip()
+            ck = ПМілп._канон_культури(crop)
+            if crop and ck and ck not in seen:
+                seen.add(ck)
+                crops.append(crop)
+            if len(crops) >= ліміт:
+                break
+        return crops
+
     def спланувати_господарство(
         self,
         fields_memories: list[ПМ.FieldMemoryView],
         *,
         target_season: int = 2027,
         farm_preset: КП.FarmPreset = "збалансований",
-        макс_частка_культури: float = 0.40,
+        макс_частка_культури: float | None = 0.40,
+        квоти_культур: dict[str, dict[str, float]] | None = None,
+        ліміт_бюджету_грн: float | None = None,
+        ліміти_техніки: dict[str, float] | None = None,
+        використати_обмеження_парку_техніки: bool = False,
+        потужність_сушарки_т_добу: float | None = None,
+        днів_роботи_сушарки: int = 20,
+        забезпечити_альтернативи_культур: bool = True,
     ) -> dict[str, Any]:
-        """Портфельне планування господарства (`господарство × рік`) із розрахунком компромісу «жертва коня»."""
-        результати_полів: list[dict[str, Any]] = []
+        """Портфельне планування господарства (`господарство × рік`) через глобальний MILP-оптимізатор."""
+        clean_memories = [
+            mem for mem in fields_memories
+            if not (ПМ._чи_заборонене_поле(mem.field_id) or ПМ._чи_заборонене_поле(mem.field_name))
+        ]
         valid_areas = [
             float(m.area_ha)
-            for m in fields_memories
-            if not (ПМ._чи_заборонене_поле(m.field_id) or ПМ._чи_заборонене_поле(m.field_name))
-            and isinstance(m.area_ha, (int, float))
-            and float(m.area_ha) > 0
+            for m in clean_memories
+            if isinstance(m.area_ha, (int, float)) and float(m.area_ha) > 0
         ]
-        загальна_площа: float | None = sum(valid_areas) if valid_areas else None
-        площа_за_культурою: dict[str, float] = {}
-        поля_без_площі: list[dict[str, Any]] = []
-        жертви_коня: list[dict[str, Any]] = []
+        has_extra_caps = bool(
+            квоти_культур
+            or ліміт_бюджету_грн is not None
+            or ліміти_техніки
+            or використати_обмеження_парку_техніки
+            or потужність_сушарки_т_добу is not None
+        )
+        need_alt_crops = bool(забезпечити_альтернативи_культур and (len(valid_areas) >= 3 or has_extra_caps))
 
-        for mem in fields_memories:
-            if ПМ._чи_заборонене_поле(mem.field_id) or ПМ._чи_заборонене_поле(mem.field_name):
-                continue
-            res_f = self.спланувати_поле_3d(mem, target_season=target_season, farm_preset=farm_preset)
-            фронт = res_f["парето_фронт"]
+        if ліміти_техніки is None and використати_обмеження_парку_техніки:
+            ліміти_техніки = ПМілп.обчислити_ліміти_техніки_з_парку(self.extra_kwargs.get("farm_machines"))
+
+        candidates_by_field: dict[str, dict[str, Any]] = {}
+        pipeline_meta_by_field: dict[str, dict[str, Any]] = {}
+
+        for mem in clean_memories:
             area_f: float | None = float(mem.area_ha) if (isinstance(mem.area_ha, (int, float)) and float(mem.area_ha) > 0) else None
-            обраний = фронт[0] if фронт else res_f["обраний_пакет"]
-
             if area_f is None:
-                поля_без_площі.append({
-                    "field_id": mem.field_id,
+                candidates_by_field[mem.field_id] = {
                     "field_name": mem.field_name,
-                    "причина": "немає_площі",
-                })
-            elif обраний and len(фронт) >= 2 and загальна_площа:
-                c1 = str(обраний.get("культура_сезону") or "")
-                cur_share = (площа_за_культурою.get(c1, 0.0) + area_f) / загальна_площа
-                if c1 and cur_share > макс_частка_культури and len(valid_areas) >= 3:
-                    # Шукаємо другу недоміновану альтернативу з іншою культурою («жертва коня» заради структури господарства!)
-                    alt_pkg = next((p for p in фронт[1:] if p.get("культура_сезону") and p.get("культура_сезону") != c1), None)
-                    if alt_pkg:
-                        m1 = float(обраний.get("очікувана_маржа_сер_грн_га") or 0.0)
-                        m2 = float(alt_pkg.get("очікувана_маржа_сер_грн_га") or 0.0)
-                        втрата_поля_грн = round(max(0.0, (m1 - m2) * area_f), 0)
-                        жертви_коня.append({
-                            "field_id": mem.field_id,
-                            "field_name": mem.field_name,
-                            "площа_га": area_f,
-                            "від_культури": c1,
-                            "до_культури": alt_pkg.get("культура_сезону"),
-                            "ціна_поступки_поля_грн": втрата_поля_грн,
-                            "виграш_господарства": f"Утримання частки «{c1}» ≤ {макс_частка_культури * 100:.0f}% площі та розвантаження піку техніки",
-                        })
-                        обраний = alt_pkg
+                    "area_ha": None,
+                    "packages": [],
+                }
+                continue
 
-            if area_f is not None and обраний and обраний.get("культура_сезону"):
-                ck = str(обраний["культура_сезону"])
-                площа_за_культурою[ck] = round(площа_за_культурою.get(ck, 0.0) + area_f, 2)
+            extra_crop_patches: list[tuple[str, str, dict[КП.StageId, dict[str, Any]]]] | None = None
+            if need_alt_crops:
+                alt_crops = self._альтернативи_культур_s1(mem, target_season, ліміт=3)
+                if alt_crops:
+                    extra_crop_patches = [
+                        (f"CROP_{i}", f"Альтернативна культура ({c})", {"ротація": {"force_crop": c}})
+                        for i, c in enumerate(alt_crops, 1)
+                    ]
+
+            res_f = self.спланувати_поле_3d(
+                mem,
+                target_season=target_season,
+                farm_preset=farm_preset,
+                додаткові_пакети_патчів=extra_crop_patches,
+            )
+            куб_норм_пог = ((res_f.get("куб_3d") or {}).get("by_weather") or {})
+            фронт = list(res_f.get("парето_фронт") or [])
+            доміновані = list(res_f.get("доміновані_парето") or [])
+            відсіяні = list(res_f.get("відсіяні_воротами") or [])
+
+            pool = [copy.deepcopy(p) for p in (фронт + доміновані)]
+            if not pool and res_f.get("обраний_пакет"):
+                pool = [copy.deepcopy(res_f["обраний_пакет"])]
+            elif not pool and відсіяні:
+                pool = [copy.deepcopy(p) for p in відсіяні]
+
+            # Для першого (обраного базового) пакета прикріплюємо 3-погодні контексти для точного витягу витрат і вологості
+            if pool and res_f.get("обраний_пакет") and куб_норм_пог:
+                if pool[0].get("ід_пакета") == res_f["обраний_пакет"].get("ід_пакета"):
+                    pool[0]["by_weather_contexts"] = куб_норм_пог
+
+            candidates_by_field[mem.field_id] = {
+                "field_name": mem.field_name,
+                "area_ha": area_f,
+                "packages": pool,
+            }
+            pipeline_meta_by_field[mem.field_id] = {
+                "кількість_парето_пакетів": len(фронт),
+                "кількість_сигналів": len(res_f.get("базові_сигнали_перегляду") or []),
+            }
+
+        milp_res = ПМілп.оптимізувати_портфель_мілп(
+            candidates_by_field,
+            farm_preset=farm_preset,
+            обмеження={
+                "макс_частка_культури": макс_частка_культури,
+                "квоти_культур": квоти_культур or {},
+                "ліміт_бюджету_грн": ліміт_бюджету_грн,
+                "ліміти_техніки": ліміти_техніки,
+                "потужність_сушарки_т_добу": потужність_сушарки_т_добу,
+                "днів_роботи_сушарки": днів_роботи_сушарки,
+            },
+        )
+
+        результати_полів: list[dict[str, Any]] = []
+        chosen_map = milp_res["обрано_за_полем"]
+        for mem in clean_memories:
+            area_f = float(mem.area_ha) if (isinstance(mem.area_ha, (int, float)) and float(mem.area_ha) > 0) else None
+            chosen_cand = chosen_map.get(mem.field_id)
+            meta = pipeline_meta_by_field.get(mem.field_id, {})
             результати_полів.append({
                 "field_id": mem.field_id,
                 "field_name": mem.field_name,
                 "площа_га": area_f,
                 "причина_не_пораховано": "немає_площі" if area_f is None else None,
-                "обраний_пакет": обраний,
-                "кількість_парето_пакетів": len(фронт),
-                "кількість_сигналів": len(res_f["базові_сигнали_перегляду"]),
+                "обраний_пакет": chosen_cand.raw_package if chosen_cand else None,
+                "кількість_парето_пакетів": int(meta.get("кількість_парето_пакетів") or 0),
+                "кількість_сигналів": int(meta.get("кількість_сигналів") or 0),
             })
 
-        структура_відс = (
-            {k: round(v / загальна_площа * 100.0, 1) for k, v in sorted(площа_за_культурою.items())}
-            if (загальна_площа is not None and загальна_площа > 0)
-            else {}
-        )
+        структура_відс = milp_res["структура_посівів_відс"]
         return {
             "target_season": target_season,
             "farm_preset": farm_preset,
+            "рушій_оптимізації": milp_res["рушій_оптимізації"],
+            "статус_оптимізації": milp_res["статус_оптимізації"],
             "усього_полів": len(результати_полів),
-            "загальна_площа_га": round(загальна_площа, 2) if загальна_площа is not None else None,
-            "площа_за_культурою_га": площа_за_культурою,
+            "загальна_площа_га": milp_res["загальна_площа_га"],
+            "площа_за_культурою_га": milp_res["площа_за_культурою_га"],
             "структура_посівів_відс": структура_відс,
-            "поля_без_площі_не_враховано": поля_без_площі,
-            "жертва_коня": жертви_коня,
+            "поля_без_площі_не_враховано": milp_res["поля_без_площі_не_враховано"],
+            "жертва_коня": milp_res["жертва_коня"],
+            "завантаження_ресурсів": milp_res["завантаження_ресурсів"],
+            "порушені_обмеження": milp_res["порушені_обмеження"],
+            "попередження": milp_res["попередження"],
+            "зведення_портфеля": milp_res["зведення_портфеля"],
             "поля": результати_полів,
-            "snapshot_sha256": КП.стабільний_sha256({"s": target_season, "p": farm_preset, "str": структура_відс}, length=24),
+            "snapshot_sha256": КП.стабільний_sha256(
+                {"s": target_season, "p": farm_preset, "str": структура_відс, "st": milp_res["статус_оптимізації"]},
+                length=24,
+            ),
         }
 
 
