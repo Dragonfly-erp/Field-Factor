@@ -168,7 +168,7 @@ const dNutr = {{
   'вапно_перший_прохід_т_га': 2.5,
   'рушій_кошика': 'LP (HiGHS)',
   'економія_лп_грн_га': 410,
-  'мікроелементи_і_mg': {{ 'торф_правило_Mn_Cu': true, 'внесено_листково': ['B', 'Mn', 'Cu'] }},
+  'мікроелементи_і_mg': {{ 'торф_правило_Mn_Cu': true, 'внесено_листково': [{{ 'елемент': 'Zn', 'продукт': 'Реаком-Хелат Цинку 100', 'норма_кг_га': 5 }}, 'B'] }},
   'vra_зони': {{ 'статус': 'активно', 'кількість_зон': 3 }},
 }};
 
@@ -253,6 +253,8 @@ console.log(JSON.stringify({{ w2Html, execHtml, execEmptyHtml, collectHtml, pass
         ):
             self.assertIn(needle, w2, msg=f"У W2-блоці бракує {needle!r}")
         self.assertNotIn("NaN", w2)
+        self.assertNotIn("[object Object]", w2)
+        self.assertIn("Реаком-Хелат Цинку 100", w2)
 
         # plan_execution_log
         self.assertIn("Сівба кукурудзи", out["execHtml"])
