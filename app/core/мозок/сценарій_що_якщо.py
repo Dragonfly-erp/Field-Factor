@@ -13,6 +13,7 @@ from __future__ import annotations
 import copy
 from typing import Any
 
+from app.core.мозок import живлення_лп as ЖЛп
 from app.core.мозок import контекст_плану as КП
 from app.core.мозок import менеджер_планування as МПл
 from app.core.мозок import пам_ять as ПМ
@@ -280,32 +281,93 @@ def порахувати_сценарій_що_якщо(
         ід=f"WHATIF-{norm['preset_id'].upper()}",
     )
 
-    # W0 P0-5: при урізанні азоту (n_delta_pct < 0) НЕ малюємо фіктивний ріст Різниці без кривої відгуку N / N-NO3!
-    n_cut_unmodeled_yield = bool(norm["n_delta_pct"] < 0.0)
-    if n_cut_unmodeled_yield:
-        сценарій["різниця_потребує_кривої_N"] = True
-        сценарій["очікувана_різниця_грн_га"] = None
+    # W0 P0-5 + W2-B Варіант А Власника (18.12):
+    # - без виміряного N-NO3: точкова Різниця чесно лишається None, АЛЕ додається орієнтовна вилка Mitscherlich-Baule (`мін / база / макс`);
+    # - із виміряним N-NO3: розкривається відкалібрована точкова оцінка + звужена вилка з міткою «орієнтовно».
+    n_delta_nonzero = bool(norm["n_delta_pct"] != 0.0)
+    n_cut_unmodeled_yield = False
+    npk_curves_by_wx: dict[str, dict[str, Any]] = {}
+    if n_delta_nonzero:
+        n_no3_kg_ha, n_no3_src = ЖЛп._витягти_n_no3_з_зон_або_атомів(memory)
+        om_pct = None
+        if memory.soil_zones and isinstance(memory.soil_zones[0], dict):
+            om_pct = _fnum(memory.soil_zones[0].get("OM") if memory.soil_zones[0].get("OM") is not None else memory.soil_zones[0].get("om"))
         for wx in ("сухий", "нормальний", "вологий"):
-            сценарій["три_погоди"][wx]["різниця_грн_га"] = None
-            сценарій["три_погоди"][wx]["різниця_грн"] = None
-            сценарій["три_погоди"][wx]["причина_неповної_різниці"] = "потрібна крива відгуку врожаю на дефіцит N та аналіз N-NO3"
+            b_w = база["три_погоди"][wx]
+            s_w = сценарій["три_погоди"][wx]
+            npk_curves_by_wx[wx] = ЖЛп.оцінити_відгук_npk_mitscherlich(
+                crop_name=сценарій.get("культура") or база.get("культура"),
+                weather_scenario=wx,
+                base_yield_t_ha=b_w["урожай_т_га"],
+                base_n_kg_ha=база.get("n_кг_га"),
+                scenario_n_kg_ha=сценарій.get("n_кг_га"),
+                om_pct=om_pct,
+                soil_n_no3_kg_ha=n_no3_kg_ha,
+                n_no3_source=n_no3_src,
+                price_uah_t=s_w["ціна_грн_т"],
+                base_cost_uah_ha=b_w["витрати_усього_грн_га"],
+                scenario_cost_uah_ha=s_w["витрати_усього_грн_га"],
+            )
+        has_n_no3_curve = bool(n_no3_kg_ha is not None)
+        сценарій["відгук_npk"] = npk_curves_by_wx
+        if norm["n_delta_pct"] < 0.0 and not has_n_no3_curve:
+            n_cut_unmodeled_yield = True
+            сценарій["різниця_потребує_кривої_N"] = True
+            сценарій["очікувана_різниця_грн_га"] = None
+            for wx in ("сухий", "нормальний", "вологий"):
+                cv = npk_curves_by_wx[wx]
+                сценарій["три_погоди"][wx]["різниця_грн_га"] = None
+                сценарій["три_погоди"][wx]["різниця_грн"] = None
+                сценарій["три_погоди"][wx]["причина_неповної_різниці"] = "потрібна крива відгуку врожаю на дефіцит N та аналіз N-NO3"
+                сценарій["три_погоди"][wx]["вилка_урожаю_т_га"] = cv.get("вилка_урожаю_т_га")
+                сценарій["три_погоди"][wx]["вилка_різниці_грн_га"] = cv.get("вилка_різниці_грн_га")
+                сценарій["три_погоди"][wx]["позначка_npk"] = cv.get("позначка")
+        elif has_n_no3_curve:
+            сценарій["різниця_потребує_кривої_N"] = False
+            area_sc = _fnum(сценарій.get("площа_га"))
+            for wx in ("сухий", "нормальний", "вологий"):
+                cv = npk_curves_by_wx[wx]
+                if cv.get("розблокувати_точкову_різницю") and cv.get("урожай_база_т_га") is not None:
+                    yb = float(cv["урожай_база_т_га"])
+                    pt = сценарій["три_погоди"][wx]["ціна_грн_т"]
+                    rev_b = round(yb * float(pt), 2) if pt is not None else None
+                    сценарій["три_погоди"][wx]["урожай_т_га"] = yb
+                    сценарій["три_погоди"][wx]["виручка_грн_га"] = rev_b
+                    if cv.get("різниця_база_грн_га") is not None:
+                        db = float(cv["різниця_база_грн_га"])
+                        сценарій["три_погоди"][wx]["різниця_грн_га"] = db
+                        сценарій["три_погоди"][wx]["різниця_грн"] = round(db * area_sc, 0) if (area_sc and area_sc > 0) else None
+                    сценарій["три_погоди"][wx]["позначка_npk"] = cv.get("позначка")
+            n_wx_diff = сценарій["три_погоди"]["нормальний"]["різниця_грн_га"]
+            if n_wx_diff is not None:
+                сценарій["очікувана_різниця_грн_га"] = n_wx_diff
 
     дельта_погод: dict[str, dict[str, Any]] = {}
     for wx in ("сухий", "нормальний", "вологий"):
         b_w = база["три_погоди"][wx]
         s_w = сценарій["три_погоди"][wx]
+        cv = npk_curves_by_wx.get(wx)
         дельта_погод[wx] = {
             "дельта_урожаю_т_га": None if n_cut_unmodeled_yield else _різниця_чисел(s_w["урожай_т_га"], b_w["урожай_т_га"], 2),
             "дельта_виручки_грн_га": None if n_cut_unmodeled_yield else _різниця_чисел(s_w["виручка_грн_га"], b_w["виручка_грн_га"], 2),
             "дельта_витрат_грн_га": _різниця_чисел(s_w["витрати_усього_грн_га"], b_w["витрати_усього_грн_га"], 2),
             "дельта_різниці_грн_га": None if n_cut_unmodeled_yield else _різниця_чисел(s_w["різниця_грн_га"], b_w["різниця_грн_га"], 2),
             "дельта_різниці_грн": None if n_cut_unmodeled_yield else _різниця_чисел(s_w["різниця_грн"], b_w["різниця_грн"], 0),
+            **({
+                "вилка_зміни_урожаю_відс": cv.get("вилка_зміни_урожаю_відс"),
+                "вилка_дельти_різниці_грн_га": cv.get("вилка_дельти_різниці_грн_га"),
+                "позначка_npk": cv.get("позначка"),
+            } if cv else {}),
         }
 
     notes_honest: list[str] = []
     if n_cut_unmodeled_yield:
         notes_honest.append(
-            "Економію витрат на добрива пораховано точно, але без аналізу N-NO3 і кривої відгуку врожаю на дефіцит азоту нову Різницю чесно не рахуємо (щоб не показувати хибне зростання маржі)."
+            "Економію витрат на добрива пораховано точно, але без аналізу N-NO3 точкову нову Різницю чесно не рахуємо (показано лише орієнтовну вилку мін/база/макс за кривою Mitscherlich-Baule, без N-NO3)."
+        )
+    elif n_delta_nonzero and npk_curves_by_wx.get("нормальний", {}).get("наявний_n_no3"):
+        notes_honest.append(
+            "Зміну врожаю та Різниці відкалібровано орієнтовно за відносною кривою Mitscherlich-Baule з урахуванням виміряного N-NO3 ґрунту."
         )
     elif norm["n_delta_pct"] > 0.0:
         notes_honest.append(

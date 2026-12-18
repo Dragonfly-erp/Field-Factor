@@ -653,7 +653,7 @@ jobs:
       - name: Brain of the field (wave 0 safety, wave 1 core, etalon) — only where the knowledge base file exists
         if: ${{ hashFiles('робота/_база_знань/знання.sqlite') != '' }}
         run: |
-          python -X utf8 -B setup/run_tests.py "перевірки/test_wave0_p0_safety.py" "перевірки/test_wave1_core_foundation.py" "перевірки/test_wave1_3d_ai_and_form3.py" "перевірки/test_wave2_portfolio_milp.py"
+          python -X utf8 -B setup/run_tests.py "перевірки/test_wave0_p0_safety.py" "перевірки/test_wave1_core_foundation.py" "перевірки/test_wave1_3d_ai_and_form3.py" "перевірки/test_wave2_portfolio_milp.py" "перевірки/test_wave2_nutrition_lp_vra_npk.py"
           python -X utf8 -B перевірки/еталон_мозку.py
       - name: Brain of the field compiles (no knowledge base needed)
         run: python -X utf8 -m compileall -q app/core/мозок

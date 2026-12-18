@@ -17,11 +17,13 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
 from app.core import liming as ЛМ
 from app.core import контракт_розвязувача as КР
+from app.core.мозок import живлення_лп as ЖЛп
 from app.core.мозок import живлення_правила as ЖПр
 from app.core.мозок import контекст_плану as КП
 from app.core.мозок import небо_ротації as НР
@@ -52,15 +54,22 @@ def _нормалізувати_запис_добрива(raw: dict[str, Any]) -
     if s_val is None and _fnum(props.get("SO3_відс")) is not None:
         s_val = round(float(props["SO3_відс"]) * 0.4, 2)
     micro_str = str(d.get("мікро") or "").lower()
+    name_l = name.lower()
     zn_pct = 0.0
     b_pct = 0.0
-    if "zn" in micro_str:
-        zn_pct = 10.0 if "100 г/л" in micro_str else (35.0 if "35" in micro_str else (33.0 if "33" in micro_str else 10.0))
-    if "b " in micro_str or micro_str.startswith("b"):
-        b_pct = 15.0 if "150" in micro_str else (17.0 if "17" in micro_str else 10.0)
+    mn_pct = 0.0
+    cu_pct = 0.0
+    if "zn" in micro_str or "цинк" in name_l:
+        zn_pct = 10.0 if "100 г/л" in micro_str or "100" in name_l else (35.0 if "35" in micro_str else (33.0 if "33" in micro_str else 10.0))
+    if "b " in micro_str or micro_str.startswith("b") or "бор" in name_l or re.search(r"\bb\b", name_l):
+        b_pct = 15.0 if ("150" in micro_str or "150" in name_l) else (17.0 if "17" in micro_str else 10.0)
+    if re.search(r"\bmn\b|mnpro|марган", micro_str + " " + name_l):
+        mn_pct = 10.0 if "100" in micro_str else (15.0 if "150" in micro_str else 8.0)
+    if re.search(r"\bcu\b|мідь|міді", micro_str + " " + name_l):
+        cu_pct = 10.0 if "100" in micro_str else (5.0 if "50" in micro_str else 6.0)
     form_raw = str(d.get("форма") or d.get("form") or "тверде").lower()
     is_liquid = "рідк" in form_raw or "жидк" in form_raw or "вод" in form_raw and "листк" in str(d.get("строк_внесення") or "").lower()
-    is_lime = ("вапн" in name.lower()) or ("дефекат" in name.lower()) or ("доломіт" in name.lower()) or ((_fnum(d.get("cao_відс")) or 0.0) >= 25.0 and (_fnum(d.get("p2o5_відс")) or 0.0) == 0.0)
+    is_lime = ("вапн" in name_l) or ("дефекат" in name_l) or ("доломіт" in name_l) or ((_fnum(d.get("cao_відс")) or 0.0) >= 25.0 and (_fnum(d.get("p2o5_відс")) or 0.0) == 0.0)
     return {
         "rec_id": str(raw.get("rec_id") or raw.get("id") or name),
         "назва": name,
@@ -76,6 +85,8 @@ def _нормалізувати_запис_добрива(raw: dict[str, Any]) -
         "cao_pct": float(_fnum(d.get("cao_відс")) or 0.0),
         "zn_pct": zn_pct,
         "b_pct": b_pct,
+        "mn_pct": mn_pct,
+        "cu_pct": cu_pct,
         "сольовий_індекс": _fnum(d.get("сольовий_індекс")),
         "джерело": "довідник_добрив" if raw.get("rec_id") else "переданий_довідник",
     }
@@ -315,7 +326,7 @@ def _нормалізувати_методику_живлення(raw: Any) -> s
     return aliases.get(low, s if s in {m["id"] for m in ЖПр.МЕТОДИКИ} else "SWAT")
 
 
-def _підібрати_фізичний_кошик(
+def _підібрати_фізичний_кошик_жадібно(
     *,
     catalog: list[dict[str, Any]],
     res_map: dict[str, dict[str, Any]],
@@ -576,6 +587,76 @@ def _підібрати_фізичний_кошик(
         "має_рідкі": any(o["форма"] == "рідке" for o in ops),
         "має_розкидання": any(o["спосіб_внесення"] in ("broadcast", "liming") for o in ops),
     }
+
+
+def _підібрати_фізичний_кошик(
+    *,
+    catalog: list[dict[str, Any]],
+    res_map: dict[str, dict[str, Any]],
+    op_rates: list[dict[str, Any]],
+    area_ha: float | None,
+    strategy_name: str,
+    n_goal: float | None,
+    p_goal: float | None,
+    k_goal: float | None,
+    s_goal: float | None,
+    zn_goal: float | None,
+    вапно_т_га: float,
+    спосіб_внесення: str,
+    розд_вапно: bool,
+    стеля_n: float,
+    lime_rule_price_t: float | None,
+    lime_app_rate_ha: float | None = None,
+    pk_mult_override: float | None = None,
+    enforce_salt_cap: bool = True,
+    mgo_goal: float | None = None,
+    b_goal: float | None = None,
+    mn_goal: float | None = None,
+    cu_goal: float | None = None,
+    is_peat_soil: bool = False,
+    crop_name: str = "",
+    use_lp: bool = True,
+) -> dict[str, Any]:
+    """LP-кошик добрив (`живлення_лп.py`, HiGHS) із чесним порівнянням проти жадібного базового кошика."""
+    greedy_res = _підібрати_фізичний_кошик_жадібно(
+        catalog=catalog, res_map=res_map, op_rates=op_rates, area_ha=area_ha,
+        strategy_name=strategy_name, n_goal=n_goal, p_goal=p_goal, k_goal=k_goal,
+        s_goal=s_goal, zn_goal=zn_goal, вапно_т_га=вапно_т_га, спосіб_внесення=спосіб_внесення,
+        розд_вапно=розд_вапно, стеля_n=стеля_n, lime_rule_price_t=lime_rule_price_t,
+        lime_app_rate_ha=lime_app_rate_ha, pk_mult_override=pk_mult_override,
+        enforce_salt_cap=enforce_salt_cap,
+    )
+    if not use_lp:
+        greedy_res.setdefault("рушій_кошика", "greedy_baseline")
+        return greedy_res
+    return ЖЛп.оптимізувати_кошик_добрив_лп(
+        catalog=catalog,
+        res_map=res_map,
+        op_rates=op_rates,
+        area_ha=area_ha,
+        strategy_name=strategy_name,
+        n_goal=n_goal,
+        p_goal=p_goal,
+        k_goal=k_goal,
+        s_goal=s_goal,
+        zn_goal=zn_goal,
+        mgo_goal=mgo_goal,
+        b_goal=b_goal,
+        mn_goal=mn_goal,
+        cu_goal=cu_goal,
+        вапно_т_га=вапно_т_га,
+        спосіб_внесення=спосіб_внесення,
+        розд_вапно=розд_вапно,
+        стеля_n=стеля_n,
+        lime_rule_price_t=lime_rule_price_t,
+        lime_app_rate_ha=lime_app_rate_ha,
+        pk_mult_override=pk_mult_override,
+        enforce_salt_cap=enforce_salt_cap,
+        is_peat_soil=is_peat_soil,
+        crop_name=crop_name,
+        role_fallback_fn=_підібрати_продукт,
+        greedy_baseline_cost_ha=greedy_res.get("вартість_живлення_грн_га"),
+    )
 
 
 def _правила_живлення_кеш(
@@ -952,6 +1033,15 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
                 if sav_59 > 0 else None
             )
 
+        is_peat_soil = ЖЛп.оцінити_торфяність_ґрунту(ctx["memory"].soil_zones)
+        n_no3_val, _ = ЖЛп._витягти_n_no3_з_зон_або_атомів(ctx["memory"])
+        legume_n = ЖЛп.оцінити_азотфіксацію_бобових(
+            к,
+            ph_h2o=ph_поля,
+            yield_t_ha=мірило_т_га,
+            soil_n_min_kg_ha=n_no3_val,
+        )
+
         for idx_v, strat in enumerate(strategies):
             way_v = спосіб_внесення if idx_v == 0 else ("sow_2fert" if (idx_v == 1 and спосіб_внесення != "sow_2fert") else "broadcast")
             split_v = bool(patch.get("split_nitrogen")) or (idx_v >= 1)
@@ -960,7 +1050,11 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
             p_s = _норма_з(el_s, "P2O5")
             k_s = _норма_з(el_s, "K2O")
             s_s = _норма_з(el_s, "S")
+            mgo_s = _норма_з(el_s, "MgO")
             zn_s = _норма_з(el_s, "Zn")
+            b_s = _норма_з(el_s, "B")
+            mn_s = _норма_з(el_s, "Mn")
+            cu_s = _норма_з(el_s, "Cu")
             p_rec_s = el_s.get("P2O5") or {}
             p_compat_ok = p_rec_s.get("код_причини") != "несумісна_витяжка_P"
             p_miss_reason = None if p_compat_ok else str(p_rec_s.get("чому") or "несумісна витяжка P")
@@ -990,6 +1084,12 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
                 lime_app_rate_ha=lime_app_rate,
                 pk_mult_override=(None if методика_id == "SWAT" else 1.0),
                 enforce_salt_cap=enforce_salt,
+                mgo_goal=mgo_s if аналіз_є else None,
+                b_goal=b_s if аналіз_є else None,
+                mn_goal=mn_s if аналіз_є else None,
+                cu_goal=cu_s if аналіз_є else None,
+                is_peat_soil=is_peat_soil,
+                crop_name=к,
             ) if (аналіз_є or n_s is not None) else {
                 "кошик_добрив": [],
                 "відомість_закупівлі": [],
@@ -1001,6 +1101,10 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
                 "статус_ціни": "бракує аналізу ґрунту",
                 "має_рідкі": False,
                 "має_розкидання": False,
+                "рушій_кошика": "none_no_soil",
+                "економія_проти_жадібного_грн_га": None,
+                "використано_зі_складу_т": None,
+                "мікроелементи_і_mg": {"торф_правило_Mn_Cu": is_peat_soil, "внесено_листково": []},
             }
 
             tech_compat = _оцінити_сумісність_техніки(
@@ -1027,6 +1131,21 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
             ) if idx_v > 0 or v_salt_bad else радар_1
 
             fert_cost = basket["вартість_живлення_грн_га"]
+            vra_info = ЖЛп.порахувати_зональні_норми_vra(
+                soil_zones=ctx["memory"].soil_zones,
+                tech_compat=tech_compat,
+                catalog=ctx["catalog"],
+                res_map=ctx["res_map"],
+                op_rates=ctx["op_rates"],
+                спосіб_внесення=way_v,
+                стеля_n=стеля_n,
+                uniform_basket_cost_ha=fert_cost,
+                lime_rule_price_t=lime_rule_price,
+                lime_app_rate_ha=lime_app_rate,
+                is_peat_soil=is_peat_soil,
+                crop_name=к,
+                role_fallback_fn=_підібрати_продукт,
+            ) if idx_v == 0 else {"vra_доступно": False, "причина": "розраховується_для_базового_варіанта", "зони": []}
             v_r2 = РЕ.побудувати_радар_цінності(
                 "живлення",
                 {
@@ -1051,7 +1170,18 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
                 "P2O5_кг_га": None if p_s is None else (sum_el["P2O5"] if basket["кошик_добрив"] else p_s),
                 "K2O_кг_га": None if k_s is None else (sum_el["K2O"] if basket["кошик_добрив"] else k_s),
                 "S_кг_га": None if s_s is None else (sum_el["S"] if basket["кошик_добрив"] else s_s),
+                "MgO_кг_га": mgo_s,
                 "Zn_кг_га": zn_s,
+                "B_кг_га": b_s,
+                "Mn_кг_га": (basket.get("мікроелементи_і_mg") or {}).get("Mn_кг_га", mn_s),
+                "Cu_кг_га": (basket.get("мікроелементи_і_mg") or {}).get("Cu_кг_га", cu_s),
+                "торф_правило_Mn_Cu": is_peat_soil,
+                "рушій_кошика": basket.get("рушій_кошика"),
+                "економія_лп_грн_га": basket.get("економія_проти_жадібного_грн_га"),
+                "використано_зі_складу_т": basket.get("використано_зі_складу_т"),
+                "мікроелементи_і_mg": basket.get("мікроелементи_і_mg"),
+                "vra_зони": vra_info,
+                "азотфіксація_бобових": legume_n,
                 "p_сумісність_витяжки": p_compat_ok,
                 "p_причина_не_пораховано": p_miss_reason,
                 "сумісні_методики_P": p_compat_methods,
@@ -1169,6 +1299,7 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
                 "application_way": ріш["спосіб_внесення"],
                 "split_nitrogen": ріш["дрібне_внесення_N"],
                 "straw_n_compensated": bool(ріш.get("компенсація_соломи_N")),
+                "legume_n_credit_next_kg_ha": ((ріш.get("азотфіксація_бобових") or {}).get("кредит_N_наступній_культурі_кг_га") or 0.0),
             },
             status="known" if ріш["аналіз_ґрунту_наявний"] else "partial",
             owner_stage="живлення",
