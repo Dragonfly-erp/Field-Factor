@@ -1,0 +1,1 @@
+-- 15b: TRUNCATE знято з service_role для трьох нових таблиць (відкат: grant truncate on public.field_tracks_plan, public.field_vra_export, public.plan_execution_log to service_role;)
