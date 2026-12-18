@@ -25,6 +25,7 @@ from app.core import контракт_розвязувача as КР
 from app.core.мозок import контекст_плану as КП
 from app.core.мозок import небо_ротації as НР
 from app.core.мозок import пам_ять as ПМ
+from app.core.мозок import посів_підбір as ППД
 from app.core.мозок import посів_правила as ПП
 from app.core.мозок import радари_етапів as РЕ
 from app.core.мозок import розвязувач_база as РБ
@@ -418,10 +419,32 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
             else None
         )
 
-        # 3. Підбір сорту/гібрида із `сорти.json` та протруєння (з урахуванням S6->S2 prefer_earlier_maturity)
+        # 3. Розумний підбір сорту/гібрида (`придатні_зоні_*.csv`, COBORU, ФАО×GDD×VPD, фотоперіод сої)
         req_trait = patch.get("require_genetic_trait")
-        сорти_канд = _підібрати_сорти_з_бд(к, req_trait)
-        if patch.get("prefer_earlier_maturity") and сорти_канд:
+        prefer_earlier = bool(patch.get("prefer_earlier_maturity"))
+        force_rec_id = patch.get("force_cultivar_rec_id")
+        field_sho_hints: list[dict[str, Any]] = []
+        for raw_sh in (ctx.get("phyto_coup") or {}).get("execution_insights") or []:
+            if isinstance(raw_sh, dict) and raw_sh.get("умова"):
+                field_sho_hints.append({"назва": raw_sh["умова"]})
+        sho_atom = ctx["memory"].atoms.get("sho.history") or ctx["memory"].atoms.get("protection.sho_history")
+        if sho_atom is not None and isinstance(sho_atom.value, list):
+            for sh_it in sho_atom.value:
+                if isinstance(sh_it, dict) and sh_it.get("назва"):
+                    field_sho_hints.append(sh_it)
+        розумний_підбір = ППД.підібрати_розумні_сорти(
+            к,
+            ctx["memory"],
+            запит_ознаки=req_trait,
+            історія_шо=field_sho_hints,
+            сценарій_погоди=сцен,
+            prefer_earlier=prefer_earlier,
+            farm_seed_names=tuple((ctx.get("seed_res_map") or {}).keys()),
+            force_rec_id=force_rec_id,
+            топ_n=6,
+        )
+        сорти_канд = list(розумний_підбір.get("топ_кандидати") or []) or _підібрати_сорти_з_бд(к, req_trait)
+        if prefer_earlier and сорти_канд and not розумний_підбір.get("модель_фао_спека_vpd"):
             def _rank_early(item: dict[str, Any]) -> tuple[int, float, str]:
                 f_val = _fnum(item.get("фао"))
                 if f_val is not None:
@@ -431,11 +454,41 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
                 return (1, float(r_st), str(item.get("назва") or ""))
             сорти_канд = sorted(сорти_канд, key=_rank_early)
         обраний_сорт = сорти_канд[0] if сорти_канд else None
-        if patch.get("force_cultivar_rec_id"):
+        if force_rec_id:
             for sc in сорти_канд:
-                if sc.get("rec_id") == patch["force_cultivar_rec_id"]:
+                if sc.get("rec_id") == force_rec_id:
                     обраний_сорт = sc
                     break
+        fao_model = розумний_підбір.get("модель_фао_спека_vpd")
+        soy_model = розумний_підбір.get("модель_фотоперіоду_сої")
+        if not shift_days and fao_model and fao_model.get("ризик_спеки_цвітіння") and int(fao_model.get("рекомендація_зсув_сівби_днів") or 0) < 0:
+            # М'який зсув дати на раніший край вікна D1/D2 лише при стресі спеки/VPD у цвітінні кукурудзи
+            дата_сівби = _зсунути_дату_в_межах(базова_дата, int(fao_model["рекомендація_зсув_сівби_днів"]), вікно_від, вікно_до)
+        розумний_звіт = {
+            "версія": ППД.ВЕРСІЯ_МОДУЛЯ,
+            "статус": розумний_підбір.get("статус"),
+            "агрозона": розумний_підбір.get("агрозона"),
+            "широта_lat": розумний_підбір.get("широта_lat"),
+            "джерело_зони": розумний_підбір.get("джерело_зони"),
+            "обраний_назва": обраний_сорт.get("назва") if обраний_сорт else None,
+            "обраний_бал": обраний_сорт.get("бал_підбору") if обраний_сорт else None,
+            "розшифровка_балу": обраний_сорт.get("розшифровка_балу") if обраний_сорт else None,
+            "придатний_зоні": обраний_сорт.get("придатний_зоні") if обраний_сорт else None,
+            "coboru_докази": обраний_сорт.get("coboru_докази") if обраний_сорт else None,
+            "ризик_досушування_дуваль": обраний_сорт.get("ризик_досушування_дуваль") if обраний_сорт else None,
+            "підказки_книги_сівби": розумний_підбір.get("підказки_книги_сівби") or [],
+            "топ_3_кандидати": [
+                {
+                    "назва": c.get("назва"),
+                    "фао": c.get("фао"),
+                    "група_стиглості_сої": c.get("група_стиглості_сої"),
+                    "придатний_зоні": c.get("придатний_зоні"),
+                    "бал_підбору": c.get("бал_підбору"),
+                    "є_в_ресурсах_господарства": bool(c.get("є_в_ресурсах_господарства")),
+                }
+                for c in сорти_канд[:3]
+            ],
+        }
 
         ознаки_сорту = list((обраний_сорт.get("ознаки_стійкості") or {}).keys()) if (обраний_сорт and req_trait) else (
             list((обраний_сорт.get("ознаки_стійкості") or {}).keys()) if (обраний_сорт and patch.get("use_resistant_cultivar")) else []
@@ -587,12 +640,17 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
 
             cold_risk = 0.42 if (shift_days < 0) else (0.34 if shift_days >= 14 else 0.16)
             drought_heat_risk = (0.48 if (v_band or 0.5) > 0.55 else 0.28) if сцен == "сухий" else (0.18 if сцен == "нормальний" else 0.14)
+            if fao_model and fao_model.get("ризик_спеки_цвітіння"):
+                drought_heat_risk = round(max(drought_heat_risk, 0.42 if (v_fao and fao_model.get("рекомендований_фао_макс") and float(v_fao) > float(fao_model["рекомендований_фао_макс"])) else 0.30), 3)
             biotic_vuln = 0.16 if (v_traits and протруйник) else (0.28 if (v_traits or (протруйник and not early_autumn)) else (0.54 if early_autumn else 0.42))
             density_risk = (
                 0.46 if (сцен == "сухий" and (v_band or 0.5) > 0.55)
                 else (0.44 if (сцен == "вологий" and (v_band or 0.5) > 0.65) else 0.16)
             ) if v_band is not None else None
             late_mat_risk = (0.48 if (isinstance(v_fao, (int, float)) and float(v_fao) >= 360) else 0.20) if v_fao is not None else (0.22 if вікно_до else None)
+            v_dry = v_cult.get("ризик_досушування_дуваль") if v_cult else None
+            if isinstance(v_dry, dict) and v_dry.get("високий_ризик_досушування"):
+                late_mat_risk = round(max(float(late_mat_risk or 0.35), 0.55), 3)
             planter_conflict = 0.20 if (ctx.get("кількість_сівалок") or planter_cnt > 0) else None
 
             v_r1 = РЕ.побудувати_радар_ризиків(
@@ -662,6 +720,9 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
                 "vrs_доступне": vrs_available,
                 "протруйник": протруйник,
                 "режим_стартового_бункера": бункер_старту,
+                "розумний_підбір_сорту": розумний_звіт,
+                "модель_фао_спека_vpd": fao_model,
+                "модель_фотоперіоду_сої": soy_model,
             }
 
             дії = [
@@ -762,6 +823,10 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
                 "density_band_ratio": ріш["частка_смуги_густоти"],
                 "seed_treatment": ріш["протруйник"],
                 "starter_hopper_mode": ріш["режим_стартового_бункера"],
+                "agrozone": ((ріш.get("розумний_підбір_сорту") or {}).get("агрозона")),
+                "cultivar_selection_score": ((ріш.get("розумний_підбір_сорту") or {}).get("обраний_бал")),
+                "fao_heat_vpd_risk": ((ріш.get("модель_фао_спека_vpd") or {}).get("ризик_спеки_цвітіння")),
+                "soybean_photoperiod_groups": ((ріш.get("модель_фотоперіоду_сої") or {}).get("допустимі_групи")),
             },
             status="known" if ріш["норма_насінин_га"] is not None else "partial",
             owner_stage="посів",
