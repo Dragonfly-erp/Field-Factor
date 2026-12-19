@@ -43,6 +43,10 @@ from app.core.мозок import шлюз_і_черга as ШЧ
     {"kind": "pesticide", "name": "Цитата", "price_uah": 1150, "unit": "л"},
     {"kind": "pesticide", "name": "Воліам Флексі 300 SC", "price_uah": 3200, "unit": "л"},
     {"kind": "pesticide", "name": "Комплер 320 КС", "price_uah": 1450, "unit": "л"},
+    {"kind": "seed", "name": "АСУКА", "price_uah": 36000, "unit": "т"},
+    {"kind": "seed", "name": "АФК Темпо", "price_uah": 34500, "unit": "т"},
+    {"kind": "pesticide", "name": "Штефазон", "price_uah": 820, "unit": "л"},
+    {"kind": "pesticide", "name": "Селект® 120", "price_uah": 950, "unit": "л"},
 ]
 
 ТЕСТ_ТАРИФИ = [

@@ -162,7 +162,19 @@ def _зібрати_статті_з_контексту(
     prot_res_ha = _fnum(ov.get("захист_резерв") if "захист_резерв" in ov else (dec_s4.get("умовна_вартість_грн_га") if dec_s4.get("умовна_вартість_грн_га") is not None else money_c.get("protection_conditional_cost_uah_ha")))
 
     till_ops_ha = _fnum(ov.get("обробіток_роботи") if "обробіток_роботи" in ov else (dec_s5.get("базова_вартість_грн_га") if dec_s5.get("базова_вартість_грн_га") is not None else money_c.get("tillage_cost_uah_ha")))
-    drying_ha = _fnum(ov.get("сушіння") if "сушіння" in ov else (dec_s6.get("вартість_сушіння_грн_га") if dec_s6.get("вартість_сушіння_грн_га") is not None else money_c.get("harvest_drying_cost_uah_ha")))
+    drying_ha = _fnum(
+        ov.get("сушіння")
+        if "сушіння" in ov
+        else (
+            dec_s6.get("вартість_сушіння_грн_га")
+            if dec_s6.get("вартість_сушіння_грн_га") is not None
+            else (
+                money_c.get("expected_drying_cost_uah_ha")
+                if money_c.get("expected_drying_cost_uah_ha") is not None
+                else money_c.get("harvest_drying_cost_uah_ha")
+            )
+        )
+    )
     # W0 P0-4: збирання без подвійного сушіння — беремо окремо комбайнування (+ очищення), а сушіння додається лише 1 раз у нормальний/вологий рік!
     if "збирання_роботи" in ov:
         harv_ops_ha = _fnum(ov.get("збирання_роботи"))
@@ -601,11 +613,16 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
             p50 = same_crop_y_all[n_sy // 2]
             p25 = same_crop_y_all[max(0, n_sy // 4)]
             p75 = same_crop_y_all[min(n_sy - 1, (3 * n_sy) // 4)]
-            m_dry = round(max(0.65, min(0.95, p25 / p50)), 3) if p50 > 0 else 0.84
-            m_wet = round(max(1.03, min(1.25, p75 / p50)), 3) if p50 > 0 else 1.07
-            wx_mults = (("сухий", m_dry), ("нормальний", 1.00), ("вологий", m_wet))
-            wx_mult_src = "емпірична_історія_поля"
-            wx_mult_fork = {"сухий": [m_dry, m_dry], "нормальний": [1.0, 1.0], "вологий": [m_wet, m_wet]}
+            m_dry = round(max(0.65, min(0.95, p25 / p50)), 3) if p50 > 0 else None
+            m_wet = round(max(1.03, min(1.25, p75 / p50)), 3) if p50 > 0 else None
+            if m_dry is not None and m_wet is not None:
+                wx_mults = (("сухий", m_dry), ("нормальний", 1.00), ("вологий", m_wet))
+                wx_mult_src = "емпірична_історія_поля"
+                wx_mult_fork = {"сухий": [m_dry, m_dry], "нормальний": [1.0, 1.0], "вологий": [m_wet, m_wet]}
+            else:
+                wx_mults = (("сухий", None), ("нормальний", 1.00), ("вологий", None))
+                wx_mult_src = "недостатньо_даних_p50_нуль"
+                wx_mult_fork = {"сухий": None, "нормальний": [1.0, 1.0], "вологий": None}
         else:
             wx_mults = (("сухий", 0.84), ("нормальний", 1.00), ("вологий", 1.07))
             wx_mult_src = "припущення_проєкту_вилка"
@@ -615,7 +632,7 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
         for wx, mult in wx_mults:
             if _fnum(raw_y3.get(wx)) is not None:
                 yield_by_wx[wx] = round(float(raw_y3[wx]), 2)
-            elif base_y is not None:
+            elif base_y is not None and mult is not None:
                 yield_by_wx[wx] = round(base_y * mult, 2)
             else:
                 yield_by_wx[wx] = None
@@ -641,6 +658,11 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
             "врожай_3_погод": yield_by_wx,
             "врожай_3_погод_джерело": wx_mult_src,
             "врожай_3_погод_вилка_множників": wx_mult_fork,
+            "врожай_3_погод_попередження": (
+                "Менше 3 врожаїв цієї культури в історії поля: для сухого/вологого сценаріїв застосовано вилку припущення проєкту (не локальну статистику)."
+                if wx_mult_src == "припущення_проєкту_вилка"
+                else None
+            ),
             "include_ops": include_ops,
             "статті": статті,
             "місяць_збирання": harv_month,
@@ -700,6 +722,13 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
         ops_raw_list = [v for v in (ст["обробіток_роботи_грн_га"], ст["збирання_роботи_грн_га"]) if v is not None]
         ops_ha_val = round(sum(ops_raw_list), 2) if ops_raw_list else 0.0
         drying_ha_val = round(float(ст["сушіння_грн_га"]), 2) if ст["сушіння_грн_га"] is not None else 0.0
+        harv_coup_b = (ctx["cross_ctx"].couplings.get("harvest_and_release_window").value if (ctx.get("cross_ctx") and ctx["cross_ctx"].couplings.get("harvest_and_release_window")) else None) or {}
+        if ст["сушіння_грн_га"] is not None:
+            drying_status = "пораховано"
+        elif (_fnum(harv_coup_b.get("harvest_moisture_pct")) or 0.0) > 14.0:
+            drying_status = "не_пораховано_без_тарифу"
+        else:
+            drying_status = "не_відомо"
         oh_ha_val = round(float(ст["загальні_грн_га"]), 2) if ст["загальні_грн_га"] is not None else 0.0
         has_any_known_cost = bool(base_components or reserve_ha_full is not None or ops_raw_list or drying_ha_val > 0 or oh_ha_val > 0)
 
@@ -943,6 +972,9 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
             "три_погоди": три_погоди,
             "врожай_3_погод_джерело": ctx.get("врожай_3_погод_джерело"),
             "врожай_3_погод_вилка_множників": ctx.get("врожай_3_погод_вилка_множників"),
+            "врожай_3_погод_попередження": ctx.get("врожай_3_погод_попередження"),
+            "сушіння_очікуване_грн_га": ст["сушіння_грн_га"],
+            "сушіння_статус": drying_status,
             "ціна_походження": ctx.get("ціна_походження"),
             "очікувана_різниця_грн_га": expected_diff_ha,
             "очікувана_різниця_грн": round(expected_diff_ha * area_ha, 0) if expected_diff_ha is not None else None,
@@ -1061,6 +1093,8 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
                 "budget_peak_cash_gap_uah": ріш["касовий_календар"]["пік_касового_розриву_грн"],
                 "budget_missing_prices": ріш["відсутні_ціни"],
                 "budget_intellectual_roi_uah_ha": (ріш.get("інтелектуальна_віддача_плану") or {}).get("закрито_рішеннями_грн_га"),
+                "expected_drying_cost_uah_ha": ріш.get("сушіння_очікуване_грн_га"),
+                "drying_cost_status": ріш.get("сушіння_статус"),
             },
             status="known" if all_mat_priced else "partial",
             owner_stage="бюджет",

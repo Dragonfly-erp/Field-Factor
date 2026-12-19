@@ -1229,6 +1229,9 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
                 mode = "base"
             if patch.get("conditional_threshold_mode") and pid in ("p3", "p4"):
                 mode = "reserve"
+            # W14 КК-8: споживач `require_t3_head_fungicide` (після кукурудзи/зернових без оранки)
+            if pid == "p4" and patch.get("require_t3_head_fungicide") and crop_key in ("пшениця", "ячмінь", "жито"):
+                mode = "base"
             # Закон Власника `ВЛ-ЗАХИСТ-ПШЕНИЦЯ-T1-БАЗА` (не перекривається пороговим режимом!)
             if crop_key == "пшениця":
                 if pid == "p3":
@@ -1612,6 +1615,7 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
                 if (patch.get("require_pgr_and_mildew_shield") or (ctx.get("fert_coup") or {}).get("high_n_lodging_risk"))
                 else ("низький_азот_ретардант_знято" if (ctx.get("fert_coup") or {}).get("low_n_drop_pgr") else None)
             ),
+            "вимога_фунгіциду_по_колосу": bool(patch.get("require_t3_head_fungicide")),
             "втрати_містка_грн_га": ctx["втрати_містка_грн_га"],
             "закрито_втрат_містка_грн_га": закрито_втрат_містка,
             "базова_вартість_грн_га": prot_cost_base,

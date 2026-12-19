@@ -196,10 +196,17 @@ def побудувати_календар_жнив_господарства(
     *,
     рік_плану: int = 2027,
     сценарій_погоди: str = "нормальний",
+    lat: float | None = None,
+    sowing_shift_days: int = 0,
+    gdd_shift_days: int | None = None,
 ) -> dict[str, Any]:
     """Будує хронологічний календар жнив господарства (озимі → ранні ярі → пізні ярі)
     та автоматично виявляє накладки культур у вікнах збирання."""
     сцен = сценарій_погоди if сценарій_погоди in ("сухий", "нормальний", "вологий") else "нормальний"
+    lat_shift, zone_label = _зсув_агрозони_днів(lat)
+    base_shift = int(gdd_shift_days) if gdd_shift_days is not None else int(lat_shift)
+    total_shift = base_shift + int(sowing_shift_days or 0)
+    cal_source = "gdd_від_погоди_і_сівби" if gdd_shift_days is not None else "орієнтир_за_широтою_без_GDD"
     рядки: list[dict[str, Any]] = []
     for item in (культури_площі or []):
         cname = str(item.get("культура") or item.get("crop") or "").strip()
@@ -209,9 +216,9 @@ def побудувати_календар_жнив_господарства(
         if not ckey:
             continue
         meta = КАТАЛОГ_ВІКОН_КУЛЬТУР[ckey]
-        s_day = int(meta["оптимум_старт"][сцен])
-        e_day = int(meta["оптимум_кінець"][сцен])
-        ov_day = int(meta["перестій_кінець"][сцен])
+        s_day = int(meta["оптимум_старт"][сцен]) + total_shift
+        e_day = int(meta["оптимум_кінець"][сцен]) + total_shift
+        ov_day = int(meta["перестій_кінець"][сцен]) + total_shift
         рядки.append({
             "культура": cname,
             "ключ": ckey,
@@ -227,6 +234,7 @@ def побудувати_календар_жнив_господарства(
             "жатка": meta["жатка"],
             "ризик_перестою": meta["ризик_перестою_опис"],
             "джерело_вікна": meta.get("джерело_параметрів"),
+            "зсув_діб": total_shift,
         })
 
     рядки.sort(key=lambda r: (r["порядок"], r["старт_день"], r["культура"]))
@@ -254,6 +262,10 @@ def побудувати_календар_жнив_господарства(
     return {
         "рік_плану": рік_плану,
         "сценарій_погоди": сцен,
+        "джерело_календаря": cal_source,
+        "зсув_агрозони_днів": lat_shift,
+        "зсув_агрозони_опис": zone_label,
+        "зсув_сівби_днів": int(sowing_shift_days or 0),
         "культури_календаря": рядки,
         "накладки": накладки,
     }
@@ -389,9 +401,26 @@ class ЗбиранняРозвязувач(РБ.БазовийРозвязува
         правила_зб = реєстр_правил.правила_збирання()
 
         crop_coup = (cross_ctx.couplings.get("crop_plan").value if (cross_ctx and cross_ctx.couplings.get("crop_plan")) else None) or {}
-        sow_coup = (cross_ctx.couplings.get("canopy_and_sowing").value if (cross_ctx and cross_ctx.couplings.get("canopy_and_sowing")) else None) or {}
+        sow_coup = (
+            (cross_ctx.couplings.get("canopy_and_sowing").value if (cross_ctx and cross_ctx.couplings.get("canopy_and_sowing")) else None)
+            or (cross_ctx.couplings.get("sowing_state").value if (cross_ctx and cross_ctx.couplings.get("sowing_state")) else None)
+            or (kwargs.get("sowing_state") if isinstance(kwargs.get("sowing_state"), dict) else None)
+            or {}
+        )
         moist_coup = (cross_ctx.couplings.get("soil_moisture_profile").value if (cross_ctx and cross_ctx.couplings.get("soil_moisture_profile")) else None) or {}
         phyto_coup = (cross_ctx.couplings.get("phytosanitary_state").value if (cross_ctx and cross_ctx.couplings.get("phytosanitary_state")) else None) or {}
+
+        # W14 міст КК-1 -> КК-12: пізня сівба після фальшивого ложа без скоростиглого сорту
+        # зсуває вікно жнив, додає очікувану вологість і впливає на витрати сушіння й дедлайн озимих
+        _sow_strategy = str(sow_coup.get("sow_strategy") or patch.get("sow_strategy") or "").strip()
+        _early_mat_ok = bool(sow_coup.get("early_maturity_selected") or sow_coup.get("prefer_earlier_maturity") or patch.get("prefer_earlier_maturity"))
+        sow_late_shift = 0
+        sow_late_moist_add = 0.0
+        sow_late_reason = None
+        if _sow_strategy == "late_sow_stale_seedbed" and not _early_mat_ok:
+            sow_late_shift = int(sow_coup.get("shift_sowing_window_days") or patch.get("shift_sowing_window_days") or 12)
+            sow_late_moist_add = 1.5
+            sow_late_reason = f"Пізня сівба після зняття хвилі бур’янів (+{sow_late_shift} діб) без скоростиглого сорту зсуває жнива та підвищує вологість (+1,5 в.п.)."
 
         raw_crop_h = kwargs.get("культура") or crop_coup.get("crop_t") or sow_coup.get("crop")
         культура = str(raw_crop_h).strip() if raw_crop_h else None
@@ -464,7 +493,13 @@ class ЗбиранняРозвязувач(РБ.БазовийРозвязува
 
         # Календар жнив та накладки (якщо передано інші культури господарства або для поточного поля)
         камп_культури = kwargs.get("кампанія_культур") or [{"культура": культура, "площа_га": float(memory.area_ha or 0.0), "полів": 1}]
-        календар = побудувати_календар_жнив_господарства(камп_культури, рік_плану=рік_плану, сценарій_погоди=сцен)
+        календар = побудувати_календар_жнив_господарства(
+            камп_культури,
+            рік_плану=рік_плану,
+            сценарій_погоди=сцен,
+            lat=_fnum(w_meta.get("lat")),
+            sowing_shift_days=sow_late_shift,
+        )
         є_накладка = any(
             (n["культура_1"] == культура or n["культура_2"] == культура)
             for n in календар["накладки"]
@@ -509,6 +544,9 @@ class ЗбиранняРозвязувач(РБ.БазовийРозвязува
             "озимина_наступна": is_winter_next,
             "дедлайн_опис": dead_desc,
             "сценарій_погоди": сцен,
+            "зсув_жнив_від_сівби_днів": sow_late_shift,
+            "надбавка_вологості_пізньої_сівби": sow_late_moist_add,
+            "причина_зсуву_жнив": sow_late_reason,
             "урожай_т_га": yield_t,
             "ціна_т_грн": ціна_т_num,
             "базис_вологості": базис_вол,
@@ -579,9 +617,11 @@ class ЗбиранняРозвязувач(РБ.БазовийРозвязува
         price_t = ctx["ціна_т_грн"]
         basis = ctx["базис_вологості"]
 
-        # Ефективна вологість на збиранні залежно від сценарію погоди
+        # Ефективна вологість на збиранні залежно від сценарію погоди та зсуву від пізньої сівби (КК-1 -> КК-12)
         wx_moist_add = 2.1 if сцен == "вологий" else (-0.9 if сцен == "сухий" else 0.0)
-        eff_moist = round(max(basis, target_moist_pct + wx_moist_add), 1)
+        sow_shift_d = int(ctx.get("зсув_жнив_від_сівби_днів") or 0)
+        sow_moist_add = float(ctx.get("надбавка_вологості_пізньої_сівби") or 0.0)
+        eff_moist = round(max(basis, target_moist_pct + wx_moist_add + sow_moist_add), 1)
         rem_pts = round(max(0.0, eff_moist - basis), 1)
 
         # Продуктивність комбайнів (лише якщо власна техніка є в базі; без бази -> None!)
@@ -604,7 +644,7 @@ class ЗбиранняРозвязувач(РБ.БазовийРозвязува
             harvest_days = None
             hired_share = 0.5 if hired_combines > 0 else 0.0
 
-        start_day = int(meta["оптимум_старт"][сцен]) + int(days_shift)
+        start_day = int(meta["оптимум_старт"][сцен]) + int(days_shift) + sow_shift_d
         dur_days_est = int(round(harvest_days)) if harvest_days is not None else (2 if hired_combines > 0 else 5)
         release_day = start_day + max(1, dur_days_est)
         margin_days = int(ctx["дедлайн_день"]) - release_day
@@ -708,7 +748,7 @@ class ЗбиранняРозвязувач(РБ.БазовийРозвязува
                 "мікотоксини_і_якість": {"значення": r_myco, "статус": "known", "драйвери": [f"вихід за оптимум +{days_beyond_opt} діб ({сцен})"]},
                 "конфлікт_комбайнів": {"значення": r_combines, "статус": "known" if r_combines is not None else "unknown", "драйвери": [f"{harvest_days} діб ({daily_ha} га/д)"] if fleet_known else []},
                 "зрив_вікна_озимини": {"значення": r_winter, "статус": "known", "драйвери": [f"запас {margin_days:+d} діб до {ctx['дедлайн_опис']}"]},
-                "втрати_і_ущільнення": {"значення": r_comp, "статус": "partial", "шкала": "умовна_технічна", "драйвери": [f"вивантаження: {unload_mode}"]},
+                "втрати_і_ущільнення": {"значення": r_comp, "статус": "partial", "шкала": "умовна_технічна_0_1", "драйвери": [f"вивантаження: {unload_mode}"]},
             },
         )
 
@@ -786,6 +826,10 @@ class ЗбиранняРозвязувач(РБ.БазовийРозвязува
             "застосовані_правила_власника": п_зб["rule_ids"],
             "втрати_містка_грн_га": ctx["втрати_містка_грн_га"],
             "закрито_втрат_містка_грн_га": закрито_містка,
+            "зсув_жнив_від_сівби_днів": sow_shift_d,
+            "причина_зсуву_жнив": ctx.get("причина_зсуву_жнив"),
+            "джерело_вікна": meta.get("джерело_вікна") or meta.get("джерело_параметрів"),
+            "агрозона_вікна": meta.get("агрозона_вікна"),
         }
 
         перевірки = [
@@ -980,6 +1024,9 @@ class ЗбиранняРозвязувач(РБ.БазовийРозвязува
                 "harvest_moisture_pct": ріш["вологість_входу_відс"],
                 "residue_mode": ріш["режим_решток_для_S5"],
                 "hired_combines": ріш["найманих_комбайнів"],
+                "harvest_shift_from_sowing_days": ріш.get("зсув_жнив_від_сівби_днів") or 0,
+                "harvest_shift_reason": ріш.get("причина_зсуву_жнив"),
+                "expected_drying_cost_uah_ha": ріш.get("вартість_сушіння_грн_га"),
             },
             status="known",
             owner_stage="збирання",

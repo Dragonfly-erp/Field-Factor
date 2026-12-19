@@ -1921,6 +1921,43 @@ class ОбробникЧергиМозку:
                 self.журнал_виконання.append(підсумок_m)
                 return підсумок_m
 
+            # W14: цикл «Прогноз → Факт» (`season_calibration` / `forecast_vs_fact`) —
+            # повертає пропозиції для `plan_calibration_decision` БЕЗ автозміни правил Власника і без ШІ.
+            if str(trigger_ref.get("mode") or "").strip().lower() in ("season_calibration", "forecast_vs_fact"):
+                if not org_id or not field_id:
+                    raise ПомилкаШлюзуМозку("режим season_calibration потребує organization_id і field_id")
+                if ПМ._чи_заборонене_поле(field_id):
+                    raise ПомилкаШлюзуМозку("завдання вказує на закрите межею поле")
+                latest_cal = self.шлюз.отримати_brain_field_latest(org_id, field_id, season=target_season)
+                exec_cal = trigger_ref.get("execution_summary") if isinstance(trigger_ref.get("execution_summary"), dict) else None
+                cal_res = self.звірити_підсумки_сезону(
+                    latest_cal if isinstance(latest_cal, dict) else {},
+                    exec_cal,
+                    actual_yield_t_ha=trigger_ref.get("actual_yield_t_ha"),
+                    actual_price_uah_t=trigger_ref.get("actual_price_uah_t"),
+                    actual_moisture_pct=trigger_ref.get("actual_moisture_pct"),
+                    actual_weather_type=trigger_ref.get("actual_weather_type"),
+                )
+                if isinstance(cal_res, dict):
+                    cal_res["потребує_підтвердження_консультанта"] = True
+                    cal_res["автозміна_правил_власника"] = False
+                    cal_res["цільова_таблиця"] = "plan_calibration_decision"
+                msg_cal = json.dumps(cal_res, ensure_ascii=False, default=str)
+                self.шлюз.викликати("finish", {"job_id": job_id, "message": msg_cal})
+                підсумок_cal: dict[str, Any] = {
+                    "job_id": job_id,
+                    "reason": reason,
+                    "trigger_ref": copy.deepcopy(trigger_ref),
+                    "status": "готово",
+                    "recalculated_runs": [],
+                    "recalculated_fields": [],
+                    "untouched_fields": [],
+                    "snapshot_sha256": self._небо.snapshot_sha256 if self._небо is not None else "",
+                    "message": msg_cal,
+                }
+                self.журнал_виконання.append(підсумок_cal)
+                return підсумок_cal
+
             записані_прогони: list[dict[str, Any]] = []
             недоторкані: list[tuple[str, str]] = []
             job_cache: dict[tuple[str, str, int, str], Any] = {}

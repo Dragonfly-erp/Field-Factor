@@ -23,6 +23,7 @@ from app.core.мозок import контекст_плану as КП
 from app.core.мозок import небо_ротації as НР
 from app.core.мозок import пам_ять as ПМ
 from app.core.мозок import правила_власника as ПВ
+from app.core.мозок import профілі_культур as ПК
 from app.core.мозок import радари_етапів as РЕ
 from app.core.мозок import розвязувач_база as РБ
 from app.core.мозок import ротація_ворота as РВ
@@ -519,6 +520,9 @@ class РотаціяРозвязувач(РБ.БазовийРозвязувач
             "area_limits": patch.get("area_limits") or kwargs.get("area_limits") or {},
             "force_crop": force_crop,
             "exclude_crops": excl_raw,
+            "avoid_taproot_on_compacted": bool(patch.get("avoid_taproot_on_compacted")),
+            "ph_carryover_flag": patch.get("ph_carryover_flag"),
+            "ph_adjusted_carryover_months": patch.get("ph_adjusted_carryover_months"),
             "snapshot_sha256": kwargs.get("snapshot_sha256", ""),
         }
 
@@ -797,6 +801,21 @@ class РотаціяРозвязувач(РБ.БазовийРозвязувач
                     "канал": "тип_торфу_і_вода",
                     "назва": "Торфове поле (ОР ≥ 15 %): уточнити тип торфу й водний режим (осушення / рівень ґрунтових вод) перед вибором культури",
                 })
+            # W14 КК-11: споживач `avoid_taproot_on_compacted`
+            prof_k = ПК.профіль_культури(культура_плану) if культура_плану else {}
+            if ctx.get("avoid_taproot_on_compacted") and prof_k.get("група_кореня") == "стрижнева":
+                вар["рішення_етапу"]["ризик_ущільнення_стрижневого_кореня"] = True
+                extra_to_collect.append({
+                    "канал": "обробіток_глибоке_розпушення",
+                    "назва": f"Ущільнений шар заважає стрижневому кореню ({культура_плану}): потрібне глибоке розпушення або заміна культури",
+                })
+            # W14 КК-6: споживач `ph_carryover_flag` і `ph_adjusted_carryover_months`
+            if ctx.get("ph_carryover_flag") or ctx.get("ph_adjusted_carryover_months"):
+                вар["рішення_етапу"]["подовжена_післядія_ph"] = {
+                    "прапорець": ctx.get("ph_carryover_flag"),
+                    "місяців": ctx.get("ph_adjusted_carryover_months"),
+                    "чутлива_до_hrac2": "HRAC 2" in (prof_k.get("чутливість_післядії_hrac") or []),
+                }
             вар["що_зібрати"] = extra_to_collect
             вар["передбачено_не_підключено"] = небо_оц["передбачено_не_підключено"]
             вар["стан_у_часі"] = небо_оц["стан_у_часі"]

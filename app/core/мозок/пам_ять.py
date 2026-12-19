@@ -898,6 +898,42 @@ def _розпарсити_csv_погоди(
     return out
 
 
+def _центроїд_геометрії(raw_geom: Any) -> tuple[float, float] | None:
+    """Повертає (lat, lon) центроїд вершин GeoJSON-контуру поля для точного ET0 без підстановки 49°."""
+    if not raw_geom:
+        return None
+    if isinstance(raw_geom, str):
+        try:
+            raw_geom = json.loads(raw_geom)
+        except Exception:
+            return None
+    lats: list[float] = []
+    lons: list[float] = []
+
+    def _walk(node: Any) -> None:
+        if isinstance(node, (list, tuple)):
+            if len(node) >= 2 and isinstance(node[0], (int, float)) and isinstance(node[1], (int, float)) and not isinstance(node[0], bool) and not isinstance(node[1], bool):
+                ln, lt = float(node[0]), float(node[1])
+                if -180.0 <= ln <= 180.0 and -90.0 <= lt <= 90.0:
+                    lons.append(ln)
+                    lats.append(lt)
+            else:
+                for ch in node:
+                    _walk(ch)
+        elif isinstance(node, dict):
+            if "geometry" in node:
+                _walk(node.get("geometry"))
+            elif "geometries" in node:
+                _walk(node.get("geometries"))
+            elif "coordinates" in node:
+                _walk(node.get("coordinates"))
+
+    _walk(raw_geom)
+    if not lats:
+        return None
+    return round(sum(lats) / len(lats), 5), round(sum(lons) / len(lons), 5)
+
+
 def _нормалізувати_добову_погоду(
     weather_payload: Any,
     *,
@@ -905,6 +941,7 @@ def _нормалізувати_добову_погоду(
     target_zone_id: str | None = None,
     target_field_id: str | None = None,
     field_match_tokens: tuple[str, ...] = (),
+    field_centroid: tuple[float, float] | None = None,
 ) -> tuple[dict[str, dict[str, Any]], str, dict[str, Any]]:
     """Перетворює погоду з бази сайту (`weather_series` CSV, `daily[]` або словник дат)
     на канонічний словник `{YYYY-MM-DD: {...}}`, посилання на станцію та метадані джерела погоди."""
@@ -974,14 +1011,26 @@ def _нормалізувати_добову_погоду(
         if lat_val is not None:
             lat_for_et0 = lat_val
             lat_is_default = False
+            lat_src = "зона"
+        elif field_centroid is not None:
+            lat_for_et0 = float(field_centroid[0])
+            lat_val = lat_for_et0
+            lon_val = lon_val if lon_val is not None else float(field_centroid[1])
+            lat_is_default = False
+            lat_src = "центроїд_поля"
+        else:
+            lat_src = "типова_49N"
         if elev_val is not None:
             elev_for_et0 = elev_val
             elev_is_default = False
-        et0_status = (
-            "координати_зони"
-            if (not lat_is_default and not elev_is_default)
-            else ("частково_типові_координати_ET0" if (not lat_is_default or not elev_is_default) else "типові_координати_ET0_49N_180m")
-        )
+        if not lat_is_default and lat_src == "центроїд_поля":
+            et0_status = "центроїд_контуру_поля"
+        elif not lat_is_default and not elev_is_default:
+            et0_status = "координати_зони"
+        elif not lat_is_default or not elev_is_default:
+            et0_status = "частково_типові_координати_ET0"
+        else:
+            et0_status = "типові_координати_ET0_49N_180m"
         weather_meta = {
             "zone_id": str(z_meta_raw.get("zone_id") or z_meta_raw.get("id") or chosen_zone_id or "weather_zone"),
             "name": str(z_meta_raw.get("name") or chosen_zone_id or ""),
@@ -2013,12 +2062,14 @@ def запис_сайту_у_пам_ять(
         _wx_toks_raw.append(_m_wx.group(1))
     if "·" in _f_name_raw:
         _wx_toks_raw.append(_f_name_raw.split("·", 1)[1].strip())
+    _raw_geom_wx = target_field.get("geometry") if target_field.get("geometry") is not None else target_field.get("geometries")
     добові, station_ref, wx_meta = _нормалізувати_добову_погоду(
         weather_payload,
         weather_zones=weather_zones,
         target_zone_id=target_wx_zone_id,
         target_field_id=canon_field_id,
         field_match_tokens=tuple(x for x in _wx_toks_raw if x),
+        field_centroid=_центроїд_геометрії(_raw_geom_wx),
     )
     mem.daily_weather_for_core = добові
     mem.weather_meta = dict(wx_meta)

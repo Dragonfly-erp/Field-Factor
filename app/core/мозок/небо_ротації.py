@@ -312,6 +312,8 @@ def оцінити_післядію_фізико_хімічно(
                 "req_months_eff": req_m_eff,
                 "months_left": months_left,
                 "status": status_ai,
+                "risk_score": risk_ai,
+                "шкала": "умовна_технічна_0_1",
                 "чинники": чинники_dt50,
             }
 

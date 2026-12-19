@@ -365,10 +365,12 @@ def порахувати_клімат_сівби(memory: ПМ.FieldMemoryView) -
     src = "daily_weather_for_core" if (gdd_years or heat_days_years) else "немає_даних_погоди"
 
     atom_gdd = memory.atoms.get("weather.gdd10_sum")
+    gdd_spread_status = "квантилі_з_денного_ряду" if len(gdd_years) >= 3 else ("лише_медіана_без_ряду" if gdd_years else "немає_даних")
     if atom_gdd is not None and _fnum(atom_gdd.value) is not None:
         gdd_med = _fnum(atom_gdd.value)
-        gdd_p20 = round(float(gdd_med) * 0.93, 1) if gdd_med is not None else None
-        gdd_p80 = round(float(gdd_med) * 1.07, 1) if gdd_med is not None else None
+        gdd_p20 = None
+        gdd_p80 = None
+        gdd_spread_status = "лише_медіана_атома_без_ряду"
         src = "atom:weather.gdd10_sum"
     atom_heat = memory.atoms.get("weather.flowering_days_ge_32c")
     if atom_heat is not None and _fnum(atom_heat.value) is not None:
@@ -387,6 +389,7 @@ def порахувати_клімат_сівби(memory: ПМ.FieldMemoryView) -
         "gdd10_median": gdd_med,
         "gdd10_p20": gdd_p20,
         "gdd10_p80": gdd_p80,
+        "gdd_статус_розкиду": gdd_spread_status,
         "flowering_days_ge_32c_median": heat_med,
         "flowering_days_ge_32c_p80": heat_p80,
         "max_t_flowering_median": max_t_med,
