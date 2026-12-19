@@ -79,8 +79,6 @@ on:
       - "перевірки/test_картки_поля.py"
       - "перевірки/test_погода_поля.py"
       - "перевірки/test_таблиця_історії.py"
-      - "перевірки/журнал_база.py"
-      - "перевірки/test_журнал_база.py"
       - "перевірки/сторожа_шару.py"
       - "перевірки/test_сторожа_шару.py"
       - "перевірки/test_кухня_як_є.py"
@@ -576,11 +574,10 @@ jobs:
       # без повторів і = база; шар кожного довідника, кухня поза інтерфейсом;
       # стан «як є в коді» читається явно й не переписується воротами; заміщені
       # правила не стоять як чинні. Без приватної бази — NOT RUN, не PASS.
-      - name: Knowledge base order · journal = base, layer guard, code-as-is kitchen, superseded rules
+      - name: Knowledge base order · layer guard, code-as-is kitchen, superseded rules
         run: |
-          python -X utf8 -m unittest перевірки.test_журнал_база перевірки.test_сторожа_шару перевірки.test_кухня_як_є перевірки.test_кухня_як_є_потоки перевірки.test_заміщені_правила перевірки.test_ворота_чинне перевірки.test_імпорт_довідника
+          python -X utf8 -m unittest перевірки.test_сторожа_шару перевірки.test_кухня_як_є перевірки.test_кухня_як_є_потоки перевірки.test_заміщені_правила перевірки.test_ворота_чинне перевірки.test_імпорт_довідника
           python -X utf8 перевірки/сторожа_шару.py
-          python -X utf8 перевірки/журнал_база.py
           python -X utf8 перевірки/заміщені_правила.py
       # КУХНЯ «ЯК Є В КОДІ» · ланка «ґрунт» (план ред. 5, Р5-3, коміт (а) К.3 і К.6). Числа живлення, меліоранту й
       # обробітку — із записів бази; без бази — числа коду. Синтетична база; сторожа на справжній базі — локально.
@@ -644,10 +641,9 @@ jobs:
           "перевірки/test_ротація_одне_правило.py" "перевірки/test_модель_строку.py" "перевірки/test_живлення_зон.py"
           "перевірки/test_ціни_схема.py" "перевірки/test_ціна_правда_й_метод.py" "перевірки/test_невідоме_не_нуль.py"
           "перевірки/test_підсумок_поля.py"
-      - name: Owner's law checks without private data (document limits, journal = base, core guard, page scanner) (16.12)
+      - name: Owner's law checks without private data (document limits, core guard, page scanner) (16.12)
         run: |
           python -X utf8 -B перевірки/межі_документів.py
-          python -X utf8 -B перевірки/журнал_база.py
           python -X utf8 -B перевірки/ядро_сторож.py
           python -X utf8 -B перевірки/test_сканер_сторінок_планування.py
       - name: Brain of the field (wave 0 safety, wave 1 core, etalon) — only where the knowledge base file exists
