@@ -29,6 +29,7 @@ DEFAULT_CORE = Path(__file__).resolve().parents[1]
 DEFAULT_PHP = Path(r"C:\WORK D\FieldFactor\runtime\php\php.exe")
 
 OFFLINE_SUITES_QUICK = [
+    "перевірки/test_wave8a_unknown_crop_and_ai_ui.py",
     "перевірки/test_wave7b5_weather_series_and_short_base.py",
     "перевірки/test_wave7b4_seed_match_and_pipe_ctx_crop.py",
     "перевірки/test_wave7b3_owner_report_and_money_guards.py",
@@ -69,8 +70,10 @@ SECRET_PATTERNS = (
 FORBIDDEN_RE = re.compile(r"прибут|скаут", re.IGNORECASE)
 FORBIDDEN_ALLOWED_FILES = {
     "verify_all_local.py",
+    "audit_test_invariants.py",
     "deploy_test_sftp.py",
     "контракт_виходу_схема.py",
+    "test_wave8a_unknown_crop_and_ai_ui.py",
     "test_wave5a_intelligent_zoning_v4.py",
     "test_wave5_full_pipeline_e2e.py",
     "test_wave4_brain_contract.py",

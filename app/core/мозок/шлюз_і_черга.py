@@ -639,8 +639,9 @@ class ОбробникЧергиМозку:
         ai_dry_run: bool = False,
         ai_client: Any = None,
         ai_engine: Any = None,
-        ai_max_usd_per_field: float = 0.35,
-        ai_max_usd_per_run: float = 3.00,
+        ai_max_usd_per_field: float | None = 0.35,
+        ai_max_usd_per_run: float | None = 3.00,
+        ai_max_usd_per_day: float | None = 10.00,
         ai_use_opus: bool = False,
         claim_organization_id: str | None = None,
         claim_modes: tuple[str, ...] | list[str] | None = None,
@@ -653,8 +654,9 @@ class ОбробникЧергиМозку:
         self.ai_client = ai_client
         self._ai_engine = ai_engine
         self._injected_ai_engine = ai_engine is not None
-        self.ai_max_usd_per_field = float(ai_max_usd_per_field)
-        self.ai_max_usd_per_run = float(ai_max_usd_per_run)
+        self.ai_max_usd_per_field = None if ai_max_usd_per_field is None else float(ai_max_usd_per_field)
+        self.ai_max_usd_per_run = None if ai_max_usd_per_run is None else float(ai_max_usd_per_run)
+        self.ai_max_usd_per_day = None if ai_max_usd_per_day is None else float(ai_max_usd_per_day)
         self.ai_use_opus = bool(ai_use_opus)
         self.claim_organization_id = str(claim_organization_id).strip() if claim_organization_id else None
         self.claim_modes: tuple[str, ...] | None = (
@@ -686,6 +688,7 @@ class ОбробникЧергиМозку:
             dry_run=eff_dry,
             max_usd_per_field=self.ai_max_usd_per_field,
             max_usd_per_run=eff_max_run,
+            max_usd_per_day=self.ai_max_usd_per_day,
         )
         return self._ai_engine
 

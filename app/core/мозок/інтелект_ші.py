@@ -48,7 +48,7 @@ from app.core.мозок import пам_ять as ПМ
 
 ВЕРСІЯ_ІНТЕЛЕКТУ = "інтелект_ші/1.0-w2"
 ВЕРСІЯ_ПРОМПТУ = "w2-core-facts-v1 (17.12.2026)"
-ВЕРСІЯ_API_ANTHROPIC = "2026-10-21"
+ВЕРСІЯ_API_ANTHROPIC = os.environ.get("FF_AI_API_VERSION") or "2026-10-21"
 АДРЕСА_API_ANTHROPIC = "https://api.anthropic.com/v1/messages"
 ЗАПИС_КЛЮЧА_CRED = "FieldFactor/SKY_CORE_AI/Anthropic"
 
@@ -70,8 +70,15 @@ def _шлях_лічильника_дня_форма3() -> pathlib.Path:
     "claude-sonnet-5-5": (2.0, 10.0),
     "claude-opus-5-5": (4.0, 20.0),
     "claude-haiku-5-5": (0.10, 0.50),
+    "claude-sonnet-4-6": (3.0, 15.0),
+    "claude-opus-4-6": (5.0, 25.0),
     "claude-sonnet-4-5": (3.0, 15.0),
+    "claude-sonnet-4-5-20250929": (3.0, 15.0),
     "claude-opus-4-5": (5.0, 25.0),
+    "claude-opus-4-5-20251101": (5.0, 25.0),
+    "claude-opus-4-1": (15.0, 75.0),
+    "claude-opus-4-1-20250805": (15.0, 75.0),
+    "claude-haiku-4-5": (1.0, 5.0),
     "dry-run": (0.0, 0.0),
     "mock": (0.0, 0.0),
 }
@@ -386,14 +393,14 @@ class ЛічильникВитратШІ:
     def __init__(
         self,
         *,
-        max_usd_per_field: float = 0.35,
-        max_usd_per_run: float = 3.00,
-        max_usd_per_day: float = 10.00,
+        max_usd_per_field: float | None = 0.35,
+        max_usd_per_run: float | None = 3.00,
+        max_usd_per_day: float | None = 10.00,
         daily_log_path: str | pathlib.Path | None = None,
     ) -> None:
-        self.max_usd_per_field = max(0.0, float(max_usd_per_field))
-        self.max_usd_per_run = max(0.0, float(max_usd_per_run))
-        self.max_usd_per_day = max(0.0, float(max_usd_per_day))
+        self.max_usd_per_field = 0.0 if (max_usd_per_field is None or math.isinf(float(max_usd_per_field))) else max(0.0, float(max_usd_per_field))
+        self.max_usd_per_run = 0.0 if (max_usd_per_run is None or math.isinf(float(max_usd_per_run))) else max(0.0, float(max_usd_per_run))
+        self.max_usd_per_day = 0.0 if (max_usd_per_day is None or math.isinf(float(max_usd_per_day))) else max(0.0, float(max_usd_per_day))
         self.daily_log_path = pathlib.Path(daily_log_path) if daily_log_path is not None else None
         self._lock = threading.Lock()
         self.run_usd: float = 0.0
@@ -3475,9 +3482,9 @@ class ІнтелектШІ:
         dry_run: bool = False,
         sonnet_model: str | None = None,
         opus_model: str | None = None,
-        max_usd_per_field: float = 0.35,
-        max_usd_per_run: float = 3.00,
-        max_usd_per_day: float = 10.00,
+        max_usd_per_field: float | None = 0.35,
+        max_usd_per_run: float | None = 3.00,
+        max_usd_per_day: float | None = 10.00,
         auto_escalate_opus: bool = True,
         max_output_tokens: int = 10000,
         timeout_sec: int = 120,
