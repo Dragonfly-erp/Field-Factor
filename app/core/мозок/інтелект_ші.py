@@ -113,10 +113,14 @@ def _шлях_лічильника_дня_форма3() -> pathlib.Path:
     "Ти — єдиний агрономічний інтелект системи FieldFactor поверх детермінованого ядра S1..S7 (SkyCore).\n"
     "НЕПОРУШНІ ЗАКОНИ:\n"
     "1. ТІЛЬКИ ФАКТИ З ЯДРА: використовуй ВИКЛЮЧНО числа, факти, механізми, правила й етапи із переданого "
-    "JSON-пакета. ЗАБОРОНЕНО вигадувати будь-які числа, норми, дози, ціни, врожайність або суми з голови.\n"
+    "JSON-пакета. ЗАБОРОНЕНО вигадувати будь-які числа, норми, дози, ціни, врожайність або суми з голови. "
+    "НАВІТЬ у порадах `що_зібрати`, `що_робити_наступного_сезону` чи рекомендаціях обстеження ЗАБОРОНЕНО "
+    "вставляти довільні числові глибини, інтервали чи шкали (наприклад, «60 см», «0–100», «100 балів»), "
+    "яких немає у вхідному JSON — пиши словами без вигаданих цифр.\n"
     "2. ПОСИЛАННЯ: кожне твердження, причина, протиріччя чи важіль ОБОВ'ЯЗКОВО містить масив `refs` із "
     "точними ідентифікаторами (`fact_id`, `mechanism_id`, `rule_id`, `stage_id`, `loss_id`, `signal_id`, `why_id`) "
-    "зі списку `allowed_ids` вхідного пакета.\n"
+    "зі списку `allowed_ids` вхідного пакета. Порожній масив `refs: []` заборонено: кожен блок із `refs` "
+    "ОБОВ'ЯЗКОВО має містити щонайменше 1 валідний ідентифікатор зі списку `allowed_ids`.\n"
     "3. ГІПОТЕЗИ БЕЗ ДАНИХ: будь-яка гіпотеза про причину без підтвердження в базі або виявлене міжкрокове "
     "припущення має явний прапорець `оцінка_ШІ_не_перевірено: true` та конкретний перелік `що_зібрати`.\n"
     "4. ФОРМУЛИ Й ПРАВИЛА НЕДОТОРКАНІ: ти НЕ маєш права змінювати формули ядра, норми добрив/вапна чи "
@@ -3488,6 +3492,7 @@ class ІнтелектШІ:
         auto_escalate_opus: bool = True,
         max_output_tokens: int = 10000,
         timeout_sec: int = 120,
+        max_validation_retries: int | None = None,
         daily_log_path: str | pathlib.Path | None = None,
         api_key: str | None = None,
         шлях_ключа: str | pathlib.Path | None = None,
@@ -3510,6 +3515,11 @@ class ІнтелектШІ:
                 шлях_ключа=шлях_ключа,
                 allow_env=allow_env_key,
             )
+
+        if max_validation_retries is None:
+            self.max_validation_retries = 1 if isinstance(self.client, КлієнтAnthropicHTTP) else 0
+        else:
+            self.max_validation_retries = max(0, int(max_validation_retries))
 
         self.tracker = ЛічильникВитратШІ(
             max_usd_per_field=max_usd_per_field,
@@ -3635,6 +3645,136 @@ class ІнтелектШІ:
 
         parsed = copy.deepcopy(resp["parsed_json"])
         val_report = валідувати_відповідь_ші(task, parsed, packet)
+        retry_count = 0
+        first_attempt_violations: list[str] = []
+        total_cost = actual_cost
+        total_latency = latency
+        retry_cost_usd = 0.0
+        _retryable_prefixes = (
+            "unverified_numbers",
+            "empty_refs_blocks",
+            "invalid_refs",
+            "forbidden_words",
+            "hypothesis_missing_",
+            "empty_section",
+        )
+        if not val_report["passed"] and self.max_validation_retries > 0:
+            is_retryable = any(
+                any(v.startswith(pref) for pref in _retryable_prefixes)
+                for v in (val_report.get("violations") or [])
+            )
+            if is_retryable:
+                first_attempt_violations = list(val_report.get("violations") or [])
+                self.tracker.зафіксувати_виклик(
+                    task=task,
+                    field_key=packet.field_key,
+                    model=resp_model,
+                    usage=usage,
+                    cost_usd=actual_cost,
+                    latency_sec=latency,
+                    status="validation_retry",
+                    fallback_used=False,
+                    verified_numbers_ratio=val_report["verified_numbers_ratio"],
+                )
+                retry_user_content = (
+                    user_content
+                    + "\n\nВИПРАВЛЕННЯ_ВАЛІДАТОРА (спроба 2): попередню відповідь відхилено через: "
+                    + "; ".join(first_attempt_violations)
+                    + ". Прибери всі непідтверджені числа (пиши словами без довільних цифр, глибин і шкал), "
+                    + "заповни кожен масив refs лише ідентифікаторами з allowed_ids і поверни чистий валідний JSON."
+                )
+                retry_bytes = (
+                    len(json.dumps(system_blocks, ensure_ascii=False).encode("utf-8"))
+                    + len(retry_user_content.encode("utf-8"))
+                )
+                retry_est = (
+                    0.0
+                    if (self.dry_run and isinstance(self.client, ЗаглушкаКлієнтаШІ) and self.client.zero_cost)
+                    else оцінити_стелю_виклику_usd(model, retry_bytes, eff_max_tokens)
+                )
+                can_retry = True
+                try:
+                    if max_usd_call_override is not None and retry_est > float(max_usd_call_override) + 1e-9:
+                        can_retry = False
+                    else:
+                        self.tracker.перевірити_ліміт(packet.field_key, retry_est)
+                except ЛімітВитратШІ:
+                    can_retry = False
+
+                if can_retry:
+                    retry_count = 1
+                    try:
+                        resp_2 = self.client.викликати(
+                            model=model,
+                            system_blocks=system_blocks,
+                            user_content=retry_user_content,
+                            json_schema=schema,
+                            max_tokens=eff_max_tokens,
+                            effort=effort,
+                            timeout_sec=self.timeout_sec,
+                        )
+                        resp_model_2 = str(resp_2.get("model") or model)
+                        usage_2 = resp_2.get("usage") or {}
+                        latency_2 = float(resp_2.get("latency_sec") or 0.0)
+                        cost_2 = 0.0 if resp_model_2 in ("dry-run", "mock") else порахувати_вартість_usd(resp_model_2, usage_2)
+                        retry_cost_usd = cost_2
+                        total_cost = round(actual_cost + cost_2, 6)
+                        total_latency = round(latency + latency_2, 3)
+                        if resp_2.get("status") == "completed" and isinstance(resp_2.get("parsed_json"), dict):
+                            parsed_2 = copy.deepcopy(resp_2["parsed_json"])
+                            val_report_2 = валідувати_відповідь_ші(task, parsed_2, packet)
+                            if val_report_2["passed"]:
+                                parsed = parsed_2
+                                val_report = val_report_2
+                                resp_model = resp_model_2
+                                usage = usage_2
+                                actual_cost = cost_2
+                                latency = latency_2
+                            else:
+                                return self._зібрати_fallback_результат(
+                                    packet=packet,
+                                    model=resp_model_2,
+                                    reason="validation_failed_after_retry: " + "; ".join(val_report_2["violations"]),
+                                    validation=val_report_2,
+                                    usage=usage_2,
+                                    cost_usd=cost_2,
+                                    latency_sec=latency_2,
+                                    unmask_local=unmask_local,
+                                )
+                        else:
+                            return self._зібрати_fallback_результат(
+                                packet=packet,
+                                model=resp_model_2,
+                                reason=f"api_error_on_retry: {resp_2.get('error') or resp_2.get('status')}",
+                                validation={"passed": False, "violations": ["api_error_on_retry"], "verified_numbers_ratio": 0.0},
+                                usage=usage_2,
+                                cost_usd=cost_2,
+                                latency_sec=latency_2,
+                                unmask_local=unmask_local,
+                            )
+                    except Exception as exc:
+                        return self._зібрати_fallback_результат(
+                            packet=packet,
+                            model=model,
+                            reason=f"client_error_on_retry: {type(exc).__name__}: {захистити_текст_від_ключа(str(exc), None)}",
+                            validation=val_report,
+                            usage={},
+                            cost_usd=0.0,
+                            latency_sec=0.0,
+                            unmask_local=unmask_local,
+                        )
+                else:
+                    return self._зібрати_fallback_результат(
+                        packet=packet,
+                        model=resp_model,
+                        reason="validation_failed_retry_budget_skip: " + "; ".join(first_attempt_violations),
+                        validation=val_report,
+                        usage={},
+                        cost_usd=0.0,
+                        latency_sec=0.0,
+                        unmask_local=unmask_local,
+                    )
+
         if not val_report["passed"]:
             return self._зібрати_fallback_результат(
                 packet=packet,
@@ -3678,8 +3818,11 @@ class ІнтелектШІ:
             "prompt_caching": True,
             "tokens": usage,
             "cache_hit_ratio": log_rec["cache_hit_ratio"],
-            "cost_usd": actual_cost,
-            "latency_sec": latency,
+            "cost_usd": total_cost,
+            "retry_cost_usd": retry_cost_usd,
+            "latency_sec": total_latency,
+            "validation_retries": retry_count,
+            "first_attempt_violations": first_attempt_violations,
             "verified_numbers_ratio": val_report["verified_numbers_ratio"],
         }
         return final_body

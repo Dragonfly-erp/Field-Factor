@@ -1138,6 +1138,57 @@ class ОбробникЧергиМозку:
             use_opus=bool(use_opus or self.ai_use_opus),
         )
 
+    def записати_резюме_господарства_у_бюджет(
+        self,
+        mem: ПМ.FieldMemoryView,
+        budget_calc: dict[str, Any],
+        ai_farm_summary: dict[str, Any],
+        *,
+        job_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Зберігає збудоване `резюме_господарства_ші` у `brain_run` (`бюджет_варіанти`) якірного поля господарства."""
+        page_obj = copy.deepcopy(
+            budget_calc["page"]
+            if "page" in budget_calc
+            else {k: v for k, v in budget_calc.items() if k != "why"}
+        )
+        why_obj = copy.deepcopy(budget_calc.get("why") or {})
+        page_obj["резюме_господарства_ші"] = copy.deepcopy(ai_farm_summary)
+        why_obj["ai_farm_summary"] = {
+            "джерело": ai_farm_summary.get("джерело"),
+            "оцінка_ШІ_не_перевірено": ai_farm_summary.get("оцінка_ШІ_не_перевірено"),
+            "fallback_used": ai_farm_summary.get("fallback_used"),
+            "fallback_reason": ai_farm_summary.get("fallback_reason"),
+            "ai_meta": ai_farm_summary.get("ai_meta"),
+            "validation": ai_farm_summary.get("validation"),
+        }
+        write_payload = {
+            "organization_id": mem.organization_id,
+            "field_id": mem.field_id,
+            "season": int(mem.season),
+            "profile": "бюджет_варіанти",
+            "page": page_obj,
+            "why": why_obj,
+            "snapshot_sha256": self.небо.snapshot_sha256,
+            "code_version": РЗ.ВЕРСІЯ_МОЗКУ,
+            "as_of_date": mem.as_of_date,
+            "memory_revision": int(mem.memory_revision),
+            "job_id": job_id,
+        }
+        resp = self.шлюз.викликати("write_run", write_payload)
+        return {
+            "organization_id": mem.organization_id,
+            "field_id": mem.field_id,
+            "field_name": mem.field_name,
+            "season": int(mem.season),
+            "profile": "бюджет_варіанти",
+            "with_ai": True,
+            "ai_farm_summary_saved": True,
+            "snapshot_sha256": self.небо.snapshot_sha256,
+            "code_version": РЗ.ВЕРСІЯ_МОЗКУ,
+            "gateway_response": resp,
+        }
+
     def виконати_сценарій_що_якщо(
         self,
         mem: ПМ.FieldMemoryView,
@@ -1668,6 +1719,7 @@ class ОбробникЧергиМозку:
                 req_fids = trigger_ref.get("field_ids")
                 sel_fids = {str(x).strip() for x in req_fids if str(x).strip()} if (isinstance(req_fids, list) and req_fids) else None
                 farm_profs = explicit_profs or ("розбір_сезону", "ротація")
+                farm_mems: list[tuple[str, str, ПМ.FieldMemoryView]] = []
                 for b in self._прив_язки():
                     b_org, b_fid = str(b.get("organization_id") or ""), str(b.get("field_id") or "")
                     if b_org != org_id:
@@ -1682,6 +1734,7 @@ class ОбробникЧергиМозку:
                     if not farm_name_for_ai and b.get("farm"):
                         farm_name_for_ai = str(b.get("farm") or "")
                     mem = self._побудувати_пам_ять(b_org, b_fid, target_season, примусово_експорт=True)
+                    farm_mems.append((b_org, b_fid, mem))
                     for prof in farm_profs:
                         записані_прогони.append(
                             self._записати_профіль(
@@ -1729,6 +1782,19 @@ class ОбробникЧергиМозку:
                             dry_run=job_ai_dry,
                             ai_engine=job_ai_engine,
                         )
+                        if isinstance(ai_farm_summary, dict):
+                            for (_m_org, _m_fid, m_obj) in farm_mems:
+                                b_anchor = job_cache.get((_m_org, _m_fid, int(m_obj.season), "бюджет_варіанти"))
+                                if isinstance(b_anchor, dict):
+                                    записані_прогони.append(
+                                        self.записати_резюме_господарства_у_бюджет(
+                                            m_obj,
+                                            b_anchor,
+                                            ai_farm_summary,
+                                            job_id=job_id,
+                                        )
+                                    )
+                                    break
             else:
                 зачеплені, недоторкані = self._визначити_зачеплені_профілі_й_поля(
                     reason=reason,

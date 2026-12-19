@@ -164,7 +164,11 @@ def _extract_ai_entry(
 ) -> dict[str, Any]:
     meta = ai_obj.get("ai_meta") if isinstance(ai_obj.get("ai_meta"), dict) else {}
     val = ai_obj.get("validation") if isinstance(ai_obj.get("validation"), dict) else {}
-    usage = meta.get("usage") if isinstance(meta.get("usage"), dict) else meta
+    usage = (
+        meta.get("tokens")
+        if isinstance(meta.get("tokens"), dict)
+        else (meta.get("usage") if isinstance(meta.get("usage"), dict) else meta)
+    )
     t_in = int(usage.get("input_tokens") or meta.get("input_tokens") or 0)
     t_out = int(usage.get("output_tokens") or meta.get("output_tokens") or 0)
     t_cache_r = int(usage.get("cache_read_input_tokens") or meta.get("cache_read_input_tokens") or 0)
