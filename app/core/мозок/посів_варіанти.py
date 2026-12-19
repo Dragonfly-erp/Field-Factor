@@ -403,16 +403,27 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
         вікно_до = пр.get("вікно_до") or ws_obj.get("до")
         базова_дата = patch.get("force_sowing_date") or пр.get("оптимальна_дата") or ws_obj.get("оптимальна_дата")
 
-        # 1. Корекція строку сівби (за сигналом S4->S2 проти BYDV/WDV/Septoria)
+        # 1. Корекція строку сівби (за сигналом S4->S2 проти BYDV/WDV/Septoria або КК-1)
+        sow_strategy = str(patch.get("sow_strategy") or "").strip()
         shift_days = int(patch.get("shift_sowing_window_days") or 0)
+        prefer_earlier = bool(patch.get("prefer_earlier_maturity"))
+        if sow_strategy == "late_sow_stale_seedbed":
+            if not shift_days:
+                shift_days = 12
+            prefer_earlier = True
         дата_сівби = _зсунути_дату_в_межах(базова_дата, shift_days, вікно_від, вікно_до) if shift_days else базова_дата
         early_autumn = _чи_рання_осіння_сівба(к, дата_сівби)
 
-        # 2. Корекція густоти висіву за вологою (S1->S2) або сигналом НП-03 (S3->S2)
+        # 2. Корекція густоти висіву за вологою (S1->S2), НП-03 (S3->S2) або КК-1 (ранній конкурентний посів)
         густота = н_опт
         причина_густоти = "оптимум матриці D1 / книги"
         if isinstance(н_мін, (int, float)) and isinstance(н_опт, (int, float)):
-            if patch.get("reduce_density_for_canopy"):
+            if sow_strategy == "early_sow_competitive":
+                густота = round(float(н_опт) * 1.12)
+                if isinstance(н_макс, (int, float)):
+                    густота = min(густота, round(float(н_макс) * 1.05))
+                причина_густоти = "підвищено (+12 %) для швидкого змикання рядків і конкуренції зі злаковими бур’янами (КК-1)"
+            elif patch.get("reduce_density_for_canopy"):
                 густота = round(float(н_мін) + 0.25 * (float(н_опт) - float(н_мін)))
                 причина_густоти = "знижено в межах D1 для розвантаження мікроклімату стеблостою (НП-03)"
             elif сцен == "сухий" or def_mm >= 40.0:
@@ -427,7 +438,6 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
 
         # 3. Розумний підбір сорту/гібрида (`придатні_зоні_*.csv`, COBORU, ФАО×GDD×VPD, фотоперіод сої)
         req_trait = patch.get("require_genetic_trait")
-        prefer_earlier = bool(patch.get("prefer_earlier_maturity"))
         force_rec_id = patch.get("force_cultivar_rec_id")
         field_sho_hints: list[dict[str, Any]] = []
         for raw_sh in (ctx.get("phyto_coup") or {}).get("execution_insights") or []:
@@ -778,6 +788,13 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
                 "протруйник_др": протруйник_др,
                 "протруйник_матриця": протруйник_матриця,
                 "режим_стартового_бункера": бункер_старту,
+                "sow_strategy": sow_strategy or None,
+                "stale_seedbed_burndown": sow_strategy == "late_sow_stale_seedbed",
+                "require_starter_p_early_vigor": sow_strategy == "early_sow_competitive",
+                "require_certified_clean_seed": bool(patch.get("require_certified_clean_seed") or sow_strategy == "early_sow_competitive"),
+                "sowing_depth_cm": float(patch["min_sowing_depth_cm"]) if isinstance(patch.get("min_sowing_depth_cm"), (int, float)) else None,
+                "seed_safener": patch.get("seed_safener") or patch.get("require_seed_safener"),
+                "variety_tolerance_checked": bool(patch.get("variety_tolerance_checked") or patch.get("variety_trait")),
                 "розумний_підбір_сорту": розумний_звіт,
                 "модель_фао_спека_vpd": fao_model,
                 "модель_фотоперіоду_сої": soy_model,
@@ -889,6 +906,13 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
                 "seed_treatment": ріш["протруйник"],
                 "seed_treatment_ais": ріш.get("протруйник_др") or [],
                 "starter_hopper_mode": ріш["режим_стартового_бункера"],
+                "sow_strategy": ріш.get("sow_strategy"),
+                "stale_seedbed_burndown": bool(ріш.get("stale_seedbed_burndown")),
+                "require_starter_p_early_vigor": bool(ріш.get("require_starter_p_early_vigor")),
+                "require_certified_clean_seed": bool(ріш.get("require_certified_clean_seed")),
+                "sowing_depth_cm": ріш.get("sowing_depth_cm"),
+                "seed_safener": ріш.get("seed_safener"),
+                "variety_tolerance_checked": bool(ріш.get("variety_tolerance_checked")),
                 "agrozone": ((ріш.get("розумний_підбір_сорту") or {}).get("агрозона")),
                 "cultivar_selection_score": ((ріш.get("розумний_підбір_сорту") or {}).get("обраний_бал")),
                 "fao_heat_vpd_risk": ((ріш.get("модель_фао_спека_vpd") or {}).get("ризик_спеки_цвітіння")),
@@ -941,6 +965,25 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
         base_patch = dict(cross_ctx.applied_patches.get("посів") or {})
         crop_t = ((cross_ctx.couplings.get("crop_plan") and cross_ctx.couplings["crop_plan"].value) or {}).get("crop_t")
         альтернативи: list[dict[str, Any]] = []
+
+        # 0) W13 КК-1: дві повноцінні гілки для проса / вівса / гречки через обмежену протизлакову хімію
+        if patch.get("kk_code") == "KK1_GRASS_SOW_STRATEGY" or patch.get("sow_strategy_options"):
+            return [
+                {
+                    "ід": "sow_alt_kk1_late_stale_seedbed",
+                    "етап_власник": "посів",
+                    "назва": "Пізній посів після фальшивого ложа (гліфосат) + скоростиглий сорт",
+                    "пояснення": "Знімає першу хвилю злакових бур’янів до сівби та зберігає вікно жнив завдяки скоростиглому сорту.",
+                    "constraint_patch": {**base_patch, "sow_strategy": "late_sow_stale_seedbed", "prefer_earlier_maturity": True, "shift_sowing_window_days": 12},
+                },
+                {
+                    "ід": "sow_alt_kk1_early_competitive",
+                    "етап_власник": "посів",
+                    "назва": "Ранній посів (практика Власника): чисте насіння, +12 % густоти й старт фосфору",
+                    "пояснення": "Допомагає культурі швидше зімкнути рядки й випередити злакові бур’яни без пізнього зсуву жнив.",
+                    "constraint_patch": {**base_patch, "sow_strategy": "early_sow_competitive", "require_certified_clean_seed": True, "require_starter_furrow_hopper": True},
+                },
+            ]
 
         # 1) Гілка зі стійким сортом/гібридом із реального `сорти.json`
         trait_q = patch.get("require_genetic_trait")

@@ -29,6 +29,7 @@ from app.core.мозок import контекст_плану as КП
 from app.core.мозок import небо_ротації as НР
 from app.core.мозок import пам_ять as ПМ
 from app.core.мозок import правила_власника as ПВ
+from app.core.мозок import профілі_культур as ПК
 from app.core.мозок import радари_етапів as РЕ
 from app.core.мозок import розвязувач_база as РБ
 
@@ -811,6 +812,12 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
         ґрунт = page.get("ґрунт") or {}
         аналіз_є = bool(ґрунт.get("аналіз_є"))
         ph_поля = ґрунт.get("pH")
+        if ph_поля is None:
+            _ph_atom = ctx["memory"].soil_raw_for_core or {}
+            for _pk in ("pH_H2O", "ph_h2o", "pH", "ph", "pH_KCl"):
+                if isinstance(_ph_atom.get(_pk), (int, float)):
+                    ph_поля = float(_ph_atom[_pk])
+                    break
         кількість_зон = int(ґрунт.get("кількість_зон") or 0)
 
         методика_id = _нормалізувати_методику_живлення(ctx["методика"])
@@ -954,6 +961,47 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
             )
             сигнали.append(sig_np03)
             ризики_етапу.append({"код": "НП-03", "назва": sig_np03.reason_human, "рівень": "високий"})
+
+        # W13 КК-7, КК-9, КК-10: вологозалежна стеля азоту, кредит бобових (з профілю SkyCore), вилягання зернових
+        prof_cur_f = ПК.профіль_культури(к)
+        prof_pred_f = ПК.профіль_культури(ctx["crop_coup"].get("predecessor"))
+        lodg_thr = prof_cur_f.get("поріг_вилягання_n_кг_га")
+        high_n_lodging = bool(isinstance(lodg_thr, (int, float)) and isinstance(n_plan, (int, float)) and float(n_plan) >= float(lodg_thr))
+        low_n_drop_pgr = bool(isinstance(lodg_thr, (int, float)) and isinstance(n_plan, (int, float)) and float(n_plan) < 0.65 * float(lodg_thr))
+        if high_n_lodging:
+            сигнали.append(
+                КП.створити_сигнал_перегляду(
+                    severity="високий_ризик",
+                    emitter_stage="живлення",
+                    target_stage="захист",
+                    target_decision_ref="pgr_and_mildew_shield",
+                    reason_human=(
+                        f"Високе живлення азотом ({float(n_plan):.0f} ≥ {float(lodg_thr):.0f} кг/га) на «{к}» підвищує ризик вилягання "
+                        f"й борошнистої роси — потрібні стійкий сорт, регулятор росту та підсилений фунгіцид."
+                    ),
+                    evidence_refs=("skycore_crop_profiles:КК-7",),
+                    quantified_impact={"N_rate": float(n_plan), "lodging_threshold_N": float(lodg_thr)},
+                    constraint_patch={"require_pgr_and_mildew_shield": True, "kk_code": "KK7_HIGH_N_PGR_MILDEW"},
+                )
+            )
+
+        moisture_limited_n = (
+            {
+                "обмежено": True,
+                "рекомендована_стеля_N_кг_га": round(min(float(n_plan), float(n_plan) * 0.85), 1) if isinstance(n_plan, (int, float)) else None,
+                "порада": "За нестачі весняної вологи обмежте верхню дозу азоту, перенесіть основу на старт і зніміть пізнє підживлення.",
+            }
+            if (сцен == "сухий" or float((ctx.get("moist_coup") or {}).get("spring_moisture_mm") or 150.0) < 100.0)
+            else None
+        )
+        pred_n_credit_profile = prof_pred_f.get("кредит_азоту_кг_га") if prof_pred_f.get("бобова") else None
+        pred_n_credit_src = prof_pred_f.get("кредит_азоту_джерело") if prof_pred_f.get("бобова") else None
+        acidic_legume_risk = bool(
+            prof_cur_f.get("бобова")
+            and isinstance(ph_поля, (int, float))
+            and float(ph_поля) < float(prof_cur_f.get("мін_ph_азотфіксації") or 5.8)
+        )
+        starter_p_early_vigor = bool((ctx.get("sow_coup") or {}).get("require_starter_p_early_vigor"))
 
         # (в) ЖВ-006: несумісність вапна з NH4+ і P в одному внесенні + ЖВ-010: сольова стеля в рядок <= 25 кг/га
         розд_вапно = bool(patch.get("separate_liming_pass", True)) if not patch.get("force_co_apply_lime_np") else False
@@ -1252,6 +1300,19 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
                 "дрібне_внесення_N": split_v,
                 "компенсація_соломи_N": bool(straw_n_active or straw_n_already_done),
                 "кредит_бобових_N_кг_га": n_credit,
+                "кредит_азоту_бобових": (
+                    {"кредит_N_кг_га": pred_n_credit_profile, "джерело": pred_n_credit_src, "попередник": ctx["crop_coup"].get("predecessor")}
+                    if pred_n_credit_profile is not None
+                    else None
+                ),
+                "ризик_азотфіксації_бобових_pH": (
+                    "Кислі умови знижують азотфіксацію бобової культури — рекомендовано інокулянт та молібден (Mo)."
+                    if acidic_legume_risk
+                    else None
+                ),
+                "вологозалежна_стеля_n": moisture_limited_n,
+                "стартовий_P_швидке_змикання": starter_p_early_vigor,
+                "високий_N_ризик_вилягання": high_n_lodging,
                 "сіль_в_рядку_кг_га": basket["сіль_в_рядку_кг_га"],
                 "вартість_живлення_грн_га": fert_cost,
                 "часткова_вартість_грн_га": basket["часткова_вартість_грн_га"],
@@ -1369,6 +1430,20 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
                 "split_nitrogen": ріш["дрібне_внесення_N"],
                 "straw_n_compensated": bool(ріш.get("компенсація_соломи_N")),
                 "legume_n_credit_next_kg_ha": ((ріш.get("азотфіксація_бобових") or {}).get("кредит_N_наступній_культурі_кг_га") or 0.0),
+                "legume_n_credit_from_prev_kg_ha": ((ріш.get("кредит_азоту_бобових") or {}).get("кредит_N_кг_га")),
+                "high_n_lodging_risk": bool(ріш.get("високий_N_ризик_вилягання")),
+                "low_n_drop_pgr": bool(isinstance(ПК.профіль_культури(ріш.get("культура")).get("поріг_вилягання_n_кг_га"), (int, float)) and isinstance(ріш.get("N_кг_га"), (int, float)) and float(ріш["N_кг_га"]) < 0.65 * float(ПК.профіль_культури(ріш.get("культура"))["поріг_вилягання_n_кг_га"])),
+                "effective_ph_post_liming": (
+                    min(6.5, float(ctx["ph_ґрунту"]) + 0.4)
+                    if (ctx.get("ph_ґрунту") is not None and float(ріш.get("вапно_перший_прохід_т_га") or 0.0) > 0)
+                    else ctx.get("ph_ґрунту")
+                ),
+                "ph_carryover_flag": (
+                    "alkaline_hrac2_slowdown"
+                    if (isinstance(ctx.get("ph_ґрунту"), (int, float)) and float(ctx["ph_ґрунту"]) > 7.2)
+                    else ("acidic_imi_slowdown" if (isinstance(ctx.get("ph_ґрунту"), (int, float)) and float(ctx["ph_ґрунту"]) < 5.5) else None)
+                ),
+                "moisture_limited_n_cap": ріш.get("вологозалежна_стеля_n"),
             },
             status="known" if ріш["аналіз_ґрунту_наявний"] else "partial",
             owner_stage="живлення",

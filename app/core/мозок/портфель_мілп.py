@@ -42,6 +42,11 @@ from app.core.мозок import контекст_плану as КП
 
 _ОСІННІ_КУЛЬТУРИ = frozenset({"пшениця озима", "ріпак озимий", "жито озиме", "ячмінь озимий"})
 _РАННІ_ЖНИВА = frozenset({"пшениця озима", "ячмінь ярий", "ячмінь озимий", "ріпак озимий", "горох", "жито озиме"})
+_НІШЕВІ_КУЛЬТУРИ = frozenset({
+    "гречка", "просо", "коріандр", "гірчиця біла", "гірчиця",
+    "льон олійний", "льон", "нут", "сочевиця", "квасоля", "сорго",
+})
+_НІШЕВІ_ТИПОВА_СТЕЛЯ = 0.15
 _АЛІАСИ_КУЛЬТУР: dict[str, str] = {
     "кукурудза на зерно": "кукурудза",
     "кукурудза": "кукурудза",
@@ -122,6 +127,7 @@ class ОбмеженняПортфеля:
     ліміти_техніки: dict[str, float] | None = None
     потужність_сушарки_т_добу: float | None = None
     днів_роботи_сушарки: int = 20
+    застосувати_стелю_нішевих: bool = True
 
     @classmethod
     def з_словника(cls, raw: ОбмеженняПортфеля | dict[str, Any] | None) -> "ОбмеженняПортфеля":
@@ -136,6 +142,7 @@ class ОбмеженняПортфеля:
             ліміти_техніки=copy.deepcopy(d.get("ліміти_техніки")) if isinstance(d.get("ліміти_техніки"), dict) else None,
             потужність_сушарки_т_добу=_fnum(d.get("потужність_сушарки_т_добу")),
             днів_роботи_сушарки=max(1, int(d.get("днів_роботи_сушарки") or 20)),
+            застосувати_стелю_нішевих=bool(d.get("застосувати_стелю_нішевих", True)),
         )
 
 
@@ -385,6 +392,32 @@ def _зібрати_лінійні_обмеження(
         elif small_farm_cap_ha is not None:
             cap_ha = small_farm_cap_ha
             cap_desc = f"адаптована стеля «{c_canon}» ≤ {cap_ha / total_area * 100:.0f}% (не більше 1 з 2 полів)"
+
+        # W13: захист від перекосу портфеля нішевою культурою (напр. 30 % гречки без контракту Власника)
+        explicit_quota = any(k in q for k in ("max_ha", "max_share", "min_ha", "min_share"))
+        if (
+            cap_ha is not None
+            and обм.застосувати_стелю_нішевих
+            and обм.макс_частка_культури is not None
+            and обм.макс_частка_культури < 1.0
+            and len(valid_field_ids) >= 4
+            and c_canon in _НІШЕВІ_КУЛЬТУРИ
+            and not explicit_quota
+        ):
+            crop_field_areas = sorted({cand.area_ha for cand in cands if cand.crop_canon == c_canon and cand.area_ha > 0})
+            if crop_field_areas:
+                niche_base_ha = _НІШЕВІ_ТИПОВА_СТЕЛЯ * total_area
+                niche_cap_ha = max(niche_base_ha, crop_field_areas[0] + 1e-3)
+                if niche_cap_ha < cap_ha:
+                    cap_ha = niche_cap_ha
+                    cap_desc = (
+                        f"типова стеля нішевої культури «{c_canon}» ≤ "
+                        f"{cap_ha / total_area * 100:.1f}% ({cap_ha:.1f} га)"
+                    )
+                    warnings.append(
+                        f"Нішева культура «{c_canon}»: без контракту Власника обмежено до "
+                        f"{cap_ha / total_area * 100:.0f}% площі (типова стеля 15% або 1 найменше поле)."
+                    )
 
         if cap_ha is not None:
             constraints.append(_ЛінійнеОбмеження(

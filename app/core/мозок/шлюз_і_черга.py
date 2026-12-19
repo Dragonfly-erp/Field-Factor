@@ -2055,7 +2055,11 @@ class ОбробникЧергиМозку:
                     )
                     if port_org is not None:
                         job_cache[(org_id, "__farm__", target_season + 1, "_farm_portfolio")] = port_org
-                    if reason == "ротація_межі" or "ротація_варіанти" in farm_profs:
+                    if (
+                        reason == "ротація_межі"
+                        or str(trigger_ref.get("mode") or "").strip().lower() == "rotation_bounds"
+                        or "ротація_варіанти" in farm_profs
+                    ):
                         _u_limits = trigger_ref.get("limits") if isinstance(trigger_ref.get("limits"), dict) else None
                         _u_manual = trigger_ref.get("manual") if isinstance(trigger_ref.get("manual"), dict) else None
                         # W12 (приймання): галочки «Дозволені культури господарства» з екрана Ротації

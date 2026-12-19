@@ -31,6 +31,7 @@ from app.core.мозок import контекст_плану as КП
 from app.core.мозок import небо_ротації as НР
 from app.core.мозок import пам_ять as ПМ
 from app.core.мозок import правила_власника as ПВ
+from app.core.мозок import профілі_культур as ПК
 from app.core.мозок import радари_етапів as РЕ
 from app.core.мозок import розвязувач_база as РБ
 
@@ -1250,6 +1251,25 @@ class ОбробітокРозвязувач(РБ.БазовийРозвязув
                     evidence_refs=("небо_ротації:іммобілізація_CN",),
                     quantified_impact={"N_starter_kg_ha": 15.0},
                     constraint_patch={"straw_n_compensated": True},
+                )
+            )
+
+        # W13 КК-11: Ущільнення ґрунту × стрижневий корінь (ріпак, соняшник, цукрові буряки, нут, льон)
+        prof_t = ПК.профіль_культури(ctx.get("культура"))
+        if prof_t.get("чутливість_до_ущільнення") == "висока" and ущ.get("доведено"):
+            сигнали.append(
+                КП.створити_сигнал_перегляду(
+                    severity="високий_ризик",
+                    emitter_stage="обробіток",
+                    target_stage="ротація",
+                    target_decision_ref="compaction_taproot_guard",
+                    reason_human=(
+                        f"Доведене ущільнення заважає стрижневому кореню культури «{ctx.get('культура')}» — "
+                        f"потрібне глибоке розпушення або перерозподіл поля під культуру з мичкуватою кореневою системою."
+                    ),
+                    evidence_refs=(ДЖЕРЕЛА["В-11"], "skycore_crop_profiles:КК-11"),
+                    quantified_impact={"risk_delta": -0.24},
+                    constraint_patch={"avoid_taproot_on_compacted": True, "kk_code": "KK11_COMPACTION_TAPROOT_GUARD"},
                 )
             )
 

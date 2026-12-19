@@ -31,6 +31,7 @@ from app.core.мозок import контекст_плану as КП
 from app.core.мозок import небо_ротації as НР
 from app.core.мозок import пам_ять as ПМ
 from app.core.мозок import правила_власника as ПВ
+from app.core.мозок import профілі_культур as ПК
 from app.core.мозок import радари_етапів as РЕ
 from app.core.мозок import розвязувач_база as РБ
 from app.core.мозок import ротація_варіанти as РВар
@@ -97,7 +98,11 @@ _СХЕМИ_КУЛЬТУР: dict[str, dict[str, list[dict[str, Any]]]] = {
         "p5": [],
     },
     "пшениця": {
-        "p1": [],
+        "p1": [
+            {"id": "w_soil_hrac15", "tier": "інтенсив", "mode": "reserve", "grass_target": True, "ais": ["флуфенацет", "дифлуфенікан"], "rate": 0.6, "unit": "л/га", "form": "КС", "phi": 90, "target_types": ["бур'ян"]},
+            {"id": "w_soil_pros", "tier": "збалансований", "mode": "reserve", "grass_target": True, "ais": ["просульфокарб"], "rate": 3.0, "unit": "л/га", "form": "КЕ", "phi": 90, "target_types": ["бур'ян"]},
+            {"id": "w_soil_tri", "tier": "економ", "mode": "reserve", "grass_target": True, "ais": ["триалат"], "rate": 2.0, "unit": "л/га", "form": "КЕ", "phi": 90, "target_types": ["бур'ян"]},
+        ],
         "p2": [
             {"id": "w_post_bal", "tier": "збалансований", "ais": ["галауксифен-метил", "флорасулам"], "rate": 0.05, "unit": "кг/га", "form": "ВГ", "phi": 60, "target_types": ["бур'ян"]},
             {"id": "w_post_eco", "tier": "економ", "ais": ["трибенурон-метил"], "rate": 0.025, "unit": "кг/га", "form": "ВГ", "phi": 60, "target_types": ["бур'ян"]},
@@ -184,6 +189,7 @@ _СХЕМИ_КУЛЬТУР: dict[str, dict[str, list[dict[str, Any]]]] = {
         "p1": [
             {"id": "pea_soil_bal", "tier": "збалансований", "mode": "base", "ais": ["прометрин"], "rate": 2.5, "unit": "л/га", "form": "КС", "phi": 90, "target_types": ["бур'ян"]},
             {"id": "pea_soil_prem", "tier": "інтенсив", "mode": "base", "ais": ["пендиметалін"], "rate": 3.0, "unit": "л/га", "form": "КЕ", "phi": 90, "target_types": ["бур'ян"]},
+            {"id": "pea_soil_tri", "tier": "економ", "mode": "reserve", "grass_target": True, "ais": ["триалат"], "rate": 2.0, "unit": "л/га", "form": "КЕ", "phi": 90, "target_types": ["бур'ян"]},
         ],
         "p2": [
             {"id": "pea_post_bal", "tier": "збалансований", "mode": "base", "ais": ["МЦПА", "бентазон"], "rate": 2.0, "unit": "л/га", "form": "РК", "phi": 60, "target_types": ["бур'ян"]},
@@ -194,6 +200,231 @@ _СХЕМИ_КУЛЬТУР: dict[str, dict[str, list[dict[str, Any]]]] = {
         ],
         "p4": [
             {"id": "pea_t2_res", "tier": "збалансований", "mode": "reserve", "ais": ["азоксистробін", "ципроконазол"], "rate": 0.6, "unit": "л/га", "form": "КС", "phi": 30, "target_types": ["хвороба"]},
+        ],
+        "p5": [],
+    },
+    "ячмінь": {
+        "p1": [
+            {"id": "bar_soil_bal", "tier": "збалансований", "mode": "reserve", "grass_target": True, "ais": ["просульфокарб"], "rate": 3.0, "unit": "л/га", "form": "КЕ", "phi": 90, "target_types": ["бур'ян"]},
+            {"id": "bar_soil_prem", "tier": "інтенсив", "mode": "reserve", "grass_target": True, "ais": ["флуфенацет", "дифлуфенікан"], "rate": 0.6, "unit": "л/га", "form": "КС", "phi": 90, "target_types": ["бур'ян"]},
+            {"id": "bar_soil_tri", "tier": "економ", "mode": "reserve", "grass_target": True, "ais": ["триалат"], "rate": 2.0, "unit": "л/га", "form": "КЕ", "phi": 90, "target_types": ["бур'ян"]},
+        ],
+        "p2": [
+            {"id": "bar_post_bal", "tier": "збалансований", "mode": "base", "ais": ["галауксифен-метил", "флорасулам"], "rate": 0.05, "unit": "кг/га", "form": "ВГ", "phi": 60, "target_types": ["бур'ян"]},
+            {"id": "bar_post_prem", "tier": "інтенсив", "mode": "base", "ais": ["піноксаден", "клоквінтоцет-мексил"], "rate": 0.8, "unit": "л/га", "form": "КЕ", "phi": 60, "target_types": ["бур'ян"]},
+            {"id": "bar_post_eco", "tier": "економ", "mode": "base", "ais": ["трибенурон-метил"], "rate": 0.025, "unit": "кг/га", "form": "ВГ", "phi": 60, "target_types": ["бур'ян"]},
+        ],
+        "p3": [
+            {"id": "bar_t1_bal", "tier": "збалансований", "mode": "base", "ais": ["біксафен", "протіоконазол", "лямбда-цигалотрин"], "rate": 0.9, "unit": "л/га", "form": "КЕ", "phi": 35, "target_types": ["хвороба", "шкідник"], "foliar_compatible": True},
+            {"id": "bar_t1_eco", "tier": "економ", "mode": "base", "ais": ["тебуконазол", "лямбда-цигалотрин"], "rate": 0.8, "unit": "л/га", "form": "КЕ", "phi": 30, "target_types": ["хвороба", "шкідник"], "foliar_compatible": True},
+        ],
+        "p4": [
+            {"id": "bar_t2_res", "tier": "збалансований", "mode": "reserve", "ais": ["флуксапіроксад", "піраклостробін"], "rate": 1.0, "unit": "л/га", "form": "КЕ", "phi": 35, "target_types": ["хвороба"]},
+        ],
+        "p5": [],
+    },
+    "жито": {
+        "p1": [
+            {"id": "rye_soil_bal", "tier": "збалансований", "mode": "base", "grass_target": True, "ais": ["флуфенацет", "дифлуфенікан"], "rate": 0.5, "unit": "л/га", "form": "КС", "phi": 90, "target_types": ["бур'ян"]},
+            {"id": "rye_soil_eco", "tier": "економ", "mode": "base", "grass_target": True, "ais": ["просульфокарб"], "rate": 2.5, "unit": "л/га", "form": "КЕ", "phi": 90, "target_types": ["бур'ян"]},
+            {"id": "rye_soil_prem", "tier": "інтенсив", "mode": "base", "grass_target": True, "ais": ["пендиметалін"], "rate": 2.5, "unit": "л/га", "form": "КЕ", "phi": 90, "target_types": ["бур'ян"]},
+        ],
+        "p2": [
+            {"id": "rye_post_bal", "tier": "збалансований", "mode": "base", "ais": ["МЦПА", "флуроксипір"], "rate": 1.0, "unit": "л/га", "form": "РК", "phi": 60, "target_types": ["бур'ян"]},
+            {"id": "rye_post_eco", "tier": "економ", "mode": "base", "ais": ["трибенурон-метил"], "rate": 0.025, "unit": "кг/га", "form": "ВГ", "phi": 60, "target_types": ["бур'ян"]},
+            {"id": "rye_post_prem", "tier": "інтенсив", "mode": "base", "ais": ["клопіралід", "флуроксипір"], "rate": 0.6, "unit": "л/га", "form": "СЕ", "phi": 60, "target_types": ["бур'ян"]},
+        ],
+        "p3": [
+            {"id": "rye_t1_bal", "tier": "збалансований", "mode": "base", "ais": ["протіоконазол", "тебуконазол", "лямбда-цигалотрин"], "rate": 0.9, "unit": "л/га", "form": "КЕ", "phi": 35, "target_types": ["хвороба", "шкідник"], "foliar_compatible": True},
+            {"id": "rye_t1_eco", "tier": "економ", "mode": "reserve", "ais": ["пропіконазол", "лямбда-цигалотрин"], "rate": 0.6, "unit": "л/га", "form": "КЕ", "phi": 30, "target_types": ["хвороба", "шкідник"], "foliar_compatible": True},
+        ],
+        "p4": [
+            {"id": "rye_t2_res", "tier": "збалансований", "mode": "reserve", "ais": ["протіоконазол", "ацетаміприд"], "rate": 0.7, "unit": "л/га", "form": "КС", "phi": 35, "target_types": ["хвороба", "шкідник"]},
+        ],
+        "p5": [],
+    },
+    "овес": {
+        "p1": [
+            {"id": "oat_stale_glyph", "tier": "збалансований", "mode": "reserve", "stale_seedbed": True, "ais": ["гліфосат"], "rate": 2.0, "unit": "л/га", "form": "РК", "phi": 90, "target_types": ["бур'ян"]},
+            {"id": "oat_soil_ibs", "tier": "інтенсив", "mode": "reserve", "grass_target": True, "ais": ["просульфокарб", "S-метолахлор"], "rate": 2.5, "unit": "л/га", "form": "КЕ", "phi": 90, "target_types": ["бур'ян"]},
+        ],
+        "p2": [
+            {"id": "oat_post_bal", "tier": "збалансований", "mode": "base", "ais": ["МЦПА", "флуроксипір"], "rate": 1.0, "unit": "л/га", "form": "РК", "phi": 60, "target_types": ["бур'ян"]},
+            {"id": "oat_post_eco", "tier": "економ", "mode": "base", "ais": ["МЦПА"], "rate": 1.0, "unit": "л/га", "form": "РК", "phi": 60, "target_types": ["бур'ян"]},
+            {"id": "oat_post_prem", "tier": "інтенсив", "mode": "base", "ais": ["флуроксипір", "клопіралід"], "rate": 0.7, "unit": "л/га", "form": "СЕ", "phi": 60, "target_types": ["бур'ян"]},
+        ],
+        "p3": [
+            {"id": "oat_t1_bal", "tier": "збалансований", "mode": "base", "ais": ["тебуконазол", "протіоконазол", "лямбда-цигалотрин"], "rate": 0.9, "unit": "л/га", "form": "КЕ", "phi": 35, "target_types": ["хвороба", "шкідник"], "foliar_compatible": True},
+            {"id": "oat_t1_eco", "tier": "економ", "mode": "reserve", "ais": ["тебуконазол", "лямбда-цигалотрин"], "rate": 0.7, "unit": "л/га", "form": "ЕВ", "phi": 30, "target_types": ["хвороба", "шкідник"], "foliar_compatible": True},
+        ],
+        "p4": [
+            {"id": "oat_t2_res", "tier": "збалансований", "mode": "reserve", "ais": ["флуксапіроксад", "протіоконазол"], "rate": 0.8, "unit": "л/га", "form": "КЕ", "phi": 35, "target_types": ["хвороба"]},
+        ],
+        "p5": [],
+    },
+    "просо": {
+        "p1": [
+            {"id": "mil_stale_glyph", "tier": "збалансований", "mode": "reserve", "stale_seedbed": True, "ais": ["гліфосат"], "rate": 2.0, "unit": "л/га", "form": "РК", "phi": 90, "target_types": ["бур'ян"]},
+            {"id": "mil_soil_pend", "tier": "інтенсив", "mode": "reserve", "ais": ["пендиметалін"], "rate": 2.0, "unit": "л/га", "form": "КЕ", "phi": 90, "target_types": ["бур'ян"]},
+        ],
+        "p2": [
+            {"id": "mil_post_bal", "tier": "збалансований", "mode": "base", "ais": ["2,4-Д", "дикамба"], "rate": 0.6, "unit": "л/га", "form": "РК", "phi": 60, "target_types": ["бур'ян"]},
+            {"id": "mil_post_eco", "tier": "економ", "mode": "base", "ais": ["2,4-Д"], "rate": 0.8, "unit": "л/га", "form": "РК", "phi": 60, "target_types": ["бур'ян"]},
+            {"id": "mil_post_prem", "tier": "інтенсив", "mode": "base", "ais": ["флуроксипір", "карфентразон-етил"], "rate": 0.5, "unit": "л/га", "form": "КЕ", "phi": 60, "target_types": ["бур'ян"]},
+        ],
+        "p3": [
+            {"id": "mil_t1_bal", "tier": "збалансований", "mode": "reserve", "ais": ["азоксистробін", "пропіконазол"], "rate": 0.6, "unit": "л/га", "form": "КС", "phi": 30, "target_types": ["хвороба"], "foliar_compatible": True},
+            {"id": "mil_t1_prem", "tier": "інтенсив", "mode": "base", "ais": ["піраклостробін", "тебуконазол"], "rate": 0.75, "unit": "л/га", "form": "СЕ", "phi": 30, "target_types": ["хвороба"], "foliar_compatible": True},
+        ],
+        "p4": [
+            {"id": "mil_ins_res", "tier": "збалансований", "mode": "reserve", "ais": ["хлорантраніліпрол", "лямбда-цигалотрин"], "rate": 0.2, "unit": "л/га", "form": "ЗК", "phi": 25, "target_types": ["шкідник"]},
+        ],
+        "p5": [],
+    },
+    "коріандр": {
+        "p1": [
+            {"id": "cor_soil_bal", "tier": "збалансований", "mode": "base", "ais": ["прометрин"], "rate": 2.5, "unit": "л/га", "form": "КС", "phi": 90, "target_types": ["бур'ян"]},
+            {"id": "cor_soil_prem", "tier": "інтенсив", "mode": "base", "ais": ["лінурон"], "rate": 1.5, "unit": "л/га", "form": "КС", "phi": 90, "target_types": ["бур'ян"]},
+            {"id": "cor_soil_eco", "tier": "економ", "mode": "base", "ais": ["пендиметалін"], "rate": 2.5, "unit": "л/га", "form": "КЕ", "phi": 90, "target_types": ["бур'ян"]},
+        ],
+        "p2": [
+            {"id": "cor_post_bal", "tier": "збалансований", "mode": "base", "ais": ["клетодим"], "rate": 0.8, "unit": "л/га", "form": "КЕ", "phi": 60, "target_types": ["бур'ян"]},
+            {"id": "cor_post_eco", "tier": "економ", "mode": "base", "ais": ["хізалофоп-П-етил"], "rate": 1.0, "unit": "л/га", "form": "КЕ", "phi": 60, "target_types": ["бур'ян"]},
+        ],
+        "p3": [
+            {"id": "cor_t1_bal", "tier": "збалансований", "mode": "base", "ais": ["азоксистробін", "пенконазол"], "rate": 0.75, "unit": "л/га", "form": "КС", "phi": 30, "target_types": ["хвороба"], "foliar_compatible": True},
+            {"id": "cor_t1_prem", "tier": "інтенсив", "mode": "base", "ais": ["пентіопірад", "азоксистробін"], "rate": 0.8, "unit": "л/га", "form": "КС", "phi": 30, "target_types": ["хвороба"], "foliar_compatible": True},
+        ],
+        "p4": [
+            {"id": "cor_t2_res", "tier": "збалансований", "mode": "reserve", "ais": ["гідроксид міді"], "rate": 2.0, "unit": "кг/га", "form": "ВГ", "phi": 20, "target_types": ["хвороба"]},
+        ],
+        "p5": [],
+    },
+    "гречка": {
+        "p1": [
+            {"id": "bkw_stale_glyph", "tier": "збалансований", "mode": "reserve", "stale_seedbed": True, "ais": ["гліфосат"], "rate": 2.0, "unit": "л/га", "form": "РК", "phi": 90, "target_types": ["бур'ян"]},
+        ],
+        "p2": [
+            {"id": "bkw_post_bal", "tier": "збалансований", "mode": "base", "ais": ["клетодим"], "rate": 0.8, "unit": "л/га", "form": "КЕ", "phi": 60, "target_types": ["бур'ян"]},
+            {"id": "bkw_post_eco", "tier": "економ", "mode": "base", "ais": ["сетоксидим"], "rate": 1.0, "unit": "л/га", "form": "КЕ", "phi": 60, "target_types": ["бур'ян"]},
+        ],
+        "p3": [],
+        "p4": [],
+        "p5": [],
+    },
+    "гірчиця біла": {
+        "p1": [
+            {"id": "mus_soil_bal", "tier": "збалансований", "mode": "base", "ais": ["метазахлор"], "rate": 1.5, "unit": "л/га", "form": "КС", "phi": 90, "target_types": ["бур'ян"]},
+        ],
+        "p2": [
+            {"id": "mus_post_bal", "tier": "збалансований", "mode": "base", "ais": ["клопіралід", "клетодим"], "rate": 0.8, "unit": "л/га", "form": "РК", "phi": 60, "target_types": ["бур'ян"]},
+        ],
+        "p3": [
+            {"id": "mus_t1_bal", "tier": "збалансований", "mode": "base", "ais": ["ацетаміприд"], "rate": 0.2, "unit": "кг/га", "form": "ВГ", "phi": 25, "target_types": ["шкідник"], "foliar_compatible": True},
+        ],
+        "p4": [
+            {"id": "mus_t2_res", "tier": "збалансований", "mode": "reserve", "ais": ["азоксистробін", "боскалід"], "rate": 0.6, "unit": "л/га", "form": "КС", "phi": 30, "target_types": ["хвороба"]},
+        ],
+        "p5": [],
+    },
+    "льон олійний": {
+        "p1": [
+            {"id": "flx_soil_bal", "tier": "збалансований", "mode": "reserve", "ais": ["триалат"], "rate": 2.0, "unit": "л/га", "form": "КЕ", "phi": 90, "target_types": ["бур'ян"]},
+        ],
+        "p2": [
+            {"id": "flx_post_bal", "tier": "збалансований", "mode": "base", "ais": ["МЦПА", "клетодим"], "rate": 0.9, "unit": "л/га", "form": "РК", "phi": 60, "target_types": ["бур'ян"]},
+            {"id": "flx_post_eco", "tier": "економ", "mode": "base", "ais": ["бентазон"], "rate": 1.5, "unit": "л/га", "form": "РК", "phi": 60, "target_types": ["бур'ян"]},
+        ],
+        "p3": [
+            {"id": "flx_t1_bal", "tier": "збалансований", "mode": "base", "ais": ["ацетаміприд", "азоксистробін"], "rate": 0.7, "unit": "л/га", "form": "КС", "phi": 30, "target_types": ["шкідник", "хвороба"], "foliar_compatible": True},
+        ],
+        "p4": [],
+        "p5": [
+            {"id": "flx_des_bal", "tier": "збалансований", "mode": "reserve", "ais": ["дикват"], "rate": 2.0, "unit": "л/га", "form": "РК", "phi": 7, "target_types": ["бур'ян"]},
+        ],
+    },
+    "сорго": {
+        "p1": [
+            {"id": "srg_soil_bal", "tier": "збалансований", "mode": "base", "ais": ["S-метолахлор", "тербутилазин"], "rate": 3.5, "unit": "л/га", "form": "КС", "phi": 90, "target_types": ["бур'ян"]},
+            {"id": "srg_soil_eco", "tier": "економ", "mode": "base", "ais": ["атразин"], "rate": 1.5, "unit": "л/га", "form": "КС", "phi": 90, "target_types": ["бур'ян"]},
+        ],
+        "p2": [
+            {"id": "srg_post_bal", "tier": "збалансований", "mode": "base", "ais": ["квінклорак", "дикамба"], "rate": 0.7, "unit": "л/га", "form": "КС", "phi": 60, "target_types": ["бур'ян"]},
+            {"id": "srg_post_eco", "tier": "економ", "mode": "base", "ais": ["2,4-Д", "дикамба"], "rate": 0.6, "unit": "л/га", "form": "РК", "phi": 60, "target_types": ["бур'ян"]},
+        ],
+        "p3": [
+            {"id": "srg_t1_bal", "tier": "збалансований", "mode": "reserve", "ais": ["азоксистробін", "сульфоксафлор"], "rate": 0.6, "unit": "л/га", "form": "КС", "phi": 30, "target_types": ["хвороба", "шкідник"], "foliar_compatible": True},
+        ],
+        "p4": [
+            {"id": "srg_t2_res", "tier": "збалансований", "mode": "reserve", "ais": ["хлорантраніліпрол"], "rate": 0.15, "unit": "л/га", "form": "КС", "phi": 25, "target_types": ["шкідник"]},
+        ],
+        "p5": [],
+    },
+    "нут": {
+        "p1": [
+            {"id": "chk_soil_bal", "tier": "збалансований", "mode": "base", "ais": ["пендиметалін", "прометрин"], "rate": 3.0, "unit": "л/га", "form": "КС", "phi": 90, "target_types": ["бур'ян"]},
+            {"id": "chk_soil_prem", "tier": "інтенсив", "mode": "base", "ais": ["ізоксафлутол", "метрибузин"], "rate": 0.6, "unit": "кг/га", "form": "ВГ", "phi": 90, "target_types": ["бур'ян"]},
+        ],
+        "p2": [
+            {"id": "chk_post_bal", "tier": "збалансований", "mode": "base", "ais": ["клетодим"], "rate": 0.8, "unit": "л/га", "form": "КЕ", "phi": 60, "target_types": ["бур'ян"]},
+        ],
+        "p3": [
+            {"id": "chk_t1_bal", "tier": "збалансований", "mode": "base", "ais": ["азоксистробін", "протіоконазол"], "rate": 0.75, "unit": "л/га", "form": "КС", "phi": 30, "target_types": ["хвороба"], "foliar_compatible": True},
+        ],
+        "p4": [
+            {"id": "chk_t2_res", "tier": "збалансований", "mode": "reserve", "ais": ["хлорантраніліпрол"], "rate": 0.15, "unit": "л/га", "form": "КС", "phi": 21, "target_types": ["шкідник"]},
+        ],
+        "p5": [],
+    },
+    "сочевиця": {
+        "p1": [
+            {"id": "len_soil_bal", "tier": "збалансований", "mode": "base", "ais": ["пендиметалін", "метрибузин"], "rate": 2.5, "unit": "л/га", "form": "КС", "phi": 90, "target_types": ["бур'ян"]},
+            {"id": "len_soil_tri", "tier": "економ", "mode": "reserve", "grass_target": True, "ais": ["триалат"], "rate": 2.0, "unit": "л/га", "form": "КЕ", "phi": 90, "target_types": ["бур'ян"]},
+        ],
+        "p2": [
+            {"id": "len_post_bal", "tier": "збалансований", "mode": "base", "ais": ["клетодим"], "rate": 0.8, "unit": "л/га", "form": "КЕ", "phi": 60, "target_types": ["бур'ян"]},
+            {"id": "len_post_prem", "tier": "інтенсив", "mode": "base", "ais": ["імазамокс"], "rate": 0.8, "unit": "л/га", "form": "РК", "phi": 60, "target_types": ["бур'ян"]},
+        ],
+        "p3": [
+            {"id": "len_t1_bal", "tier": "збалансований", "mode": "base", "ais": ["азоксистробін", "протіоконазол"], "rate": 0.75, "unit": "л/га", "form": "КС", "phi": 30, "target_types": ["хвороба"], "foliar_compatible": True},
+        ],
+        "p4": [
+            {"id": "len_ins_res", "tier": "збалансований", "mode": "reserve", "ais": ["лямбда-цигалотрин"], "rate": 0.15, "unit": "л/га", "form": "МКС", "phi": 20, "target_types": ["шкідник"]},
+        ],
+        "p5": [
+            {"id": "len_des_bal", "tier": "збалансований", "mode": "reserve", "ais": ["дикват"], "rate": 2.0, "unit": "л/га", "form": "РК", "phi": 7, "target_types": ["бур'ян"]},
+        ],
+    },
+    "квасоля": {
+        "p1": [
+            {"id": "bean_soil_bal", "tier": "збалансований", "mode": "base", "ais": ["пендиметалін", "S-метолахлор"], "rate": 2.8, "unit": "л/га", "form": "КС", "phi": 90, "target_types": ["бур'ян"]},
+        ],
+        "p2": [
+            {"id": "bean_post_bal", "tier": "збалансований", "mode": "base", "ais": ["бентазон"], "rate": 2.0, "unit": "л/га", "form": "РК", "phi": 60, "target_types": ["бур'ян"]},
+            {"id": "bean_post_prem", "tier": "інтенсив", "mode": "base", "ais": ["імазамокс", "клетодим"], "rate": 0.8, "unit": "л/га", "form": "РК", "phi": 60, "target_types": ["бур'ян"]},
+        ],
+        "p3": [
+            {"id": "bean_t1_bal", "tier": "збалансований", "mode": "base", "ais": ["боскалід", "протіоконазол"], "rate": 0.6, "unit": "л/га", "form": "КС", "phi": 30, "target_types": ["хвороба"], "foliar_compatible": True},
+        ],
+        "p4": [
+            {"id": "bean_ins_res", "tier": "збалансований", "mode": "reserve", "ais": ["хлорантраніліпрол"], "rate": 0.15, "unit": "л/га", "form": "КС", "phi": 21, "target_types": ["шкідник"]},
+        ],
+        "p5": [],
+    },
+    "цукрові буряки": {
+        "p1": [
+            {"id": "sbt_soil_bal", "tier": "збалансований", "mode": "base", "ais": ["метамітрон"], "rate": 2.5, "unit": "л/га", "form": "КС", "phi": 90, "target_types": ["бур'ян"]},
+        ],
+        "p2": [
+            {"id": "sbt_post_bal", "tier": "збалансований", "mode": "base", "ais": ["фенмедифам", "десмедифам", "етофумезат"], "rate": 1.5, "unit": "л/га", "form": "КЕ", "phi": 60, "target_types": ["бур'ян"]},
+            {"id": "sbt_post_prem", "tier": "інтенсив", "mode": "base", "ais": ["трифлусульфурон-метил", "клопіралід"], "rate": 0.3, "unit": "кг/га", "form": "ВГ", "phi": 60, "target_types": ["бур'ян"]},
+            {"id": "sbt_post_eco", "tier": "економ", "mode": "base", "ais": ["клетодим"], "rate": 0.8, "unit": "л/га", "form": "КЕ", "phi": 60, "target_types": ["бур'ян"]},
+        ],
+        "p3": [
+            {"id": "sbt_t1_bal", "tier": "збалансований", "mode": "base", "ais": ["дифеноконазол", "азоксистробін"], "rate": 0.75, "unit": "л/га", "form": "КС", "phi": 35, "target_types": ["хвороба"], "foliar_compatible": True},
+        ],
+        "p4": [
+            {"id": "sbt_ins_res", "tier": "збалансований", "mode": "reserve", "ais": ["ацетаміприд"], "rate": 0.2, "unit": "кг/га", "form": "ВГ", "phi": 21, "target_types": ["шкідник"]},
         ],
         "p5": [],
     },
@@ -212,14 +443,40 @@ def завантажити_тестову_історію_шо(ключ_сцен�
 
 
 def _нормалізувати_культуру_ключа(культура: str) -> str | None:
-    """Точне визначення ключа базової схеми захисту без небезпечного fallback на кукурудзу (W0 P0-1)."""
+    """Точне визначення ключа базової схеми захисту (розділені пшениця/ячмінь/жито + 11 культур W13)."""
     kl = str(культура or "").strip().lower()
     if not kl:
         return None
     if "кукурудз" in kl:
         return "кукурудза"
-    if "пшениц" in kl or "ячмін" in kl or "жито" in kl:
+    if "пшениц" in kl:
         return "пшениця"
+    if "ячмін" in kl or "ячмен" in kl:
+        return "ячмінь"
+    if "жито" in kl or "жита" in kl or "житі" in kl:
+        return "жито"
+    if "овес" in kl or "вівс" in kl:
+        return "овес"
+    if "просо" in kl or "проса" in kl or "просі" in kl:
+        return "просо"
+    if "коріандр" in kl:
+        return "коріандр"
+    if "гречк" in kl:
+        return "гречка"
+    if "гірчиц" in kl:
+        return "гірчиця біла"
+    if "льон" in kl or "льну" in kl or "льону" in kl:
+        return "льон олійний"
+    if "сорго" in kl:
+        return "сорго"
+    if "сочевиц" in kl:
+        return "сочевиця"
+    if "квасол" in kl:
+        return "квасоля"
+    if "буряк" in kl:
+        return "цукрові буряки"
+    if "нут" in kl:
+        return "нут"
     if "соняш" in kl:
         return "соняшник"
     if "соя" in kl or "сої" in kl or kl == "сою":
@@ -854,6 +1111,18 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
             if chosen is None and cands and preset_key != "економ":
                 chosen = cands[0]
 
+            # W13 КК-1: для проса/вівса/гречки при пізньому сіві обираємо фальшиве ложе (гліфосат)
+            sow_c_now = ctx.get("sow_coup") or {}
+            if pid == "p1" and cands:
+                if sow_c_now.get("sow_strategy") == "late_sow_stale_seedbed" or patch.get("sow_strategy") == "late_sow_stale_seedbed":
+                    stale_c = next((c for c in cands if c.get("stale_seedbed")), None)
+                    if stale_c is not None:
+                        chosen = stale_c
+                elif patch.get("require_autumn_hrac15") or patch.get("force_herbicide_moa_rotation"):
+                    h15_c = next((c for c in cands if c.get("grass_target")), None)
+                    if h15_c is not None:
+                        chosen = h15_c
+
             # Оживлення constraint_patch (`avoid_persistent_carryover_ai`, `require_multi_moa_mix`)
             if cands and patch.get("avoid_persistent_carryover_ai"):
                 safe_no_pers = []
@@ -885,6 +1154,37 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
                 continue
 
             ais = [a for a in (chosen.get("ais") or []) if not _чи_заборонено_власником(a, маркери_імі)]
+            # W13: жорстка перевірка фітотоксичності, антидоту (сорго + S-метолахлор) і сортової толерантності (КК-4)
+            phyto_chk = ПК.перевірити_фітотоксичність_культури(
+                к,
+                ais,
+                seed_safener=(ctx.get("sow_coup") or {}).get("seed_safener") or patch.get("seed_safener"),
+                variety_trait=(ctx.get("sow_coup") or {}).get("variety_tolerance_checked") or patch.get("variety_trait"),
+            )
+            if phyto_chk["заблоковано"]:
+                alt_safe_phyto = None
+                for cand in cands:
+                    if cand.get("id") == chosen.get("id"):
+                        continue
+                    c_ais_p = [a for a in (cand.get("ais") or []) if not _чи_заборонено_власником(a, маркери_імі)]
+                    if not ПК.перевірити_фітотоксичність_культури(
+                        к,
+                        c_ais_p,
+                        seed_safener=(ctx.get("sow_coup") or {}).get("seed_safener") or patch.get("seed_safener"),
+                        variety_trait=(ctx.get("sow_coup") or {}).get("variety_tolerance_checked") or patch.get("variety_trait"),
+                    )["заблоковано"]:
+                        alt_safe_phyto = cand
+                        break
+                блокуючі_правила.extend(phyto_chk["причини_блокування"])
+                if alt_safe_phyto is not None:
+                    chosen = alt_safe_phyto
+                    ais = [a for a in (chosen.get("ais") or []) if not _чи_заборонено_власником(a, маркери_імі)]
+                else:
+                    ais = []
+            for need_var in phyto_chk["потрібен_сорт"]:
+                попередження_правила.append(
+                    f"Сортова умова для «{need_var['ai']}» на «{к}»: потрібен {need_var['requirement']}."
+                )
             passports = [_паспорт_др(a, небо) for a in ais]
 
             # Попольова паспортна перевірка ґрунтової схеми (`прометрин` на легкому ґрунті з низьким ОР + вологою)
@@ -923,6 +1223,10 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
                         moas.append(ms)
 
             mode = str(chosen.get("mode") or ("reserve" if pid in ("p4", "p5") and crop_key != "пшениця" else "base"))
+            if pid == "p1" and chosen.get("stale_seedbed") and ((ctx.get("sow_coup") or {}).get("sow_strategy") == "late_sow_stale_seedbed" or patch.get("sow_strategy") == "late_sow_stale_seedbed"):
+                mode = "base"
+            if pid == "p1" and chosen.get("grass_target") and (patch.get("require_autumn_hrac15") or patch.get("force_herbicide_moa_rotation")):
+                mode = "base"
             if patch.get("conditional_threshold_mode") and pid in ("p3", "p4"):
                 mode = "reserve"
             # Закон Власника `ВЛ-ЗАХИСТ-ПШЕНИЦЯ-T1-БАЗА` (не перекривається пороговим режимом!)
@@ -1294,6 +1598,20 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
             "відхилені_схеми_паспортом": відхилені_схеми_паспортом,
             "пріоритет_джерел_ззр": _ПРІОРИТЕТ_ДЖЕРЕЛ_ЗЗР,
             "інсайти_для_виконання": інсайти_виконання,
+            "захист_бджіл": (
+                {
+                    "медонос": True,
+                    "заборона_піретроїдів_у_цвітіння": True,
+                    "правило": "Усі інсектицидні обробки винести суворо до початку цвітіння або проводити нетоксичними засобами у вечірній час після льоту бджіл.",
+                }
+                if ПК.профіль_культури(к).get("медонос_цвітіння")
+                else None
+            ),
+            "регулятор_росту_та_хвороби": (
+                "високий_азот_потрібен_ретардант_і_фунгіцид_проти_борошнистої_роси"
+                if (patch.get("require_pgr_and_mildew_shield") or (ctx.get("fert_coup") or {}).get("high_n_lodging_risk"))
+                else ("низький_азот_ретардант_знято" if (ctx.get("fert_coup") or {}).get("low_n_drop_pgr") else None)
+            ),
             "втрати_містка_грн_га": ctx["втрати_містка_грн_га"],
             "закрито_втрат_містка_грн_га": закрито_втрат_містка,
             "базова_вартість_грн_га": prot_cost_base,
@@ -1532,6 +1850,146 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
                     evidence_refs=("NDSU_PP1249", "IOR_kukurydza_2019:Tabela32"),
                     quantified_impact={"risk_delta": -0.16},
                     constraint_patch={"incorporate_stubble": True},
+                )
+            )
+
+        # ---- W13: Крос-контекстні ланцюги КК-1..КК-6, КК-8 у захисті ----
+        prof_k = ПК.профіль_культури(к)
+        patch_top = ctx.get("patch") or {}
+        # КК-1: Ранній vs пізній посів для проса, вівса, гречки через обмежену протизлакову хімію
+        if prof_k.get("підтримує_пізній_сів_фальшиве_ложе") and not sow_c.get("sow_strategy") and not patch_top.get("sow_strategy"):
+            сигнали.append(
+                КП.створити_сигнал_перегляду(
+                    severity="оптимізація",
+                    emitter_stage="захист",
+                    target_stage="посів",
+                    target_decision_ref="sow_strategy",
+                    reason_human=(
+                        f"Для «{к}» протизлакова хімія по сходах обмежена: оберіть або пізній посів після зняття хвилі бур’янів гліфосатом "
+                        f"(зі скоростиглим сортом), або ранній посів із чистим попередником, стартовим фосфором і густішою нормою."
+                    ),
+                    evidence_refs=("skycore_crop_profiles:КК-1", "світовий_довідник_захисту.json"),
+                    quantified_impact={"risk_delta": -0.22},
+                    constraint_patch={"sow_strategy_options": ["late_sow_stale_seedbed", "early_sow_competitive"], "kk_code": "KK1_GRASS_SOW_STRATEGY"},
+                )
+            )
+
+        # КК-2: Легкий піщаний ґрунт ↔ ґрунтовий гербіцид ↔ мінімальна глибина сівби
+        soil_txt_low = str(getattr(ctx["memory"], "soil_type", "") or "").lower()
+        is_light_s, _light_why = _оцінити_легкість_ґрунту(ctx["memory"])
+        min_d_sand = prof_k.get("мін_глибина_сівби_см_пісок")
+        cur_d_sow = sow_c.get("sowing_depth_cm")
+        if (is_light_s or "піщ" in soil_txt_low or "супіщ" in soil_txt_low or "супіс" in soil_txt_low or "піс" in soil_txt_low) and isinstance(min_d_sand, (int, float)):
+            if cur_d_sow is None or float(cur_d_sow) < float(min_d_sand):
+                сигнали.append(
+                    КП.створити_сигнал_перегляду(
+                        severity="високий_ризик",
+                        emitter_stage="захист",
+                        target_stage="посів",
+                        target_decision_ref="sowing_depth_cm",
+                        reason_human=(
+                            f"На легкому ґрунті ґрунтовий гербіцид при мілкій сівбі може пригнітити сходи «{к}» — "
+                            f"забезпечте глибину ≥ {min_d_sand:.1f} см або перейдіть на схему по сходах."
+                        ),
+                        evidence_refs=("skycore_crop_profiles:КК-2",),
+                        quantified_impact={"min_sowing_depth_cm": float(min_d_sand)},
+                        constraint_patch={"min_sowing_depth_cm": float(min_d_sand), "kk_code": "KK2_SANDY_SOIL_HERBICIDE_DEPTH"},
+                    )
+                )
+
+        # КК-3: Міжсезонна резистентність HRAC 2 / FRAC 11 (2 роки поспіль або прапорець)
+        prior_moa_rep = bool(patch_top.get("prior_moa_repeat"))
+        if not prior_moa_rep and len(ctx.get("журнал_ззр") or []) >= 2:
+            years_hrac2 = set()
+            for rec in (ctx.get("журнал_ззр") or []):
+                if not isinstance(rec, dict):
+                    continue
+                txt_r = json.dumps(rec, ensure_ascii=False).lower()
+                if any(w in txt_r for w in ("піроксулам", "мезосульфурон", "трибенурон", "флорасулам", "hrac 2", "імазамокс")):
+                    yr_r = rec.get("season") or rec.get("рік")
+                    if yr_r:
+                        years_hrac2.add(yr_r)
+            prior_moa_rep = len(years_hrac2) >= 2
+        if prior_moa_rep and not patch_top.get("require_autumn_hrac15"):
+            сигнали.append(
+                КП.створити_сигнал_перегляду(
+                    severity="високий_ризик",
+                    emitter_stage="захист",
+                    target_stage="ротація",
+                    target_decision_ref="herbicide_moa_rotation",
+                    reason_human="Два роки поспіль працювала однакова група гербіцидів (HRAC 2 / ALS) — потрібна осіння ґрунтова база HRAC 15 або зміна культури.",
+                    evidence_refs=("HRAC_2025", "skycore_crop_profiles:КК-3"),
+                    quantified_impact={"risk_delta": -0.25},
+                    constraint_patch={"force_herbicide_moa_rotation": True, "require_autumn_hrac15": True, "kk_code": "KK3_MOA_RESISTANCE_ROTATION"},
+                )
+            )
+
+        # КК-4: Антидот на насінні (сорго + S-метолахлор) і сортова толерантність (овес + тербутрин, сочевиця + імазамокс)
+        ck_norm = _нормалізувати_культуру_ключа(к)
+        if ck_norm == "сорго" and "флуксофенім" not in str(sow_c.get("seed_safener") or "").lower() and "fluxofenim" not in str(sow_c.get("seed_safener") or "").lower():
+            сигнали.append(
+                КП.створити_сигнал_перегляду(
+                    severity="блокуючий_конфлікт",
+                    emitter_stage="захист",
+                    target_stage="посів",
+                    target_decision_ref="seed_safener",
+                    reason_human="Для сорго внесення S-метолахлору дозволене лише з антидотом флуксофенімом (Concept III) на насінні.",
+                    evidence_refs=("світовий_довідник_захисту.json", "skycore_crop_profiles:КК-4"),
+                    quantified_impact={"risk_delta": -0.70},
+                    constraint_patch={"require_seed_safener": "fluxofenim", "kk_code": "KK4_REQUIRE_SEED_SAFENER"},
+                )
+            )
+        if ck_norm in ("овес", "сочевиця") and not sow_c.get("variety_tolerance_checked"):
+            сигнали.append(
+                КП.створити_сигнал_перегляду(
+                    severity="оптимізація",
+                    emitter_stage="захист",
+                    target_stage="посів",
+                    target_decision_ref="variety_tolerance",
+                    reason_human=f"Для окремих гербіцидів на «{к}» потрібне підтвердження сортової толерантності перед внесенням.",
+                    evidence_refs=("світовий_довідник_захисту.json", "skycore_crop_profiles:КК-4"),
+                    quantified_impact={"risk_delta": -0.15},
+                    constraint_patch={"require_variety_tolerance_check": True, "kk_code": "KK4_VARIETY_TOLERANCE_GATE"},
+                )
+            )
+
+        # КК-6: pH ґрунту й вапнування → уповільнений розпад гербіцидів (HRAC 2 при pH > 7.2, IMI при pH < 5.5)
+        eff_ph = fert_c.get("effective_ph_post_liming") if isinstance(fert_c.get("effective_ph_post_liming"), (int, float)) else ctx.get("ph_ґрунту")
+        if isinstance(eff_ph, (int, float)) and (float(eff_ph) > 7.2 or float(eff_ph) < 5.5):
+            carry_flag = "alkaline_hrac2_slowdown" if float(eff_ph) > 7.2 else "acidic_imi_slowdown"
+            сигнали.append(
+                КП.створити_сигнал_перегляду(
+                    severity="високий_ризик",
+                    emitter_stage="захист",
+                    target_stage="ротація",
+                    target_decision_ref="ph_carryover_months",
+                    reason_human=(
+                        f"pH ґрунту ({float(eff_ph):.2f}) уповільнює розпад гербіцидів ({'сульфонілсечовини HRAC 2' if float(eff_ph) > 7.2 else 'імідазолінони'}) — "
+                        f"обмежено підбір чутливих культур на наступні сезони."
+                    ),
+                    evidence_refs=("skycore_crop_profiles:КК-6",),
+                    quantified_impact={"ph_adjusted_carryover_months": 18 if float(eff_ph) > 7.2 else 24},
+                    constraint_patch={"ph_carryover_flag": carry_flag, "ph_adjusted_carryover_months": 18 if float(eff_ph) > 7.2 else 24, "kk_code": "KK6_PH_CARRYOVER_EXTENDED"},
+                )
+            )
+
+        # КК-8: Фузаріозний пакет (зернові після кукурудзи/зернових при мілкому обробітку)
+        prev_l = str(ctx.get("попередник") or "").lower()
+        fus_preds = [str(x).lower() for x in (prof_k.get("фузаріоз_після_попередників") or ())]
+        if fus_preds and any(fp in prev_l for fp in fus_preds) and str(ctx.get("обробіток") or "").lower() != "оранка":
+            сигнали.append(
+                КП.створити_сигнал_перегляду(
+                    severity="високий_ризик",
+                    emitter_stage="захист",
+                    target_stage="обробіток",
+                    target_decision_ref="fusarium_residue_bundle",
+                    reason_human=(
+                        f"Після «{ctx.get('попередник')}» на поверхні багато заражених решток під «{к}» — "
+                        f"заробіть їх глибше, оберіть стійкіший сорт і закладіть захист колосу (T3)."
+                    ),
+                    evidence_refs=("Krebs_2000", "skycore_crop_profiles:КК-8"),
+                    quantified_impact={"risk_delta": -0.25},
+                    constraint_patch={"incorporate_stubble": True, "require_fusarium_tolerant_variety": True, "require_t3_head_fungicide": True, "kk_code": "KK8_FUSARIUM_RESIDUE_BUNDLE"},
                 )
             )
 
