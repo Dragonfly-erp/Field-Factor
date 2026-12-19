@@ -750,7 +750,11 @@ def порахувати_зональні_норми_vra(
         if (weighted_cost is not None and uniform_basket_cost_ha is not None)
         else None
     )
-    # W6-A (реакція на К1б): прозора діагностика зон, що вперлися у стелю N (ЖВ-040) або 90 кг/га K2O
+    # W6-A/B: прозора діагностика зон, що вперлися у стелю N (ЖВ-040) або стелю K₂O книги SWAT (crops._CAPK)
+    k_cap_val = 90.0
+    crop_low = str(crop_name or "").strip().lower()
+    if any(tok in crop_low for tok in ("буряк", "beet", "картопл", "potato", "моркв", "carrot", "цибул", "onion")):
+        k_cap_val = 150.0
     n_cap_val = round(float(стеля_n), 1)
     n_at_cap = [
         str(r["зона"])
@@ -760,15 +764,19 @@ def порахувати_зональні_норми_vra(
     k_at_90 = [
         str(r["зона"])
         for r in zone_rows
-        if isinstance(r.get("K2O_кг_га"), (int, float)) and float(r["K2O_кг_га"]) >= 89.5
+        if isinstance(r.get("K2O_кг_га"), (int, float)) and float(r["K2O_кг_га"]) >= (k_cap_val - 0.5)
     ]
     cap_notes: list[str] = []
     if n_at_cap:
         cap_notes.append(f"N зупинено на стелі правила ЖВ-040 ({n_cap_val:g} кг/га): {', '.join(n_at_cap)}")
     if k_at_90:
-        cap_notes.append(f"K₂O ≥ 90 кг/га (перевірити верхню межу методики): {', '.join(k_at_90)}")
+        cap_notes.append(
+            f"K₂O на стелі книги SWAT ({k_cap_val:g} кг/га, живлення_книги.json → crops._CAPK): {', '.join(k_at_90)}"
+        )
     cap_diag = {
         "N_стеля_кг_га": n_cap_val,
+        "K2O_стеля_книги_кг_га": k_cap_val,
+        "K2O_стеля_джерело": "живлення_книги.json → crops._CAPK",
         "зони_на_стелі_N": n_at_cap,
         "зони_K2O_від_90": k_at_90,
         "примітка": "; ".join(cap_notes) if cap_notes else None,

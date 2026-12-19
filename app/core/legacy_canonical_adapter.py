@@ -945,7 +945,7 @@ _КРОСВОК: Tuple[EvidenceCrosswalk, ...] = (
         data_states=(E.DataState.BLOCKED, E.DataState.NOT_MEASURED),
         missing_reasons=(E.MissingReason.BLOCKED_BY_DEPENDENCY,),
         requires_context=True,
-        notes="залежність — скаутинг; сказати її явно"),
+        notes="залежність — обстеження поля; сказати її явно"),
     EvidenceCrosswalk(
         legacy_term="немає агрохімії — кислотність невідома",
         migration_action=MigrationAction.RENAME,

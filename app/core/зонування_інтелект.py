@@ -727,9 +727,10 @@ def кластеризація_ward_суміжність(
             fp = np.full((ph, pw), np.nan, dtype="float32")
             fp[:h, :w] = np.where(маска, F[fi], np.nan)
             fb = fp.reshape(bh, ds, bw, ds)
-            with np.errstate(invalid="ignore"):
-                fm = np.nanmean(fb, axis=(1, 3))
-            F_c[fi] = np.where(np.isfinite(fm), fm, 0.0).astype("float32")
+            valid_cnt = np.isfinite(fb).sum(axis=(1, 3))
+            sum_fb = np.where(np.isfinite(fb), fb, 0.0).sum(axis=(1, 3))
+            fm = np.divide(sum_fb, valid_cnt, out=np.zeros((bh, bw), dtype="float32"), where=valid_cnt > 0)
+            F_c[fi] = fm.astype("float32")
         return F_c, m_c, c_c, prot_c
 
     min_part_px = max(1, int(round(мін_частина_га / cell_ha)))

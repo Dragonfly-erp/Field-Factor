@@ -679,3 +679,53 @@ def зберегти_pdf_зони_і_шари(
         "pages": int(pdf.page_no()),
         "zones": len(rows),
     }
+
+
+def зібрати_payload_звіту_v4(
+    результат_v4: dict[str, Any],
+    назва_поля: str,
+    шари: dict[str, np.ndarray] | None = None,
+    *,
+    дата: str | None = None,
+    господарство: str | None = None,
+    включити_pdf: bool = False,
+) -> dict[str, Any]:
+    """Збирає JSON-сумісний пакет звіту «Зони і шари» (HTML, PNG base64, опційно PDF base64)."""
+    import tempfile
+
+    chosen = результат_v4.get("обраний") or {}
+    labels = chosen.get("мітки")
+    if not isinstance(labels, np.ndarray):
+        raise ValueError("У результат_v4['обраний']['мітки'] очікується numpy.ndarray.")
+
+    report_html = побудувати_html_зони_і_шари(
+        результат_v4,
+        назва_поля,
+        шари,
+        дата=дата,
+        господарство=господарство,
+    )
+    zone_png = відмалювати_карту_зон_png(labels, labels > 0, розмір_px=720)
+    payload: dict[str, Any] = {
+        "report_html": report_html,
+        "zone_png_b64": base64.b64encode(zone_png).decode("ascii"),
+        "report_pdf_b64": None,
+        "report_pdf_pages": None,
+        "has_report_pdf": False,
+    }
+    if включити_pdf:
+        with tempfile.TemporaryDirectory(prefix="ff_zoning_pdf_") as td:
+            pdf_path = Path(td) / "report_v4.pdf"
+            meta = зберегти_pdf_зони_і_шари(
+                результат_v4,
+                pdf_path,
+                назва_поля,
+                шари,
+                дата=дата,
+                господарство=господарство,
+            )
+            pdf_bytes = pdf_path.read_bytes()
+        payload["report_pdf_b64"] = base64.b64encode(pdf_bytes).decode("ascii")
+        payload["report_pdf_pages"] = int(meta["pages"])
+        payload["has_report_pdf"] = True
+    return payload
