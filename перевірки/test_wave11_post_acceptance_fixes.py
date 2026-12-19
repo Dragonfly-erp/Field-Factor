@@ -198,6 +198,62 @@ class TestХвиля11Доробки(unittest.TestCase):
         self.assertNotIn("кроки_планування", only_card)
         self.assertEqual(only_card["усього_по_наявних_блоках"]["усього"], only_card["картка_розбір"]["усього"])
 
+    def test_7_чекліст_узгодженості_5_пунктів_без_ші_і_без_техжаргону(self) -> None:
+        clean_cl = МПл.побудувати_чекліст_узгодженості([])
+        self.assertEqual(clean_cl["перевірено_всього"], 5)
+        self.assertEqual(clean_cl["пройдено"], 5)
+        self.assertEqual(clean_cl["зауважень"], 0)
+        self.assertEqual(clean_cl["стан"], "ок")
+
+        dirty_cl = МПл.побудувати_чекліст_узгодженості([
+            {"код": "K1_OPEN_SIGNAL", "рівень": "високий", "питання": "Лишились незакритими 2 сигнал(ів) перегляду між кроками"},
+            {"код": "K4_PAST_SOWING_DATE", "рівень": "високий", "питання": "Рекомендована дата сівби (2026-10-05) вже минула станом на 2026-12-19."},
+            {"код": "K5_MISSING_PRICES", "рівень": "помірний", "питання": "Бракує цін (добрива) — різниця, стрес-тест і касовий календар не пораховані."},
+        ])
+        self.assertEqual(dirty_cl["перевірено_всього"], 5)
+        self.assertEqual(dirty_cl["пройдено"], 2)
+        self.assertEqual(dirty_cl["зауважень"], 3)
+        self.assertEqual(dirty_cl["критичних"], 2)
+        self.assertEqual(dirty_cl["стан"], "критично")
+        for item in dirty_cl["пункти"]:
+            txt = f"{item['назва']} {item['пояснення']}"
+            for bad in ("сигнал", "K1", "K2", "K3", "K4", "K5", "НЕ_ВІДОМО", "прибут", "скаутинг", "стрес-тест"):
+                self.assertNotIn(bad.lower(), txt.lower(), f"Знайдено техжаргон/заборонене слово '{bad}' у: {txt}")
+
+        mem = _память_поля_тест(field_id="w11-chk-1")
+        pipe = МПл.МенеджерПланування().спланувати_поле_3d(mem, target_season=2027)
+        self.assertIn("чекліст_узгодженості", pipe)
+        self.assertIn("чекліст_узгодженості", pipe["page"])
+        self.assertEqual(pipe["page"]["чекліст_узгодженості"]["перевірено_всього"], 5)
+
+    def test_8_топ3_діри_даних_господарства_ранжування(self) -> None:
+        m1 = _память_поля_тест(field_id="w11-g1")
+        m1.area_ha = 40.0
+        m1.farm_prices = {}
+        m1.soil_zones = []
+        m1.yield_history = {}
+        m2 = _память_поля_тест(field_id="w11-g2")
+        m2.area_ha = 60.0
+        m2.farm_prices = {}
+        res_modeled = [{"name": "Азот", "price": 20.0, "is_modeled": True}]
+        rates_modeled = [{"op": "сівба", "rate_uah_ha": 1000.0, "is_modeled": True}]
+        g1 = АЧП.визначити_діри_даних_поля(m1, {}, farm_resources=res_modeled, op_rates=rates_modeled)
+        g2 = АЧП.визначити_діри_даних_поля(m2, {}, farm_resources=res_modeled, op_rates=rates_modeled)
+        top3 = АЧП.звести_топ_діри_даних_господарства(
+            {"w11-g1": g1, "w11-g2": g2},
+            field_names={"w11-g1": "Північне", "w11-g2": "Південне"},
+            top_n=3,
+        )
+        self.assertEqual(len(top3), 3)
+        self.assertEqual([x["код"] for x in top3], ["material_prices", "crop_prices", "machine_rates"])
+        self.assertEqual(top3[0]["кількість_полів"], 2)
+        self.assertEqual(top3[0]["всього_полів"], 2)
+        self.assertEqual(top3[0]["частка_полів_відс"], 100.0)
+        for item in top3:
+            txt = f"{item['назва']} {item['пояснення']}"
+            for bad in ("прибут", "скаутинг", "sandbox_model", "K1", "S7"):
+                self.assertNotIn(bad.lower(), txt.lower(), f"Знайдено техжаргон/заборонене слово '{bad}' у: {txt}")
+
 
 if __name__ == "__main__":
     unittest.main()

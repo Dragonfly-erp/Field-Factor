@@ -184,6 +184,122 @@ def перевірити_суперечності_пакета(
     return findings
 
 
+def побудувати_чекліст_узгодженості(
+    findings: list[dict[str, Any]],
+    *,
+    memory: ПМ.FieldMemoryView | None = None,
+) -> dict[str, Any]:
+    """Збирає 5-пунктовий чекліст узгодженості плану простою господарською мовою (без ШІ)."""
+    by_code: dict[str, dict[str, Any]] = {}
+    for f in (findings or []):
+        if isinstance(f, dict) and f.get("код"):
+            by_code[str(f["код"])] = f
+
+    def _clean_reason(raw_text: str) -> str:
+        t = str(raw_text or "").strip()
+        for bad_from, good_to in (
+            ("сигналів перегляду", "неузгоджень"),
+            ("сигнал(ів) перегляду", "неузгоджень"),
+            ("сигнал перегляду", "неузгодження"),
+            ("сигналів", "неузгоджень"),
+            ("сигнал", "зауваження"),
+            ("НЕ_ВІДОМО", "немає даних"),
+            ("стрес-тест", "перевірку бюджету на міцність"),
+        ):
+            t = t.replace(bad_from, good_to)
+        return t
+
+    spec = [
+        (
+            "узгодження_кроків",
+            "K1_OPEN_SIGNAL",
+            "Збіг усіх кроків технології",
+            "Усі кроки від вибору культури до збирання узгоджені між собою.",
+            "Є неузгодження між сусідніми кроками плану — варто переглянути обрану технологію перед затвердженням.",
+            ["rotation", "sowing", "nutrition", "protection", "tillage", "harvest"],
+        ),
+        (
+            "попередник_і_захист",
+            "K2_UNKNOWN_GATE_WITH_ACTION",
+            "Попередники та післядія засобів захисту",
+            "Історія попередників і обмеження післядії перевірені.",
+            "Бракує історії попередників або записів про внесені гербіциди — перевірте журнал робіт по полю перед сівбою.",
+            ["rotation", "protection"],
+        ),
+        (
+            "стійкість_до_погоди",
+            "K3_WEATHER_INSENSITIVE",
+            "Перевірка на посуху й вологу",
+            "Посушливий, звичайний і вологий роки по-різному відображаються у строках та врожайності.",
+            "Посуха й волога зараз дають однаковий результат — перевірте врожайність і строки збирання по полю.",
+            ["harvest", "budget"],
+        ),
+        (
+            "строки_сівби",
+            "K4_PAST_SOWING_DATE",
+            "Актуальність строків сівби",
+            "Запланована сівба відповідає поточній даті.",
+            "Рекомендована дата сівби вже минула — уточніть, чи посіяно культуру восени, або перегляньте вибір.",
+            ["sowing"],
+        ),
+        (
+            "ціни_і_гроші",
+            "K5_MISSING_PRICES",
+            "Повнота цін для бюджету",
+            "Наявні ціни дозволяють порахувати витрати й грошову різницю.",
+            "Бракує частини цін — грошова різниця й перевірка бюджету на міцність пораховані не повністю.",
+            ["budget"],
+        ),
+    ]
+
+    items: list[dict[str, Any]] = []
+    passed = 0
+    warn_cnt = 0
+    crit_cnt = 0
+    for item_id, code, title, ok_msg, default_issue_msg, stages in spec:
+        hit = by_code.get(code)
+        if hit is None:
+            passed += 1
+            items.append({
+                "ід": item_id,
+                "код": code,
+                "назва": title,
+                "статус": "ок",
+                "рівень": "норма",
+                "пояснення": ok_msg,
+                "етапи": stages,
+            })
+        else:
+            lvl = str(hit.get("рівень") or "помірний")
+            if lvl not in ("високий", "помірний"):
+                lvl = "помірний"
+            warn_cnt += 1
+            if lvl == "високий":
+                crit_cnt += 1
+            msg = _clean_reason(hit.get("питання") or "") or default_issue_msg
+            if item_id == "узгодження_кроків" and "неузгоджень" not in msg.lower() and "перевір" not in msg.lower():
+                msg = f"{default_issue_msg} {msg}"
+            items.append({
+                "ід": item_id,
+                "код": code,
+                "назва": title,
+                "статус": "увага",
+                "рівень": lvl,
+                "пояснення": msg,
+                "етапи": stages,
+            })
+
+    overall = "критично" if crit_cnt > 0 else ("попередж" if warn_cnt > 0 else "ок")
+    return {
+        "перевірено_всього": len(items),
+        "пройдено": passed,
+        "зауважень": warn_cnt,
+        "критичних": crit_cnt,
+        "стан": overall,
+        "пункти": items,
+    }
+
+
 def відфільтрувати_та_ранжувати_парето(
     пакети: list[dict[str, Any]],
     farm_preset: КП.FarmPreset = "збалансований",
@@ -706,6 +822,7 @@ class МенеджерПланування:
             обраний_пакет,
             memory,
         )
+        чекліст = побудувати_чекліст_узгодженості(самоперевірка, memory=memory)
         return {
             "profile": "пайплайн_технології",
             "версія_менеджера": ВЕРСІЯ_МЕНЕДЖЕРА,
@@ -721,6 +838,7 @@ class МенеджерПланування:
             "memory_snapshot_sha": баз_ctx.memory_snapshot_sha,
             "базові_сигнали_перегляду": [s.to_dict() for s in баз_ctx.active_signals],
             "самоперевірка_ядра": самоперевірка,
+            "чекліст_узгодженості": чекліст,
             "світлофор_вікон": traffic_light,
             "обраний_пакет": {k: v for k, v in обраний_пакет.items() if k != "by_weather_contexts"} if обраний_пакет else None,
             "парето_фронт": куб_словник["pareto_packages"],
@@ -739,6 +857,7 @@ class МенеджерПланування:
                 "gated_out_packages": куб_словник["gated_out_packages"],
                 "initial_signals": [s.to_dict() for s in баз_ctx.active_signals],
                 "самоперевірка_ядра": самоперевірка,
+                "чекліст_узгодженості": чекліст,
                 "світлофор_вікон": traffic_light,
             },
             "why": {
@@ -773,10 +892,13 @@ class МенеджерПланування:
         memory: ПМ.FieldMemoryView,
         рік_плану: int,
         *,
-        ліміт: int = 3,
+        ліміт: int = 4,
     ) -> list[str]:
         """Повертає до `ліміт` допустимих (не заблокованих воротами) культур із S1 для портфельної оптимізації."""
-        дод_кв = self._додаткові_параметри_виконання()
+        дод_кв = dict(self._додаткові_параметри_виконання())
+        cp = dict(дод_кв.get("constraint_patch") or {})
+        cp["max_variants"] = max(6, int(cp.get("max_variants") or 6))
+        дод_кв["constraint_patch"] = cp
         try:
             s1_res = self.solvers["ротація"].виконати(
                 memory,
@@ -836,7 +958,7 @@ class МенеджерПланування:
             or використати_обмеження_парку_техніки
             or потужність_сушарки_т_добу is not None
         )
-        need_alt_crops = bool(забезпечити_альтернативи_культур and (len(valid_areas) >= 3 or has_extra_caps))
+        need_alt_crops = bool(забезпечити_альтернативи_культур and (len(valid_areas) >= 2 or has_extra_caps))
 
         if ліміти_техніки is None and використати_обмеження_парку_техніки:
             ліміти_техніки = ПМілп.обчислити_ліміти_техніки_з_парку(self.extra_kwargs.get("farm_machines"))
@@ -856,7 +978,7 @@ class МенеджерПланування:
 
             extra_crop_patches: list[tuple[str, str, dict[КП.StageId, dict[str, Any]]]] | None = None
             if need_alt_crops:
-                alt_crops = self._альтернативи_культур_s1(mem, target_season, ліміт=3)
+                alt_crops = self._альтернативи_культур_s1(mem, target_season, ліміт=4)
                 if alt_crops:
                     extra_crop_patches = [
                         (f"CROP_{i}", f"Альтернативна культура ({c})", {"ротація": {"force_crop": c}})

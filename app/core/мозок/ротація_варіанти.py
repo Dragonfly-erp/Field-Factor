@@ -1035,6 +1035,159 @@ class РотаціяРозвязувач(РБ.БазовийРозвязувач
         return альтернативи
 
 
+def _оцінити_навантаження_техніки_розкладу(
+    alloc: dict[str, dict[str, Any]],
+    mem_by_id: dict[str, ПМ.FieldMemoryView],
+    mach_limits: dict[str, float] | None,
+) -> dict[str, Any]:
+    """Оцінює завантаження сівалок і комбайнів по 4 агровікнах для заданого розміщення культур."""
+    from app.core.мозок import портфель_мілп as ПМілп
+    area_by_win: dict[str, float] = {
+        "весняна_сівба": 0.0,
+        "осіння_сівба": 0.0,
+        "ранні_жнива": 0.0,
+        "пізні_жнива": 0.0,
+    }
+    for fid, row in (alloc or {}).items():
+        m = mem_by_id.get(fid)
+        ha = float(getattr(m, "area_ha", 0.0) or 0.0) if m is not None else 0.0
+        c_name = row.get("crop") if isinstance(row, dict) else None
+        if ha <= 0 or not c_name:
+            continue
+        sow_w, harv_w = ПМілп._класифікувати_вікна_культури(c_name)
+        area_by_win[sow_w] += ha
+        area_by_win[harv_w] += ha
+
+    windows_out: dict[str, dict[str, Any]] = {}
+    max_load_pct: float | None = None
+    overloaded_windows: list[str] = []
+    label_map = {
+        "весняна_сівба": "Весняна сівба",
+        "осіння_сівба": "Осіння сівба",
+        "ранні_жнива": "Ранні жнива",
+        "пізні_жнива": "Пізні жнива",
+    }
+    for w_key, w_ha in area_by_win.items():
+        lim_ha = None
+        if isinstance(mach_limits, dict):
+            raw_l = mach_limits.get(f"{w_key}_га") if mach_limits.get(f"{w_key}_га") is not None else mach_limits.get(w_key)
+            if isinstance(raw_l, (int, float)) and float(raw_l) > 0:
+                lim_ha = float(raw_l)
+        load_pct = round(100.0 * w_ha / lim_ha, 1) if (lim_ha is not None and lim_ha > 0) else None
+        if load_pct is not None:
+            if max_load_pct is None or load_pct > max_load_pct:
+                max_load_pct = load_pct
+            if load_pct > 85.0:
+                overloaded_windows.append(w_key)
+        windows_out[w_key] = {
+            "назва": label_map[w_key],
+            "площа_га": round(w_ha, 1),
+            "ліміт_га": round(lim_ha, 1) if lim_ha is not None else None,
+            "завантаження_відс": load_pct,
+        }
+
+    overloaded = bool(overloaded_windows)
+    advice = (
+        "Навантаження на техніку високе — розгляньте інше розміщення культур по полях, щоб розвести піки сівби та жнив."
+        if overloaded
+        else None
+    )
+    return {
+        "має_дані_техніки": bool(mach_limits),
+        "вікна": windows_out,
+        "пік_завантаження_відс": max_load_pct,
+        "перевантажені_вікна": overloaded_windows,
+        "перевантаження": overloaded,
+        "порада": advice,
+    }
+
+
+def оцінити_ручний_розклад_ротації(
+    memories: list[ПМ.FieldMemoryView],
+    manual_crops: dict[str, str],
+    *,
+    target_season: int | None = None,
+    weather_scenario: КП.WeatherScenario = "нормальний",
+    snapshot_sha256: str = "",
+    реєстр_правил: ПВ.РеєстрПравилВласника | None = None,
+    farm_resources: list[dict[str, Any]] | None = None,
+    farm_machines: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Оцінює ручне розміщення культур по полях тими самими мірилами, що й системні розклади."""
+    if not memories:
+        return {}
+    from app.core.мозок import портфель_мілп as ПМілп
+    реєстр = реєстр_правил if isinstance(реєстр_правил, ПВ.РеєстрПравилВласника) else ПВ.РеєстрПравилВласника.завантажити_типові()
+    рік_плану = int(target_season) if target_season is not None else int(memories[0].season) + 1
+    mem_by_id = {m.field_id: m for m in memories if float(m.area_ha or 0.0) > 0}
+    total_ha = sum(float(m.area_ha or 0.0) for m in mem_by_id.values()) or 1.0
+    mach_limits = ПМілп.обчислити_ліміти_техніки_з_парку(farm_machines)
+
+    alloc: dict[str, dict[str, Any]] = {}
+    area_by_crop: dict[str, float] = {}
+    tot_rev = 0.0
+    rev_known_ha = 0.0
+    risk_sum = 0.0
+    hard_violations = 0
+    warn_count = 0
+
+    for fid, m in mem_by_id.items():
+        ha = float(m.area_ha or 0.0)
+        forced = str((manual_crops or {}).get(fid) or "").strip() or None
+        res = оцінити_варіанти_ротації(
+            m,
+            target_season=рік_плану,
+            snapshot_sha256=snapshot_sha256,
+            сценарій_погоди=weather_scenario,
+            реєстр_правил=реєстр,
+            farm_resources=farm_resources,
+            constraint_patch={"force_crop": forced} if forced else {"max_variants": 3},
+        )
+        cands = res.get("варіанти") or []
+        chosen_var = cands[0] if cands else None
+        if chosen_var:
+            ріш = chosen_var.get("рішення_етапу") or {}
+            c_name = str(forced or ріш.get("культура_сезону") or "")
+            v_rev = float(chosen_var.get("потенційна_виручка_грн") or 0.0)
+            r1_tot = float(((chosen_var.get("радар_ризиків") or {}).get("інтегральний_ризик") or 0.0))
+            verdict = str(ріш.get("вердикт_післядії") or "")
+            if verdict == "ЗАБОРОНЕНО":
+                hard_violations += 1
+            elif verdict == "ПОПЕРЕДЖЕННЯ":
+                warn_count += 1
+            area_by_crop[c_name] = area_by_crop.get(c_name, 0.0) + ha
+            if v_rev > 0:
+                tot_rev += v_rev
+                rev_known_ha += ha
+            risk_sum += r1_tot * ha
+            alloc[fid] = {
+                "field_id": fid,
+                "crop": c_name,
+                "plan_3y": ріш.get("план_3_роки") or {},
+                "rev_uah": v_rev,
+                "rev_uah_ha": round(v_rev / ha, 0) if (v_rev > 0 and ha > 0) else None,
+                "carryover_verdict": verdict or None,
+                "risk": round(r1_tot, 3),
+                "manual": bool(forced),
+            }
+        else:
+            alloc[fid] = {"field_id": fid, "crop": forced, "plan_3y": {}, "rev_uah": 0.0, "manual": bool(forced)}
+
+    machinery_load = _оцінити_навантаження_техніки_розкладу(alloc, mem_by_id, mach_limits)
+    return {
+        "target_season": рік_плану,
+        "виручка_грн": round(tot_rev, 0) if rev_known_ha > 0 else None,
+        "виручка_млн_грн": round(tot_rev / 1e6, 2) if rev_known_ha > 0 else None,
+        "площа_виручки_га": round(rev_known_ha, 1),
+        "ризик_середній": round(risk_sum / total_ha, 3),
+        "порушення": hard_violations,
+        "попередження": warn_count,
+        "структура_відс": {c: round(ha_c / total_ha * 100.0, 1) for c, ha_c in area_by_crop.items()},
+        "machinery_load": machinery_load,
+        "allocations": alloc,
+    }
+
+
 def побудувати_знімки_ротації_4_пресетів(
     memories: list[ПМ.FieldMemoryView],
     *,
@@ -1046,6 +1199,7 @@ def побудувати_знімки_ротації_4_пресетів(
     snapshot_sha256: str = "",
     реєстр_правил: ПВ.РеєстрПравилВласника | None = None,
     farm_resources: list[dict[str, Any]] | None = None,
+    farm_machines: list[dict[str, Any]] | None = None,
     default_max_share_pct: float = 40.0,
     default_portfolio: dict[str, Any] | None = None,
 ) -> dict[str, dict[str, Any]]:
@@ -1065,6 +1219,7 @@ def побудувати_знімки_ротації_4_пресетів(
     scl_hosts = _господарі_білої_гнилі_з_неба()
     total_ha = sum(max(0.0, float(m.area_ha or 0.0)) for m in memories if (m.area_ha or 0.0) > 0) or 1.0
     eff_cap_pct = float(default_max_share_pct) if 0.0 < float(default_max_share_pct) <= 100.0 else 40.0
+    mach_limits = ПМілп.обчислити_ліміти_техніки_з_парку(farm_machines)
 
     # Збираємо кандидатів по кожному полю ОДИН раз (мемоїзований РГ.добір + небо)
     per_field_cands: dict[str, list[dict[str, Any]]] = {}
@@ -1192,7 +1347,29 @@ def побудувати_знімки_ротації_4_пресетів(
             for fid in mem_by_id:
                 cands = per_field_cands.get(fid) or []
                 target_c = def_port_map.get(fid)
-                hit = next((v for v in cands if (v.get("рішення_етапу") or {}).get("культура_сезону") == target_c), None) if target_c else None
+                hit = None
+                if target_c:
+                    target_can = ПМілп._канон_культури(target_c)
+                    hit = next(
+                        (
+                            v for v in cands
+                            if ПМілп._канон_культури((v.get("рішення_етапу") or {}).get("культура_сезону")) == target_can
+                        ),
+                        None,
+                    )
+                    if hit is None:
+                        forced_res = оцінити_варіанти_ротації(
+                            mem_by_id[fid],
+                            target_season=рік_плану,
+                            snapshot_sha256=snapshot_sha256,
+                            сценарій_погоди=weather_scenario,
+                            реєстр_правил=реєстр,
+                            farm_resources=farm_resources,
+                            constraint_patch={"force_crop": target_c},
+                        )
+                        f_vars = forced_res.get("варіанти") or []
+                        if f_vars:
+                            hit = f_vars[0]
                 chosen_var_by_field[fid] = hit or (cands[0] if cands else None)
         else:
             milp_preset: КП.FarmPreset = (
@@ -1206,6 +1383,7 @@ def побудувати_знімки_ротації_4_пресетів(
                 обмеження=ПМілп.ОбмеженняПортфеля(
                     макс_частка_культури=None if has_user_limits else (eff_cap_pct / 100.0),
                     квоти_культур=milp_quotas,
+                    ліміти_техніки=mach_limits,
                 ),
             )
             milp_engine = str(milp_res.get("рушій_оптимізації") or "scipy_highs_milp")
@@ -1259,6 +1437,9 @@ def побудувати_знімки_ротації_4_пресетів(
             else:
                 alloc[fid] = {"field_id": fid, "crop": forced, "plan_3y": {}, "rev_uah": 0.0, "manual": fid in manual_map}
 
+        machinery_load = _оцінити_навантаження_техніки_розкладу(alloc, mem_by_id, mach_limits)
+        if machinery_load.get("порада"):
+            milp_warnings.append(str(machinery_load["порада"]))
         radar_farm = {
             "вірогідний_середній_ризик": round(risk_sum / total_ha, 3),
             "частка_білої_гнилі_відс": round((scl_ha / total_ha) * 100.0, 1),
@@ -1278,6 +1459,7 @@ def побудувати_знімки_ротації_4_пресетів(
                 "actual_pct": {c: round(ha_c / total_ha * 100.0, 1) for c, ha_c in area_by_crop.items()},
                 "total_ha": round(total_ha, 1),
                 "radar_farm": radar_farm,
+                "machinery_load": machinery_load,
                 "portfolio_engine": milp_engine,
                 "portfolio_status": milp_status,
                 "portfolio_warnings": milp_warnings,

@@ -504,12 +504,18 @@ def підсумувати_походження_даних(
     *,
     budget_records: list[dict[str, Any]] | None = None,
     is_sandbox_farm: bool | None = None,
+    budget_page: dict[str, Any] | None = None,
+    farm_resources: list[dict[str, Any]] | None = None,
+    op_rates: list[dict[str, Any]] | None = None,
+    farm_cost_items: list[dict[str, Any]] | None = None,
+    area_ha: float | None = None,
 ) -> dict[str, Any]:
     """Єдина матриця `data_origin` (`real_farm` / `sandbox_model` / `reference`) для API та екранів кабінету.
 
-    Хвиля 11: коректно враховує `is_modeled`, `indicative` у пісочниці, текстові мітки «змодельовано» /
-    `[ТЕСТ-ДЕМО]` і окремо повертає `походження_бюджету` (ціни ресурсів, тарифи робіт, загальні витрати),
-    щоб частка `sandbox_model` у бюджеті не розмивалась атомами ґрунту й історії.
+    Хвиля 11–12:
+      - коректно враховує `is_modeled`, `indicative` у пісочниці, `[ТЕСТ-ДЕМО]`;
+      - не дозволяє ~900 глобальним довідниковим рядкам (`organization_id is None`) розмивати частку господарства;
+      - за наявності `budget_page` рахує `походження_бюджету.частки_відс` **за гривнями бюджету** (`метод: за_гривнями_бюджету`).
     """
     sbx_farm = (
         bool(is_sandbox_farm)
@@ -567,10 +573,39 @@ def підсумувати_походження_даних(
         },
     }
 
+    def _is_global_catalog_row(rec: dict[str, Any]) -> bool:
+        if "organization_id" not in rec or rec.get("organization_id") is not None:
+            return False
+        return _класифікувати_запис_походження(rec, sbx_farm=sbx_farm) == "reference"
+
+    def _dominant_class(recs: list[dict[str, Any]] | None) -> str:
+        c_sbx = c_real = c_ref = 0
+        for r in (recs or []):
+            if not isinstance(r, dict) or _is_global_catalog_row(r):
+                continue
+            cls = _класифікувати_запис_походження(r, sbx_farm=sbx_farm)
+            if cls == "sandbox_model":
+                c_sbx += 1
+            elif cls == "real_farm":
+                c_real += 1
+            else:
+                c_ref += 1
+        tot_r = c_sbx + c_real + c_ref
+        if tot_r == 0:
+            return "reference"
+        if c_sbx / tot_r >= 0.5 or c_sbx > max(c_real, c_ref):
+            return "sandbox_model"
+        if c_real / tot_r >= 0.5 or c_real > c_ref:
+            return "real_farm"
+        return "reference"
+
     if budget_records is not None:
-        b_real = b_sbx = b_ref = 0
+        b_real = b_sbx = b_ref = b_catalog = 0
         for rec in budget_records:
             if not isinstance(rec, dict):
+                continue
+            if _is_global_catalog_row(rec):
+                b_catalog += 1
                 continue
             cls = _класифікувати_запис_походження(rec, sbx_farm=sbx_farm)
             if cls == "sandbox_model":
@@ -580,20 +615,289 @@ def підсумувати_походження_даних(
             else:
                 b_ref += 1
         b_tot = b_real + b_sbx + b_ref
-        out["походження_бюджету"] = {
+        row_shares = {
+            "real_farm": round(100.0 * b_real / b_tot, 1) if b_tot else None,
+            "sandbox_model": round(100.0 * b_sbx / b_tot, 1) if b_tot else None,
+            "reference": round(100.0 * b_ref / b_tot, 1) if b_tot else None,
+        }
+        bud_block: dict[str, Any] = {
+            "метод": "за_рядками_господарства",
             "лічильники": {"real_farm": b_real, "sandbox_model": b_sbx, "reference": b_ref},
-            "частки_відс": {
-                "real_farm": round(100.0 * b_real / b_tot, 1) if b_tot else None,
-                "sandbox_model": round(100.0 * b_sbx / b_tot, 1) if b_tot else None,
-                "reference": round(100.0 * b_ref / b_tot, 1) if b_tot else None,
-            },
+            "каталог_довідників_рядків": b_catalog,
+            "частки_за_рядками_відс": row_shares,
+            "частки_відс": row_shares,
             "основне": "sandbox_model" if b_sbx > 0 else ("real_farm" if b_real >= b_ref and b_real > 0 else ("reference" if b_ref > 0 else "unknown")),
         }
-        if b_sbx > 0:
+
+        if isinstance(budget_page, dict):
+            _, d_bud = _top_variant(budget_page)
+            d_bud = d_bud or {}
+            mult = float(area_ha) if (isinstance(area_ha, (int, float)) and float(area_ha) > 0) else 1.0
+            uah_map: dict[str, float] = {"real_farm": 0.0, "sandbox_model": 0.0, "reference": 0.0}
+
+            # Виручка (нормальна погода)
+            wx3 = d_bud.get("три_погоди") if isinstance(d_bud.get("три_погоди"), dict) else {}
+            rev_ha = (wx3.get("нормальний") or {}).get("виручка_грн_га") if isinstance(wx3.get("нормальний"), dict) else None
+            if isinstance(rev_ha, (int, float)) and float(rev_ha) > 0:
+                p_info = d_bud.get("ціна_походження") if isinstance(d_bud.get("ціна_походження"), dict) else {}
+                p_src_type = str(p_info.get("джерело_тип") or p_info.get("посилання") or "").lower()
+                p_has_explicit = bool(
+                    p_info.get("data_origin")
+                    or p_info.get("dataOrigin")
+                    or p_info.get("is_modeled")
+                    or p_info.get("modeled")
+                    or p_info.get("is_sandbox")
+                    or p_info.get("indicative")
+                )
+                if p_has_explicit:
+                    rev_cls = _класифікувати_запис_походження(p_info, sbx_farm=sbx_farm)
+                elif "господар" in p_src_type:
+                    rev_cls = "sandbox_model" if sbx_farm else "real_farm"
+                elif p_info.get("орієнтовна") and sbx_farm:
+                    rev_cls = "sandbox_model"
+                else:
+                    rev_cls = _класифікувати_запис_походження(p_info, sbx_farm=sbx_farm) if p_info else "reference"
+                uah_map[rev_cls] += float(rev_ha) * mult
+
+            # Матеріали та загальні витрати
+            items_ha = d_bud.get("статті_матеріалів_грн_га") if isinstance(d_bud.get("статті_матеріалів_грн_га"), dict) else {}
+            mat_cls = _dominant_class(farm_resources if farm_resources is not None else budget_records)
+            ops_recs = [*(op_rates or []), *(farm_cost_items or [])]
+            ops_cls = _dominant_class(ops_recs if ops_recs else budget_records)
+            for k_it in ("насіння", "добрива", "вапно", "захист_база", "захист_резерв"):
+                val_it = items_ha.get(k_it)
+                if isinstance(val_it, (int, float)) and float(val_it) > 0:
+                    uah_map[mat_cls] += float(val_it) * mult
+            gen_val = items_ha.get("загальні")
+            if isinstance(gen_val, (int, float)) and float(gen_val) > 0:
+                uah_map[ops_cls] += float(gen_val) * mult
+
+            uah_tot = sum(uah_map.values())
+            if uah_tot > 0:
+                bud_block["метод"] = "за_гривнями_бюджету"
+                bud_block["грн_за_походженням"] = {k: round(v, 0) for k, v in uah_map.items()}
+                bud_block["усього_грн"] = round(uah_tot, 0)
+                bud_block["частки_відс"] = {k: round(100.0 * v / uah_tot, 1) for k, v in uah_map.items()}
+                if uah_map["sandbox_model"] > 0:
+                    bud_block["основне"] = "sandbox_model"
+
+        out["походження_бюджету"] = bud_block
+        if b_sbx > 0 or (bud_block.get("грн_за_походженням") or {}).get("sandbox_model", 0) > 0:
             out["є_демо_або_модельні"] = True
             out["основне"] = "sandbox_model"
 
     return out
+
+
+def визначити_діри_даних_поля(
+    mem: ПМ.FieldMemoryView,
+    профілі: dict[str, Any],
+    *,
+    farm_resources: list[dict[str, Any]] | None = None,
+    op_rates: list[dict[str, Any]] | None = None,
+    farm_cost_items: list[dict[str, Any]] | None = None,
+    is_sandbox_farm: bool | None = None,
+) -> list[dict[str, Any]]:
+    """Визначає, яких даних господарства найбільше бракує для реального бюджету та плану (простою мовою)."""
+    sbx_farm = (
+        bool(is_sandbox_farm)
+        if is_sandbox_farm is not None
+        else ("пісочниц" in str(getattr(mem, "farm_name", "") or "").lower())
+    )
+    bud_prof = (профілі or {}).get("бюджет_варіанти")
+    p_bud = (bud_prof.get("page") if isinstance(bud_prof, dict) and isinstance(bud_prof.get("page"), dict) else bud_prof) if isinstance(bud_prof, dict) else {}
+    _, d_bud = _top_variant(p_bud if isinstance(p_bud, dict) else None)
+    d_bud = d_bud or {}
+    missing_bud_prices = d_bud.get("відсутні_ціни") if isinstance(d_bud.get("відсутні_ціни"), list) else []
+
+    def _modeled_or_unknown_share(records: list[dict[str, Any]] | None) -> tuple[int, int]:
+        valid = [r for r in (records or []) if isinstance(r, dict)]
+        if not valid:
+            return (0, 0)
+        weak = 0
+        for r in valid:
+            cls = _класифікувати_запис_походження(r, sbx_farm=sbx_farm)
+            if cls != "real_farm":
+                weak += 1
+        return (weak, len(valid))
+
+    gaps: list[dict[str, Any]] = []
+
+    res_weak, res_tot = _modeled_or_unknown_share(farm_resources)
+    if missing_bud_prices or res_tot == 0 or (res_tot > 0 and res_weak / res_tot >= 0.5):
+        is_mod = res_tot > 0 and not missing_bud_prices
+        gaps.append({
+            "код": "material_prices",
+            "назва": "Ціни на насіння, добрива і засоби захисту",
+            "пояснення": (
+                "Більшість цін зараз умовні — внесіть фактичні ціни господарства, щоб бюджет показав справжні витрати."
+                if is_mod
+                else "Не вистачає власних цін на матеріали — через це витрати й грошова різниця рахуються не повністю."
+            ),
+            "причина": "змодельовані" if is_mod else "відсутні",
+            "вплив_балів": 100,
+            "вплив_на_бюджет": True,
+            "розділ_кабінету": "resources.php",
+        })
+
+    farm_prices = getattr(mem, "farm_prices", None) or {}
+    has_real_crop_price = False
+    if isinstance(farm_prices, dict) and farm_prices:
+        for v in farm_prices.values():
+            if isinstance(v, (int, float)) and float(v) > 0:
+                has_real_crop_price = True
+                break
+            if isinstance(v, dict):
+                num_v = v.get("price") if v.get("price") is not None else v.get("ціна")
+                orig_v = str(v.get("data_origin") or "").lower()
+                if isinstance(num_v, (int, float)) and float(num_v) > 0 and not any(t in orig_v for t in _MODELED_TOKENS):
+                    has_real_crop_price = True
+                    break
+    if not has_real_crop_price:
+        is_mod_cp = isinstance(farm_prices, dict) and bool(farm_prices)
+        gaps.append({
+            "код": "crop_prices",
+            "назва": "Власні ціни продажу врожаю",
+            "пояснення": (
+                "Використовуються орієнтовні або умовні ціни врожаю — заміна на реальні ціни реалізації одразу уточнює виручку."
+                if is_mod_cp
+                else "Немає власних цін продажу врожаю господарства — виручка й грошова різниця залежать від довідникових значень."
+            ),
+            "причина": "змодельовані" if is_mod_cp else "відсутні",
+            "вплив_балів": 95,
+            "вплив_на_бюджет": True,
+            "розділ_кабінету": "planning.php",
+        })
+
+    rate_weak, rate_tot = _modeled_or_unknown_share(op_rates)
+    if rate_tot == 0 or (rate_tot > 0 and rate_weak / rate_tot >= 0.5):
+        is_mod_rt = rate_tot > 0
+        gaps.append({
+            "код": "machine_rates",
+            "назва": "Розцінки на роботу власної техніки",
+            "пояснення": (
+                "Розцінки на роботи переважно умовні — внесіть фактичну вартість гектара чи пального для точнішої собівартості."
+                if is_mod_rt
+                else "Не вказані власні розцінки на механізовані роботи — бюджет не бачить повної вартості операцій."
+            ),
+            "причина": "змодельовані" if is_mod_rt else "відсутні",
+            "вплив_балів": 85,
+            "вплив_на_бюджет": True,
+            "розділ_кабінету": "resources.php",
+        })
+
+    if not getattr(mem, "soil_zones", None):
+        gaps.append({
+            "код": "soil_analysis",
+            "назва": "Аналізи ґрунту по полях",
+            "пояснення": "Без протоколів ґрунту норми добрив і обмеження по кислотності рахуються обережніше й менш точно.",
+            "причина": "відсутні",
+            "вплив_балів": 75,
+            "вплив_на_бюджет": False,
+            "розділ_кабінету": "campaign.php",
+        })
+
+    if not getattr(mem, "yield_history", None):
+        gaps.append({
+            "код": "yield_history",
+            "назва": "Історія врожайності за минулі роки",
+            "пояснення": "Немає фактичної врожайності господарства — прогноз виручки спирається лише на загальні орієнтири.",
+            "причина": "відсутні",
+            "вплив_балів": 70,
+            "вплив_на_бюджет": True,
+            "розділ_кабінету": "history.php",
+        })
+
+    if not getattr(mem, "crop_history", None):
+        gaps.append({
+            "код": "crop_history",
+            "назва": "Історія попередників по полях",
+            "пояснення": "Без переліку минулих культур складніше точно перевірити чергування культур і хвороби.",
+            "причина": "відсутні",
+            "вплив_балів": 65,
+            "вплив_на_бюджет": False,
+            "розділ_кабінету": "history.php",
+        })
+
+    j_atom = (getattr(mem, "atoms", None) or {}).get("operations.journal_present")
+    if not bool(j_atom and j_atom.value):
+        gaps.append({
+            "код": "operations_journal",
+            "назва": "Журнал робіт і внесених засобів захисту",
+            "пояснення": "Без журналу робіт не можна точно перевірити післядію гербіцидів і порівняти план із фактом.",
+            "причина": "відсутні",
+            "вплив_балів": 55,
+            "вплив_на_бюджет": False,
+            "розділ_кабінету": "history.php",
+        })
+
+    gaps.sort(key=lambda g: (-int(g["вплив_балів"]), str(g["код"])))
+    return gaps
+
+
+def звести_топ_діри_даних_господарства(
+    gaps_by_field: dict[str, list[dict[str, Any]]],
+    *,
+    field_names: dict[str, str] | None = None,
+    top_n: int = 3,
+) -> list[dict[str, Any]]:
+    """Зводить діри даних по всіх полях господарства й повертає топ-N із найбільшим впливом."""
+    total_fields = len(gaps_by_field or {})
+    if total_fields == 0:
+        return []
+    grouped: dict[str, dict[str, Any]] = {}
+    fnames = field_names or {}
+    for fid, g_list in (gaps_by_field or {}).items():
+        if not isinstance(g_list, list):
+            continue
+        seen_codes: set[str] = set()
+        for g in g_list:
+            if not isinstance(g, dict) or not g.get("код"):
+                continue
+            code = str(g["код"])
+            if code in seen_codes:
+                continue
+            seen_codes.add(code)
+            slot = grouped.setdefault(code, {
+                "код": code,
+                "назва": str(g.get("назва") or code),
+                "пояснення": str(g.get("пояснення") or ""),
+                "причина": str(g.get("причина") or "відсутні"),
+                "вплив_на_бюджет": bool(g.get("вплив_на_бюджет")),
+                "розділ_кабінету": str(g.get("розділ_кабінету") or ""),
+                "вага_сума": 0.0,
+                "кількість_полів": 0,
+                "приклади_полів": [],
+            })
+            slot["вага_сума"] += float(g.get("вплив_балів") or 0.0)
+            slot["кількість_полів"] += 1
+            if g.get("причина") == "відсутні":
+                slot["причина"] = "відсутні"
+            disp_name = str(fnames.get(fid) or fid)
+            if len(slot["приклади_полів"]) < 5:
+                slot["приклади_полів"].append(disp_name)
+
+    ranked: list[dict[str, Any]] = []
+    for slot in grouped.values():
+        cnt = int(slot["кількість_полів"])
+        avg_w = slot["вага_сума"] / cnt if cnt else 0.0
+        score = round(avg_w * (cnt / total_fields), 1)
+        ranked.append({
+            "код": slot["код"],
+            "назва": slot["назва"],
+            "пояснення": slot["пояснення"],
+            "причина": slot["причина"],
+            "вплив_на_бюджет": slot["вплив_на_бюджет"],
+            "розділ_кабінету": slot["розділ_кабінету"],
+            "кількість_полів": cnt,
+            "всього_полів": total_fields,
+            "частка_полів_відс": round(100.0 * cnt / total_fields, 1),
+            "рейтинг_впливу": score,
+            "приклади_полів": slot["приклади_полів"],
+        })
+
+    ranked.sort(key=lambda x: (-float(x["рейтинг_впливу"]), -int(x["кількість_полів"]), str(x["код"])))
+    return ranked[:max(1, int(top_n))]
 
 
 def побудувати_html_досьє_точки1(

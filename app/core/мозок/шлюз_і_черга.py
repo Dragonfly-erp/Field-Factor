@@ -893,6 +893,7 @@ class ОбробникЧергиМозку:
         manual_crops: dict[str, str] | None = None,
         default_max_share_pct: float = 40.0,
         default_portfolio: dict[str, Any] | None = None,
+        exclude_crops: list[str] | tuple[str, ...] = (),
     ) -> dict[str, Any]:
         """Рахує 4 пресети ротації господарства (міграція 08) через MILP і пише їх у `planning_farm_rotation_snapshots`
         через шлюз (дія write_rotation_snapshots). Типова межа на культуру — 40 %, пресет «збалансований» узгоджено з портфелем."""
@@ -902,9 +903,11 @@ class ОбробникЧергиМозку:
             target_season=target_season,
             area_limits=area_limits,
             manual_crops=manual_crops,
+            exclude_crops=tuple(str(c) for c in (exclude_crops or ()) if c),
             snapshot_sha256=self.небо.snapshot_sha256,
             реєстр_правил=self.правила,
             farm_resources=res_kw.get("farm_resources"),
+            farm_machines=res_kw.get("farm_machines"),
             default_max_share_pct=default_max_share_pct,
             default_portfolio=default_portfolio,
         )
@@ -1190,10 +1193,20 @@ class ОбробникЧергиМозку:
                 *(res_kw.get("farm_cost_items") if isinstance(res_kw.get("farm_cost_items"), list) else []),
             ]
             if budget_recs or "походження_даних" not in page_obj:
+                _b_page = page_obj if profile == "бюджет_варіанти" else (
+                    (cache_dict.get((*field_key, "бюджет_варіанти")) or {}).get("page")
+                    if isinstance(cache_dict.get((*field_key, "бюджет_варіанти")), dict)
+                    else None
+                )
                 page_obj["походження_даних"] = АЧП.підсумувати_походження_даних(
                     mem,
                     extra_records=budget_recs if budget_recs else None,
                     budget_records=budget_recs if budget_recs else None,
+                    budget_page=_b_page if isinstance(_b_page, dict) else None,
+                    farm_resources=res_kw.get("farm_resources") if isinstance(res_kw.get("farm_resources"), list) else None,
+                    op_rates=res_kw.get("op_rates") if isinstance(res_kw.get("op_rates"), list) else None,
+                    farm_cost_items=res_kw.get("farm_cost_items") if isinstance(res_kw.get("farm_cost_items"), list) else None,
+                    area_ha=getattr(mem, "area_ha", None),
                 )
             if profile == "посів_варіанти":
                 from app.core.мозок import календар_вікон as КВ
@@ -1250,6 +1263,13 @@ class ОбробникЧергиМозку:
                         _profs_pipe[_pk] = cache_dict[(*field_key, _pk)]
                 if _profs_pipe:
                     _blocks_pipe = АЧП.обчислити_реальність_даних_по_блоках(mem, _profs_pipe)
+                    _blocks_pipe["діри_даних"] = АЧП.визначити_діри_даних_поля(
+                        mem,
+                        _profs_pipe,
+                        farm_resources=res_kw.get("farm_resources") if isinstance(res_kw.get("farm_resources"), list) else None,
+                        op_rates=res_kw.get("op_rates") if isinstance(res_kw.get("op_rates"), list) else None,
+                        farm_cost_items=res_kw.get("farm_cost_items") if isinstance(res_kw.get("farm_cost_items"), list) else None,
+                    )
                     if "кроки_планування" in _blocks_pipe:
                         page_obj["реальність_даних_блоку"] = _blocks_pipe["кроки_планування"]
                     page_obj["реальність_даних_по_блоках"] = _blocks_pipe
@@ -1268,6 +1288,13 @@ class ОбробникЧергиМозку:
                     if isinstance(cache_dict.get((*field_key, _pk)), dict):
                         _profs_bud[_pk] = cache_dict[(*field_key, _pk)]
                 _blocks_bud = АЧП.обчислити_реальність_даних_по_блоках(mem, _profs_bud)
+                _blocks_bud["діри_даних"] = АЧП.визначити_діри_даних_поля(
+                    mem,
+                    _profs_bud,
+                    farm_resources=res_kw.get("farm_resources") if isinstance(res_kw.get("farm_resources"), list) else None,
+                    op_rates=res_kw.get("op_rates") if isinstance(res_kw.get("op_rates"), list) else None,
+                    farm_cost_items=res_kw.get("farm_cost_items") if isinstance(res_kw.get("farm_cost_items"), list) else None,
+                )
                 if "бюджет" in _blocks_bud:
                     page_obj["реальність_даних_блоку"] = _blocks_bud["бюджет"]
                 page_obj["реальність_даних_по_блоках"] = _blocks_bud
@@ -1520,6 +1547,8 @@ class ОбробникЧергиМозку:
             mem = self._побудувати_пам_ять(b["organization_id"], b["field_id"], eff_season, примусово_експорт=True)
             by_org.setdefault(str(b["organization_id"]), []).append((b, mem))
 
+        rot_snap_written = 0
+        rot_snap_errors: list[str] = []
         if canon_profs_set & _plan_profs:
             for b_org, b_list in by_org.items():
                 if len(b_list) >= 2:
@@ -1529,16 +1558,16 @@ class ОбробникЧергиМозку:
                     )
                     if port is not None:
                         job_cache[(b_org, "__farm__", eff_season + 1, "_farm_portfolio")] = port
-                    if "ротація_варіанти" in canon_profs_set:
-                        try:
-                            self.записати_знімки_ротації_господарства(
-                                b_org,
-                                [m for _, m in b_list],
-                                target_season=eff_season + 1,
-                                default_portfolio=port,
-                            )
-                        except ПомилкаШлюзуМозку:
-                            pass
+                    try:
+                        sn_res = self.записати_знімки_ротації_господарства(
+                            b_org,
+                            [m for _, m in b_list],
+                            target_season=eff_season + 1,
+                            default_portfolio=port,
+                        )
+                        rot_snap_written += int((sn_res or {}).get("written") or 0)
+                    except ПомилкаШлюзуМозку as exc:
+                        rot_snap_errors.append(f"{b_org}: {exc}")
 
         for b_org, b_list in by_org.items():
             for b, mem in b_list:
@@ -1563,6 +1592,8 @@ class ОбробникЧергиМозку:
             "сезон": eff_season,
             "прив_язаних_полів": len(bindings),
             "записано_прогонів": len(записані),
+            "rotation_snapshots_written": rot_snap_written,
+            "rotation_snapshots_errors": rot_snap_errors,
             "snapshot_sha256": self.небо.snapshot_sha256,
             "code_version": РЗ.ВЕРСІЯ_МОЗКУ,
             "прогони": записані,
@@ -1847,6 +1878,49 @@ class ОбробникЧергиМозку:
                 лише_набори=ds_to_refresh if ds_to_refresh else None,
             )
 
+            # W12 (відновлено при прийманні 19.12): оцінка ручного розкладу ротації — лише відповідь у завданні,
+            # без запису brain_run і без ШІ.
+            if str(trigger_ref.get("mode") or "").strip().lower() == "evaluate_manual_rotation":
+                if not org_id:
+                    raise ПомилкаШлюзуМозку("ручна оцінка ротації потребує organization_id")
+                manual_raw = trigger_ref.get("manual") if isinstance(trigger_ref.get("manual"), dict) else {}
+                ts_raw = trigger_ref.get("target_season")
+                рік_оц = int(ts_raw) if isinstance(ts_raw, (int, float)) else target_season + 1
+                mems_m = []
+                for b in self._прив_язки():
+                    if str(b.get("organization_id") or "") != org_id:
+                        continue
+                    fid_m = str(b.get("field_id") or "")
+                    if not fid_m or ПМ._чи_заборонене_поле(fid_m):
+                        continue
+                    mems_m.append(self._побудувати_пам_ять(org_id, fid_m, target_season, примусово_експорт=True))
+                manual_m = {str(k): str(v) for k, v in manual_raw.items() if str(v or "").strip()}
+                res_kw_m = self._ресурси_для_живлення(org_id)
+                оцінка = РВар.оцінити_ручний_розклад_ротації(
+                    mems_m,
+                    manual_m,
+                    target_season=рік_оц,
+                    snapshot_sha256=self.небо.snapshot_sha256,
+                    реєстр_правил=self.правила,
+                    farm_resources=res_kw_m.get("farm_resources"),
+                    farm_machines=res_kw_m.get("farm_machines"),
+                )
+                msg_m = json.dumps(оцінка, ensure_ascii=False, default=str)
+                self.шлюз.викликати("finish", {"job_id": job_id, "message": msg_m})
+                підсумок_m: dict[str, Any] = {
+                    "job_id": job_id,
+                    "reason": reason,
+                    "trigger_ref": copy.deepcopy(trigger_ref),
+                    "status": "готово",
+                    "recalculated_runs": [],
+                    "recalculated_fields": [],
+                    "untouched_fields": [],
+                    "snapshot_sha256": self.небо.snapshot_sha256,
+                    "message": msg_m,
+                }
+                self.журнал_виконання.append(підсумок_m)
+                return підсумок_m
+
             записані_прогони: list[dict[str, Any]] = []
             недоторкані: list[tuple[str, str]] = []
             job_cache: dict[tuple[str, str, int, str], Any] = {}
@@ -1984,6 +2058,8 @@ class ОбробникЧергиМозку:
                     if reason == "ротація_межі" or "ротація_варіанти" in farm_profs:
                         _u_limits = trigger_ref.get("limits") if isinstance(trigger_ref.get("limits"), dict) else None
                         _u_manual = trigger_ref.get("manual") if isinstance(trigger_ref.get("manual"), dict) else None
+                        # W12 (приймання): галочки «Дозволені культури господарства» з екрана Ротації
+                        _u_excl = [str(c) for c in (trigger_ref.get("exclude_crops") or []) if isinstance(c, str) and c.strip()]
                         try:
                             self.записати_знімки_ротації_господарства(
                                 org_id,
@@ -1991,7 +2067,8 @@ class ОбробникЧергиМозку:
                                 target_season=target_season + 1,
                                 area_limits=_u_limits,
                                 manual_crops=_u_manual,
-                                default_portfolio=port_org if (not _u_limits and not _u_manual) else None,
+                                default_portfolio=port_org if (not _u_limits and not _u_manual and not _u_excl) else None,
+                                exclude_crops=_u_excl,
                             )
                         except ПомилкаШлюзуМозку:
                             pass

@@ -338,13 +338,22 @@ def _зібрати_лінійні_обмеження(
         area_by_field.setdefault(cand.field_id, cand.area_ha)
 
     # Адаптація портфельної межі для малого господарства (1–2 поля, напр. Королівське агро)
+    _MIN_TECH_FIELD_HA = 0.05
     small_farm_cap_ha: float | None = None
     if обм.макс_частка_культури is not None and обм.макс_частка_культури < 1.0:
         if len(valid_field_ids) == 2:
-            max_single_ha = max(area_by_field.values()) if area_by_field else 0.0
-            if max_single_ha < total_area - 1e-6:
-                eff_cap_ha = max(обм.макс_частка_культури * total_area, max_single_ha + 1e-6)
-                small_farm_cap_ha = min(eff_cap_ha, total_area - 1e-3)
+            areas_2 = [float(area_by_field.get(fid, 0.0)) for fid in valid_field_ids]
+            min_single_ha = min(areas_2) if areas_2 else 0.0
+            max_single_ha = max(areas_2) if areas_2 else 0.0
+            if min_single_ha < _MIN_TECH_FIELD_HA:
+                warnings.append(
+                    "Одне з двох полів менше технічного порогу 0,05 га — "
+                    "обмеження частки культури не застосовано."
+                )
+            elif max_single_ha < total_area - 1e-6:
+                eps = min(1e-3, min_single_ha * 0.5)
+                eff_cap_ha = max(обм.макс_частка_культури * total_area, max_single_ha + eps * 0.1)
+                small_farm_cap_ha = min(eff_cap_ha, total_area - eps)
                 warnings.append(
                     f"Мале господарство (2 поля): стелю {обм.макс_частка_культури * 100:.0f}% адаптовано "
                     f"до не більше 1 поля на культуру (до {small_farm_cap_ha / total_area * 100:.0f}%), "
