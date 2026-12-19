@@ -1,0 +1,494 @@
+# -*- coding: utf-8 -*-
+"""Хвиля 7 · W7-B1: Детермінований аудит «число → джерело» для Точки рішення №1.
+
+Будує прозору таблицю усіх ключових цифр мозку поля (S0..S7) із чесним статусом:
+  • `факт`        — виміряне або внесене господарством значення;
+  • `формула`     — обчислено детермінованим ядром / книгою SWAT / правилом Власника;
+  • `орієнтовно`  — оцінка за неповними даними або модельна вартість / ШІ-оцінка;
+  • `немає даних` — значення відсутнє (`None`), НІКОЛИ не замінюється нулем!
+
+Жодних вигаданих чисел, нуль забороненої лексики (`Різниця` / `обстеження поля`).
+"""
+from __future__ import annotations
+
+import html
+import math
+from typing import Any
+
+STATUS_FACT = "факт"
+STATUS_FORMULA = "формула"
+STATUS_APPROX = "орієнтовно"
+STATUS_MISSING = "немає даних"
+
+
+def _is_num(v: Any) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(float(v))
+
+
+def _fmt_val(v: Any, unit: str = "", digits: int = 2) -> str:
+    if v is None or v == "":
+        return "немає даних"
+    if isinstance(v, bool):
+        return "так" if v else "ні"
+    if _is_num(v):
+        fv = float(v)
+        if digits == 0:
+            num_s = f"{int(round(fv)):,}".replace(",", " ")
+        else:
+            num_s = f"{fv:,.{digits}f}".replace(",", " ").rstrip("0").rstrip(".")
+            if num_s == "-0":
+                num_s = "0"
+        return f"{num_s} {unit}".strip() if unit else num_s
+    s = str(v).strip()
+    return f"{s} {unit}".strip() if (s and unit) else (s or "немає даних")
+
+
+def _top_variant(page: dict[str, Any] | None) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
+    if not isinstance(page, dict):
+        return None, None
+    vars_ = page.get("варіанти")
+    if isinstance(vars_, list) and vars_ and isinstance(vars_[0], dict):
+        v0 = vars_[0]
+        dec = v0.get("рішення_етапу") if isinstance(v0.get("рішення_етапу"), dict) else {}
+        return v0, dec
+    dec_direct = page.get("рішення_етапу") if isinstance(page.get("рішення_етапу"), dict) else None
+    return (page if dec_direct else None), dec_direct
+
+
+def _add_row(
+    rows: list[dict[str, Any]],
+    stage: str,
+    label: str,
+    raw_val: Any,
+    *,
+    unit: str = "",
+    digits: int = 2,
+    source: str,
+    status: str | None = None,
+    note: str = "",
+) -> None:
+    if raw_val is None or raw_val == "" or (isinstance(raw_val, float) and not math.isfinite(raw_val)):
+        st = STATUS_MISSING
+        disp = "немає даних"
+    else:
+        st = status or STATUS_FORMULA
+        disp = _fmt_val(raw_val, unit=unit, digits=digits)
+    rows.append({
+        "етап": stage,
+        "показник": label,
+        "значення": raw_val if (_is_num(raw_val) or isinstance(raw_val, (str, bool))) else None,
+        "відображення": disp,
+        "одиниця": unit,
+        "джерело": source,
+        "статус": st,
+        "примітка": note,
+    })
+
+
+def _collect_str_list(bucket: list[str], seen: set[str], items: Any) -> None:
+    if not isinstance(items, (list, tuple)):
+        return
+    for x in items:
+        if not x:
+            continue
+        txt = str(x).strip()
+        if not txt:
+            continue
+        key = txt.lower()
+        if key not in seen:
+            seen.add(key)
+            bucket.append(txt)
+
+
+def побудувати_таблицю_чисел_поля(
+    назва_поля: str,
+    профілі: dict[str, dict[str, Any]],
+    *,
+    господарство: str = "",
+    архетип: str = "",
+    площа_га: float | None = None,
+    має_аналіз_ґрунту: bool | None = None,
+) -> dict[str, Any]:
+    """Збирає повну таблицю «число → джерело» (S0..S7) для одного контрольного поля."""
+    rows: list[dict[str, Any]] = []
+    missing_collect: list[str] = []
+    missing_seen: set[str] = set()
+    warnings: list[str] = []
+    warn_seen: set[str] = set()
+
+    def _warn(msg: str) -> None:
+        m = msg.strip()
+        if m and m.lower() not in warn_seen:
+            warn_seen.add(m.lower())
+            warnings.append(m)
+
+    def _extract_page(name: str) -> dict[str, Any] | None:
+        raw = профілі.get(name)
+        if not isinstance(raw, dict):
+            return None
+        return raw["page"] if isinstance(raw.get("page"), dict) else raw
+
+    # S0 · Розбір сезону
+    p_roz = _extract_page("розбір_сезону") or {}
+    sp = p_roz.get("сила_поля") if isinstance(p_roz.get("сила_поля"), dict) else {}
+    bench = sp.get("мірило_сезону") if isinstance(sp.get("мірило_сезону"), dict) else {}
+    gap = sp.get("керований_розрив") if isinstance(sp.get("керований_розрив"), dict) else (p_roz.get("керований_розрив") if isinstance(p_roz.get("керований_розрив"), dict) else {})
+    wx = sp.get("вплив_погоди") if isinstance(sp.get("вплив_погоди"), dict) else (p_roz.get("вплив_погоди") if isinstance(p_roz.get("вплив_погоди"), dict) else {})
+    fact_y = sp.get("факт_т_га") if sp.get("факт_т_га") is not None else p_roz.get("факт_т_га")
+
+    _add_row(rows, "S0 Розбір", "Сила поля (I)", sp.get("I"), digits=3, source="мозок поля (розбір_сезону.сила_поля.I)", status=STATUS_FORMULA)
+    _add_row(rows, "S0 Розбір", "Мірило сезону", bench.get("центр_т_га"), unit="т/га", digits=2, source="розбір_сезону.мірило_сезону", status=STATUS_FORMULA)
+    _add_row(rows, "S0 Розбір", "Факт урожаю", fact_y, unit="т/га", digits=2, source="історія господарства (факт)", status=STATUS_FACT)
+    _add_row(rows, "S0 Розбір", "Керований розрив", gap.get("грн_га"), unit="грн/га", digits=0, source="розбір_сезону.керований_розрив", status=STATUS_FORMULA)
+    _add_row(rows, "S0 Розбір", "Вплив погоди (поза розривом)", wx.get("грн_га"), unit="грн/га", digits=0, source="розбір_сезону.вплив_погоди", status=STATUS_FORMULA)
+    _collect_str_list(missing_collect, missing_seen, p_roz.get("немає_в_базі"))
+    _collect_str_list(missing_collect, missing_seen, p_roz.get("що_зібрати"))
+
+    # S1 · Ротація
+    p_rot = _extract_page("ротація_варіанти")
+    v_rot, d_rot = _top_variant(p_rot)
+    d_rot = d_rot or {}
+    _add_row(rows, "S1 Ротація", "Обрана культура", d_rot.get("культура") or d_rot.get("назва_культури"), source="ротація_варіанти[0]", status=STATUS_FORMULA)
+    _add_row(rows, "S1 Ротація", "Попередник", d_rot.get("попередник"), source="історія сівозміни", status=STATUS_FACT)
+    _add_row(rows, "S1 Ротація", "Ризик сівозміни", d_rot.get("ризик_сівозміни") or (v_rot or {}).get("підсумок_ризику"), source="ротація_варіанти[0] + правила сівозміни", status=STATUS_FORMULA)
+    _collect_str_list(missing_collect, missing_seen, (p_rot or {}).get("що_зібрати"))
+
+    # S2 · Посів
+    p_sow = _extract_page("посів_варіанти")
+    v_sow, d_sow = _top_variant(p_sow)
+    d_sow = d_sow or {}
+    smart_sow = d_sow.get("розумний_підбір_сорту") if isinstance(d_sow.get("розумний_підбір_сорту"), dict) else {}
+    chosen_hyb = (smart_sow.get("обраний") or {}).get("назва") if isinstance(smart_sow.get("обраний"), dict) else d_sow.get("гібрид")
+    sow_cost = d_sow.get("вартість_посіву_грн_га") if d_sow.get("вартість_посіву_грн_га") is not None else ((v_sow or {}).get("гроші") or {}).get("базова_грн_га")
+    _add_row(rows, "S2 Посів", "Гібрид / сорт", chosen_hyb, source="посів_варіанти[0] (підбір/COBORU)", status=STATUS_FORMULA)
+    _add_row(rows, "S2 Посів", "Норма висіву (насінин/га)", d_sow.get("норма_насінин_га"), unit="шт/га", digits=0, source="посів_варіанти[0].рішення_етапу", status=STATUS_FORMULA)
+    _add_row(rows, "S2 Посів", "Норма висіву (п.о./га)", d_sow.get("норма_по_га"), unit="п.о./га", digits=3, source="посів_варіанти[0] (МТН / п.о.)", status=STATUS_FORMULA)
+    _add_row(rows, "S2 Посів", "Вартість посіву", sow_cost, unit="грн/га", digits=0, source="посів_варіанти[0] + прайс насіння", status=STATUS_APPROX if d_sow.get("орієнтовна_ціна") else STATUS_FORMULA)
+    _collect_str_list(missing_collect, missing_seen, (p_sow or {}).get("що_зібрати"))
+
+    # S3 · Живлення
+    p_nut = _extract_page("живлення_варіанти")
+    v_nut, d_nut = _top_variant(p_nut)
+    d_nut = d_nut or {}
+    vra = d_nut.get("vra_зони") if isinstance(d_nut.get("vra_зони"), dict) else {}
+    cap_diag = vra.get("обмеження_стелі") if isinstance(vra.get("обмеження_стелі"), dict) else {}
+    micro = d_nut.get("мікроелементи_і_mg") if isinstance(d_nut.get("мікроелементи_і_mg"), dict) else {}
+    k_cap = cap_diag.get("K2O_стеля_книги_кг_га")
+    k_src = "живлення_варіанти[0]" + (f" · стеля книги SWAT crops._CAPK = {k_cap:g} кг/га" if _is_num(k_cap) else " · живлення_книги.json → crops._CAPK")
+    n_cap = cap_diag.get("N_стеля_кг_га")
+    n_src = "живлення_варіанти[0] · правило ЖВ-040" + (f" (стеля {n_cap:g} кг/га)" if _is_num(n_cap) else "")
+    has_soil = має_аналіз_ґрунту if має_аналіз_ґрунту is not None else (d_nut.get("є_аналіз_ґрунту") if isinstance(d_nut.get("є_аналіз_ґрунту"), bool) else None)
+    is_peat = bool(micro.get("торф_правило_Mn_Cu") or d_nut.get("торф_правило_Mn_Cu"))
+    if has_soil is False:
+        _warn("Поле без аналізу ґрунту: норми P/K/вапна та повний бюджет живлення чесно позначені як «немає даних».")
+    if is_peat:
+        _warn("Торфове поле: активовано правило листкового внесення Mn / Cu (не ґрунтове).")
+    if cap_diag.get("примітка"):
+        _warn(str(cap_diag["примітка"]))
+
+    _add_row(rows, "S3 Живлення", "Норма N", d_nut.get("N_кг_га"), unit="кг/га", digits=1, source=n_src, status=STATUS_FORMULA)
+    _add_row(rows, "S3 Живлення", "Норма P₂O₅", d_nut.get("P2O5_кг_га"), unit="кг/га", digits=1, source="живлення_варіанти[0] · обрана методика", status=STATUS_FORMULA)
+    _add_row(rows, "S3 Живлення", "Норма K₂O", d_nut.get("K2O_кг_га"), unit="кг/га", digits=1, source=k_src, status=STATUS_FORMULA)
+    _add_row(
+        rows,
+        "S3 Живлення",
+        "Вапно (CaCO₃)",
+        d_nut.get("вапно_кг_га"),
+        unit="кг/га",
+        digits=0,
+        source="app/core/liming.py (ЖВ-005; окупність не рахується)",
+        status=STATUS_FORMULA,
+    )
+    _add_row(
+        rows,
+        "S3 Живлення",
+        "Торфове правило Mn / Cu",
+        "листково" if is_peat else ("не застосовується" if has_soil is True else None),
+        source="живлення_лп.оцінити_торфяність_ґрунту",
+        status=STATUS_FORMULA,
+    )
+    _add_row(
+        rows,
+        "S3 Живлення",
+        "Статус зонального VRA",
+        f"{vra.get('статус')} (зон: {vra.get('кількість_зон')})" if vra.get("статус") and vra.get("кількість_зон") is not None else vra.get("статус"),
+        source="живлення_лп.порахувати_зональні_норми_vra",
+        status=STATUS_FORMULA,
+    )
+    _add_row(
+        rows,
+        "S3 Живлення",
+        "Вартість живлення",
+        d_nut.get("вартість_живлення_грн_га"),
+        unit="грн/га",
+        digits=0,
+        source="LP-кошик добрив (живлення_лп.py) + ціни господарства/прайсу",
+        status=STATUS_APPROX if d_nut.get("статус_ціни") in ("частково", "орієнтовно") else STATUS_FORMULA,
+    )
+    _collect_str_list(missing_collect, missing_seen, (p_nut or {}).get("що_зібрати"))
+
+    # S4 · Захист
+    p_prt = _extract_page("захист_варіанти")
+    _, d_prt = _top_variant(p_prt)
+    d_prt = d_prt or {}
+    z_cnt = len(d_prt["заходи_5"]) if isinstance(d_prt.get("заходи_5"), list) else d_prt.get("кількість_заходів")
+    _add_row(rows, "S4 Захист", "Кількість заходів", z_cnt, digits=0, source="захист_варіанти[0].заходи_5", status=STATUS_FORMULA)
+    _add_row(rows, "S4 Захист", "Базова вартість захисту", d_prt.get("базова_вартість_грн_га"), unit="грн/га", digits=0, source="захист_варіанти[0] (DEC-128 базова)", status=STATUS_FORMULA)
+    _add_row(rows, "S4 Захист", "Можлива закупівля (за обстеженням поля)", d_prt.get("можлива_вартість_грн_га"), unit="грн/га", digits=0, source="захист_варіанти[0] (DEC-128 окремо від бази)", status=STATUS_APPROX)
+    _add_row(rows, "S4 Захист", "Максимальний PHI", d_prt.get("phi_макс_днів"), unit="днів", digits=0, source="регламенти ЗЗР / павутина захисту", status=STATUS_FORMULA)
+    _collect_str_list(missing_collect, missing_seen, (p_prt or {}).get("що_зібрати"))
+
+    # S5 · Обробіток
+    p_til = _extract_page("обробіток_варіанти")
+    v_til, d_til = _top_variant(p_til)
+    d_til = d_til or {}
+    ops_til = len(d_til["операції"]) if isinstance(d_til.get("операції"), list) else d_til.get("кількість_операцій")
+    til_cost = d_til.get("вартість_обробітку_грн_га") if d_til.get("вартість_обробітку_грн_га") is not None else ((v_til or {}).get("гроші") or {}).get("базова_грн_га")
+    _add_row(rows, "S5 Обробіток", "Кількість операцій", ops_til, digits=0, source="обробіток_варіанти[0]", status=STATUS_FORMULA)
+    _add_row(rows, "S5 Обробіток", "Вартість обробітку", til_cost, unit="грн/га", digits=0, source="обробіток_варіанти[0] + тарифи робіт", status=STATUS_FORMULA)
+    _add_row(rows, "S5 Обробіток", "Витрати пального", d_til.get("пальне_л_га"), unit="л/га", digits=1, source="норми техніки господарства", status=STATUS_FORMULA)
+    _collect_str_list(missing_collect, missing_seen, (p_til or {}).get("що_зібрати"))
+
+    # S6 · Збирання
+    p_hrv = _extract_page("збирання_варіанти")
+    v_hrv, d_hrv = _top_variant(p_hrv)
+    d_hrv = d_hrv or {}
+    hrv_cost = d_hrv.get("вартість_збирання_грн_га") if d_hrv.get("вартість_збирання_грн_га") is not None else ((v_hrv or {}).get("гроші") or {}).get("базова_грн_га")
+    _add_row(rows, "S6 Збирання", "Планова врожайність / орієнтир", d_hrv.get("планова_урожайність_т_га"), unit="т/га", digits=2, source="збирання_варіанти[0] (не прогноз)", status=STATUS_APPROX)
+    _add_row(rows, "S6 Збирання", "Вартість збирання й доробки", hrv_cost, unit="грн/га", digits=0, source="збирання_варіанти[0] + сушіння/транспорт", status=STATUS_FORMULA)
+    _collect_str_list(missing_collect, missing_seen, (p_hrv or {}).get("що_зібрати"))
+
+    # S7 · Бюджет (одна сума, 3 погоди, неадитивна інтелектуальна віддача за Законом Ж6)
+    p_bud = _extract_page("бюджет_варіанти")
+    _, d_bud = _top_variant(p_bud)
+    d_bud = d_bud or {}
+    wx3 = d_bud.get("три_погоди") if isinstance(d_bud.get("три_погоди"), dict) else {}
+    norm_wx = wx3.get("нормальний") if isinstance(wx3.get("нормальний"), dict) else {}
+    dry_wx = wx3.get("сухий") if isinstance(wx3.get("сухий"), dict) else {}
+    wet_wx = wx3.get("вологий") if isinstance(wx3.get("вологий"), dict) else {}
+    partial = bool(d_bud.get("частковий_бюджет") or norm_wx.get("причина_неповної_різниці"))
+    if partial:
+        reason_p = norm_wx.get("причина_неповної_різниці") or "бракує частини цін або аналізу ґрунту"
+        _warn(f"Частковий бюджет (не видається за повний): {reason_p}.")
+
+    _add_row(rows, "S7 Бюджет", "Повнота бюджету", "частковий" if partial else ("повний" if norm_wx else None), source="бюджет_варіанти[0].три_погоди", status=STATUS_APPROX if partial else STATUS_FORMULA)
+    _add_row(rows, "S7 Бюджет", "Витрати (нормальний рік)", norm_wx.get("витрати_грн_га"), unit="грн/га", digits=0, source="бюджет_варіанти[0].три_погоди.нормальний", status=STATUS_APPROX if partial else STATUS_FORMULA)
+    _add_row(rows, "S7 Бюджет", "Виручка (нормальний рік)", norm_wx.get("виручка_грн_га"), unit="грн/га", digits=0, source="бюджет_варіанти[0].три_погоди.нормальний", status=STATUS_APPROX if partial else STATUS_FORMULA)
+    _add_row(rows, "S7 Бюджет", "Різниця (нормальний рік)", norm_wx.get("різниця_грн_га"), unit="грн/га", digits=0, source="виручка − витрати (без слова про зайвий термін)", status=STATUS_APPROX if partial else STATUS_FORMULA)
+    _add_row(rows, "S7 Бюджет", "Різниця (сухий рік)", dry_wx.get("різниця_грн_га"), unit="грн/га", digits=0, source="бюджет_варіанти[0].три_погоди.сухий", status=STATUS_APPROX if partial else STATUS_FORMULA)
+    _add_row(rows, "S7 Бюджет", "Різниця (вологий рік)", wet_wx.get("різниця_грн_га"), unit="грн/га", digits=0, source="бюджет_варіанти[0].три_погоди.вологий", status=STATUS_APPROX if partial else STATUS_FORMULA)
+    roi = d_bud.get("інтелектуальна_віддача_плану") if isinstance(d_bud.get("інтелектуальна_віддача_плану"), dict) else {}
+    roi_rng = roi.get("вилка_грн_га")
+    roi_disp = (
+        f"{_fmt_val(roi_rng[0], digits=0)}–{_fmt_val(roi_rng[1], unit='грн/га', digits=0)}"
+        if isinstance(roi_rng, list) and len(roi_rng) == 2 and _is_num(roi_rng[0]) and _is_num(roi_rng[1])
+        else None
+    )
+    _add_row(
+        rows,
+        "S7 Бюджет",
+        "Інтелектуальна віддача плану (окремо, Закон Ж6)",
+        roi_disp,
+        source="не додається до Різниці",
+        status=STATUS_APPROX if roi_disp else STATUS_MISSING,
+    )
+    _collect_str_list(missing_collect, missing_seen, d_bud.get("відсутні_ціни"))
+    _collect_str_list(missing_collect, missing_seen, (p_bud or {}).get("що_зібрати"))
+
+    counts = {STATUS_FACT: 0, STATUS_FORMULA: 0, STATUS_APPROX: 0, STATUS_MISSING: 0}
+    for r in rows:
+        counts[r["статус"]] = counts.get(r["статус"], 0) + 1
+
+    return {
+        "назва_поля": назва_поля,
+        "господарство": господарство,
+        "архетип": архетип,
+        "площа_га": round(float(площа_га), 2) if _is_num(площа_га) else None,
+        "має_аналіз_ґрунту": has_soil,
+        "торф": is_peat,
+        "частковий_бюджет": partial,
+        "рядки": rows,
+        "що_зібрати": missing_collect,
+        "попередження": warnings,
+        "всього_рядків": len(rows),
+        "фактів": counts[STATUS_FACT],
+        "формул": counts[STATUS_FORMULA],
+        "орієнтовних": counts[STATUS_APPROX],
+        "немає_даних": counts[STATUS_MISSING],
+    }
+
+
+def побудувати_html_досьє_точки1(
+    поля_аудити: list[dict[str, Any]],
+    *,
+    заголовок: str = "Точка рішення №1 · Перевірка 6 контрольних полів",
+    дата: str = "2026-12-19",
+) -> str:
+    """Формує самодостатнє офлайн HTML-досьє «число → джерело» для рецензії Власника."""
+    e = html.escape
+    total_fields = len(поля_аудити)
+    with_soil = sum(1 for f in поля_аудити if f.get("має_аналіз_ґрунту") is True)
+    without_soil = sum(1 for f in поля_аудити if f.get("має_аналіз_ґрунту") is False)
+    peat_cnt = sum(1 for f in поля_аудити if f.get("торф"))
+    total_rows = sum(int(f.get("всього_рядків") or 0) for f in поля_аудити)
+    known_rows = sum(int(f.get("фактів") or 0) + int(f.get("формул") or 0) + int(f.get("орієнтовних") or 0) for f in поля_аудити)
+    pct_known = f"{(100.0 * known_rows / total_rows):.0f}%" if total_rows > 0 else "немає даних"
+
+    stages = sorted({r["етап"] for f in поля_аудити for r in (f.get("рядки") or [])})
+    field_opts = "".join(
+        f'<option value="{e(str(i))}">{e(f.get("господарство", ""))} · {e(f.get("назва_поля", ""))}</option>'
+        for i, f in enumerate(поля_аудити)
+    )
+    stage_opts = "".join(f'<option value="{e(st)}">{e(st)}</option>' for st in stages)
+
+    status_cls = {
+        STATUS_FACT: "st-fact",
+        STATUS_FORMULA: "st-formula",
+        STATUS_APPROX: "st-approx",
+        STATUS_MISSING: "st-miss",
+    }
+
+    cards_html: list[str] = []
+    for i, f in enumerate(поля_аудити):
+        badges: list[str] = []
+        if f.get("архетип"):
+            badges.append(f'<span class="badge b-arch">{e(str(f["архетип"]))}</span>')
+        if f.get("має_аналіз_ґрунту") is False:
+            badges.append('<span class="badge b-miss">Без аналізу ґрунту</span>')
+        elif f.get("має_аналіз_ґрунту") is True:
+            badges.append('<span class="badge b-ok">Є аналіз ґрунту</span>')
+        if f.get("торф"):
+            badges.append('<span class="badge b-warn">Торфовище (Mn/Cu листково)</span>')
+        if f.get("частковий_бюджет"):
+            badges.append('<span class="badge b-warn">Частковий бюджет</span>')
+        area_s = _fmt_val(f.get("площа_га"), unit="га", digits=1) if f.get("площа_га") is not None else "площа невідома"
+
+        trs = []
+        for r in f.get("рядки") or []:
+            st = str(r.get("статус") or STATUS_MISSING)
+            trs.append(
+                f'<tr data-stage="{e(str(r.get("етап", "")))}" data-status="{e(st)}">'
+                f'<td>{e(str(r.get("етап", "")))}</td>'
+                f'<td>{e(str(r.get("показник", "")))}</td>'
+                f'<td class="num"><b>{e(str(r.get("відображення", "немає даних")))}</b></td>'
+                f'<td>{e(str(r.get("джерело", "")))}</td>'
+                f'<td><span class="pill {status_cls.get(st, "st-miss")}">{e(st)}</span></td>'
+                f"</tr>"
+            )
+        warn_html = ""
+        if f.get("попередження"):
+            warn_html = '<ul class="warns">' + "".join(f"<li>{e(str(w))}</li>" for w in f["попередження"]) + "</ul>"
+        collect_html = ""
+        if f.get("що_зібрати"):
+            collect_html = (
+                '<div class="collect"><strong>Що зібрати:</strong> '
+                + e("; ".join(str(x) for x in f["що_зібрати"][:12]))
+                + "</div>"
+            )
+        cards_html.append(
+            f'<section class="field-card" data-field-idx="{i}">'
+            f'<div class="fhead"><div><h2>{e(str(f.get("назва_поля", "")))}</h2>'
+            f'<p class="meta">{e(str(f.get("господарство", "")))} · {e(area_s)} · '
+            f'рядків: {int(f.get("всього_рядків") or 0)} (фактів {int(f.get("фактів") or 0)}, '
+            f'формул {int(f.get("формул") or 0)}, орієнтовних {int(f.get("орієнтовних") or 0)}, '
+            f'немає даних {int(f.get("немає_даних") or 0)})</p></div>'
+            f'<div class="badges">{"".join(badges)}</div></div>'
+            f"{warn_html}"
+            f'<div class="twrap"><table><thead><tr><th>Етап</th><th>Показник</th><th class="num">Значення</th><th>Джерело / формула</th><th>Статус</th></tr></thead>'
+            f'<tbody>{"".join(trs)}</tbody></table></div>'
+            f"{collect_html}</section>"
+        )
+
+    return f"""<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(заголовок)}</title>
+<style>
+  * {{ box-sizing: border-box; }}
+  body {{ font-family: Arial, "Segoe UI", sans-serif; margin: 0; padding: 18px 22px; background: #f6f7f2; color: #1f2a22; font-size: 13px; line-height: 1.42; }}
+  .head {{ display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; border-bottom: 2px solid #355d35; padding-bottom: 8px; margin-bottom: 14px; }}
+  h1 {{ margin: 0; font-size: 21px; color: #1c3d28; }}
+  .meta {{ margin: 2px 0 0; font-size: 12px; color: #546357; }}
+  .kpi {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }}
+  .kpi div {{ background: #fff; border: 1px solid #d8e1d5; border-radius: 8px; padding: 8px 12px; }}
+  .kpi b {{ display: block; font-size: 18px; color: #1c3d28; margin-top: 2px; }}
+  .filters {{ display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; background: #fff; border: 1px solid #d8e1d5; border-radius: 8px; padding: 9px 12px; }}
+  .filters select, .filters button {{ font: inherit; font-size: 12px; padding: 6px 10px; border: 1px solid #bdc9ba; border-radius: 6px; background: #fafcf9; color: #1f2a22; cursor: pointer; }}
+  .filters button.primary {{ background: #355d35; color: #fff; border-color: #355d35; font-weight: 600; }}
+  .field-card {{ background: #fff; border: 1px solid #d8e1d5; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }}
+  .fhead {{ display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }}
+  .fhead h2 {{ margin: 0; font-size: 17px; color: #1c3d28; }}
+  .badges {{ display: flex; flex-wrap: wrap; gap: 6px; }}
+  .badge {{ font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: #eef3ec; color: #2d4c33; }}
+  .b-warn {{ background: #fdf3dc; color: #7a4c0b; }}
+  .b-miss {{ background: #f3efeb; color: #645448; }}
+  .b-ok {{ background: #e6f2e8; color: #20572c; }}
+  .warns {{ margin: 6px 0 8px; padding-left: 18px; color: #7a4c0b; font-size: 12px; }}
+  .twrap {{ overflow-x: auto; }}
+  table {{ width: 100%; border-collapse: collapse; font-size: 12px; }}
+  th, td {{ border-bottom: 1px solid #e5ece3; padding: 6px 8px; text-align: left; vertical-align: top; }}
+  th {{ background: #eef4ec; color: #25402a; position: sticky; top: 0; }}
+  td.num, th.num {{ text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }}
+  .pill {{ display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 5px; white-space: nowrap; }}
+  .st-fact {{ background: #e3f0e5; color: #1e5729; }}
+  .st-formula {{ background: #e7eef4; color: #244a68; }}
+  .st-approx {{ background: #fdf2da; color: #7b4d0b; }}
+  .st-miss {{ background: #f1efec; color: #625d56; }}
+  .collect {{ margin-top: 8px; padding: 7px 10px; background: #f7f9f5; border-left: 3px solid #355d35; font-size: 12px; color: #314034; }}
+  @media print {{ .filters {{ display: none; }} body {{ background: #fff; padding: 0; }} .field-card {{ break-inside: avoid; }} }}
+</style>
+</head>
+<body>
+  <div class="head">
+    <div>
+      <h1>{e(заголовок)}</h1>
+      <p class="meta">FieldFactor · рецензія Власника · {e(дата)} · Відсутні дані чесно позначено «немає даних» (ніколи не 0)</p>
+    </div>
+  </div>
+  <div class="kpi">
+    <div>Контрольних полів<b>{total_fields}</b></div>
+    <div>З аналізом ґрунту<b>{with_soil}</b></div>
+    <div>Без аналізу ґрунту<b>{without_soil}</b></div>
+    <div>Торфових полів<b>{peat_cnt}</b></div>
+    <div>Показників із джерелом<b>{e(pct_known)}</b></div>
+  </div>
+  <div class="filters">
+    <select id="f-field" aria-label="Поле"><option value="">Усі поля ({total_fields})</option>{field_opts}</select>
+    <select id="f-stage" aria-label="Етап"><option value="">Усі етапи (S0–S7)</option>{stage_opts}</select>
+    <select id="f-status" aria-label="Статус">
+      <option value="">Усі статуси</option>
+      <option value="факт">факт</option>
+      <option value="формула">формула</option>
+      <option value="орієнтовно">орієнтовно</option>
+      <option value="немає даних">немає даних</option>
+    </select>
+    <button type="button" id="f-reset">Скинути</button>
+    <button type="button" class="primary" onclick="window.print()">Друкувати / PDF</button>
+  </div>
+  {"".join(cards_html)}
+<script>
+(function(){{
+  const ff = document.getElementById('f-field');
+  const fs = document.getElementById('f-stage');
+  const fst = document.getElementById('f-status');
+  function apply() {{
+    const fv = ff.value, sv = fs.value, stv = fst.value;
+    document.querySelectorAll('.field-card').forEach(card => {{
+      const showCard = !fv || card.dataset.fieldIdx === fv;
+      card.hidden = !showCard;
+      if (!showCard) return;
+      card.querySelectorAll('tbody tr').forEach(tr => {{
+        const okS = !sv || tr.dataset.stage === sv;
+        const okSt = !stv || tr.dataset.status === stv;
+        tr.hidden = !(okS && okSt);
+      }});
+    }});
+  }}
+  [ff, fs, fst].forEach(el => el.addEventListener('change', apply));
+  document.getElementById('f-reset').addEventListener('click', () => {{ ff.value = ''; fs.value = ''; fst.value = ''; apply(); }});
+}})();
+</script>
+</body>
+</html>"""

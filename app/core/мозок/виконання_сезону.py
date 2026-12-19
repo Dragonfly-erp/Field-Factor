@@ -533,6 +533,9 @@ def _зіставити_заголовки(headers: list[Any]) -> dict[str, int]
         "wage_ha": ("оплата праці за вибраною технікою, грн/га", "оплата праці, грн/га"),
         "aggregate": ("агрегат", "техніка"),
         "depth_cm": ("глибина обробітку, см", "глибина сівби, см"),
+        "row_spacing_cm": ("міжряддя, см",),
+        "app_way": ("спосіб внесення",),
+        "before_after_sow": ("до / після сівби",),
         "water_l_ha": ("вода, л/га",),
         "fao": ("фао",),
         "mtn_g": ("маса 1000 насінин, г",),
@@ -724,6 +727,7 @@ def розібрати_журнал_операцій_excel(
             ("дизпаливо_л_га", "fuel_l_ha"),
             ("оплата_праці_грн_га", "wage_ha"),
             ("глибина_см", "depth_cm"),
+            ("міжряддя_см", "row_spacing_cm"),
             ("вода_л_га", "water_l_ha"),
             ("фао", "fao"),
             ("мтн_г", "mtn_g"),
@@ -741,6 +745,10 @@ def розібрати_журнал_операцій_excel(
         agg_txt = str(_cell(row, "aggregate") or "").strip()
         if agg_txt:
             fact_dict["агрегат"] = agg_txt
+        for tk, ck in (("спосіб_внесення", "app_way"), ("до_після_сівби", "before_after_sow")):
+            txt_v = str(_cell(row, ck) or "").strip()
+            if txt_v:
+                fact_dict[tk] = txt_v
         if len(linked_mats) > 1:
             fact_dict["матеріали"] = linked_mats
 
