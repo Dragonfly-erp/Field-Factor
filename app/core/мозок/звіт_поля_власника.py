@@ -526,6 +526,10 @@ def побудувати_звіт_поля_власника(
         rev = w.get("виручка_грн_га") if _is_num(w.get("виручка_грн_га")) else None
         cost = w.get("витрати_усього_грн_га") if _is_num(w.get("витрати_усього_грн_га")) else None
         diff_ha = w.get("різниця_грн_га") if _is_num(w.get("різниця_грн_га")) else None
+        if diff_ha is None and (cost is None or float(cost) == 0.0 or partial_budget):
+            cost = None
+        if cost is not None and float(cost) == 0.0:
+            cost = None
         diff_tot = w.get("різниця_грн") if _is_num(w.get("різниця_грн")) else (
             (float(diff_ha) * float(area)) if (diff_ha is not None and _is_num(area)) else None
         )

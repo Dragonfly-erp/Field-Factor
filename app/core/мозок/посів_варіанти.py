@@ -19,6 +19,7 @@ import csv
 import datetime as _дт
 import functools
 import pathlib
+import re
 from typing import Any
 
 from app.core import контракт_розвязувача as КР
@@ -51,7 +52,8 @@ def _ресурси_насіння_карта(raw_res: Any) -> dict[str, dict[st
         items = [x for x in raw_res if isinstance(x, dict)]
     for it in items:
         kind = str(it.get("kind") or "").lower()
-        if kind and kind not in ("seed", "насіння", "pesticide", "протруйник"):
+        # W7-B4 (002): лише насіння! Протруйники/препарати (pesticide) не мають потрапляти у ціну насіння.
+        if kind and kind not in ("seed", "насіння"):
             continue
         nm = str(it.get("name") or it.get("назва") or "").strip().lower()
         if not nm:
@@ -534,14 +536,27 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
             rmap = ctx["seed_res_map"]
             if not rmap:
                 return None
-            for key_try in (cand_name, к):
-                if not key_try:
-                    continue
-                low = str(key_try).strip().lower()
-                if low in rmap:
-                    return rmap[low]
+
+            def _whole_word_match(needle: str, haystack: str) -> bool:
+                if not needle or not haystack:
+                    return False
+                return bool(re.search(rf"(?<!\w){re.escape(needle)}(?!\w)", haystack))
+
+            # 1. Пріоритет — точний збіг або збіг цілих слів за назвою сорту/гібрида
+            if cand_name:
+                low_c = str(cand_name).strip().lower()
+                if low_c in rmap:
+                    return rmap[low_c]
                 for rk, rv in rmap.items():
-                    if len(rk) >= 4 and (rk in low or low in rk):
+                    if len(rk) >= 3 and (_whole_word_match(rk, low_c) or _whole_word_match(low_c, rk)):
+                        return rv
+            # 2. За назвою культури — лише точний збіг або збіг цілих слів (жодних «соя» ⊂ «сідон соя»)
+            if к:
+                low_k = str(к).strip().lower()
+                if low_k in rmap:
+                    return rmap[low_k]
+                for rk, rv in rmap.items():
+                    if len(rk) >= 3 and _whole_word_match(low_k, rk):
                         return rv
             return None
 

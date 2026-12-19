@@ -176,19 +176,28 @@ def main() -> int:
 
     reports: list[dict[str, Any]] = []
     wx_attached = 0
+    zero_costs: list[dict[str, str]] = []
     for entry in items:
+        profs = entry.get("профілі") or {}
+        sp_mir = (((profs.get("розбір_сезону") or {}).get("сила_поля") or {}).get("мірило_сезону") or {}).get("центр_т_га")
         wx_asm = _compute_weather_assembly(entry, weather_dir, weather_seasons)
-        if wx_asm is not None:
+        if wx_asm is not None or (isinstance(sp_mir, (int, float)) and not isinstance(sp_mir, bool)):
             wx_attached += 1
         rep = ЗВ.побудувати_звіт_поля_власника(
             str(entry.get("назва_поля") or "Поле"),
-            entry.get("профілі") or {},
+            profs,
             господарство=str(entry.get("господарство") or ""),
             архетип=str(entry.get("архетип") or ""),
             площа_га=entry.get("площа_га"),
             має_аналіз_ґрунту=entry.get("має_аналіз_ґрунту"),
             збірка_погоди=wx_asm,
         )
+        for pr in rep["план_і_бюджет"]["рядки_плану"]:
+            if pr["вартість"] == "0 грн/га":
+                zero_costs.append({"поле": rep["назва_поля"], "місце": pr["крок"]})
+        for wr in rep["план_і_бюджет"]["три_погоди"]:
+            if wr["витрати"] == "0 грн/га":
+                zero_costs.append({"поле": rep["назва_поля"], "місце": f"три_погоди:{wr['сценарій']}"})
         reports.append(rep)
 
     out_html = pathlib.Path(args.out_html)
@@ -200,17 +209,25 @@ def main() -> int:
     if args.out_json.strip():
         out_json = pathlib.Path(args.out_json)
         out_json.parent.mkdir(parents=True, exist_ok=True)
-        out_json.write_text(json.dumps({"поля": reports, "підключено_погоди": wx_attached, "брудні_токени": bad_tokens}, ensure_ascii=False, indent=2), encoding="utf-8")
+        out_json.write_text(
+            json.dumps(
+                {"поля": reports, "підключено_погоди": wx_attached, "брудні_токени": bad_tokens, "zero_costs": zero_costs},
+                ensure_ascii=False,
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
 
     print(json.dumps({
-        "ok": len(bad_tokens) == 0,
+        "ok": len(bad_tokens) == 0 and len(zero_costs) == 0,
         "fields": len(reports),
         "weather_attached": wx_attached,
         "bad_visible_tokens": bad_tokens,
+        "zero_costs": zero_costs,
         "out_html": str(out_html),
         "html_bytes": len(html_text.encode("utf-8")),
     }, ensure_ascii=False))
-    return 0 if not bad_tokens else 1
+    return 0 if (not bad_tokens and not zero_costs) else 1
 
 
 if __name__ == "__main__":

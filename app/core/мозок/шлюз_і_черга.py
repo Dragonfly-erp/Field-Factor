@@ -790,6 +790,33 @@ class ОбробникЧергиМозку:
         cached_rozbir = cache_dict.get((*field_key, "розбір_сезону"))
         cached_pipe_ctx = cache_dict.get((*field_key, "_pipe_norm_ctx"))
 
+        # W7-B4 (002): обчислюємо спільний `cross_ctx` пайплайна ОДИН раз ДО першого `*_варіанти`,
+        # щоб усі кроки S1..S7 (ротація, посів, живлення, захист, обробіток, збирання, бюджет)
+        # працювали під одну узгоджену культуру з пайплайна.
+        _pipe_ctx_profiles = (
+            "ротація_варіанти",
+            "посів_варіанти",
+            "живлення_варіанти",
+            "захист_варіанти",
+            "обробіток_варіанти",
+            "збирання_варіанти",
+            "бюджет_варіанти",
+        )
+        if cached_pipe_ctx is None and profile in _pipe_ctx_profiles:
+            from app.core.мозок import менеджер_планування as МПл
+            mgr_b = МПл.МенеджерПланування(
+                реєстр_правил=self.правила,
+                extra_kwargs={**res_kw, **({"розбір_поля": cached_rozbir} if cached_rozbir else {})},
+            )
+            run_n = mgr_b.прогнати_сценарій_поля(
+                mem,
+                target_season=mem.season + 1,
+                weather_scenario="нормальний",
+                snapshot_sha256=self.небо.snapshot_sha256,
+            )
+            cached_pipe_ctx = run_n["базовий_контекст"]
+            cache_dict[(*field_key, "_pipe_norm_ctx")] = cached_pipe_ctx
+
         if profile == "розбір_сезону":
             calc = РЗ.розібрати_сезон_поля(mem, sky=self.небо, реєстр_правил=self.правила)
             cache_dict[(*field_key, "розбір_сезону")] = calc
@@ -866,21 +893,6 @@ class ОбробникЧергиМозку:
             )
         elif profile == "бюджет_варіанти":
             from app.core.мозок import бюджет_варіанти as БВар
-            from app.core.мозок import менеджер_планування as МПл
-            # Для повного бюджету з усіма статтями S1..S6 та мостом втрат проганяємо пайплайн, якщо контексту ще немає (W0)
-            if cached_pipe_ctx is None:
-                mgr_b = МПл.МенеджерПланування(
-                    реєстр_правил=self.правила,
-                    extra_kwargs={**res_kw, **({"розбір_поля": cached_rozbir} if cached_rozbir else {})},
-                )
-                run_n = mgr_b.прогнати_сценарій_поля(
-                    mem,
-                    target_season=mem.season + 1,
-                    weather_scenario="нормальний",
-                    snapshot_sha256=self.небо.snapshot_sha256,
-                )
-                cached_pipe_ctx = run_n["базовий_контекст"]
-                cache_dict[(*field_key, "_pipe_norm_ctx")] = cached_pipe_ctx
             calc = (cached_pipe_ctx.stage_outputs.get("бюджет") if cached_pipe_ctx else None) or БВар.оцінити_бюджет_поля(
                 mem,
                 target_season=mem.season + 1,
