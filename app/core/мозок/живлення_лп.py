@@ -105,6 +105,15 @@ def _витягти_n_no3_з_зон_або_атомів(memory: Any) -> tuple[fl
     return round(sum(vals_kg_ha) / len(vals_kg_ha), 1), sources[0]
 
 
+_OM_ПРИПИСКА_RE = re.compile(
+    r"(?:\bom\b|\bом\b|гумус\w*|organic\s+matter|органічн\w*\s+речовин\w*)"
+    r"[^.;\n]{0,20}?(?:(?:>=?|≥|понад|більше|вище)\s*(?P<n>\d+(?:[.,]\d+)?)|(?P<n2>\d+(?:[.,]\d+)?)\s*\+)"
+)
+
+
+_МЕЖА_БЕЗ_НАЗВИ_RE = re.compile(r"(?:>=?|≥|понад|більше|вище)\s*(?P<n>\d+(?:[.,]\d+)?)\s*%")
+
+
 def _parse_om_value(val: Any) -> tuple[float | None, bool]:
     """Парсить показник OM/гумусу, включно з текстовими записами понад межу приладу (`>21.6`, `понад 21,6%`).
 
@@ -150,12 +159,25 @@ def оцінити_торфяність_ґрунту(soil_zones: list[dict[str, 
             f"{z.get('texture') or ''} {z.get('soil_type') or ''} "
             f"{z.get('примітка') or ''} {z.get('note') or ''}"
         ).lower()
-        if "торф" in txt or "peat" in txt or "organ" in txt:
+        if "торф" in txt or "peat" in txt:
             return True
-        if ("om" in txt or "гумус" in txt or ">" in txt or "понад" in txt) and re.search(
-            r"(?:>|>=|понад|більше)\s*(?:1[5-9]|[2-9]\d)(?:[.,]\d+)?", txt
-        ):
-            return True
+        # Межа органіки лише біля слова ОМ / гумус / organic matter — не біля будь-якого показника
+        # (приписки «K > 21 мг/кг», «Zn > 20 ppm», «organic fertiliser» торфом не є).
+        for m_om in _OM_ПРИПИСКА_RE.finditer(txt):
+            try:
+                if float((m_om.group("n") or m_om.group("n2")).replace(",", ".")) >= 15.0:
+                    return True
+            except ValueError:
+                continue
+        # Безіменна межа у відсотках («понад 21.6%») — лише на початку фрази, без назви іншого показника перед нею.
+        for m_bare in _МЕЖА_БЕЗ_НАЗВИ_RE.finditer(txt):
+            if re.search(r"[a-zа-яіїєґ]", txt[: m_bare.start()].split(";")[-1].split(".")[-1].strip().lower()):
+                continue
+            try:
+                if float(m_bare.group("n").replace(",", ".")) >= 15.0:
+                    return True
+            except ValueError:
+                continue
     return False
 
 
