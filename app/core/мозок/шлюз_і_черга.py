@@ -25,6 +25,7 @@ import ctypes.wintypes as wt
 import datetime
 import hashlib
 import json
+import math
 import os
 import pathlib
 import re
@@ -485,6 +486,142 @@ def завантажити_всі_довідники_зі_шлюзу(
     return out
 
 
+_FIELD_WX_CODE_RE = re.compile(r"\b([A-Za-z]{2}_\d{2}_\d+)\b")
+
+
+def _зібрати_токени_поля(field_obj: dict[str, Any]) -> tuple[str, ...]:
+    """Збирає токени ідентифікації поля (id, sourceKey, name, код AA_NN_NNN, коротка назва після «·»)."""
+    out: list[str] = []
+    seen: set[str] = set()
+
+    def _add(v: Any) -> None:
+        s = str(v or "").strip()
+        if not s or len(s) < 2:
+            return
+        kl = s.lower()
+        if kl not in seen:
+            seen.add(kl)
+            out.append(s)
+
+    _add(field_obj.get("id"))
+    _add(field_obj.get("code"))
+    si = field_obj.get("sourceImport") if isinstance(field_obj.get("sourceImport"), dict) else {}
+    _add(si.get("sourceKey"))
+    _add(si.get("unit"))
+    name = str(field_obj.get("name") or "").strip()
+    _add(name)
+    for txt in (name, str(si.get("sourceKey") or ""), str(si.get("unit") or "")):
+        for m in _FIELD_WX_CODE_RE.finditer(txt):
+            _add(m.group(1))
+    if "·" in name:
+        _add(name.split("·", 1)[1])
+    return tuple(out)
+
+
+def _центроїд_поля_latlon(field_obj: dict[str, Any]) -> tuple[float, float] | None:
+    """Повертає приблизний центроїд `(lat, lon)` першого полігона геометрії поля."""
+    pts: list[tuple[float, float]] = []
+
+    def _collect_ring(node: Any) -> None:
+        if not isinstance(node, (list, tuple)):
+            return
+        if len(node) >= 2 and isinstance(node[0], (int, float)) and isinstance(node[1], (int, float)):
+            lon, lat = float(node[0]), float(node[1])
+            if -180.0 <= lon <= 180.0 and -90.0 <= lat <= 90.0:
+                pts.append((lat, lon))
+            return
+        for ch in node:
+            _collect_ring(ch)
+
+    for key in ("geometry", "geojson"):
+        g = field_obj.get(key)
+        if isinstance(g, dict) and g.get("coordinates"):
+            _collect_ring(g["coordinates"])
+            if pts:
+                break
+    if not pts:
+        for g_item in (field_obj.get("geometries") or []):
+            if not isinstance(g_item, dict):
+                continue
+            geo = g_item.get("geometry") or g_item.get("geojson") or g_item
+            if isinstance(geo, dict) and geo.get("coordinates"):
+                _collect_ring(geo["coordinates"])
+                if pts:
+                    break
+    if not pts:
+        return None
+    return (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts))
+
+
+def _відстань_км(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    r = 6371.0
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp = math.radians(lat2 - lat1)
+    dl = math.radians(lon2 - lon1)
+    a = math.sin(dp / 2.0) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2.0) ** 2
+    return 2.0 * r * math.asin(min(1.0, math.sqrt(a)))
+
+
+def _підібрати_погодну_зону_поля(field_obj: dict[str, Any], weather_zones: list[dict[str, Any]] | None) -> list[str]:
+    """Підбирає `zone_id` погодних зон для поля (точний id → sourceKey/код/назва → порожні fields → центроїд ≤ 60 км)."""
+    zones = [z for z in (weather_zones or []) if isinstance(z, dict) and str(z.get("zone_id") or z.get("id") or "").strip()]
+    if not zones:
+        return []
+    fid = str(field_obj.get("id") or "").strip()
+    exact_hits: list[str] = []
+    empty_fields_hits: list[str] = []
+    for z in zones:
+        zid = str(z.get("zone_id") or z.get("id") or "").strip()
+        z_fields = z.get("fields")
+        if not z_fields:
+            empty_fields_hits.append(zid)
+            continue
+        zf_json = json.dumps(z_fields, ensure_ascii=False)
+        if fid and fid in zf_json:
+            exact_hits.append(zid)
+    if exact_hits:
+        return exact_hits
+
+    # Крок 2: фолбек після перенумерації UUID (sourceKey, код ZH_01_172, назва поля)
+    tokens_other = [t.lower() for t in _зібрати_токени_поля(field_obj) if t != fid and len(t) >= 3]
+    if tokens_other:
+        tok_hits: list[str] = []
+        for z in zones:
+            zid = str(z.get("zone_id") or z.get("id") or "").strip()
+            z_fields = z.get("fields")
+            if not z_fields:
+                continue
+            zf_low = json.dumps(z_fields, ensure_ascii=False).lower()
+            if any(tk in zf_low for tk in tokens_other):
+                tok_hits.append(zid)
+        if tok_hits:
+            return tok_hits
+
+    # Крок 3: зони без обмеження fields (підходять усім полям господарства)
+    if empty_fields_hits:
+        return empty_fields_hits
+
+    # Крок 4: найближча зона за центроїдом полігона (≤ 60 км)
+    centroid = _центроїд_поля_latlon(field_obj)
+    if centroid is not None:
+        c_lat, c_lon = centroid
+        best: tuple[float, str] | None = None
+        for z in zones:
+            zid = str(z.get("zone_id") or z.get("id") or "").strip()
+            z_lat = z.get("lat")
+            z_lon = z.get("lon")
+            try:
+                lat_f, lon_f = float(z_lat), float(z_lon)
+            except (TypeError, ValueError):
+                continue
+            dist = _відстань_км(c_lat, c_lon, lat_f, lon_f)
+            if dist <= 60.0 and (best is None or dist < best[0]):
+                best = (dist, zid)
+        if best is not None:
+            return [best[1]]
+    return []
+
+
 class ОбробникЧергиМозку:
     """Обробник черги `brain_job` через шлюз `brain-worker`.
 
@@ -625,16 +762,11 @@ class ОбробникЧергиМозку:
             raise ПомилкаШлюзуМозку("спроба експорту закритого межею поля заблокована")
         if not bundle.get("weather_series"):
             wx_series: list[dict[str, Any]] = []
-            for z in bundle.get("weather_zones") or []:
-                if not isinstance(z, dict):
-                    continue
-                zid = str(z.get("zone_id") or z.get("id") or "").strip()
-                z_fields = z.get("fields")
-                z_fields_json = json.dumps(z_fields, ensure_ascii=False) if z_fields else ""
-                if zid and (not z_fields or field_id in z_fields_json):
-                    ws = self.шлюз.викликати("weather_series", {"organization_id": org_id, "zone_id": zid})
-                    if isinstance(ws, dict) and ws.get("csv"):
-                        wx_series.append(ws)
+            matched_zids = _підібрати_погодну_зону_поля(bundle["field"], bundle.get("weather_zones") or [])
+            for zid in matched_zids:
+                ws = self.шлюз.викликати("weather_series", {"organization_id": org_id, "zone_id": zid})
+                if isinstance(ws, dict) and ws.get("csv"):
+                    wx_series.append(ws)
             bundle["weather_series"] = wx_series
         self._експорти_полів[key] = bundle
         return bundle

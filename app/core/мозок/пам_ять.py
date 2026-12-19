@@ -904,21 +904,30 @@ def _нормалізувати_добову_погоду(
     weather_zones: list[dict[str, Any]] | None = None,
     target_zone_id: str | None = None,
     target_field_id: str | None = None,
+    field_match_tokens: tuple[str, ...] = (),
 ) -> tuple[dict[str, dict[str, Any]], str, dict[str, Any]]:
     """Перетворює погоду з бази сайту (`weather_series` CSV, `daily[]` або словник дат)
     на канонічний словник `{YYYY-MM-DD: {...}}`, посилання на станцію та метадані джерела погоди."""
     zones_by_id: dict[str, dict[str, Any]] = {}
     field_zone_id: str | None = None
+    fallback_zone_id: str | None = None
+    toks_low = [str(t).strip().lower() for t in (field_match_tokens or ()) if str(t or "").strip() and len(str(t).strip()) >= 3]
     for z in weather_zones or []:
         if not isinstance(z, dict):
             continue
         zid = str(z.get("zone_id") or z.get("id") or "").strip()
         if zid:
             zones_by_id[zid] = z
-            if target_field_id and z.get("fields") and target_field_id in json.dumps(z["fields"], ensure_ascii=False):
-                field_zone_id = zid
+            if z.get("fields"):
+                zf_json = json.dumps(z["fields"], ensure_ascii=False)
+                if target_field_id and target_field_id in zf_json:
+                    field_zone_id = zid
+                elif fallback_zone_id is None and toks_low:
+                    zf_low = zf_json.lower()
+                    if any(tk in zf_low for tk in toks_low):
+                        fallback_zone_id = zid
 
-    chosen_zone_id = str(target_zone_id or field_zone_id or "")
+    chosen_zone_id = str(target_zone_id or field_zone_id or fallback_zone_id or "")
     csv_text: str | None = None
 
     if isinstance(weather_payload, str):
@@ -1973,11 +1982,24 @@ def запис_сайту_у_пам_ять(
 
     # 3. Погода
     target_wx_zone_id = str(target_field.get("weatherZoneId") or "") or None
+    _si_f = target_field.get("sourceImport") if isinstance(target_field.get("sourceImport"), dict) else {}
+    _f_name_raw = str(target_field.get("name") or "")
+    _wx_toks_raw: list[str] = [
+        canon_field_id,
+        str(target_field.get("code") or ""),
+        str(_si_f.get("sourceKey") or ""),
+        _f_name_raw,
+    ]
+    for _m_wx in re.finditer(r"\b([A-Za-z]{2}_\d{2}_\d+)\b", f"{_f_name_raw} {_si_f.get('sourceKey') or ''}"):
+        _wx_toks_raw.append(_m_wx.group(1))
+    if "·" in _f_name_raw:
+        _wx_toks_raw.append(_f_name_raw.split("·", 1)[1].strip())
     добові, station_ref, wx_meta = _нормалізувати_добову_погоду(
         weather_payload,
         weather_zones=weather_zones,
         target_zone_id=target_wx_zone_id,
         target_field_id=canon_field_id,
+        field_match_tokens=tuple(x for x in _wx_toks_raw if x),
     )
     mem.daily_weather_for_core = добові
     mem.weather_meta = dict(wx_meta)
