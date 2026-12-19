@@ -29,10 +29,14 @@ DEFAULT_CORE = Path(__file__).resolve().parents[1]
 DEFAULT_PHP = Path(r"C:\WORK D\FieldFactor\runtime\php\php.exe")
 
 OFFLINE_SUITES_QUICK = [
+    "перевірки/test_wave6a_audit_fixes_and_v4_speed.py",
     "перевірки/test_wave5a_intelligent_zoning_v4.py",
     "перевірки/test_wave5_full_pipeline_e2e.py",
     "перевірки/test_wave4c_zonal_vra_and_planning_common.py",
     "перевірки/test_wave4_brain_contract.py",
+    "перевірки/test_база_числа.py",
+    "перевірки/test_живлення_кошик_повний.py",
+    "перевірки/test_мозок_інваріанти.py",
     "перевірки/test_шаблон_зонування.py",
     "перевірки/test_звіт_зонування.py",
 ]

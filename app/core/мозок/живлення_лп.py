@@ -750,6 +750,29 @@ def порахувати_зональні_норми_vra(
         if (weighted_cost is not None and uniform_basket_cost_ha is not None)
         else None
     )
+    # W6-A (реакція на К1б): прозора діагностика зон, що вперлися у стелю N (ЖВ-040) або 90 кг/га K2O
+    n_cap_val = round(float(стеля_n), 1)
+    n_at_cap = [
+        str(r["зона"])
+        for r in zone_rows
+        if isinstance(r.get("N_кг_га"), (int, float)) and abs(float(r["N_кг_га"]) - n_cap_val) <= 0.5
+    ]
+    k_at_90 = [
+        str(r["зона"])
+        for r in zone_rows
+        if isinstance(r.get("K2O_кг_га"), (int, float)) and float(r["K2O_кг_га"]) >= 89.5
+    ]
+    cap_notes: list[str] = []
+    if n_at_cap:
+        cap_notes.append(f"N зупинено на стелі правила ЖВ-040 ({n_cap_val:g} кг/га): {', '.join(n_at_cap)}")
+    if k_at_90:
+        cap_notes.append(f"K₂O ≥ 90 кг/га (перевірити верхню межу методики): {', '.join(k_at_90)}")
+    cap_diag = {
+        "N_стеля_кг_га": n_cap_val,
+        "зони_на_стелі_N": n_at_cap,
+        "зони_K2O_від_90": k_at_90,
+        "примітка": "; ".join(cap_notes) if cap_notes else None,
+    }
     return {
         "vra_доступно": True if vra_mach is True else False,
         "статус": "готово_до_карти_завдання" if vra_mach is True else "потенційно_перевірити_техніку",
@@ -758,6 +781,7 @@ def порахувати_зональні_норми_vra(
         "зони": zone_rows,
         "середньозважена_вартість_грн_га": weighted_cost,
         "економія_vra_проти_рівномірного_грн_га": saving,
+        "обмеження_стелі": cap_diag,
     }
 
 

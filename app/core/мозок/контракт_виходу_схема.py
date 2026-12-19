@@ -23,6 +23,7 @@ _RATE_KEYS = (
     "rate", "норма", "норма_кг_га", "доза_кг_га",
 )
 _LEAF_KEYS = ("елемент", "продукт", "норма_кг_га")
+_MICRO_RATE_KEYS = ("Mn_кг_га", "Zn_кг_га", "B_кг_га")
 
 
 def _walk(obj: Any, path: str, errors: list[str], warnings: list[str]) -> None:
@@ -74,6 +75,15 @@ def _check_vra_honesty(vra: Any, path: str, errors: list[str], warnings: list[st
                         pos_count += 1
         if pos_count == 0:
             errors.append(f"{path}: vra_доступно=True, але всі зональні норми нульові або відсутні")
+
+
+def _check_micro_rates(obj: dict[str, Any], path: str, errors: list[str]) -> None:
+    for mk in _MICRO_RATE_KEYS:
+        if mk not in obj or obj[mk] is None:
+            continue
+        mv = obj[mk]
+        if isinstance(mv, bool) or not isinstance(mv, (int, float)) or not math.isfinite(float(mv)):
+            errors.append(f"{path}.{mk}: некоректне числове значення {mv!r}")
 
 
 def _check_foliar_list(val: Any, path: str, errors: list[str], warnings: list[str]) -> None:
@@ -141,12 +151,22 @@ def перевірити_вихід_мозку(profile: dict[str, Any], page: di
                     if "внесено_листково" in dec:
                         checked.append(f"{vp}.рішення_етапу.внесено_листково")
                         _check_foliar_list(dec["внесено_листково"], f"{vp}.рішення_етапу.внесено_листково", errors, warnings)
+                    micro_dec = dec.get("мікроелементи_і_mg")
+                    if isinstance(micro_dec, dict) and "внесено_листково" in micro_dec:
+                        checked.append(f"{vp}.рішення_етапу.мікроелементи_і_mg.внесено_листково")
+                        _check_foliar_list(micro_dec["внесено_листково"], f"{vp}.рішення_етапу.мікроелементи_і_mg.внесено_листково", errors, warnings)
+                    _check_micro_rates(dec, f"{vp}.рішення_етапу", errors)
                 if "vra_зони" in var and var["vra_зони"] is not None:
                     checked.append(f"{vp}.vra_зони")
                     _check_vra_honesty(var["vra_зони"], f"{vp}.vra_зони", errors, warnings)
                 if "внесено_листково" in var:
                     checked.append(f"{vp}.внесено_листково")
                     _check_foliar_list(var["внесено_листково"], f"{vp}.внесено_листково", errors, warnings)
+                micro_var = var.get("мікроелементи_і_mg")
+                if isinstance(micro_var, dict) and "внесено_листково" in micro_var:
+                    checked.append(f"{vp}.мікроелементи_і_mg.внесено_листково")
+                    _check_foliar_list(micro_var["внесено_листково"], f"{vp}.мікроелементи_і_mg.внесено_листково", errors, warnings)
+                _check_micro_rates(var, vp, errors)
 
     # 3. Прямі поля верхнього рівня `profile`
     if "vra_зони" in profile and profile["vra_зони"] is not None:
@@ -155,6 +175,11 @@ def перевірити_вихід_мозку(profile: dict[str, Any], page: di
     if "внесено_листково" in profile:
         checked.append("profile.внесено_листково")
         _check_foliar_list(profile["внесено_листково"], "profile.внесено_листково", errors, warnings)
+    micro_top = profile.get("мікроелементи_і_mg")
+    if isinstance(micro_top, dict) and "внесено_листково" in micro_top:
+        checked.append("profile.мікроелементи_і_mg.внесено_листково")
+        _check_foliar_list(micro_top["внесено_листково"], "profile.мікроелементи_і_mg.внесено_листково", errors, warnings)
+    _check_micro_rates(profile, "profile", errors)
 
     # 4. Перевірка `заходи_5` та `що_зібрати`
     for lk in ("заходи_5", "що_зібрати"):

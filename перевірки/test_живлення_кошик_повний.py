@@ -67,6 +67,7 @@ class TestPhysicalNutritionBasket(unittest.TestCase):
             {"name": "Карбамід (сечовина)", "price_uah": 24000.0, "stock_t": 6.0, "contract_t": 0.0, "src": "ціна господарства"},
             {"name": "КАС-32", "price_uah": 19500.0, "stock_t": 8.0, "contract_t": 0.0, "src": "ціна господарства"},
             {"name": "Реаком-Хелат Цинку 100", "price_uah": 95000.0, "stock_t": 0.2, "contract_t": 0.0, "src": "ціна господарства"},
+            {"name": "Борне добриво", "price_uah": 85000.0, "stock_t": 0.5, "contract_t": 0.0, "src": "ціна господарства"},
         ]
         res = ЖВар.оцінити_варіанти_живлення(
             mem,

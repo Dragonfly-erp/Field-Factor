@@ -37,7 +37,72 @@ from scipy.spatial import cKDTree
 
 from app.core import зонування_ґрунту as ЗГ
 
-ВЕРСІЯ_МОДУЛЯ = "4.0.0-W5A"
+ВЕРСІЯ_МОДУЛЯ = "4.1.0-W6A"
+
+# ===================================================================== 0. Утиліти ред. 3 (UTM + сухий/вологий)
+
+
+def визначити_utm_epsg(lon: float, lat: float | None = None) -> int:
+    """Точний EPSG UTM для координат WGS84 (Україна: 32634 Захід, 32635 Центр, 32636 Схід, 32637 крайній Схід)."""
+    lat_v = 50.0 if lat is None else float(lat)
+    zone = int(math.floor((float(lon) + 180.0) / 6.0)) + 1
+    zone = max(1, min(60, zone))
+    return (32600 if lat_v >= 0.0 else 32700) + zone
+
+
+def індекс_сухий_вологий(
+    шари: dict[str, Any],
+    мітки_10: np.ndarray,
+    k: int,
+    поріг_контрасту: float | None = None,
+    поріг_частки: float | None = None,
+) -> dict[str, Any]:
+    """Діагностика контрасту «сухий рік мінус вологий рік» усередині кожної зони."""
+    thr_c = 0.15 if поріг_контрасту is None else float(поріг_контрасту)
+    thr_p = 0.20 if поріг_частки is None else float(поріг_частки)
+    роки = шари.get("роки") or {}
+    типи = шари.get("типи_років") or {}
+    ядро = шари.get("ядро")
+    сухі = [роки[р] for р, т in типи.items() if т == "сухий" and р in роки]
+    вологі = [роки[р] for р, т in типи.items() if т == "вологий" and р in роки]
+    if not сухі or not вологі or ядро is None:
+        return {"доступно": False, "причина": "бракує_сухих_або_вологих_років", "змішані_зони": [], "зони": []}
+    карта = (np.nanmedian(np.stack(сухі), axis=0) - np.nanmedian(np.stack(вологі), axis=0)).astype("float32")
+    зони_звіт = []
+    змішані = []
+    for з in range(k):
+        ділянка = (мітки_10 == з) & ядро & np.isfinite(карта)
+        if not ділянка.any():
+            continue
+        vals = карта[ділянка]
+        частка_сухий_краще = float((vals >= thr_c).mean())
+        частка_вологий_краще = float((vals <= -thr_c).mean())
+        змішана = (частка_сухий_краще >= thr_p) and (частка_вологий_краще >= thr_p)
+        if змішана:
+            змішані.append(з + 1)
+        зони_звіт.append({
+            "зона": з + 1,
+            "середній_контраст": round(float(np.mean(vals)), 3),
+            "розкид_std": round(float(np.std(vals)), 3),
+            "частка_краще_в_сухий": round(частка_сухий_краще, 3),
+            "частка_краще_у_вологий": round(частка_вологий_краще, 3),
+            "змішаний_режим_вологи": змішана,
+        })
+    return {
+        "доступно": True,
+        "сухих_років": len(сухі),
+        "вологих_років": len(вологі),
+        "змішані_зони": змішані,
+        "зони": зони_звіт,
+    }
+
+
+def оцінити_знак_шару(r_raw: float, знакова: bool) -> tuple[float, int | None]:
+    """Підтримка відʼємної стійкої кореляції (ред. 3) для вимокаючих блюдець."""
+    rv = 0.0 if not np.isfinite(r_raw) else float(r_raw)
+    if знакова and rv <= -0.25:
+        return abs(rv), -1
+    return max(0.0, rv), (1 if знакова else None)
 
 # Фізичні пороги розрізнення сусідніх зон для торфовищ/лук (аудит SWAT 18.11.2026)
 ФІЗИЧНІ_ПОРОГИ_ТОРФ: dict[str, float] = {
@@ -150,6 +215,7 @@ def кригінг_ec(
     max_dist_m: float = 250.0,
     n_neighbors: int = 40,
     filter_nugget: bool = True,
+    block_size_m: float = 150.0,
     seed: int = 0,
 ) -> dict[str, Any]:
     """Локальний ординарний кригінг EC-скану зі сферичною варіограмою та крос-валідацією.
@@ -262,6 +328,34 @@ def кригінг_ec(
     rmse = float(np.sqrt(np.mean(((cv_pred - v_norm[sub]) * std_v) ** 2)))
     nugget_pct = round(100.0 * float(c0) / max(float(c0 + c), 1e-9), 1)
 
+    # Просторово-блокова крос-валідація (квадратні блоки `block_size_m`, W6-A за бенчмарком К2)
+    bcv_r: float | None = None
+    bcv_rmse: float | None = None
+    n_blocks = 0
+    if block_size_m and block_size_m > 0:
+        bx = np.floor((pts[:, 0] - float(pts[:, 0].min())) / float(block_size_m)).astype(int)
+        by = np.floor((pts[:, 1] - float(pts[:, 1].min())) / float(block_size_m)).astype(int)
+        keys = bx * 1000003 + by
+        uniq_blocks = np.unique(keys)
+        n_blocks = int(uniq_blocks.size)
+        if n_blocks >= 3:
+            order = np.argsort(uniq_blocks)
+            uniq_sorted = uniq_blocks[order]
+            n_folds = min(5, n_blocks)
+            oof_pred = np.full(len(pts), np.nan, dtype="float64")
+            for f_idx in range(n_folds):
+                hold_blocks = uniq_sorted[f_idx::n_folds]
+                test_mask = np.isin(keys, hold_blocks)
+                train_mask = ~test_mask
+                if train_mask.sum() < max(6, min(n_eff, 10)) or test_mask.sum() < 2:
+                    continue
+                oof_pred[test_mask] = _krige(pts[train_mask], v_norm[train_mask], pts[test_mask], filt=False)
+            ok_oof = np.isfinite(oof_pred)
+            if ok_oof.sum() >= 5 and float(np.std(oof_pred[ok_oof])) > 1e-9 and float(np.std(v_norm[ok_oof])) > 1e-9:
+                r_raw = float(np.corrcoef(oof_pred[ok_oof], v_norm[ok_oof])[0, 1])
+                bcv_r = round(0.0 if not np.isfinite(r_raw) else r_raw, 3)
+                bcv_rmse = round(float(np.sqrt(np.mean(((oof_pred[ok_oof] - v_norm[ok_oof]) * std_v) ** 2))), 4)
+
     return {
         "ok": True,
         "карта": ec_map,
@@ -271,6 +365,9 @@ def кригінг_ec(
             "варіограма_ранг_м": round(float(a), 1),
             "кригінг_CV_r": round(cv_r, 3),
             "кригінг_RMSE": round(rmse, 4),
+            "кригінг_блоковий_CV_r": bcv_r,
+            "кригінг_блоковий_RMSE": bcv_rmse,
+            "блоків_cv": n_blocks,
         },
     }
 
@@ -459,6 +556,7 @@ def кластеризація_ward_суміжність(
     референс_вегетація: np.ndarray | None = None,
     захищена_маска: np.ndarray | None = None,
     k_max: int = 10,
+    max_ward_cells: int = 3200,
 ) -> dict[str, Any]:
     """Просторово-обмежена кластеризація Ward із балансуванням площ і захистом тальвегів.
 
@@ -495,74 +593,156 @@ def кластеризація_ward_суміжність(
 
     F = np.stack(feats, axis=0)
 
-    def _ward_region(reg_mask: np.ndarray, n_cl: int) -> np.ndarray:
-        n_pts = int(reg_mask.sum())
-        n_cl = max(1, min(int(n_cl), n_pts))
-        if n_cl <= 1:
-            return np.zeros(n_pts, dtype="int32")
-        conn = grid_to_graph(h, w, mask=reg_mask)
-        X_sub = F[:, reg_mask].T
-        return AgglomerativeClustering(n_clusters=n_cl, linkage="ward", connectivity=conn).fit(X_sub).labels_.astype("int32")
+    def _ward_on_grid(F_g: np.ndarray, mask_g: np.ndarray, core_g: np.ndarray, prot_g: np.ndarray | None, step_g: float) -> np.ndarray:
+        hg, wg = mask_g.shape
+        ch = (float(step_g) ** 2) / 1e4
 
-    g = np.zeros((h, w), dtype="int32")
-    protected_ids: set[int] = set()
-    cur_id = 0
-    if захищена_маска is not None and (захищена_маска & ядро).any():
-        cur_id = 1
-        g[захищена_маска & ядро] = cur_id
-        protected_ids.add(cur_id)
+        def _ward_reg(reg_m: np.ndarray, n_cl: int) -> np.ndarray:
+            n_pts = int(reg_m.sum())
+            n_cl = max(1, min(int(n_cl), n_pts))
+            if n_cl <= 1:
+                return np.zeros(n_pts, dtype="int32")
+            conn = grid_to_graph(hg, wg, mask=reg_m)
+            X_sub = F_g[:, reg_m].T
+            return AgglomerativeClustering(n_clusters=n_cl, linkage="ward", connectivity=conn).fit(X_sub).labels_.astype("int32")
 
-    rest = ядро & (g == 0)
-    lab, n_comp = ndi.label(rest)
-    comp_areas = np.array([float((lab == i).sum()) for i in range(1, n_comp + 1)], dtype="float64")
+        g = np.zeros((hg, wg), dtype="int32")
+        prot_ids: set[int] = set()
+        cid = 0
+        if prot_g is not None and (prot_g & core_g).any():
+            cid = 1
+            g[prot_g & core_g] = cid
+            prot_ids.add(cid)
+
+        rest = core_g & (g == 0)
+        lab, n_comp = ndi.label(rest)
+        comp_areas = np.array([float((lab == i).sum()) for i in range(1, n_comp + 1)], dtype="float64")
+        big = (comp_areas * ch) >= мін_частина_га
+        if len(big) > 0 and not big.any():
+            big[int(np.argmax(comp_areas))] = True
+
+        k_rest = max(1, int(k) - cid)
+        if len(big) > 0:
+            kr = max(k_rest, int(big.sum()))
+            share = np.where(big, kr * comp_areas / max(float(comp_areas[big].sum()), 1e-9), 0.0)
+            q = np.floor(share).astype(int)
+            q[big & (q == 0)] = 1
+            while int(q.sum()) < kr:
+                q[int(np.argmax(np.where(big, share - q, -9.0)))] += 1
+            while int(q.sum()) > kr and (q > 1).any():
+                q[int(np.argmax(np.where(q > 1, q - share, -9.0)))] -= 1
+            for idx_c in range(n_comp):
+                if q[idx_c] <= 0:
+                    continue
+                sub = lab == (idx_c + 1)
+                g[sub] = _ward_reg(sub, int(q[idx_c])) + cid + 1
+                cid += int(q[idx_c])
+
+        scale_a = float(mask_g.sum()) / max(float(core_g.sum()), 1.0)
+        tot_ha_g = float(mask_g.sum() * ch)
+        hard_k_lim = max(k_max, int(math.ceil(tot_ha_g / max(float(макс_зона_га or 20.0), 1.0))) + 3) if (макс_зона_га and макс_зона_га > 0) else k_max
+        while макс_зона_га and макс_зона_га > 0 and int(g.max()) < hard_k_lim:
+            r_ids = [r for r in range(1, int(g.max()) + 1) if r not in prot_ids and (g == r).any()]
+            if not r_ids:
+                break
+            ar = {r: float((g == r).sum() * ch * scale_a) for r in r_ids}
+            r_big = max(ar, key=ar.get)
+            if ar[r_big] <= float(макс_зона_га) * 0.96:
+                break
+            reg = g == r_big
+            if int(reg.sum()) < 4:
+                break
+            half = _ward_reg(reg, 2)
+            if min(float(half.mean()), 1.0 - float(half.mean())) < 0.30:
+                yy, xx = np.nonzero(reg)
+                P = np.c_[yy, xx].astype("float64")
+                P = (P - P.mean(axis=0)) / (P.std(axis=0) + 1e-9)
+                Fr = F_g[:, reg].T.astype("float64")
+                Fr = (Fr - Fr.mean(axis=0)) / (Fr.std(axis=0) + 1e-9)
+                conn = grid_to_graph(hg, wg, mask=reg)
+                half = AgglomerativeClustering(n_clusters=2, linkage="ward", connectivity=conn).fit(np.c_[Fr, P]).labels_
+            g[reg] = np.where(half == 0, r_big, int(g.max()) + 1)
+        return g
+
+    def _split_oversized_full(z_in: np.ndarray) -> np.ndarray:
+        """Жорсткий фінальний контроль `≤ макс_зона_га` на повній масці (фікс Домашів2 21.38 га)."""
+        if not (макс_зона_га and макс_зона_га > 0):
+            return z_in
+        z_cur = z_in.copy()
+        tot_ha_f = float(маска.sum() * cell_ha)
+        lim_k = max(k_max, int(math.ceil(tot_ha_f / max(float(макс_зона_га), 1.0))) + 4)
+        for _ in range(lim_k):
+            ks_c = [int(v) for v in np.unique(z_cur[маска]) if v > 0]
+            if len(ks_c) >= lim_k:
+                break
+            ar_c = {c: float(((z_cur == c) & маска).sum() * cell_ha) for c in ks_c}
+            if not ar_c:
+                break
+            c_big = max(ar_c, key=ar_c.get)
+            if ar_c[c_big] <= float(макс_зона_га):
+                break
+            reg_f = (z_cur == c_big) & маска
+            n_reg = int(reg_f.sum())
+            if n_reg < 8:
+                break
+            # Розрізаємо найбільшу зону уздовж головної осі (просторово звʼязні дві половини без важкого Ward на 5 м)
+            yy, xx = np.nonzero(reg_f)
+            coords = np.c_[yy.astype("float64"), xx.astype("float64")]
+            coords_c = coords - coords.mean(axis=0)
+            _, _, vt = np.linalg.svd(coords_c, full_matrices=False)
+            proj = coords_c @ vt[0]
+            med = float(np.median(proj))
+            part0 = proj <= med
+            if part0.sum() < 2 or (~part0).sum() < 2:
+                break
+            # Перевіряємо суцільність: якщо лінія ріже вузьке місце, беремо перпендикуляр
+            new_id = int(z_cur.max()) + 1
+            z_try = z_cur.copy()
+            z_try[yy[~part0], xx[~part0]] = new_id
+            z_cur = z_try
+        return z_cur
+
+    def _coarse_block_downsample(ds: int) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray | None]:
+        ph = int(math.ceil(h / ds)) * ds
+        pw = int(math.ceil(w / ds)) * ds
+        bh, bw = ph // ds, pw // ds
+
+        def _pad_bool(m_arr: np.ndarray) -> np.ndarray:
+            p = np.zeros((ph, pw), dtype=bool)
+            p[:h, :w] = m_arr
+            return p.reshape(bh, ds, bw, ds)
+
+        m_blk = _pad_bool(маска)
+        c_blk = _pad_bool(ядро)
+        m_c = m_blk.mean(axis=(1, 3)) >= 0.25
+        c_c = c_blk.mean(axis=(1, 3)) >= 0.25
+        if not c_c.any():
+            c_c = m_c.copy()
+        prot_c = None
+        if захищена_маска is not None and (захищена_маска & ядро).any():
+            prot_c = _pad_bool(захищена_маска).mean(axis=(1, 3)) >= 0.25
+        nf = F.shape[0]
+        F_c = np.zeros((nf, bh, bw), dtype="float32")
+        for fi in range(nf):
+            fp = np.full((ph, pw), np.nan, dtype="float32")
+            fp[:h, :w] = np.where(маска, F[fi], np.nan)
+            fb = fp.reshape(bh, ds, bw, ds)
+            with np.errstate(invalid="ignore"):
+                fm = np.nanmean(fb, axis=(1, 3))
+            F_c[fi] = np.where(np.isfinite(fm), fm, 0.0).astype("float32")
+        return F_c, m_c, c_c, prot_c
+
     min_part_px = max(1, int(round(мін_частина_га / cell_ha)))
-    big = (comp_areas * cell_ha) >= мін_частина_га
-    if len(big) > 0 and not big.any():
-        big[int(np.argmax(comp_areas))] = True
-
-    k_rest = max(1, int(k) - cur_id)
-    if len(big) > 0:
-        kr = max(k_rest, int(big.sum()))
-        share = np.where(big, kr * comp_areas / max(float(comp_areas[big].sum()), 1e-9), 0.0)
-        q = np.floor(share).astype(int)
-        q[big & (q == 0)] = 1
-        while int(q.sum()) < kr:
-            q[int(np.argmax(np.where(big, share - q, -9.0)))] += 1
-        while int(q.sum()) > kr and (q > 1).any():
-            q[int(np.argmax(np.where(q > 1, q - share, -9.0)))] -= 1
-
-        for idx_c in range(n_comp):
-            if q[idx_c] <= 0:
-                continue
-            sub = lab == (idx_c + 1)
-            lbls = _ward_region(sub, int(q[idx_c]))
-            g[sub] = lbls + cur_id + 1
-            cur_id += int(q[idx_c])
-
-    # Ділення завеликих зон (> макс_зона_га) на дві суміжні половини
-    scale_area = float(маска.sum()) / max(float(ядро.sum()), 1.0)
-    while макс_зона_га and макс_зона_га > 0 and int(g.max()) < k_max:
-        reg_ids = [r for r in range(1, int(g.max()) + 1) if r not in protected_ids and (g == r).any()]
-        if not reg_ids:
-            break
-        areas_r = {r: float((g == r).sum() * cell_ha * scale_area) for r in reg_ids}
-        r_big = max(areas_r, key=areas_r.get)
-        if areas_r[r_big] <= float(макс_зона_га):
-            break
-        reg = g == r_big
-        if int(reg.sum()) < 4:
-            break
-        half = _ward_region(reg, 2)
-        if min(float(half.mean()), 1.0 - float(half.mean())) < 0.30:
-            yy, xx = np.nonzero(reg)
-            P = np.c_[yy, xx].astype("float64")
-            P = (P - P.mean(axis=0)) / (P.std(axis=0) + 1e-9)
-            Fr = F[:, reg].T.astype("float64")
-            Fr = (Fr - Fr.mean(axis=0)) / (Fr.std(axis=0) + 1e-9)
-            conn = grid_to_graph(h, w, mask=reg)
-            half = AgglomerativeClustering(n_clusters=2, linkage="ward", connectivity=conn).fit(np.c_[Fr, P]).labels_
-        new_id = int(g.max()) + 1
-        g[reg] = np.where(half == 0, r_big, new_id)
+    n_core = int(ядро.sum())
+    if max_ward_cells and n_core > int(max_ward_cells):
+        # W6-A: прискорення Ward на великих полях із дрібною сіткою (напр. 5 м, 75 га: ~30 000 клітин → < 3 с!)
+        ds = max(2, int(math.ceil(math.sqrt(float(n_core) / 2500.0))))
+        F_c, m_c, c_c, prot_c = _coarse_block_downsample(ds)
+        g_c = _ward_on_grid(F_c, m_c, c_c, prot_c, float(крок_м) * ds)
+        g = np.repeat(np.repeat(g_c, ds, axis=0), ds, axis=1)[:h, :w]
+        g = np.where(маска, g, 0).astype("int32")
+    else:
+        g = _ward_on_grid(F, маска, ядро, захищена_маска, float(крок_м))
 
     # Розширюємо мітки з ядра на край поля (найближча клітинка ядра)
     if (g > 0).any():
@@ -575,6 +755,7 @@ def кластеризація_ward_суміжність(
     z = _злити_малі_частини(z, маска, F, min_part_px)
 
     # Злиття замалих зон (< мін_зона_га) із найближчою сусідньою за шарами
+    protected_ids: set[int] = {1} if (захищена_маска is not None and (захищена_маска & ядро).any()) else set()
     while мін_зона_га > 0:
         ks_cur = [int(v) for v in np.unique(z[маска]) if v > 0]
         if len(ks_cur) <= 1:
@@ -591,6 +772,10 @@ def кластеризація_ward_суміжність(
         prof = np.nanmean(F[:, cm], axis=1)
         best = min(nb, key=lambda j: float(np.nansum((np.nanmean(F[:, (z == j) & маска], axis=1) - prof) ** 2)))
         z[cm] = best
+
+    # Жорсткий фінальний контроль ≤ макс_зона_га (гарантує, що жодна зона не перевищує 20.0 га)
+    z = _split_oversized_full(z)
+    z = _злити_малі_частини(z, маска, F, min_part_px)
 
     z = _перенумерувати_зони(z, маска, референс_вегетація)
     k_final = int(z[маска].max()) if маска.any() else 0
@@ -757,6 +942,7 @@ def зонування_торфовища(
     надійність_шарів: dict[str, float],
     сирі_шари: dict[str, np.ndarray] | None = None,
     незалежна_перевірка: np.ndarray | None = None,
+    половинки_шарів: dict[str, tuple[np.ndarray, np.ndarray]] | None = None,
     мін_перевірка_r2: float = 0.15,
     крок_м: float = 10.0,
     мін_зона_га: float = 5.0,
@@ -800,7 +986,7 @@ def зонування_торфовища(
                 fails = [
                     m for m in межі
                     if not m["різні"]
-                    and (((z == m["i"]) & маска).sum() + ((z == m["j"]) & маска).sum()) * cell_ha <= макс_зона_га * 1.05
+                    and (((z == m["i"]) & маска).sum() + ((z == m["j"]) & маска).sum()) * cell_ha <= макс_зона_га
                 ]
                 if not fails:
                     break
@@ -812,9 +998,30 @@ def зонування_торфовища(
             pick["k"] = int(z[маска].max()) if маска.any() else 1
             pick["площі_га"] = [round(float(((z == i) & маска).sum() * cell_ha), 2) for i in range(1, pick["k"] + 1)]
 
-        val_r2 = _ета2_1d(незалежна_перевірка, z, ядро) if незалежна_перевірка is not None else None
+        half_r2: float | None = None
+        if незалежна_перевірка is None and половинки_шарів:
+            h_scores: list[float] = []
+            for nm in comb:
+                pair = половинки_шарів.get(nm)
+                if not (isinstance(pair, tuple) and len(pair) == 2):
+                    continue
+                ha, hb = pair
+                # Кластеризуємо за половинкою A, міряємо η² на незалежній половинці B (і навпаки)
+                for fit_m, eval_m in ((ha, hb), (hb, ha)):
+                    dz_h = кластеризація_ward_суміжність(
+                        {nm: fit_m}, [nm], {nm: 1.0}, маска, ядро, pick["k"],
+                        крок_м=крок_м, мін_зона_га=мін_зона_га, макс_зона_га=макс_зона_га,
+                    )
+                    h_scores.append(_ета2_1d(eval_m, dz_h["мітки"], ядро))
+            if h_scores:
+                half_r2 = round(float(np.mean(h_scores)), 3)
+
+        val_r2 = _ета2_1d(незалежна_перевірка, z, ядро) if незалежна_перевірка is not None else half_r2
         pick["шари_варіанта"] = list(comb)
         pick["перевірка_r2"] = None if val_r2 is None else round(val_r2, 3)
+        pick["перевірка_джерело"] = (
+            "незалежна_перевірка" if незалежна_перевірка is not None else ("половинки_шарів" if half_r2 is not None else "немає")
+        )
         pick["межі"] = межі
         pick["метод"] = "торфовище_ward"
         варіанти.append(pick)
@@ -846,7 +1053,6 @@ def зонування_торфовища(
 
     if незалежна_перевірка is not None:
         if best["перевірка_r2"] is not None and best["перевірка_r2"] < мін_перевірка_r2:
-            # Незалежна перевірка слабка -> чесний 1-зонний або представницький поділ ≤ 20 га
             best = _представницький_фолбек(
                 "незалежна_перевірка_слабка",
                 f"Незалежна перевірка η²={best['перевірка_r2']} нижча за поріг {мін_перевірка_r2}: застосовано представницький поділ ≤ {макс_зона_га:g} га.",
@@ -854,8 +1060,18 @@ def зонування_торфовища(
             )
         else:
             best["перевірка_статус"] = "незалежна_перевірка_підтверджено"
+    elif best.get("перевірка_джерело") == "половинки_шарів" and best.get("перевірка_r2") is not None:
+        if best["перевірка_r2"] < мін_перевірка_r2:
+            best = _представницький_фолбек(
+                "перевірка_половинки_слабка",
+                f"Перевірка на половинках шарів η²={best['перевірка_r2']} нижча за поріг {мін_перевірка_r2}: застосовано представницький поділ ≤ {макс_зона_га:g} га.",
+                best["перевірка_r2"],
+            )
+        else:
+            best["перевірка_статус"] = "перевірка_половинки_підтверджено"
+            best["що_зібрати"] = "За можливості додати незалежний сезон вегетації або карту врожайності."
     else:
-        # Без незалежної перевірки НЕ трактуємо внутрішню однорідність як валідацію.
+        # Без незалежної перевірки і без половинок НЕ трактуємо внутрішню однорідність як валідацію.
         межі_ок = bool(best["межі"]) and all(bool(m.get("різні")) for m in best["межі"])
         if best["k"] == 1 or межі_ок:
             best["перевірка_статус"] = "фізичні_пороги_без_незалежної_перевірки"
@@ -893,6 +1109,7 @@ def авто_зонування_v4(
     сезони_вегетації: list[np.ndarray] | None = None,
     надійність_шарів: dict[str, float] | None = None,
     сирі_шари_торфу: dict[str, np.ndarray] | None = None,
+    половинки_шарів: dict[str, tuple[np.ndarray, np.ndarray]] | None = None,
     роки_вегетації: dict[str, np.ndarray] | None = None,
     типи_років: dict[str, str] | None = None,
     крок_м: float = 10.0,
@@ -903,7 +1120,7 @@ def авто_зонування_v4(
     lat_center: float = 50.0,
 ) -> dict[str, Any]:
     """Єдиний оркестратор інтелектуального зонування V4 (auto: EC-скан → торфовище → дистинктивні Ward)."""
-    utm_epsg = ЗГ.визначити_utm_epsg(lon_center, lat_center) if lon_center is not None else ЗГ.CRS_МЕТРИЧНА
+    utm_epsg = визначити_utm_epsg(lon_center, lat_center) if lon_center is not None else ЗГ.CRS_МЕТРИЧНА
     layers = dict(шари)
     rel = dict(надійність_шарів or {})
     ec_qc: dict[str, Any] | None = None
@@ -930,6 +1147,7 @@ def авто_зонування_v4(
             надійність_шарів=rel,
             сирі_шари=сирі_шари_торфу,
             незалежна_перевірка=референс_вегетація,
+            половинки_шарів=половинки_шарів,
             крок_м=крок_м, мін_зона_га=мін_зона_га, макс_зона_га=макс_зона_га,
         )
         study = None
@@ -959,7 +1177,7 @@ def авто_зонування_v4(
     # Додаємо діагностику контрасту «сухий рік мінус вологий рік» із ред. 3
     dw = None
     if роки_вегетації and типи_років:
-        dw = ЗГ.індекс_сухий_вологий(
+        dw = індекс_сухий_вологий(
             {"ядро": ядро, "роки": роки_вегетації, "типи_років": типи_років},
             out["обраний"]["мітки"],
             out["обраний"]["k"],

@@ -41,6 +41,10 @@ _ПРИВАТНІ_ПІДТЕКИ_РОБОТИ_RE = re.compile(
     flags=re.IGNORECASE,
 )
 _ШЛЯХ_РОБОТИ_RE = re.compile(r"(^|[/\\])робота([/\\]|$)", flags=re.IGNORECASE)
+# Вузький білий список точних назв колонок Excel/UI, що не є шляхом до приватної теки робота/.
+_ДОЗВОЛЕНІ_НАЗВИ_КОЛОНОК_UI = frozenset({
+    ("app/core/мозок/виконання_сезону.py", "робота"),
+})
 
 _ЗАБОРОНЕНІ_АГРО_СЛОВА_У_РУШІЇ = (
     "пшениц",
@@ -97,6 +101,8 @@ def знайти_звернення_до_роботи_в_ast(source_code: str, r
     for node in ast.walk(tree):
         if isinstance(node, ast.Constant) and isinstance(node.value, str) and id(node) not in docstring_nodes:
             s = node.value.strip()
+            if (rel_path, s) in _ДОЗВОЛЕНІ_НАЗВИ_КОЛОНОК_UI and not _ПРИВАТНІ_ПІДТЕКИ_РОБОТИ_RE.search(s):
+                continue
             if _ПРИВАТНІ_ПІДТЕКИ_РОБОТИ_RE.search(s) or _ШЛЯХ_РОБОТИ_RE.search(s):
                 знахідки.append(f"{rel_path}:{getattr(node, 'lineno', '?')} -> {s!r}")
     return знахідки
