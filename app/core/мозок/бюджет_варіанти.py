@@ -442,8 +442,19 @@ def _побудувати_касовий_календар(
     overhead_ha: float,
     rev_ha: float | None,
     harvest_month: str,
+    has_complete_costs: bool = True,
 ) -> dict[str, Any]:
-    """Будує помісячний касовий календар (відтік коштів vs прихід виручки) та визначає пік касового розриву."""
+    """Будує помісячний касовий календар (відтік коштів vs прихід виручки) та визначає пік касового розриву.
+    За відсутності прямих цін (`has_complete_costs=False`) не малює нулі замість невідомих витрат."""
+    if not has_complete_costs:
+        return {
+            "статус": "не_пораховано",
+            "причина": "відсутні прямі ціни матеріалів — касовий календар не будується на нулях",
+            "місяці": [],
+            "пік_касового_розриву_грн": None,
+            "пік_касового_розриву_грн_га": None,
+            "місяць_піку": None,
+        }
     # Типовий розподіл оплат по місяцях сезону (у межах реальних 100% затверджених сум без вигадування нових витрат)
     outflow_weights: dict[str, tuple[float, float, float, float]] = {
         # місяць: (частка_бази, частка_резерву, частка_робіт, частка_загальних)
@@ -512,7 +523,8 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
 
         crop_coup = (cross_ctx.couplings.get("crop_plan").value if (cross_ctx and cross_ctx.couplings.get("crop_plan")) else None) or {}
         harv_coup = (cross_ctx.couplings.get("harvest_and_release_window").value if (cross_ctx and cross_ctx.couplings.get("harvest_and_release_window")) else None) or {}
-        культура = str(kwargs.get("культура") or crop_coup.get("crop_t") or "Кукурудза")
+        raw_crop = kwargs.get("культура") or crop_coup.get("crop_t")
+        культура = str(raw_crop).strip() if raw_crop else None
 
         # Чи є контур у поля (DEC-129 п. 3: поля без контуру — окремим списком, не в суму господарства!)
         has_contour = bool(kwargs.get("має_контур", float(memory.area_ha or 0.0) > 0.0))
@@ -534,7 +546,7 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
             v_f = _fnum(v_m)
             if v_f is not None and v_f > 0:
                 eff_farm_prices[k_m] = v_f
-        ціна_інфо = реєстр_правил.ціна_культури(культура, eff_farm_prices)
+        ціна_інфо = реєстр_правил.ціна_культури(культура, eff_farm_prices) if культура else {}
         price_t = _fnum(
             ціна_інфо.get("ціна_грн_т")
             if isinstance(ціна_інфо, dict)
@@ -552,25 +564,22 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
         # Урожайність по 3 типах року (сухий · нормальний · вологий)
         raw_y3 = kwargs.get("врожай_3_погод") if isinstance(kwargs.get("врожай_3_погод"), dict) else {}
         base_y = _fnum(kwargs.get("урожай_т_га") if kwargs.get("урожай_т_га") is not None else crop_coup.get("expected_yield_t_ha"))
-        # Резерв 1: реальна історія врожайності поля (підтримує український ключ `урожай_т_га` і англ. `yield_t_ha`, пріоритет — та сама культура!)
-        if base_y is None and memory.yield_history:
+        same_crop_y_all: list[float] = []
+        if культура and memory.yield_history:
             k_low = культура.lower()
-            same_crop_y: list[float] = []
-            any_crop_y: list[float] = []
             for y in memory.yield_history.values():
                 if not isinstance(y, dict):
                     continue
                 yv = _fnum(y.get("урожай_т_га") if y.get("урожай_т_га") is not None else y.get("yield_t_ha"))
                 if yv is None or yv <= 0:
                     continue
-                any_crop_y.append(yv)
                 yc = str(y.get("культура") or y.get("crop") or "").lower()
                 if yc and (k_low in yc or yc in k_low):
-                    same_crop_y.append(yv)
-            chosen_y = same_crop_y or []
-            if chosen_y:
-                chosen_y.sort()
-                base_y = chosen_y[len(chosen_y) // 2]
+                    same_crop_y_all.append(yv)
+            same_crop_y_all.sort()
+        # Резерв 1: реальна історія врожайності поля (пріоритет — та сама культура!)
+        if base_y is None and same_crop_y_all:
+            base_y = same_crop_y_all[len(same_crop_y_all) // 2]
         # Резерв 2: з очікуваної виручки ротації `expected_revenue_uah_ha / price_t` (якщо культури ще не було на цьому полі!)
         if base_y is None and price_t and price_t > 0:
             rot_rev = _fnum(crop_coup.get("expected_revenue_uah_ha"))
@@ -586,8 +595,24 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
             if any_y:
                 base_y = any_y[len(any_y) // 2]
 
+        # Множники по типах року: емпіричні P25/P50/P75 при ≥ 3 врожаях тієї ж культури, інакше явно позначене припущення з вилкою!
+        if len(same_crop_y_all) >= 3:
+            n_sy = len(same_crop_y_all)
+            p50 = same_crop_y_all[n_sy // 2]
+            p25 = same_crop_y_all[max(0, n_sy // 4)]
+            p75 = same_crop_y_all[min(n_sy - 1, (3 * n_sy) // 4)]
+            m_dry = round(max(0.65, min(0.95, p25 / p50)), 3) if p50 > 0 else 0.84
+            m_wet = round(max(1.03, min(1.25, p75 / p50)), 3) if p50 > 0 else 1.07
+            wx_mults = (("сухий", m_dry), ("нормальний", 1.00), ("вологий", m_wet))
+            wx_mult_src = "емпірична_історія_поля"
+            wx_mult_fork = {"сухий": [m_dry, m_dry], "нормальний": [1.0, 1.0], "вологий": [m_wet, m_wet]}
+        else:
+            wx_mults = (("сухий", 0.84), ("нормальний", 1.00), ("вологий", 1.07))
+            wx_mult_src = "припущення_проєкту_вилка"
+            wx_mult_fork = {"сухий": [0.75, 0.92], "нормальний": [1.0, 1.0], "вологий": [1.03, 1.15]}
+
         yield_by_wx: dict[str, float | None] = {}
-        for wx, mult in (("сухий", 0.84), ("нормальний", 1.00), ("вологий", 1.07)):
+        for wx, mult in wx_mults:
             if _fnum(raw_y3.get(wx)) is not None:
                 yield_by_wx[wx] = round(float(raw_y3[wx]), 2)
             elif base_y is not None:
@@ -601,7 +626,7 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
             else правила_бюд["включати_роботи_й_сушіння_типово"]
         )
         статті = _зібрати_статті_з_контексту(memory, cross_ctx, kwargs)
-        harv_month = _місяць_збирання_з_дати(harv_coup.get("field_release_date"), культура)
+        harv_month = _місяць_збирання_з_дати(harv_coup.get("field_release_date"), культура or "")
 
         return {
             "memory": memory,
@@ -612,24 +637,30 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
             "культура": культура,
             "має_контур": has_contour,
             "ціна_т_грн": price_t,
+            "ціна_походження": ціна_інфо if isinstance(ціна_інфо, dict) else {},
             "врожай_3_погод": yield_by_wx,
+            "врожай_3_погод_джерело": wx_mult_src,
+            "врожай_3_погод_вилка_множників": wx_mult_fork,
             "include_ops": include_ops,
             "статті": статті,
             "місяць_збирання": harv_month,
         }
 
     def визначити_потреби(self, ctx: dict[str, Any]) -> list[dict[str, Any]]:
+        к_lbl = ctx.get("культура") or "не визначено"
         return [
             КР.потреба(
                 ід="budget_3_weathers_cashflow_procurement",
-                що=f"Сформувати три повні бюджети (Сухий · Нормальний · Вологий рік), касовий календар та відомість закупівель для «{ctx['культура']}»",
-                стан=КР.ОБҐРУНТОВАНО if ctx["має_контур"] else КР.НЕ_ОЦІНЕНО,
+                що=f"Сформувати три повні бюджети (Сухий · Нормальний · Вологий рік), касовий календар та відомість закупівель для «{к_lbl}»",
+                стан=КР.ОБҐРУНТОВАНО if (ctx["має_контур"] and ctx.get("культура")) else КР.НЕ_ОЦІНЕНО,
                 підстава="Канон Власника DEC-128..211: три погоди поруч, можлива закупівля повною сумою, поля без контуру окремо",
                 джерела=["docs/product/теми/бюджет_трьох_типів_року.md", "правила_власника.json"],
             )
         ]
 
     def перевірити_ворота(self, ctx: dict[str, Any], потреби: list[dict[str, Any]]) -> dict[str, Any]:
+        if not ctx.get("культура"):
+            return {"стан": КР.НЕ_ДОВЕДЕНО, "причини": ["Культура плану не визначена — бюджет не підставляє культуру за замовчуванням."]}
         if not ctx["має_контур"] and ctx["правила_бюд"]["виключати_поля_без_контуру"]:
             return {"стан": КР.НЕ_ДОВЕДЕНО, "причини": ["DEC-129 п. 3: поле без контуру виводиться окремим списком і не входить у суми бюджету господарства."]}
         return {"стан": КР.ДОПУСТИМО, "причини": []}
@@ -640,6 +671,8 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
         потреби: list[dict[str, Any]],
         ворота: dict[str, Any],
     ) -> list[dict[str, Any]]:
+        if not ctx.get("культура"):
+            return []
         п_бюд = ctx["правила_бюд"]
         ст = ctx["статті"]
         area_ha = float(ctx["memory"].area_ha or 0.0)
@@ -662,12 +695,13 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
                     missing_prices.append(lbl)
 
         base_components = [v for v in (ст["насіння_грн_га"], ст["добрива_грн_га"], ст["вапно_грн_га"], ст["захист_база_грн_га"]) if v is not None]
-        base_ha_norm = round(sum(base_components), 2) if base_components else 0.0
-        reserve_ha_full = round(float(ст["захист_резерв_грн_га"]), 2) if ст["захист_резерв_грн_га"] is not None else 0.0
+        base_ha_norm: float | None = round(sum(base_components), 2) if base_components else None
+        reserve_ha_full: float | None = round(float(ст["захист_резерв_грн_га"]), 2) if ст["захист_резерв_грн_га"] is not None else None
         ops_raw_list = [v for v in (ст["обробіток_роботи_грн_га"], ст["збирання_роботи_грн_га"]) if v is not None]
         ops_ha_val = round(sum(ops_raw_list), 2) if ops_raw_list else 0.0
         drying_ha_val = round(float(ст["сушіння_грн_га"]), 2) if ст["сушіння_грн_га"] is not None else 0.0
         oh_ha_val = round(float(ст["загальні_грн_га"]), 2) if ст["загальні_грн_га"] is not None else 0.0
+        has_any_known_cost = bool(base_components or reserve_ha_full is not None or ops_raw_list or drying_ha_val > 0 or oh_ha_val > 0)
 
         # Три повні бюджети поруч: Сухий · Нормальний · Вологий рік (витрати НІКОЛИ не множаться на ймовірність!)
         три_погоди: dict[str, dict[str, Any]] = {}
@@ -679,11 +713,12 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
             rev_ha = round(y_t * price_t, 2) if (y_t is not None and price_t is not None) else None
             # У сухий рік — мінімальні планові витрати (резерв фунгіцидів і сушіння не активуються); у нормальний/вологий — повною сумою!
             wx_base_ha = base_ha_norm
-            wx_res_ha = 0.0 if wx == "сухий" else reserve_ha_full
+            wx_res_ha: float | None = 0.0 if wx == "сухий" else reserve_ha_full
             wx_ops_ha = (ops_ha_val + (drying_ha_val if wx != "сухий" else 0.0)) if ctx["include_ops"] else 0.0
-            total_cost_ha = round(wx_base_ha + wx_res_ha + wx_ops_ha + oh_ha_val, 2)
-            # W0 P0-7 («немає даних ≠ 0»): при відсутніх прямих цінах матеріалів Різниця чесно = None (не фіктивна виручка!)
-            diff_ha = round(rev_ha - total_cost_ha, 2) if (rev_ha is not None and has_all_direct_prices) else None
+            partial_cost_ha = round(float(wx_base_ha or 0.0) + float(wx_res_ha or 0.0) + wx_ops_ha + oh_ha_val, 2)
+            # W9 / Аудит A (F2): за відсутності прямих цін витрати_усього_грн_га = None (не 0!)
+            total_cost_ha: float | None = partial_cost_ha if has_all_direct_prices else None
+            diff_ha = round(rev_ha - partial_cost_ha, 2) if (rev_ha is not None and has_all_direct_prices) else None
 
             if diff_ha is not None and wx in probs:
                 diffs_for_expected.append((diff_ha, float(probs[wx])))
@@ -701,7 +736,8 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
                 "роботи_поза_бюджетом_dec145": not ctx["include_ops"],
                 "загальні_витрати_грн_га": ст["загальні_грн_га"],
                 "витрати_усього_грн_га": total_cost_ha,
-                "витрати_усього_грн": round(total_cost_ha * area_ha, 0) if area_ha > 0 else None,
+                "відомі_часткові_витрати_грн_га": partial_cost_ha if has_any_known_cost else None,
+                "витрати_усього_грн": round(total_cost_ha * area_ha, 0) if (total_cost_ha is not None and area_ha > 0) else None,
                 "різниця_грн_га": diff_ha,
                 "різниця_грн": round(diff_ha * area_ha, 0) if (diff_ha is not None and area_ha > 0) else None,
                 "причина_неповної_різниці": (None if has_all_direct_prices else "відсутні ціни: " + ", ".join(missing_prices)),
@@ -712,18 +748,28 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
         expected_diff_ha = round(sum(d * w for d, w in diffs_for_expected) / w_sum, 2) if w_sum > 0 else None
 
         norm_b = три_погоди["нормальний"]
-        norm_cost_ha = float(norm_b["витрати_усього_грн_га"])
+        norm_cost_ha: float | None = float(norm_b["витрати_усього_грн_га"]) if norm_b["витрати_усього_грн_га"] is not None else None
         norm_yield = norm_b["урожай_т_га"]
         norm_rev = norm_b["виручка_грн_га"]
+        has_complete_cost = bool(has_all_direct_prices and norm_cost_ha is not None and norm_cost_ha > 0)
 
-        # Точка беззбитковості
-        be_yield = round(norm_cost_ha / price_t, 2) if (price_t and price_t > 0 and norm_cost_ha > 0) else None
-        be_price = round(norm_cost_ha / norm_yield, 0) if (norm_yield and norm_yield > 0 and norm_cost_ha > 0) else None
+        # Точка беззбитковості (лише при повних прямих витратах — без нулів!)
+        be_yield = round(norm_cost_ha / price_t, 2) if (has_complete_cost and price_t and price_t > 0) else None
+        be_price = round(norm_cost_ha / norm_yield, 0) if (has_complete_cost and norm_yield and norm_yield > 0) else None
         safety_margin_pct = round(((norm_yield - be_yield) / norm_yield) * 100.0, 1) if (norm_yield and be_yield is not None and norm_yield > 0) else None
 
-        # Стрес-тест ціни та врожаю
+        # Стрес-тест ціни та врожаю (W9 / Аудит A F1: НЕ будуємо стрес-тест на нульових витратах!)
         stress_points: list[dict[str, Any]] = []
-        if norm_rev is not None:
+        stress_status = "пораховано"
+        stress_reason: str | None = None
+        if not has_complete_cost:
+            stress_status = "не_пораховано"
+            stress_reason = (
+                "відсутні прямі ціни: " + ", ".join(missing_prices)
+                if missing_prices
+                else "витрати не визначені"
+            )
+        elif norm_rev is not None and norm_cost_ha is not None:
             for lbl, p_mult, y_mult in (
                 ("Ціна −20 %", 0.80, 1.00),
                 ("Ціна −10 %", 0.90, 1.00),
@@ -733,56 +779,67 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
             ):
                 s_diff = round(norm_rev * p_mult * y_mult - norm_cost_ha, 2)
                 stress_points.append({"сценарій": lbl, "різниця_грн_га": s_diff, "у_мінусі": s_diff < 0})
+        else:
+            stress_status = "не_пораховано"
+            stress_reason = "невідома виручка (бракує ціни продукції або врожаю)"
 
-        # Касовий календар (Cash-Flow)
+        # Касовий календар (Cash-Flow; за неповних цін не заповнюється нулями!)
         cashflow = _побудувати_касовий_календар(
             area_ha=area_ha,
-            base_ha=base_ha_norm,
-            reserve_ha=reserve_ha_full,
+            base_ha=float(base_ha_norm or 0.0),
+            reserve_ha=float(reserve_ha_full or 0.0),
             ops_ha=(ops_ha_val + drying_ha_val) if ctx["include_ops"] else 0.0,
             overhead_ha=oh_ha_val,
             rev_ha=norm_rev,
             harvest_month=ctx["місяць_збирання"],
+            has_complete_costs=has_complete_cost,
         )
 
-        # 6 канонічних осей Радара 1 для `"бюджет"` (`радари_етапів.py:92-99`; unknown -> None!)
-        has_cost_data = norm_cost_ha > 0
-        r_cash = round(min(0.92, max(0.08, (cashflow["пік_касового_розриву_грн_га"] / max(1.0, norm_rev)) * 1.1)), 3) if (has_cost_data and norm_rev) else None
+        # 6 канонічних осей Радара 1 для `"бюджет"` (`радари_етапів.py:92-99`; unknown -> None, без вигаданих 0.14/0.35!)
+        has_cost_data = has_complete_cost and norm_cost_ha is not None
+        peak_gap_ha = cashflow.get("пік_касового_розриву_грн_га")
+        r_cash = round(min(0.92, max(0.08, (float(peak_gap_ha) / max(1.0, norm_rev)) * 1.1)), 3) if (has_cost_data and norm_rev and peak_gap_ha is not None) else None
         r_sens = round(min(0.92, max(0.08, 1.0 - max(0.0, (safety_margin_pct or 0.0) / 70.0))), 3) if safety_margin_pct is not None else None
-        r_res = round(min(0.92, max(0.08, (reserve_ha_full / max(1.0, norm_cost_ha)) * 2.1)), 3) if has_cost_data else None
-        r_dry = round(min(0.92, max(0.08, (drying_ha_val / max(1.0, norm_rev)) * 4.5)), 3) if (drying_ha_val > 0 and norm_rev) else (0.14 if norm_rev else None)
+        r_res = round(min(0.92, max(0.08, (float(reserve_ha_full or 0.0) / max(1.0, float(norm_cost_ha))) * 2.1)), 3) if (has_cost_data and norm_cost_ha) else None
+        r_dry = round(min(0.92, max(0.08, (drying_ha_val / max(1.0, norm_rev)) * 4.5)), 3) if (drying_ha_val > 0 and norm_rev) else None
         r_def = round(min(0.92, max(0.10, 0.14 + ст["дефіцитів_технології"] * 0.22)), 3)
         r_unc = round(min(0.92, max(0.08, 0.12 + len(missing_prices) * 0.20)), 3)
 
         радар_1 = РЕ.побудувати_радар_ризиків(
             "бюджет",
             {
-                "касовий_розрив_і_витрати": {"значення": r_cash, "статус": "known" if r_cash is not None else "unknown", "драйвери": [f"пік {cashflow['пік_касового_розриву_грн_га']:g} грн/га ({cashflow['місяць_піку']})"] if r_cash is not None else []},
+                "касовий_розрив_і_витрати": {"значення": r_cash, "статус": "known" if r_cash is not None else "unknown", "драйвери": [f"пік {peak_gap_ha:g} грн/га ({cashflow['місяць_піку']})"] if r_cash is not None else []},
                 "чутливість_до_ціни_та_врожаю": {"значення": r_sens, "статус": "known" if r_sens is not None else "unknown", "драйвери": [f"запас міцності {safety_margin_pct}%"] if safety_margin_pct is not None else []},
-                "частка_умовного_резерву": {"значення": r_res, "статус": "known" if r_res is not None else "unknown", "драйвери": [f"резерв {reserve_ha_full:g} грн/га"] if r_res is not None else []},
+                "частка_умовного_резерву": {"значення": r_res, "статус": "known" if r_res is not None else "unknown", "драйвери": [f"резерв {float(reserve_ha_full or 0.0):g} грн/га"] if r_res is not None else []},
                 "ризик_сушіння_та_логістики": {"значення": r_dry, "статус": "known" if r_dry is not None else "unknown", "драйвери": [f"сушіння {drying_ha_val:g} грн/га"] if drying_ha_val > 0 else []},
-                "непокриті_дефіцити_технології": {"значення": r_def, "статус": "known", "драйвери": [f"блокувань S2..S6: {ст['дефіцитів_технології']}"]},
-                "ризик_невизначеності_даних": {"значення": r_unc, "статус": "known", "драйвери": [f"бракує цін: {', '.join(missing_prices) if missing_prices else 'усі ціни є'}"]},
+                "непокриті_дефіцити_технології": {"значення": r_def, "статус": "partial", "шкала": "умовна_технічна", "драйвери": [f"блокувань S2..S6: {ст['дефіцитів_технології']}"]},
+                "ризик_невизначеності_даних": {"значення": r_unc, "статус": "partial", "шкала": "умовна_технічна", "драйвери": [f"бракує цін: {', '.join(missing_prices) if missing_prices else 'усі ціни є'}"]},
             },
         )
 
-        avg_r1 = float(радар_1.get("середній_ризик") or 0.35)
+        avg_r1_raw = радар_1.get("середній_ризик")
+        avg_r1 = float(avg_r1_raw) if isinstance(avg_r1_raw, (int, float)) else None
         радар_2 = РЕ.побудувати_радар_цінності(
             "бюджет",
             {
-                "агрономічна_відповідність_полю": {"значення": round(max(0.20, 1.0 - r_def * 0.8), 3), "статус": "known"},
+                "агрономічна_відповідність_полю": {"значення": round(max(0.20, 1.0 - r_def * 0.8), 3), "статус": "partial", "шкала": "умовна_технічна"},
                 "економічна_ефективність_маржа": {
                     "значення": round(min(0.95, max(0.18, 0.55 + (expected_diff_ha / max(1.0, norm_rev)) * 0.7)), 3) if (expected_diff_ha is not None and norm_rev) else None,
                     "статус": "known" if (expected_diff_ha is not None and norm_rev) else "unknown",
                 },
                 "стійкість_у_3_погодах": {
                     "значення": round(0.88 if (три_погоди["сухий"]["різниця_грн_га"] or 0) > 0 else 0.42, 3) if три_погоди["сухий"]["різниця_грн_га"] is not None else None,
-                    "статус": "known" if три_погоди["сухий"]["різниця_грн_га"] is not None else "unknown",
+                    "статус": "partial" if три_погоди["сухий"]["різниця_грн_га"] is not None else "unknown",
+                    "шкала": "умовна_технічна",
                 },
-                "спадкова_користь_t3": {"значення": round(max(0.25, 1.0 - avg_r1 * 0.65), 3), "статус": "known"},
-                "технологічна_здійсненність": {"значення": round(max(0.25, 1.0 - (r_cash or 0.3) * 0.7), 3) if r_cash is not None else None, "статус": "known" if r_cash is not None else "unknown"},
-                "узгодженість_із_пайплайном": {"значення": round(max(0.25, 1.0 - r_def * 0.75), 3), "статус": "known"},
-                "доказовість_опори": {"значення": round(max(0.20, 1.0 - r_unc * 0.85), 3), "статус": "known"},
+                "спадкова_користь_t3": {
+                    "значення": round(max(0.25, 1.0 - avg_r1 * 0.65), 3) if avg_r1 is not None else None,
+                    "статус": "partial" if avg_r1 is not None else "unknown",
+                    "шкала": "умовна_технічна",
+                },
+                "технологічна_здійсненність": {"значення": round(max(0.25, 1.0 - r_cash * 0.7), 3) if r_cash is not None else None, "статус": "partial" if r_cash is not None else "unknown", "шкала": "умовна_технічна"},
+                "узгодженість_із_пайплайном": {"значення": round(max(0.25, 1.0 - r_def * 0.75), 3), "статус": "partial", "шкала": "умовна_технічна"},
+                "доказовість_опори": {"значення": round(max(0.20, 1.0 - r_unc * 0.85), 3), "статус": "partial", "шкала": "умовна_технічна"},
             },
         )
 
@@ -884,6 +941,9 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
             "поза_сумою_господарства": not ctx["має_контур"],
             "режим_робіт_і_сушіння": "повний виробничий" if ctx["include_ops"] else "поза бюджетом (DEC-145)",
             "три_погоди": три_погоди,
+            "врожай_3_погод_джерело": ctx.get("врожай_3_погод_джерело"),
+            "врожай_3_погод_вилка_множників": ctx.get("врожай_3_погод_вилка_множників"),
+            "ціна_походження": ctx.get("ціна_походження"),
             "очікувана_різниця_грн_га": expected_diff_ha,
             "очікувана_різниця_грн": round(expected_diff_ha * area_ha, 0) if expected_diff_ha is not None else None,
             "статті_матеріалів_грн_га": {
@@ -901,6 +961,8 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
                 "запас_міцності_відс": safety_margin_pct,
             },
             "стрес_тест": stress_points,
+            "стрес_тест_статус": stress_status,
+            "стрес_тест_причина": stress_reason,
             "касовий_календар": cashflow,
             "відомість_закупівель": ст["відомість_закупівель"],
             "міст_втрат_сумарно": {
@@ -912,6 +974,7 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
             },
             "інтелектуальна_віддача_плану": інтелектуальна_віддача,
             "відсутні_ціни": missing_prices,
+            "що_неможливо_вирішити_без_цін": list(missing_prices),
             "причина_не_пораховано_насіння": ст.get("причина_не_пораховано_насіння"),
             "застосовані_правила_власника": п_бюд["rule_ids"],
         }
@@ -927,16 +990,24 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
             )
         ]
 
+        diff_txt = f"{norm_b['різниця_грн_га']} грн/га" if norm_b["різниця_грн_га"] is not None else "не пораховано (бракує цін)"
+        cash_txt = (
+            f"{cashflow['пік_касового_розриву_грн_га']:g} грн/га ({cashflow['місяць_піку']})"
+            if cashflow.get("пік_касового_розриву_грн_га") is not None
+            else "не пораховано"
+        )
+        base_num = float(base_ha_norm) if base_ha_norm is not None else 0.0
+        mogl_num = round(base_num + float(reserve_ha_full or 0.0), 2)
         вар = КР.варіант(
             ід=f"budget_{ctx['memory'].field_id}_{ctx['рік_плану']}",
             назва=f"Бюджет 3 погод · {ctx['культура']} ({'повний' if ctx['include_ops'] else 'матеріали DEC-145'})",
-            логіка=f"Сухий / Нормальний / Вологий рік поруч; резерв повною сумою; різниця норм.: {norm_b['різниця_грн_га']} грн/га",
+            логіка=f"Сухий / Нормальний / Вологий рік поруч; резерв повною сумою; різниця норм.: {diff_txt}",
             дії=[{"тип": "бюджет", "режим": рішення_етапу["режим_робіт_і_сушіння"]}],
             потреби=потреби,
             перевірки=перевірки,
-            гроші_=КР.гроші(базова=base_ha_norm, можлива=round(base_ha_norm + reserve_ha_full, 2)),
-            переваги=[f"Очікувана різниця: {expected_diff_ha} грн/га; пік каси: {cashflow['пік_касового_розриву_грн_га']:g} грн/га ({cashflow['місяць_піку']})"],
-            стан="узгоджено" if not missing_prices else "потребує перевірки",
+            гроші_=КР.гроші(базова=base_num, можлива=mogl_num),
+            переваги=[f"Очікувана різниця: {expected_diff_ha if expected_diff_ha is not None else 'не пораховано'}; пік каси: {cash_txt}"],
+            стан="узгоджено" if not missing_prices else "частковий (бракує цін)",
         )
         КР.доповнити(
             вар,
@@ -1010,14 +1081,147 @@ def оцінити_бюджет_поля(
     return solver.виконати(memory, cross_ctx=cross_ctx, target_season=target_season, **kwargs)
 
 
+def ранжувати_витрати_при_обмеженому_бюджеті(
+    бюджети_полів: list[dict[str, Any]],
+    *,
+    ліміт_грн: float | None = None,
+) -> dict[str, Any]:
+    """Ранжує прямі витрати за маржинальною віддачею на 1 грн вкладеного капіталу (Хвиля 10).
+
+    Закони продукту:
+      • DEC-129: поля без контуру виключаються у `поля_без_контуру`;
+      • Вапнування (меліорація) НЕ отримує 1-річної окупності — виноситься в `меліорація_вапно_окремо`;
+      • За відсутності ціни чи оцінки знятих втрат — чесний `None` (жодних запасних чисел).
+    """
+    ranked: list[dict[str, Any]] = []
+    liming_sep: list[dict[str, Any]] = []
+    no_contour: list[dict[str, Any]] = []
+
+    stage_spend_key = {
+        "посів": "насіння",
+        "живлення": "добрива",
+        "захист": "захист_база",
+    }
+
+    for b in (бюджети_полів or []):
+        vs = b.get("варіанти") or []
+        if not vs:
+            continue
+        ріш = vs[0].get("рішення_етапу") or {}
+        fid = b.get("поле") or vs[0].get("поле")
+        crop = ріш.get("культура")
+        ha = ріш.get("площа_га")
+        if ріш.get("поза_сумою_господарства"):
+            no_contour.append({"поле": fid, "культура": crop, "площа_га": ha})
+            continue
+        if not isinstance(ha, (int, float)) or float(ha) <= 0:
+            no_contour.append({"поле": fid, "культура": crop, "площа_га": ha})
+            continue
+        ha_f = float(ha)
+        items_ha = ріш.get("статті_матеріалів_грн_га") or {}
+        lime_ha = items_ha.get("вапно")
+        if isinstance(lime_ha, (int, float)) and float(lime_ha) > 0:
+            liming_sep.append({
+                "поле": fid,
+                "культура": crop,
+                "площа_га": round(ha_f, 1),
+                "витрати_грн_га": round(float(lime_ha), 0),
+                "витрати_грн": round(float(lime_ha) * ha_f, 0),
+                "окупність_не_рахується": True,
+                "примітка": "Вапнування — багаторічна меліорація без 1-річної окупності.",
+            })
+
+        roi_f = ріш.get("інтелектуальна_віддача_плану") or {}
+        saved_by_stage: dict[str, float] = {}
+        for st_row in (roi_f.get("по_етапах") or []):
+            if isinstance(st_row, dict) and st_row.get("етап") and isinstance(st_row.get("знято_грн_га"), (int, float)):
+                st_k = str(st_row["етап"])
+                saved_by_stage[st_k] = saved_by_stage.get(st_k, 0.0) + float(st_row["знято_грн_га"])
+
+        for st_k, item_k in stage_spend_key.items():
+            raw_spend = items_ha.get(item_k)
+            spend_ha = float(raw_spend) if isinstance(raw_spend, (int, float)) and float(raw_spend) > 0 else None
+            spend_tot = round(spend_ha * ha_f, 0) if spend_ha is not None else None
+            saved_ha = saved_by_stage.get(st_k)
+            saved_tot = round(saved_ha * ha_f, 0) if isinstance(saved_ha, (int, float)) and float(saved_ha) > 0 else None
+            if spend_ha is None:
+                ratio = None
+                st_label = "не_оцінено_без_цін"
+            elif saved_ha is None or saved_ha <= 0:
+                ratio = None
+                st_label = "не_оцінено_без_розриву"
+            else:
+                ratio = round(saved_ha / spend_ha, 2)
+                st_label = "оцінено"
+            ranked.append({
+                "поле": fid,
+                "культура": crop,
+                "етап": st_k,
+                "стаття": item_k,
+                "площа_га": round(ha_f, 1),
+                "витрати_грн_га": round(spend_ha, 0) if spend_ha is not None else None,
+                "витрати_грн": spend_tot,
+                "знято_втрат_грн_га": round(saved_ha, 0) if saved_ha is not None else None,
+                "знято_втрат_грн": saved_tot,
+                "віддача_на_1_грн": ratio,
+                "статус": st_label,
+                "увійде_в_ліміт": None,
+                "накопичена_сума_грн": None,
+            })
+
+    ranked.sort(
+        key=lambda r: (
+            0 if r["віддача_на_1_грн"] is not None else 1,
+            -(float(r["віддача_на_1_грн"]) if r["віддача_на_1_грн"] is not None else -1.0),
+            -(float(r["знято_втрат_грн"]) if r["знято_втрат_грн"] is not None else 0.0),
+        )
+    )
+
+    budget_cap = float(ліміт_грн) if isinstance(ліміт_грн, (int, float)) and float(ліміт_грн) > 0 else None
+    running = 0.0
+    for row in ranked:
+        if budget_cap is None:
+            continue
+        cost = row.get("витрати_грн")
+        if cost is None:
+            row["увійде_в_ліміт"] = None
+            continue
+        if running + float(cost) <= budget_cap:
+            running += float(cost)
+            row["увійде_в_ліміт"] = True
+            row["накопичена_сума_грн"] = round(running, 0)
+        else:
+            row["увійде_в_ліміт"] = False
+
+    return {
+        "версія": "пріоритет_бюджету/1.0",
+        "ліміт_грн": round(budget_cap, 0) if budget_cap is not None else None,
+        "залишок_ліміту_грн": round(max(0.0, budget_cap - running), 0) if budget_cap is not None else None,
+        "позиції": ranked,
+        "меліорація_вапно_окремо": liming_sep,
+        "поля_без_контуру": no_contour,
+        "неадитивно_з_різницею": True,
+        "примітка": "Оцінка віддачі на 1 грн базується на Законі Ж6 (не додається до Різниці); вапно окремо.",
+    }
+
+
 def звести_бюджет_господарства(бюджети_полів: list[dict[str, Any]]) -> dict[str, Any]:
     """Зводить бюджети полів у єдиний бюджет господарства за DEC-129 п. 3 (поля без контуру — окремим списком!)."""
     включені_га = 0.0
     поля_без_контуру: list[dict[str, Any]] = []
-    суми_3_погод: dict[str, dict[str, float]] = {
-        wx: {"виручка_грн": 0.0, "базова_грн": 0.0, "можлива_грн": 0.0, "витрати_усього_грн": 0.0, "різниця_грн": 0.0}
+    поля_з_неповними_цінами: list[dict[str, Any]] = []
+    суми_3_погод: dict[str, dict[str, Any]] = {
+        wx: {
+            "виручка_грн": 0.0,
+            "базова_грн": 0.0,
+            "можлива_грн": 0.0,
+            "витрати_усього_грн": 0.0,
+            "відомі_часткові_витрати_грн": 0.0,
+            "різниця_грн": 0.0,
+        }
         for wx in ("сухий", "нормальний", "вологий")
     }
+    неповні_погоди: set[str] = set()
     закупівлі_агрег: dict[tuple[str, str, str, str], dict[str, Any]] = {}
     віддача_га_сума = 0.0
     віддача_мін_сума = 0.0
@@ -1040,13 +1244,31 @@ def звести_бюджет_господарства(бюджети_полів
             continue
         ha = float(ріш.get("площа_га") or 0.0)
         включені_га += ha
+        field_incomplete = bool(ріш.get("відсутні_ціни"))
         for wx in ("сухий", "нормальний", "вологий"):
             w = (ріш.get("три_погоди") or {}).get(wx) or {}
             суми_3_погод[wx]["виручка_грн"] += float(w.get("виручка_грн") or 0.0)
             суми_3_погод[wx]["базова_грн"] += float(w.get("базова_закупівля_грн_га") or 0.0) * ha
             суми_3_погод[wx]["можлива_грн"] += float(w.get("можлива_закупівля_грн_га") or 0.0) * ha
-            суми_3_погод[wx]["витрати_усього_грн"] += float(w.get("витрати_усього_грн") or 0.0)
-            суми_3_погод[wx]["різниця_грн"] += float(w.get("різниця_грн") or 0.0)
+            частк_в = w.get("відомі_часткові_витрати_грн_га")
+            if isinstance(частк_в, (int, float)):
+                суми_3_погод[wx]["відомі_часткові_витрати_грн"] += float(частк_в) * ha
+            elif isinstance(w.get("витрати_усього_грн"), (int, float)):
+                суми_3_погод[wx]["відомі_часткові_витрати_грн"] += float(w["витрати_усього_грн"])
+            if w.get("витрати_усього_грн") is None or w.get("різниця_грн") is None:
+                field_incomplete = True
+                неповні_погоди.add(wx)
+            else:
+                суми_3_погод[wx]["витрати_усього_грн"] += float(w["витрати_усього_грн"])
+                суми_3_погод[wx]["різниця_грн"] += float(w["різниця_грн"])
+        if field_incomplete:
+            поля_з_неповними_цінами.append({
+                "поле": b.get("поле") or vs[0].get("поле"),
+                "культура": ріш.get("культура"),
+                "площа_га": ріш.get("площа_га"),
+                "відсутні_ціни": list(ріш.get("відсутні_ціни") or []),
+            })
+            неповні_погоди.update(("сухий", "нормальний", "вологий"))
 
         roi_f = ріш.get("інтелектуальна_віддача_плану") or {}
         if isinstance(roi_f.get("історичні_керовані_втрати_грн_га"), (int, float)):
@@ -1091,9 +1313,14 @@ def звести_бюджет_господарства(бюджети_полів
     for wx in суми_3_погод:
         for k in суми_3_погод[wx]:
             суми_3_погод[wx][k] = round(суми_3_погод[wx][k], 0)
+        if wx in неповні_погоди:
+            суми_3_погод[wx]["витрати_усього_грн"] = None
+            суми_3_погод[wx]["різниця_грн"] = None
 
     return {
         "площа_з_контуром_га": round(включені_га, 1),
+        "повнота_бюджету_господарства": "повний" if not поля_з_неповними_цінами else "частковий (бракує цін)",
+        "поля_з_неповними_цінами": поля_з_неповними_цінами,
         "три_погоди_господарства": суми_3_погод,
         "поля_без_контуру": поля_без_контуру,
         "зведена_відомість_закупівель": list(закупівлі_агрег.values()),
@@ -1107,4 +1334,5 @@ def звести_бюджет_господарства(бюджети_полів
             "неадитивно_з_різницею": True,
             "закон": "Закон Ж6: оцінка зняття втрат поля з вилкою; не додається до Різниця (Виручка − Витрати).",
         },
+        "пріоритет_витрат_при_обмеженому_бюджеті": ранжувати_витрати_при_обмеженому_бюджеті(бюджети_полів),
     }

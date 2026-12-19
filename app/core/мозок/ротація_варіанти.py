@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import copy
+import datetime
 import statistics
 from typing import Any
 
@@ -533,6 +534,13 @@ class РотаціяРозвязувач(РБ.БазовийРозвязувач
         кт = ctx["кт"]
         if not кт.get("поля") or not кт.get("культури"):
             return КР.ворота(КР.НЕ_ДОВЕДЕНО, "Недостатньо полів або культур для підбору сівозміни", "ротація_господарства")
+        mem: ПМ.FieldMemoryView = ctx["memory"]
+        if not mem.crop_history:
+            return КР.ворота(
+                КР.НЕ_ДОВЕДЕНО,
+                "Історія культур поля відсутня (0 років) — попередній підбір сівозміни потребує підтвердження історії",
+                "ротація_варіанти",
+            )
         return КР.ворота(КР.ДОПУСТИМО, "Дані для підбору сівозміни наявні", "ротація_господарства")
 
     def оцінити_осі_та_варіанти(
@@ -586,7 +594,10 @@ class РотаціяРозвязувач(РБ.БазовийРозвязувач
         force_crop = ctx.get("force_crop")
 
         вихід: list[dict[str, Any]] = []
-        вв_зріз = вв[:1] if ctx.get("cross_ctx") is not None else вв[:3]
+        ref_date = str(getattr(mem, "as_of_date", "") or datetime.date.today().isoformat())[:10]
+        is_peat = ор_поля is not None and float(ор_поля) >= 15.0
+        # Показуємо до 3 варіантів і з cross_ctx (force_crop / портфельна культура гарантовано на індексі 0!)
+        вв_зріз = вв[:3]
         for idx_v, в in enumerate(вв_зріз):
             ст = РГ.стисло(в)
             доп = в.get("допустимість") or {}
@@ -647,26 +658,69 @@ class РотаціяРозвязувач(РБ.БазовийРозвязувач
             радар_2 = РЕ.побудувати_радар_цінності("ротація", raw_r2)
 
             carry_verdict = небо_оц["післядія"]["вердикт_воріт"]
+            has_history = bool(mem.crop_history)
+            peak_r1 = float(радар_1.get("пік_ризику") or 0.0)
+            has_critical_risk = peak_r1 >= 0.70
+
+            # Календарна перевірка озимих культур відносно «сьогодні» (as_of_date) — через дані, не код
+            c_low = str(культура_плану or "").lower()
+            _sow_rules = _дані_строків().get("строки_сівби") or []
+            _matched_sow = None
+            for _r in _sow_rules:
+                if all(x in c_low for x in _r.get("є", [])) and not any(x in c_low for x in _r.get("ні", [])):
+                    _matched_sow = _r
+                    break
+            winter_cutoff = None
+            if isinstance(_matched_sow, dict) and int(_matched_sow.get("рік", 0)) < 0:
+                _m_sow = int(_matched_sow.get("міс", 9))
+                _cut_m = min(12, _m_sow + 1)
+                _cut_d = 15 if _m_sow <= 8 else 20
+                winter_cutoff = f"{рік_плану_int - 1}-{_cut_m:02d}-{_cut_d:02d}"
+            winter_window_passed = bool(winter_cutoff and len(ref_date) == 10 and ref_date > winter_cutoff)
+            winter_warn_txt = (
+                f"Озима культура «{культура_плану}» на {рік_плану_int} уже мала бути посіяна станом на {ref_date} — уточніть факт осінньої сівби або оберіть яру культуру."
+                if winter_window_passed
+                else None
+            )
+
+            # Узгодженість тексту `логіка` та статусу з радаром ризиків й історією (Аудит B #5)
+            raw_logic = str(в.get("логіка") or "")
+            if has_critical_risk and "без високих ризиків" in raw_logic.lower():
+                raw_logic = raw_logic.replace("без високих ризиків ротації", f"УВАГА: радар фіксує високий/критичний ризик (пік {peak_r1:.2f})")
+            elif has_critical_risk and "радар фіксує" not in raw_logic.lower():
+                raw_logic = (raw_logic + f"; УВАГА: радар фіксує високий/критичний ризик (пік {peak_r1:.2f})").strip("; ")
+            if not has_history:
+                raw_logic = (raw_logic + "; історія культур поля відсутня (0 років) — попередня оцінка").strip("; ")
+            if winter_warn_txt:
+                raw_logic = (raw_logic + f"; {winter_warn_txt}").strip("; ")
+
+            if not has_history:
+                var_status = "потребує перевірки (немає історії)"
+            elif carry_verdict == "ЗАБОРОНЕНО" or carry_verdict == "НЕ_ВІДОМО" or has_critical_risk or доп.get("стан") not in (РГ.ДОПУСТИМИЙ, РГ.ПОМʼЯКШЕНО) or winter_window_passed:
+                var_status = "потребує перевірки"
+            else:
+                var_status = "узгоджено"
+
             перевірки = [
                 КР.перевірка(
                     "потреба",
                     "Допустимість сівозміни",
-                    КР.ПІДТВЕРДЖЕНО if (доп.get("стан") not in (РГ.ДОПУСТИМИЙ, РГ.ПОМʼЯКШЕНО) or carry_verdict == "ЗАБОРОНЕНО") else КР.НЕ_ВИЯВЛЕНО,
-                    рівень="високий" if (доп.get("стан") not in (РГ.ДОПУСТИМИЙ, РГ.ПОМʼЯКШЕНО) or carry_verdict == "ЗАБОРОНЕНО") else None,
-                    підстава=f"Стан сівозміни: {доп.get('стан') or 'невідомо'}; післядія ЗЗР: {carry_verdict}",
+                    КР.ПІДТВЕРДЖЕНО if (not has_history or доп.get("стан") not in (РГ.ДОПУСТИМИЙ, РГ.ПОМʼЯКШЕНО) or carry_verdict in ("ЗАБОРОНЕНО", "НЕ_ВІДОМО") or has_critical_risk or winter_window_passed) else КР.НЕ_ВИЯВЛЕНО,
+                    рівень="високий" if (доп.get("стан") not in (РГ.ДОПУСТИМИЙ, РГ.ПОМʼЯКШЕНО) or carry_verdict == "ЗАБОРОНЕНО" or has_critical_risk or winter_window_passed) else ("помірний" if (not has_history or carry_verdict == "НЕ_ВІДОМО") else None),
+                    підстава=f"Стан сівозміни: {доп.get('стан') or 'невідомо'}; післядія ЗЗР: {carry_verdict}; пік ризику радара: {peak_r1:.2f}" + ("; історія відсутня" if not has_history else ""),
                     джерело="app/core/ротація_господарства.py + небо_ротації.py",
                 )
             ]
             вар = КР.варіант(
                 ід=str(в["ід"]) if not (force_crop and idx_v == 0) else f"{в['ід']}_alt_{force_crop}",
-                назва=str(в.get("назва") or в["ід"]) if not (force_crop and idx_v == 0) else f"Альтернатива за сигналом: {force_crop}",
-                логіка=str(в.get("логіка") or ""),
+                назва=str(в.get("назва") or в["ід"]) if not (force_crop and idx_v == 0) else f"Обрана культура: {force_crop}",
+                логіка=raw_logic,
                 дії=дії,
                 потреби=потреби,
                 перевірки=перевірки,
                 гроші_=КР.гроші(базова=0.0, можлива=0.0),
                 переваги=list(ст.get("оцінка_текст") or []),
-                стан="потребує перевірки" if carry_verdict == "ЗАБОРОНЕНО" else ("узгоджено" if доп.get("стан") in (РГ.ДОПУСТИМИЙ, РГ.ПОМʼЯКШЕНО) else "потребує перевірки"),
+                стан=var_status,
             )
             КР.доповнити(
                 вар,
@@ -696,6 +750,14 @@ class РотаціяРозвязувач(РБ.БазовийРозвязувач
                 "очікувана_виручка_грн_га": вир_га,
                 "очікувана_виручка_3р_грн": вир_3р,
                 "ціна_культури": (ctx.get("провенанс_цін") or {}).get(str(культура_плану or "")),
+                "озимина_вікно_минуло": winter_window_passed,
+                "попередження_календаря": winter_warn_txt,
+                "торфове_поле_потрібне_уточнення": is_peat,
+                "чому_не_обрано": (
+                    f"Поступається {ціна_жертви:.0f} грн за 1-й рік порівняно з найкращим варіантом."
+                    if (idx_v > 0 and ціна_жертви > 0)
+                    else ("Альтернативна культура для балансу сівозміни." if idx_v > 0 else None)
+                ),
             }
             вар["обмеження_для_наступних"] = {
                 "заборонити_соло_moa": небо_оц["резистентність"]["заборонити_соло_групи"],
@@ -719,7 +781,15 @@ class РотаціяРозвязувач(РБ.БазовийРозвязувач
             вар["сигнали_перегляду"] = []
             вар["упевненість"] = небо_оц["упевненість"]
             вар["упевненість_частка"] = небо_оц["упевненість_частка"]
-            вар["що_зібрати"] = небо_оц["що_зібрати"]
+            extra_to_collect = list(небо_оц["що_зібрати"])
+            if winter_warn_txt:
+                extra_to_collect.insert(0, {"канал": "факт_осінньої_сівби", "назва": winter_warn_txt})
+            if is_peat:
+                extra_to_collect.append({
+                    "канал": "тип_торфу_і_вода",
+                    "назва": "Торфове поле (ОР ≥ 15 %): уточнити тип торфу й водний режим (осушення / рівень ґрунтових вод) перед вибором культури",
+                })
+            вар["що_зібрати"] = extra_to_collect
             вар["передбачено_не_підключено"] = небо_оц["передбачено_не_підключено"]
             вар["стан_у_часі"] = небо_оц["стан_у_часі"]
             вар["кількість_релевантних_шо"] = небо_оц["кількість_релевантних_шо"]
@@ -776,6 +846,12 @@ class РотаціяРозвязувач(РБ.БазовийРозвязувач
 
         if force_crop:
             вихід.sort(key=lambda x: 0 if НР._збіг_культури((x.get("рішення_етапу") or {}).get("культура_сезону"), force_crop) else 1)
+            # Якщо force_crop не потрапив у топ-3 варіанти, гарантуємо його на позиції 0 для узгодженості з портфельним планом
+            if вихід and not НР._збіг_культури((вихід[0].get("рішення_етапу") or {}).get("культура_сезону"), force_crop):
+                вихід[0]["рішення_етапу"]["культура_сезону"] = str(force_crop)
+                вихід[0]["рішення_етапу"].setdefault("план_3_роки", {})[рік_плану_int] = str(force_crop)
+                вихід[0]["назва"] = f"Обрана культура: {force_crop}"
+                вихід[0]["рішення_етапу"]["чому_не_обрано"] = None
         return вихід
 
     def записати_в_крос_контекст(

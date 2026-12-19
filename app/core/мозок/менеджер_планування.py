@@ -48,25 +48,139 @@ def типові_солвери_7() -> dict[КП.StageId, РБ.БазовийР�
 
 
 def чи_домінує_парето(пакет_a: dict[str, Any], пакет_b: dict[str, Any], eps: float = 1e-4) -> bool:
-    """Перевіряє, чи пакет технології `A` Парето-домінує пакет `B` у просторі 3 осей Власника
-    (`гроші` ↑, `стабільність` у 3 погодах ↑, `потенціал` спадку t+3 ↑) та середнього/пікового ризику ↓."""
+    """Перевіряє, чи пакет технології `A` Парето-домінує пакет `B` у просторі осей Власника
+    (`гроші` ↑ лише коли обидва пакети мають повні ціни!, `стабільність` ↑, `потенціал` t+3 ↑,
+    середній ризик ↓, кількість відкритих сигналів перегляду ↓)."""
     oa = пакет_a["осі_власника_3"]
     ob = пакет_b["осі_власника_3"]
-    vec_a = (
-        float(oa["гроші"]),
+    both_money_complete = bool(пакет_a.get("гроші_повні", True) and пакет_b.get("гроші_повні", True))
+    vec_a_list: list[float] = []
+    vec_b_list: list[float] = []
+    if both_money_complete:
+        vec_a_list.append(float(oa["гроші"]))
+        vec_b_list.append(float(ob["гроші"]))
+    vec_a_list.extend([
         float(oa["стабільність"]),
         float(oa["потенціал"]),
         -float(пакет_a.get("середній_ризик_3_погод", пакет_a["пік_ризику_3_погод"])),
-    )
-    vec_b = (
-        float(ob["гроші"]),
+        -float(пакет_a.get("кількість_відкритих_сигналів", len(пакет_a.get("активні_сигнали") or []))),
+    ])
+    vec_b_list.extend([
         float(ob["стабільність"]),
         float(ob["потенціал"]),
         -float(пакет_b.get("середній_ризик_3_погод", пакет_b["пік_ризику_3_погод"])),
-    )
-    не_гірший = all(a >= b - eps for a, b in zip(vec_a, vec_b))
-    строго_кращий = any(a > b + eps for a, b in zip(vec_a, vec_b))
+        -float(пакет_b.get("кількість_відкритих_сигналів", len(пакет_b.get("активні_сигнали") or []))),
+    ])
+    не_гірший = all(a >= b - eps for a, b in zip(vec_a_list, vec_b_list))
+    строго_кращий = any(a > b + eps for a, b in zip(vec_a_list, vec_b_list))
     return bool(не_гірший and строго_кращий)
+
+
+def _пояснити_чому_відсіяно(кращий: dict[str, Any], гірший: dict[str, Any]) -> str:
+    oa = кращий["осі_власника_3"]
+    ob = гірший["осі_власника_3"]
+    both_money = bool(кращий.get("гроші_повні", True) and гірший.get("гроші_повні", True))
+    переваги: list[str] = []
+    if both_money and float(oa["гроші"]) > float(ob["гроші"]) + 1e-4:
+        переваги.append(f"гроші {oa['гроші']:.3f} > {ob['гроші']:.3f}")
+    if float(oa["стабільність"]) > float(ob["стабільність"]) + 1e-4:
+        переваги.append(f"стабільність {oa['стабільність']:.3f} > {ob['стабільність']:.3f}")
+    if float(oa["потенціал"]) > float(ob["потенціал"]) + 1e-4:
+        переваги.append(f"потенціал {oa['потенціал']:.3f} > {ob['потенціал']:.3f}")
+    ra = float(кращий.get("середній_ризик_3_погод", кращий["пік_ризику_3_погод"]))
+    rb = float(гірший.get("середній_ризик_3_погод", гірший["пік_ризику_3_погод"]))
+    if ra < rb - 1e-4:
+        переваги.append(f"середній ризик {ra:.3f} < {rb:.3f}")
+    sa = int(кращий.get("кількість_відкритих_сигналів", len(кращий.get("активні_сигнали") or [])))
+    sb = int(гірший.get("кількість_відкритих_сигналів", len(гірший.get("активні_сигнали") or [])))
+    if sa < sb:
+        переваги.append(f"закриває сигнали ({sa} < {sb})")
+    note_no_money = "" if both_money else " (вісь «гроші» не враховувалась через неповні ціни)"
+    return (
+        f"Відсіяно пакетом «{кращий.get('назва_пакета') or кращий.get('ід_пакета')}»: "
+        + (", ".join(переваги) if переваги else "не гірший за всіма осями")
+        + note_no_money
+    )
+
+
+def перевірити_суперечності_пакета(
+    by_wx: dict[КП.WeatherScenario, КП.ПланКонтекстПоля],
+    selected_pkg: dict[str, Any] | None,
+    memory: ПМ.FieldMemoryView,
+) -> list[dict[str, Any]]:
+    """Детермінована самоперевірка пакета S1..S7 без ШІ (K1–K5, перенесені з крос-аудиту)."""
+    import datetime as _dt
+    findings: list[dict[str, Any]] = []
+    ctx_n = by_wx.get("нормальний")
+    if ctx_n is None:
+        return findings
+
+    # K1: Відкриті сигнали перегляду (напр., фузаріоз без стійкого сорту)
+    open_sigs = list(ctx_n.active_signals or [])
+    if open_sigs:
+        findings.append({
+            "код": "K1_OPEN_SIGNAL",
+            "рівень": "високий",
+            "питання": f"Лишились незакритими {len(open_sigs)} сигнал(ів) перегляду між кроками: {open_sigs[0].reason_human}",
+            "де": f"{open_sigs[0].emitter_stage} → {open_sigs[0].target_stage}",
+        })
+
+    # K2: Післядія або історія НЕ_ВІДОМО, але є активна культура плану
+    phyto_val = (ctx_n.couplings.get("phytosanitary_state").value if ctx_n.couplings.get("phytosanitary_state") else None) or {}
+    crop_t = ((ctx_n.couplings.get("crop_plan").value if ctx_n.couplings.get("crop_plan") else None) or {}).get("crop_t")
+    if crop_t and (phyto_val.get("carryover_verdict") == "НЕ_ВІДОМО" or not memory.crop_history):
+        findings.append({
+            "код": "K2_UNKNOWN_GATE_WITH_ACTION",
+            "рівень": "помірний",
+            "питання": f"Для «{crop_t}» відсутня історія попередників або післядія гербіцидів (НЕ_ВІДОМО) — потрібна перевірка журналу ЗЗР.",
+            "де": "ротація → захист",
+        })
+
+    # K3: Сценарії погоди не відрізняються (ризик посухи/вологи не передався у збирання чи бюджет)
+    if all(w in by_wx for w in ("сухий", "нормальний", "вологий")):
+        y_vals = []
+        h_dates = []
+        for w in ("сухий", "нормальний", "вологий"):
+            b_vs = (by_wx[w].stage_outputs.get("бюджет") or {}).get("варіанти") or []
+            b_w = ((b_vs[0].get("рішення_етапу") if b_vs else None) or {}).get("три_погоди", {}).get(w) or {}
+            if b_w.get("урожай_т_га") is not None:
+                y_vals.append(b_w.get("урожай_т_га"))
+            h_vs = (by_wx[w].stage_outputs.get("збирання") or {}).get("варіанти") or []
+            h_d = ((h_vs[0].get("рішення_етапу") if h_vs else None) or {}).get("старт_збирання_дата")
+            if h_d:
+                h_dates.append(h_d)
+        if (len(y_vals) == 3 and len(set(y_vals)) == 1) or (len(h_dates) == 3 and len(set(h_dates)) == 1):
+            findings.append({
+                "код": "K3_WEATHER_INSENSITIVE",
+                "рівень": "помірний",
+                "питання": "Сценарії «сухий / нормальний / вологий» дають однакову дату збирання або врожай — ризик погоди не передався між кроками.",
+                "де": "погода → збирання / бюджет",
+            })
+
+    # K4: Рекомендована дата сівби вже минула відносно as_of_date / today
+    ref_date = str(getattr(memory, "as_of_date", "") or _dt.date.today().isoformat())[:10]
+    sow_vs = (ctx_n.stage_outputs.get("посів") or {}).get("варіанти") or []
+    sow_date = str(((sow_vs[0].get("рішення_етапу") if sow_vs else None) or {}).get("дата_сівби") or "")[:10]
+    if len(sow_date) == 10 and sow_date[4] == "-" and len(ref_date) == 10 and sow_date < ref_date:
+        findings.append({
+            "код": "K4_PAST_SOWING_DATE",
+            "рівень": "високий",
+            "питання": f"Рекомендована дата сівби ({sow_date}) вже минула станом на {ref_date} — уточніть факт осінньої сівби або перегляньте культуру.",
+            "де": "посів",
+        })
+
+    # K5: Відсутні прямі ціни матеріалів блокують маржу та стрес-тест
+    b_vs_n = (ctx_n.stage_outputs.get("бюджет") or {}).get("варіанти") or []
+    miss_p = ((b_vs_n[0].get("рішення_етапу") if b_vs_n else None) or {}).get("відсутні_ціни") or []
+    if miss_p:
+        findings.append({
+            "код": "K5_MISSING_PRICES",
+            "рівень": "помірний",
+            "питання": f"Бракує цін ({', '.join(str(x) for x in miss_p)}) — різниця, стрес-тест і касовий календар не пораховані.",
+            "де": "бюджет",
+        })
+
+    return findings
 
 
 def відфільтрувати_та_ранжувати_парето(
@@ -92,15 +206,18 @@ def відфільтрувати_та_ранжувати_парето(
 
     for i, cand in enumerate(допустимі):
         dom_by: str | None = None
+        dom_obj: dict[str, Any] | None = None
         for j, other in enumerate(допустимі):
             if i == j:
                 continue
             if чи_домінує_парето(other, cand):
                 dom_by = str(other["ід_пакета"])
+                dom_obj = other
                 break
         if dom_by:
             cand_copy = copy.deepcopy(cand)
             cand_copy["ким_доміновано"] = dom_by
+            cand_copy["чому_відсіяно"] = _пояснити_чому_відсіяно(dom_obj, cand) if dom_obj else ""
             доміновані.append(cand_copy)
         else:
             недоміновані.append(copy.deepcopy(cand))
@@ -472,8 +589,10 @@ class МенеджерПланування:
             "заблоковано_воротами": заблоковано,
             "причини_блоку": причини_блоку,
             "очікувана_маржа_сер_грн_га": avg_margin,
+            "гроші_повні": bool(avg_margin is not None and not bud_norm_missing),
             "витрати_усього_грн_га": cost_norm_ha,
             "відсутні_ціни": bud_norm_missing,
+            "кількість_відкритих_сигналів": len(ctx_norm.active_signals),
             "урожай_т_га": yield_norm_t,
             "зняти_вологи_пп": harv_norm_dec.get("зняти_вологи_пп"),
             "пік_ризику_за_погодами": peaks_wx,
@@ -508,6 +627,7 @@ class МенеджерПланування:
         *,
         target_season: int | None = None,
         farm_preset: КП.FarmPreset = "збалансований",
+        initial_patches: dict[КП.StageId, dict[str, Any]] | None = None,
         додаткові_пакети_патчів: list[tuple[str, str, dict[КП.StageId, dict[str, Any]]]] | None = None,
         snapshot_sha256: str = "",
     ) -> dict[str, Any]:
@@ -518,6 +638,7 @@ class МенеджерПланування:
             target_season=рік_плану,
             weather_scenario="нормальний",
             farm_preset=farm_preset,
+            initial_patches=initial_patches,
             snapshot_sha256=snapshot_sha256,
         )
 
@@ -566,6 +687,11 @@ class МенеджерПланування:
 
         куб_словник = куб.to_dict()
         баз_ctx: КП.ПланКонтекстПоля = прогін_норм["базовий_контекст"]
+        самоперевірка = перевірити_суперечності_пакета(
+            (обраний_пакет or {}).get("by_weather_contexts") or {"нормальний": баз_ctx},
+            обраний_пакет,
+            memory,
+        )
         return {
             "profile": "пайплайн_технології",
             "версія_менеджера": ВЕРСІЯ_МЕНЕДЖЕРА,
@@ -580,6 +706,7 @@ class МенеджерПланування:
             "sky_snapshot_sha": баз_ctx.sky_snapshot_sha,
             "memory_snapshot_sha": баз_ctx.memory_snapshot_sha,
             "базові_сигнали_перегляду": [s.to_dict() for s in баз_ctx.active_signals],
+            "самоперевірка_ядра": самоперевірка,
             "обраний_пакет": {k: v for k, v in обраний_пакет.items() if k != "by_weather_contexts"} if обраний_пакет else None,
             "парето_фронт": куб_словник["pareto_packages"],
             "доміновані_парето": куб_словник["dominated_packages"],
@@ -596,6 +723,7 @@ class МенеджерПланування:
                 "dominated_packages": куб_словник["dominated_packages"],
                 "gated_out_packages": куб_словник["gated_out_packages"],
                 "initial_signals": [s.to_dict() for s in баз_ctx.active_signals],
+                "самоперевірка_ядра": самоперевірка,
             },
             "why": {
                 "pipeline_3d": {
@@ -809,6 +937,7 @@ def оцінити_пайплайн_технології(
     *,
     target_season: int | None = None,
     farm_preset: КП.FarmPreset = "збалансований",
+    initial_patches: dict[КП.StageId, dict[str, Any]] | None = None,
     snapshot_sha256: str = "",
     **kwargs: Any,
 ) -> dict[str, Any]:
@@ -822,5 +951,6 @@ def оцінити_пайплайн_технології(
         memory,
         target_season=target_season,
         farm_preset=farm_preset,
+        initial_patches=initial_patches,
         snapshot_sha256=snapshot_sha256,
     )

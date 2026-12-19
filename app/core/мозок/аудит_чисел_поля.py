@@ -132,15 +132,16 @@ def побудувати_таблицю_чисел_поля(
     p_roz = _extract_page("розбір_сезону") or {}
     sp = p_roz.get("сила_поля") if isinstance(p_roz.get("сила_поля"), dict) else {}
     bench = sp.get("мірило_сезону") if isinstance(sp.get("мірило_сезону"), dict) else {}
-    gap = sp.get("керований_розрив") if isinstance(sp.get("керований_розрив"), dict) else (p_roz.get("керований_розрив") if isinstance(p_roz.get("керований_розрив"), dict) else {})
-    wx = sp.get("вплив_погоди") if isinstance(sp.get("вплив_погоди"), dict) else (p_roz.get("вплив_погоди") if isinstance(p_roz.get("вплив_погоди"), dict) else {})
+    gap = sp.get("розрив_до_мірила") if isinstance(sp.get("розрив_до_мірила"), dict) else (sp.get("керований_розрив") if isinstance(sp.get("керований_розрив"), dict) else (p_roz.get("керований_розрив") if isinstance(p_roz.get("керований_розрив"), dict) else {}))
+    wx = sp.get("погода_року") if isinstance(sp.get("погода_року"), dict) else (sp.get("вплив_погоди") if isinstance(sp.get("вплив_погоди"), dict) else (p_roz.get("вплив_погоди") if isinstance(p_roz.get("вплив_погоди"), dict) else {}))
     fact_y = sp.get("факт_т_га") if sp.get("факт_т_га") is not None else p_roz.get("факт_т_га")
+    idx_i = sp.get("індекс_поля_I") if sp.get("індекс_поля_I") is not None else sp.get("I")
 
-    _add_row(rows, "S0 Розбір", "Сила поля (I)", sp.get("I"), digits=3, source="мозок поля (розбір_сезону.сила_поля.I)", status=STATUS_FORMULA)
+    _add_row(rows, "S0 Розбір", "Сила поля (I)", idx_i, digits=3, source="мозок поля (розбір_сезону.сила_поля.індекс_поля_I)", status=STATUS_FORMULA)
     _add_row(rows, "S0 Розбір", "Мірило сезону", bench.get("центр_т_га"), unit="т/га", digits=2, source="розбір_сезону.мірило_сезону", status=STATUS_FORMULA)
     _add_row(rows, "S0 Розбір", "Факт урожаю", fact_y, unit="т/га", digits=2, source="історія господарства (факт)", status=STATUS_FACT)
-    _add_row(rows, "S0 Розбір", "Керований розрив", gap.get("грн_га"), unit="грн/га", digits=0, source="розбір_сезону.керований_розрив", status=STATUS_FORMULA)
-    _add_row(rows, "S0 Розбір", "Вплив погоди (поза розривом)", wx.get("грн_га"), unit="грн/га", digits=0, source="розбір_сезону.вплив_погоди", status=STATUS_FORMULA)
+    _add_row(rows, "S0 Розбір", "Керований розрив", gap.get("грн_га"), unit="грн/га", digits=0, source="розбір_сезону.розрив_до_мірила", status=STATUS_FORMULA)
+    _add_row(rows, "S0 Розбір", "Вплив погоди (поза розривом)", wx.get("грн_га"), unit="грн/га", digits=0, source="розбір_сезону.погода_року", status=STATUS_FORMULA)
     _collect_str_list(missing_collect, missing_seen, p_roz.get("немає_в_базі"))
     _collect_str_list(missing_collect, missing_seen, p_roz.get("що_зібрати"))
 
@@ -272,7 +273,7 @@ def побудувати_таблицю_чисел_поля(
         _warn(f"Частковий бюджет (не видається за повний): {reason_p}.")
 
     _add_row(rows, "S7 Бюджет", "Повнота бюджету", "частковий" if partial else ("повний" if norm_wx else None), source="бюджет_варіанти[0].три_погоди", status=STATUS_APPROX if partial else STATUS_FORMULA)
-    _add_row(rows, "S7 Бюджет", "Витрати (нормальний рік)", norm_wx.get("витрати_грн_га"), unit="грн/га", digits=0, source="бюджет_варіанти[0].три_погоди.нормальний", status=STATUS_APPROX if partial else STATUS_FORMULA)
+    _add_row(rows, "S7 Бюджет", "Витрати (нормальний рік)", norm_wx.get("витрати_усього_грн_га") if "витрати_усього_грн_га" in norm_wx else norm_wx.get("витрати_грн_га"), unit="грн/га", digits=0, source="бюджет_варіанти[0].три_погоди.нормальний", status=STATUS_APPROX if partial else STATUS_FORMULA)
     _add_row(rows, "S7 Бюджет", "Виручка (нормальний рік)", norm_wx.get("виручка_грн_га"), unit="грн/га", digits=0, source="бюджет_варіанти[0].три_погоди.нормальний", status=STATUS_APPROX if partial else STATUS_FORMULA)
     _add_row(rows, "S7 Бюджет", "Різниця (нормальний рік)", norm_wx.get("різниця_грн_га"), unit="грн/га", digits=0, source="виручка − витрати (без слова про зайвий термін)", status=STATUS_APPROX if partial else STATUS_FORMULA)
     _add_row(rows, "S7 Бюджет", "Різниця (сухий рік)", dry_wx.get("різниця_грн_га"), unit="грн/га", digits=0, source="бюджет_варіанти[0].три_погоди.сухий", status=STATUS_APPROX if partial else STATUS_FORMULA)
@@ -296,8 +297,36 @@ def побудувати_таблицю_чисел_поля(
     _collect_str_list(missing_collect, missing_seen, (p_bud or {}).get("що_зібрати"))
 
     counts = {STATUS_FACT: 0, STATUS_FORMULA: 0, STATUS_APPROX: 0, STATUS_MISSING: 0}
+    cls_counts: dict[str, int] = {"А": 0, "Б": 0, "В": 0, "Г": 0, "Д": 0, "Е": 0}
     for r in rows:
-        counts[r["статус"]] = counts.get(r["статус"], 0) + 1
+        st = r["статус"]
+        counts[st] = counts.get(st, 0) + 1
+        src_low = str(r.get("джерело") or "").lower()
+        if st == STATUS_MISSING:
+            cls = "Е"
+        elif st == STATUS_FACT:
+            cls = "А"
+        elif "правил" in src_low and "власн" in src_low:
+            cls = "В"
+        elif "sandbox_model" in src_low or "демо" in src_low:
+            cls = "Д"
+        elif st == STATUS_APPROX:
+            cls = "Г"
+        else:
+            cls = "Б"
+        r["клас_даних"] = cls
+        cls_counts[cls] += 1
+
+    total_n = len(rows)
+    honest_n = cls_counts["А"] + cls_counts["Б"] + cls_counts["В"] + cls_counts["Е"]
+    filled_n = cls_counts["А"] + cls_counts["Б"] + cls_counts["В"]
+    reality_metrics = {
+        "класи": cls_counts,
+        "усього": total_n,
+        "чесність_відс": round(100.0 * honest_n / total_n, 1) if total_n else None,
+        "наповненість_відс": round(100.0 * filled_n / total_n, 1) if total_n else None,
+        "частка_А_відс": round(100.0 * cls_counts["А"] / total_n, 1) if total_n else None,
+    }
 
     return {
         "назва_поля": назва_поля,
@@ -315,6 +344,130 @@ def побудувати_таблицю_чисел_поля(
         "формул": counts[STATUS_FORMULA],
         "орієнтовних": counts[STATUS_APPROX],
         "немає_даних": counts[STATUS_MISSING],
+        "метрики_реальності_даних": reality_metrics,
+    }
+
+
+def обчислити_реальність_даних_розбору(mem: ПМ.FieldMemoryView, page: dict[str, Any]) -> dict[str, Any]:
+    """Компактний підсумок класів даних (А..Е) для бейджа «Реальність даних поля» у шапці картки поля й планування."""
+    f_name = str(getattr(mem, "field_name", "") or getattr(mem, "field_id", "") or "поле")
+    tbl = побудувати_таблицю_чисел_поля(
+        f_name,
+        {"розбір_сезону": {"page": page}},
+        господарство=str(getattr(mem, "farm_name", "") or ""),
+        площа_га=getattr(mem, "area_ha", None),
+        має_аналіз_ґрунту=bool(getattr(mem, "soil_zones", None)),
+    )
+    # Оцінюємо ЛИШЕ рядки етапу S0 (реальні показники розбору, а не порожні S1..S7, яких тут немає)
+    s0_rows = [r for r in (tbl.get("рядки") or []) if str(r.get("етап") or "").startswith("S0")]
+    cls_c: dict[str, int] = {"А": 0, "Б": 0, "В": 0, "Г": 0, "Д": 0, "Е": 0}
+    for r in s0_rows:
+        ck = str(r.get("клас_даних") or "Е")
+        if ck not in cls_c:
+            ck = "Е"
+        cls_c[ck] += 1
+    total_n = len(s0_rows)
+    honest_n = cls_c["А"] + cls_c["Б"] + cls_c["В"] + cls_c["Е"]
+    filled_n = cls_c["А"] + cls_c["Б"] + cls_c["В"]
+    honest_pct = round(100.0 * honest_n / total_n, 1) if total_n else None
+    a_pct = round(100.0 * cls_c["А"] / total_n, 1) if total_n else None
+    filled_pct = round(100.0 * filled_n / total_n, 1) if total_n else None
+    bv_pct = round(100.0 * (cls_c["Б"] + cls_c["В"]) / total_n, 1) if total_n else None
+    e_pct = round(100.0 * cls_c["Е"] / total_n, 1) if total_n else None
+    if a_pct is not None and a_pct >= 55.0:
+        level = "висока"
+    elif filled_pct is not None and filled_pct >= 50.0:
+        level = "середня"
+    else:
+        level = "низька"
+    rm: dict[str, Any] = {
+        "класи": cls_c,
+        "усього": total_n,
+        "чесність_відс": honest_pct,
+        "наповненість_відс": filled_pct,
+        "частка_А_відс": a_pct,
+        "частка_БВ_відс": bv_pct,
+        "частка_Е_відс": e_pct,
+        "рівень": level,
+    }
+    if total_n > 0:
+        rm["підпис"] = (
+            f"Дані господарства (А): {a_pct:.1f} % · "
+            f"джерела/правила (Б/В): {bv_pct:.1f} % · "
+            f"не з’ясовано (Е): {e_pct:.1f} %"
+        )
+    else:
+        rm["підпис"] = "Реальність даних: не з’ясовано"
+    return rm
+
+
+_REAL_FARM_SOURCES = frozenset({
+    "farm_journal",
+    "farm_summary",
+    "contour_gis",
+    "soil_protocol",
+    "farm_resource",
+    "farm_machine",
+    "execution_log",
+})
+
+
+def підсумувати_походження_даних(
+    mem: ПМ.FieldMemoryView,
+    extra_records: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Єдина матриця `data_origin` (`real_farm` / `sandbox_model` / `reference`) для API та екранів кабінету."""
+    real_cnt = 0
+    sandbox_cnt = 0
+    ref_cnt = 0
+
+    for atom in (getattr(mem, "atoms", None) or {}).values():
+        sk = str(getattr(atom, "source_kind", "") or "").lower()
+        sr = str(getattr(atom, "source_ref", "") or "").lower()
+        blob = f"{sk} {sr}"
+        if any(tok in blob for tok in ("sandbox", "demo", "тест-демо", "mock")):
+            sandbox_cnt += 1
+        elif sk in _REAL_FARM_SOURCES:
+            real_cnt += 1
+        elif sk:
+            ref_cnt += 1
+
+    for rec in (extra_records or []):
+        if not isinstance(rec, dict):
+            continue
+        origin = str(rec.get("data_origin") or rec.get("dataOrigin") or "").lower()
+        note_blob = f"{rec.get('note') or ''} {rec.get('title') or ''} {rec.get('notes') or ''}".lower()
+        if "sandbox" in origin or "demo" in origin or "[тест-демо]" in note_blob or "sandbox_model" in note_blob:
+            sandbox_cnt += 1
+        elif origin == "real_farm":
+            real_cnt += 1
+        elif origin == "reference":
+            ref_cnt += 1
+
+    total = real_cnt + sandbox_cnt + ref_cnt
+    if sandbox_cnt > 0:
+        main = "sandbox_model"
+    elif real_cnt > 0 and real_cnt >= ref_cnt:
+        main = "real_farm"
+    elif ref_cnt > 0:
+        main = "reference"
+    else:
+        main = "unknown"
+
+    return {
+        "матриця_версія": "data_origin/1.0",
+        "основне": main,
+        "є_демо_або_модельні": sandbox_cnt > 0,
+        "лічильники": {
+            "real_farm": real_cnt,
+            "sandbox_model": sandbox_cnt,
+            "reference": ref_cnt,
+        },
+        "частки_відс": {
+            "real_farm": round(100.0 * real_cnt / total, 1) if total else None,
+            "sandbox_model": round(100.0 * sandbox_cnt / total, 1) if total else None,
+            "reference": round(100.0 * ref_cnt / total, 1) if total else None,
+        },
     }
 
 

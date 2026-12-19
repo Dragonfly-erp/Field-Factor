@@ -656,7 +656,8 @@ class ОбробітокРозвязувач(РБ.БазовийРозвязув
         res_coup = (cross_ctx.couplings.get("residue_and_tillage_state").value if (cross_ctx and cross_ctx.couplings.get("residue_and_tillage_state")) else None) or {}
         phyto_coup = (cross_ctx.couplings.get("phytosanitary_state").value if (cross_ctx and cross_ctx.couplings.get("phytosanitary_state")) else None) or {}
 
-        культура = str(kwargs.get("культура") or crop_coup.get("crop_t") or sow_coup.get("crop") or "Кукурудза")
+        raw_crop_t = kwargs.get("культура") or crop_coup.get("crop_t") or sow_coup.get("crop")
+        культура = str(raw_crop_t).strip() if raw_crop_t else None
         ост_рік = max(memory.crop_history) if memory.crop_history else None
         попередник = kwargs.get("попередник") or crop_coup.get("predecessor") or (memory.crop_history.get(ост_рік) if ост_рік is not None else None)
         сцен = str(kwargs.get("сценарій_погоди") or (cross_ctx.weather_scenario if cross_ctx else moist_coup.get("weather_scenario") or "нормальний"))
@@ -751,6 +752,12 @@ class ОбробітокРозвязувач(РБ.БазовийРозвязув
         ]
 
     def перевірити_ворота(self, ctx: dict[str, Any], потреби: list[dict[str, Any]]) -> dict[str, Any]:
+        if not ctx.get("культура"):
+            return КР.ворота(
+                КР.НЕ_ДОВЕДЕНО,
+                "Культура плану не визначена — обробіток не підставляє культуру за замовчуванням",
+                "обробіток_варіанти",
+            )
         patch = ctx["patch"]
         if patch.get("force_system") == "plow" and not ctx["ґрунт"]["плуг_дозволено"]:
             return КР.ворота(
@@ -1107,6 +1114,8 @@ class ОбробітокРозвязувач(РБ.БазовийРозвязув
         ворота: dict[str, Any],
     ) -> list[dict[str, Any]]:
         к = ctx["культура"]
+        if not к:
+            return []
         поп = str(ctx["попередник"] or "")
         ґрунт = ctx["ґрунт"]
         ущ = ctx["ущільнення"]

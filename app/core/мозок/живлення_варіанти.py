@@ -352,7 +352,8 @@ def _підібрати_фізичний_кошик_жадібно(
 ) -> dict[str, Any]:
     """Формує фізичні операції з добривами з `добрива.json`, складську відомість та дотримання ЖВ-005/006/010/040."""
     # Для 7 зовнішніх методик стратегія вже врахована в формулах методики (`pk_mult_override=1.0`);
-    # для базової SWAT (у книзі немає окремих таблиць Підтримання/Наростання) — орієнтовний множник.
+    # для базової SWAT (у книзі немає окремих таблиць Підтримання/Наростання) — орієнтовний множник (припущення проєкту, вилка ±5 %).
+    pk_mult_source = "методика_зовнішня" if pk_mult_override is not None else ("swat_достатність" if strategy_name == "Достатність" else "припущення_проєкту_swat_множник")
     pk_mult = float(pk_mult_override) if pk_mult_override is not None else (
         1.0 if strategy_name == "Достатність" else (1.12 if strategy_name == "Підтримання" else 1.25)
     )
@@ -734,7 +735,8 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
         fert_coup = (cross_ctx.couplings.get("nitrogen_and_fertility").value if (cross_ctx and cross_ctx.couplings.get("nitrogen_and_fertility")) else None) or {}
         res_coup = (cross_ctx.couplings.get("residue_and_tillage_state").value if (cross_ctx and cross_ctx.couplings.get("residue_and_tillage_state")) else None) or {}
 
-        культура = kwargs.get("культура") or crop_coup.get("crop_t") or sow_coup.get("crop") or "Кукурудза"
+        raw_crop_n = kwargs.get("культура") or crop_coup.get("crop_t") or sow_coup.get("crop")
+        культура = str(raw_crop_n).strip() if raw_crop_n else None
         сценарій_погоди = str(kwargs.get("сценарій_погоди") or (cross_ctx.weather_scenario if cross_ctx else moist_coup.get("weather_scenario") or "нормальний"))
         реєстр_правил = (
             kwargs.get("реєстр_правил")
@@ -779,6 +781,12 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
         ]
 
     def перевірити_ворота(self, ctx: dict[str, Any], потреби: list[dict[str, Any]]) -> dict[str, Any]:
+        if not ctx.get("культура"):
+            return КР.ворота(
+                КР.НЕ_ДОВЕДЕНО,
+                "Культура плану не визначена — живлення не підставляє культуру за замовчуванням",
+                "живлення_варіанти",
+            )
         ґрунт = ((ctx["правила_живл"].get("page") or {}).get("ґрунт") or {})
         if not ґрунт.get("аналіз_є"):
             return КР.ворота(
@@ -795,6 +803,8 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
         ворота: dict[str, Any],
     ) -> list[dict[str, Any]]:
         к = ctx["культура"]
+        if not к:
+            return []
         сцен = ctx["сценарій_погоди"]
         patch = ctx["patch"]
         page = ctx["правила_живл"].get("page") or {}

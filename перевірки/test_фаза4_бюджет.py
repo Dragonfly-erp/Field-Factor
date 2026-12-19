@@ -89,12 +89,14 @@ class TestФаза4Бюджет(unittest.TestCase):
         прогін = mgr.прогнати_сценарій_поля(mem, target_season=2027, initial_patches={"ротація": {"force_crop": "Кукурудза"}})
         ctx = прогін["базовий_контекст"]
 
-        res_mat = БВар.оцінити_бюджет_поля(mem, target_season=2027, cross_ctx=ctx, реєстр_правил=правила, include_ops_in_budget=False)
+        _base_items = {"насіння": 4800.0, "добрива": 11500.0, "захист_база": 3200.0}
+        res_mat = БВар.оцінити_бюджет_поля(mem, target_season=2027, cross_ctx=ctx, реєстр_правил=правила, статті_грн_га=_base_items, include_ops_in_budget=False)
         res_full = БВар.оцінити_бюджет_поля(
             mem,
             target_season=2027,
             cross_ctx=ctx,
             реєстр_правил=правила,
+            статті_грн_га=_base_items,
             include_ops_in_budget=True,
             загальні_витрати_грн_га=7500.0,
         )
@@ -163,6 +165,7 @@ class TestФаза4Бюджет(unittest.TestCase):
         bud = БВар.оцінити_бюджет_поля(
             mem,
             target_season=2027,
+            культура="Кукурудза",
             статті_грн_га={"насіння": 4500.0, "добрива": 10000.0, "захист_база": 3000.0, "захист_резерв": 1500.0},
         )
         ріш = bud["варіанти"][0]["рішення_етапу"]

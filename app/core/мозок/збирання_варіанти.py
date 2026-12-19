@@ -38,7 +38,22 @@ from app.core.мозок import розвязувач_база as РБ
 }
 
 # Хронологічний календар культур (дні від 1 липня планового року: 0 = 01.07, 31 = 01.08, 62 = 01.09, 92 = 01.10, 123 = 01.11)
-# Орієнтири дозрівання для Житомирщини / Полісся-Лісостепу (Sentinel-2 медіани + довідник)
+# Орієнтири дозрівання для Лісостепу/Житомирщини (прив'язано до широти через `_зсув_агрозони_днів`); джерело на кожен запис — оцінка проєкту до прив'язки суми температур (GDD).
+ДЖЕРЕЛО_КАТАЛОГУ_ВІКОН = "орієнтир_проєкту_Лісостеп_потрібен_GDD_по_областях"
+
+# Тепловий зсув строків збирання за широтою погодного вузла (діб відносно центрального Лісостепу ~49,5°N)
+def _зсув_агрозони_днів(lat: float | None) -> tuple[int, str]:
+    if not isinstance(lat, (int, float)):
+        return 0, "невідома_широта_база_Лісостеп"
+    if lat >= 50.8:
+        return 4, "Полісся (+4 доби)"
+    if lat >= 49.8:
+        return 2, "Північний Лісостеп / Захід (+2 доби)"
+    if lat >= 48.3:
+        return 0, "Лісостеп (база 0 діб)"
+    return -6, "Степ (−6 діб)"
+
+
 КАТАЛОГ_ВІКОН_КУЛЬТУР: dict[str, dict[str, Any]] = {
     "ріпак": {
         "група_черговості": "озимі",
@@ -141,12 +156,14 @@ def _fnum(v: Any) -> float | None:
     return None
 
 
-def _ключ_культури(назва: str) -> str:
-    low = str(назва or "").lower()
+def _ключ_культури(назва: str | None) -> str | None:
+    if not назва:
+        return None
+    low = str(назва).lower()
     for k in КАТАЛОГ_ВІКОН_КУЛЬТУР:
         if k in low:
             return k
-    return "кукурудза"
+    return None
 
 
 def _день_у_дату(рік: int, day_offset: int) -> str:
@@ -180,6 +197,8 @@ def побудувати_календар_жнив_господарства(
         if not cname:
             continue
         ckey = _ключ_культури(cname)
+        if not ckey:
+            continue
         meta = КАТАЛОГ_ВІКОН_КУЛЬТУР[ckey]
         s_day = int(meta["оптимум_старт"][сцен])
         e_day = int(meta["оптимум_кінець"][сцен])
@@ -364,49 +383,68 @@ class ЗбиранняРозвязувач(РБ.БазовийРозвязува
         moist_coup = (cross_ctx.couplings.get("soil_moisture_profile").value if (cross_ctx and cross_ctx.couplings.get("soil_moisture_profile")) else None) or {}
         phyto_coup = (cross_ctx.couplings.get("phytosanitary_state").value if (cross_ctx and cross_ctx.couplings.get("phytosanitary_state")) else None) or {}
 
-        культура = str(kwargs.get("культура") or crop_coup.get("crop_t") or sow_coup.get("crop") or "Кукурудза")
+        raw_crop_h = kwargs.get("культура") or crop_coup.get("crop_t") or sow_coup.get("crop")
+        культура = str(raw_crop_h).strip() if raw_crop_h else None
         наступна_культура = kwargs.get("наступна_культура") or crop_coup.get("crop_t1") or crop_coup.get("next_crop")
         ckey = _ключ_культури(культура)
-        meta = КАТАЛОГ_ВІКОН_КУЛЬТУР[ckey]
+        meta = КАТАЛОГ_ВІКОН_КУЛЬТУР.get(ckey) if ckey else None
+        w_meta = getattr(memory, "weather_meta", None) or {}
+        lat_shift, zone_label = _зсув_агрозони_днів(_fnum(w_meta.get("lat")))
+        if meta is not None and lat_shift != 0:
+            meta = copy.deepcopy(meta)
+            for wk_fld in ("оптимум_старт", "оптимум_кінець", "перестій_кінець"):
+                if isinstance(meta.get(wk_fld), dict):
+                    meta[wk_fld] = {k_w: int(v_w) + lat_shift for k_w, v_w in meta[wk_fld].items()}
+            meta["зсув_агрозони_днів"] = lat_shift
+            meta["агрозона_вікна"] = zone_label
+            meta["джерело_вікна"] = ДЖЕРЕЛО_КАТАЛОГУ_ВІКОН
+        elif meta is not None:
+            meta = {**meta, "зсув_агрозони_днів": 0, "агрозона_вікна": zone_label, "джерело_вікна": ДЖЕРЕЛО_КАТАЛОГУ_ВІКОН}
         сцен = str(kwargs.get("сценарій_погоди") or (cross_ctx.weather_scenario if cross_ctx else moist_coup.get("weather_scenario") or "нормальний"))
         if сцен not in ("сухий", "нормальний", "вологий"):
             сцен = "нормальний"
 
-        # Очікувана врожайність (із crop_plan або медіана історії поля; не вигадуємо якщо взагалі немає)
-        yield_t = _fnum(kwargs.get("урожай_т_га") if kwargs.get("урожай_т_га") is not None else crop_coup.get("expected_yield_t_ha"))
-        if yield_t is None and memory.yield_history:
-            k_low = культура.lower()
-            same_y: list[float] = []
-            any_y: list[float] = []
-            for y in memory.yield_history.values():
-                if not isinstance(y, dict):
-                    continue
-                yv = _fnum(y.get("урожай_т_га") if y.get("урожай_т_га") is not None else y.get("yield_t_ha"))
-                if yv is None or yv <= 0:
-                    continue
-                any_y.append(yv)
-                yc = str(y.get("культура") or y.get("crop") or "").lower()
-                if yc and (k_low in yc or yc in k_low):
-                    same_y.append(yv)
-            chosen_y = same_y or any_y
-            if chosen_y:
-                chosen_y.sort()
-                yield_t = chosen_y[len(chosen_y) // 2]
+        if not культура:
+            yield_t = None
+            ціна_т_num = None
+            базис_вол = None
+            dead_day, is_winter_next, dead_desc = 134, False, "не визначено без культури"
+        else:
+            # Очікувана врожайність (із crop_plan або медіана історії поля; не вигадуємо якщо взагалі немає)
+            yield_t = _fnum(kwargs.get("урожай_т_га") if kwargs.get("урожай_т_га") is not None else crop_coup.get("expected_yield_t_ha"))
+            if yield_t is None and memory.yield_history:
+                k_low = культура.lower()
+                same_y: list[float] = []
+                any_y: list[float] = []
+                for y in memory.yield_history.values():
+                    if not isinstance(y, dict):
+                        continue
+                    yv = _fnum(y.get("урожай_т_га") if y.get("урожай_т_га") is not None else y.get("yield_t_ha"))
+                    if yv is None or yv <= 0:
+                        continue
+                    any_y.append(yv)
+                    yc = str(y.get("культура") or y.get("crop") or "").lower()
+                    if yc and (k_low in yc or yc in k_low):
+                        same_y.append(yv)
+                chosen_y = same_y or any_y
+                if chosen_y:
+                    chosen_y.sort()
+                    yield_t = chosen_y[len(chosen_y) // 2]
 
-        # Ціна зерна з farm_prices або з реєстру правил Власника (ВЛ-ЦІНА-*)
-        ціна_інфо = реєстр_правил.ціна_культури(культура, memory.farm_prices or {})
-        ціна_т_num = _fnum(
-            ціна_інфо.get("ціна_грн_т")
-            if isinstance(ціна_інфо, dict)
-            else (ціна_інфо[0] if isinstance(ціна_інфо, (tuple, list)) and ціна_інфо else ціна_інфо)
-        )
-        if yield_t is None and ціна_т_num and ціна_т_num > 0:
-            rot_rev = _fnum(crop_coup.get("expected_revenue_uah_ha"))
-            if rot_rev is not None and rot_rev > 0:
-                yield_t = round(rot_rev / ціна_т_num, 2)
+            # Ціна зерна з farm_prices або з реєстру правил Власника (ВЛ-ЦІНА-*)
+            ціна_інфо = реєстр_правил.ціна_культури(культура, memory.farm_prices or {})
+            ціна_т_num = _fnum(
+                ціна_інфо.get("ціна_грн_т")
+                if isinstance(ціна_інфо, dict)
+                else (ціна_інфо[0] if isinstance(ціна_інфо, (tuple, list)) and ціна_інфо else ціна_інфо)
+            )
+            if yield_t is None and ціна_т_num and ціна_т_num > 0:
+                rot_rev = _fnum(crop_coup.get("expected_revenue_uah_ha"))
+                if rot_rev is not None and rot_rev > 0:
+                    yield_t = round(rot_rev / ціна_т_num, 2)
 
-        базис_вол = float(правила_зб["базис_вологості"].get(ckey, 14.0))
-        dead_day, is_winter_next, dead_desc = _дедлайн_під_наступну(наступна_культура)
+            базис_вол = float(правила_зб["базис_вологості"].get(ckey, 14.0)) if ckey else None
+            dead_day, is_winter_next, dead_desc = _дедлайн_під_наступну(наступна_культура)
 
         # Парк техніки та тарифи робіт із БД (жодних вигаданих чисел!)
         farm_machines = list(kwargs.get("farm_machines") or [])
@@ -477,17 +515,22 @@ class ЗбиранняРозвязувач(РБ.БазовийРозвязува
         }
 
     def визначити_потреби(self, ctx: dict[str, Any]) -> list[dict[str, Any]]:
+        basis_txt = f"{ctx['базис_вологості']:g} %" if isinstance(ctx.get("базис_вологості"), (int, float)) else "не визначено"
         return [
             КР.потреба(
                 ід="harvest_window_fleet_drying_release",
-                що=f"Сформувати 3 варіанти збирання «{ctx['культура']}» (власні vs власні+наймані vs на корені) та дату звільнення поля",
-                стан=КР.ОБҐРУНТОВАНО if ctx["парк"]["є_комбайни_в_базі"] else КР.НЕ_ОЦІНЕНО,
-                підстава=f"Базис вологості {ctx['базис_вологості']:g} %, дедлайн t+1: {ctx['дедлайн_опис']}",
+                що=f"Сформувати 3 варіанти збирання «{ctx['культура'] or 'не визначено'}» (власні vs власні+наймані vs на корені) та дату звільнення поля",
+                стан=КР.ОБҐРУНТОВАНО if (ctx["парк"]["є_комбайни_в_базі"] and ctx.get("культура")) else КР.НЕ_ОЦІНЕНО,
+                підстава=f"Базис вологості {basis_txt}, дедлайн t+1: {ctx['дедлайн_опис']}",
                 джерела=["збирання_варіанти.py", "правила_власника.json"],
             )
         ]
 
     def перевірити_ворота(self, ctx: dict[str, Any], потреби: list[dict[str, Any]]) -> dict[str, Any]:
+        if not ctx.get("культура"):
+            return {"стан": КР.НЕ_ДОВЕДЕНО, "причини": ["Культура плану не визначена — збирання не підставляє культуру за замовчуванням."]}
+        if ctx.get("мета_культури") is None:
+            return {"стан": КР.НЕ_ДОВЕДЕНО, "причини": [f"Для культури «{ctx['культура']}» відсутній календар збирання в каталозі."]}
         причини: list[str] = []
         if ctx["phi_заблоковано"]:
             причини.append("Карантинний строк очікування PHI після внесення ЗЗР (S4 Захист) не завершено — збирання заборонено!")
@@ -655,7 +698,7 @@ class ЗбиранняРозвязувач(РБ.БазовийРозвязува
                 "мікотоксини_і_якість": {"значення": r_myco, "статус": "known", "драйвери": [f"вихід за оптимум +{days_beyond_opt} діб ({сцен})"]},
                 "конфлікт_комбайнів": {"значення": r_combines, "статус": "known" if r_combines is not None else "unknown", "драйвери": [f"{harvest_days} діб ({daily_ha} га/д)"] if fleet_known else []},
                 "зрив_вікна_озимини": {"значення": r_winter, "статус": "known", "драйвери": [f"запас {margin_days:+d} діб до {ctx['дедлайн_опис']}"]},
-                "втрати_і_ущільнення": {"значення": r_comp, "статус": "known", "драйвери": [f"вивантаження: {unload_mode}"]},
+                "втрати_і_ущільнення": {"значення": r_comp, "статус": "partial", "шкала": "умовна_технічна", "драйвери": [f"вивантаження: {unload_mode}"]},
             },
         )
 
@@ -803,6 +846,8 @@ class ЗбиранняРозвязувач(РБ.БазовийРозвязува
         потреби: list[dict[str, Any]],
         ворота: dict[str, Any],
     ) -> list[dict[str, Any]]:
+        if not ctx.get("культура") or ctx.get("мета_культури") is None:
+            return []
         ckey = ctx["ключ_культури"]
         basis = ctx["базис_вологості"]
         patch = ctx["patch"]

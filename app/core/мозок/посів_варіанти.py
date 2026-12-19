@@ -589,8 +589,16 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
                         )
             bridge_sow = cross_ctx_in.зведення_закриття_для_етапу("посів", ("ротація",))
 
+        ref_date = str(getattr(ctx["memory"], "as_of_date", "") or datetime.date.today().isoformat())[:10]
         variants_out: list[dict[str, Any]] = []
         for idx_v, (v_label, v_dens, v_reason, v_cult, v_date) in enumerate(variant_specs):
+            v_date_str = str(v_date)[:10] if v_date else ""
+            is_past_sow = bool(len(v_date_str) == 10 and v_date_str[4] == "-" and len(ref_date) == 10 and v_date_str < ref_date)
+            cal_warn = (
+                f"Озимі / рекомендована дата сівби {v_date_str} уже минула станом на {ref_date} — уточніть факт осінньої сівби."
+                if is_past_sow
+                else None
+            )
             v_band = (
                 round((float(v_dens) - float(н_мін)) / max(1.0, float(н_макс) - float(н_мін)), 3)
                 if (isinstance(v_dens, (int, float)) and isinstance(н_мін, (int, float)) and isinstance(н_макс, (int, float)) and н_макс > н_мін)
@@ -733,6 +741,9 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
                 "вікно_від": вікно_від,
                 "вікно_до": вікно_до,
                 "дата_сівби": v_date,
+                "дата_в_минулому": is_past_sow,
+                "потрібно_уточнити_факт_озимини": is_past_sow,
+                "попередження_календаря": cal_warn,
                 "рання_осіння_сівба": early_autumn,
                 "норма_насінин_га": v_dens,
                 "норма_мін": н_мін,
@@ -805,7 +816,7 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
                     можлива_без_ціни=() if sow_total_ha is not None else (uncomputed_reason or "ціна насіння/сівби не вказана",),
                 ),
                 переваги=[v_reason] + ([f"Стійкість із сорти.json: {', '.join(v_traits)}"] if v_traits else []),
-                стан="узгоджено",
+                стан="потребує перевірки (дата сівби минула)" if is_past_sow else "узгоджено",
             )
             КР.доповнити(
                 вар,
@@ -824,6 +835,11 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
             вар["ризики"] = []
             вар["вигоди"] = []
             що_зібрати = []
+            if is_past_sow:
+                що_зібрати.append({
+                    "канал": "факт_осінньої_сівби",
+                    "назва": f"Уточнити, що фактично посіяно восени (оптимальна дата {v_date_str} уже минула станом на {ref_date})",
+                })
             if planter_conflict is None:
                 що_зібрати.append({"канал": "парк_сівалок", "назва": "Прив'язка сівалок господарства для розрахунку навантаження"})
             if uncomputed_reason == "відсутня_M1000":

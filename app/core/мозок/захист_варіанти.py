@@ -676,7 +676,8 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
         res_coup = (cross_ctx.couplings.get("residue_and_tillage_state").value if (cross_ctx and cross_ctx.couplings.get("residue_and_tillage_state")) else None) or {}
         phyto_coup = (cross_ctx.couplings.get("phytosanitary_state").value if (cross_ctx and cross_ctx.couplings.get("phytosanitary_state")) else None) or {}
 
-        культура = kwargs.get("культура") or crop_coup.get("crop_t") or sow_coup.get("crop") or "Кукурудза"
+        raw_crop_p = kwargs.get("культура") or crop_coup.get("crop_t") or sow_coup.get("crop")
+        культура = str(raw_crop_p).strip() if raw_crop_p else None
         ост_рік = max(memory.crop_history) if memory.crop_history else None
         попередник = crop_coup.get("predecessor") or (memory.crop_history.get(ост_рік) if ост_рік is not None else None)
         сцен = str(kwargs.get("сценарій_погоди") or (cross_ctx.weather_scenario if cross_ctx else "нормальний"))
@@ -747,18 +748,24 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
         }
 
     def визначити_потреби(self, ctx: dict[str, Any]) -> list[dict[str, Any]]:
-        к = ctx["культура"]
+        к = ctx["культура"] or "не визначено"
         return [
             КР.потреба(
                 ід="prot_program_moa_carryover",
                 що=f"Побудувати 3 варіанти доказового захисту «{к}» ({ctx['рік_плану']}) із контролем післядії t±1, MoA, баку й Законів Власника",
-                стан=КР.ОБҐРУНТОВАНО,
+                стан=КР.ОБҐРУНТОВАНО if ctx["культура"] else КР.НЕ_ОЦІНЕНО,
                 підстава="Небо ШО (401 картка) + 1 097 д.р. + 4 376 препаратів + 16 правил HRAC/FRAC/IRAC + Закони Власника",
                 джерела=["app/core/мозок/небо_ротації.py", "docs/product/теми/захист.md", "правила_резистентності.json"],
             )
         ]
 
     def перевірити_ворота(self, ctx: dict[str, Any], потреби: list[dict[str, Any]]) -> dict[str, Any]:
+        if not ctx.get("культура"):
+            return КР.ворота(
+                КР.НЕ_ДОВЕДЕНО,
+                "Культура плану не визначена — захист не підставляє культуру за замовчуванням",
+                "захист_варіанти",
+            )
         небо = НР.завантажити_небо()
         післядія = НР.оцінити_післядію_фізико_хімічно(
             культура=ctx["культура"],
@@ -1030,6 +1037,12 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
                 "схема_ід": chosen.get("id"),
                 "режим": "резерв" if is_reserve else "база",
                 "активно_у_сценарії": active_now,
+                "підстава_потреби": (
+                    "підтверджено_даними_поля"
+                    if any(x for x in (ctx.get("phyto_coup") or {}).get("execution_insights") or [])
+                    else "типова_схема_культури_без_обстеження_поля"
+                ),
+                "потребує_підтвердження_обстеженням": not bool((ctx.get("phyto_coup") or {}).get("execution_insights")),
                 "діючі_речовини": [
                     {
                         "назва": a,
@@ -1228,9 +1241,9 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
                     "статус": "known" if prot_cost_base is not None else "unknown",
                 },
                 "стійкість_у_3_погодах": {"значення": round(1.0 - wx_risk * 0.72, 3), "статус": "known"},
-                "спадкова_користь_t3": {"значення": 0.84 if not заблок_moa else 0.58, "статус": "known"},
-                "технологічна_здійсненність": {"значення": 0.12 if ворота["стан"] == КР.НЕПРИДАТНО else 0.86, "статус": "known"},
-                "узгодженість_із_пайплайном": {"значення": 0.18 if ворота["стан"] == КР.НЕПРИДАТНО else (0.58 if сигнали else 0.90), "статус": "known"},
+                "спадкова_користь_t3": {"значення": 0.84 if not заблок_moa else 0.58, "статус": "partial", "шкала": "умовна_технічна"},
+                "технологічна_здійсненність": {"значення": 0.12 if ворота["стан"] == КР.НЕПРИДАТНО else 0.86, "статус": "partial", "шкала": "умовна_технічна"},
+                "узгодженість_із_пайплайном": {"значення": 0.18 if ворота["стан"] == КР.НЕПРИДАТНО else (0.58 if сигнали else 0.90), "статус": "partial", "шкала": "умовна_технічна"},
                 "доказовість_опори": {"значення": небо_оц["упевненість_частка"], "статус": "known"},
             },
         )
@@ -1355,6 +1368,8 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
         потреби: list[dict[str, Any]],
         ворота: dict[str, Any],
     ) -> list[dict[str, Any]]:
+        if not ctx.get("культура"):
+            return []
         небо = НР.завантажити_небо()
         к = ctx["культура"]
         sow_c = ctx["sow_coup"]

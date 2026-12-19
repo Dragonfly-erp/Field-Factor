@@ -906,6 +906,83 @@ class ОбробникЧергиМозку:
             "write_rotation_snapshots", {"organization_id": organization_id, "snapshots": знімки}
         )
 
+    def _спланувати_портфель_організації(
+        self,
+        farm_mems: list[tuple[str, str, ПМ.FieldMemoryView]],
+        *,
+        target_season: int,
+        trigger_ref: dict[str, Any] | None = None,
+    ) -> dict[str, Any] | None:
+        """Запускає портфельний оптимізатор `спланувати_господарство` (MILP) один раз для господарства,
+        щоб усунути монокультуру (напр. 92 % кукурудзи при поодинокому розв'язуванні полів)."""
+        valid_mems = [
+            m for _, _, m in farm_mems
+            if isinstance(m.area_ha, (int, float)) and float(m.area_ha) > 0 and not ПМ._чи_заборонене_поле(m.field_id)
+        ]
+        if len(valid_mems) < 2:
+            return None
+        org_id = str(valid_mems[0].organization_id or "")
+        res_kw = self._ресурси_для_живлення(org_id)
+        t_ref = trigger_ref if isinstance(trigger_ref, dict) else {}
+        farm_preset = str(t_ref.get("farm_preset") or "збалансований")
+        if farm_preset not in ("обережний", "збалансований", "максимум_різниці"):
+            farm_preset = "збалансований"
+        raw_cap = t_ref.get("макс_частка_культури", 0.40)
+        max_share: float | None = float(raw_cap) if isinstance(raw_cap, (int, float)) and 0.05 < float(raw_cap) <= 1.0 else 0.40
+        from app.core.мозок import менеджер_планування as МПл
+        mgr = МПл.МенеджерПланування(реєстр_правил=self.правила, extra_kwargs=res_kw)
+        port_res = mgr.спланувати_господарство(
+            valid_mems,
+            target_season=target_season,
+            farm_preset=farm_preset,  # type: ignore[arg-type]
+            макс_частка_культури=max_share,
+            використати_обмеження_парку_техніки=bool(res_kw.get("farm_machines")),
+        )
+        crop_by_field: dict[str, str] = {}
+        for row_f in (port_res.get("поля") or []):
+            pkg = row_f.get("обраний_пакет") if isinstance(row_f, dict) else None
+            c_sel = (pkg or {}).get("культура_сезону") if isinstance(pkg, dict) else None
+            if row_f.get("field_id") and c_sel:
+                crop_by_field[str(row_f["field_id"])] = str(c_sel)
+        summary = {
+            "target_season": port_res.get("target_season"),
+            "farm_preset": port_res.get("farm_preset"),
+            "рушій_оптимізації": port_res.get("рушій_оптимізації"),
+            "статус_оптимізації": port_res.get("статус_оптимізації"),
+            "макс_частка_культури": max_share,
+            "усього_полів": port_res.get("усього_полів"),
+            "загальна_площа_га": port_res.get("загальна_площа_га"),
+            "площа_за_культурою_га": port_res.get("площа_за_культурою_га"),
+            "структура_посівів_відс": port_res.get("структура_посівів_відс"),
+            "поля_без_площі_не_враховано": port_res.get("поля_без_площі_не_враховано"),
+            "жертва_коня": port_res.get("жертва_коня"),
+            "завантаження_ресурсів": port_res.get("завантаження_ресурсів"),
+            "порушені_обмеження": port_res.get("порушені_обмеження"),
+            "попередження": port_res.get("попередження"),
+        }
+        return {"crop_by_field": crop_by_field, "summary": summary}
+
+    def звірити_підсумки_сезону(
+        self,
+        plan_profiles: dict[str, Any],
+        execution_summary: dict[str, Any],
+        *,
+        actual_yield_t_ha: float | None = None,
+        actual_price_uah_t: float | None = None,
+        actual_moisture_pct: float | None = None,
+        actual_weather_type: str | None = None,
+    ) -> dict[str, Any]:
+        """Точка входу для навчання з сезону («прогноз → факт» через `навчання_сезону.py`)."""
+        from app.core.мозок import навчання_сезону as НС
+        return НС.звірити_прогноз_і_факт_сезону(
+            plan_profiles,
+            execution_summary,
+            actual_yield_t_ha=actual_yield_t_ha,
+            actual_price_uah_t=actual_price_uah_t,
+            actual_moisture_pct=actual_moisture_pct,
+            actual_weather_type=actual_weather_type,
+        )
+
     def _записати_профіль(
         self,
         mem: ПМ.FieldMemoryView,
@@ -924,10 +1001,17 @@ class ОбробникЧергиМозку:
         res_kw = self._ресурси_для_живлення(mem.organization_id)
         cached_rozbir = cache_dict.get((*field_key, "розбір_сезону"))
         cached_pipe_ctx = cache_dict.get((*field_key, "_pipe_norm_ctx"))
+        farm_portfolio = cache_dict.get((mem.organization_id, "__farm__", int(mem.season) + 1, "_farm_portfolio"))
+        portfolio_crop = (
+            (farm_portfolio.get("crop_by_field") or {}).get(str(mem.field_id))
+            if isinstance(farm_portfolio, dict)
+            else None
+        )
+        portfolio_init_patches = {"ротація": {"force_crop": portfolio_crop}} if portfolio_crop else None
 
         # W7-B4 (002): обчислюємо спільний `cross_ctx` пайплайна ОДИН раз ДО першого `*_варіанти`,
         # щоб усі кроки S1..S7 (ротація, посів, живлення, захист, обробіток, збирання, бюджет)
-        # працювали під одну узгоджену культуру з пайплайна.
+        # працювали під одну узгоджену культуру з пайплайна / портфельного оптимізатора господарства.
         _pipe_ctx_profiles = (
             "ротація_варіанти",
             "посів_варіанти",
@@ -947,6 +1031,7 @@ class ОбробникЧергиМозку:
                 mem,
                 target_season=mem.season + 1,
                 weather_scenario="нормальний",
+                initial_patches=portfolio_init_patches,
                 snapshot_sha256=self.небо.snapshot_sha256,
             )
             cached_pipe_ctx = run_n["базовий_контекст"]
@@ -965,6 +1050,7 @@ class ОбробникЧергиМозку:
                 реєстр_правил=self.правила,
                 cross_ctx=cached_pipe_ctx,
                 farm_resources=res_kw.get("farm_resources"),
+                constraint_patch=({"force_crop": portfolio_crop} if portfolio_crop else None),
             )
         elif profile == "посів":
             calc = ПП.оцінити_правила_посіву(mem, target_season=mem.season + 1, snapshot_sha256=self.небо.snapshot_sha256)
@@ -978,6 +1064,7 @@ class ОбробникЧергиМозку:
                 snapshot_sha256=self.небо.snapshot_sha256,
                 реєстр_правил=self.правила,
                 розбір_поля=cached_rozbir,
+                initial_patches=portfolio_init_patches,
                 **res_kw,
             )
             cache_dict[(*field_key, "пайплайн_технології")] = calc
@@ -1040,6 +1127,8 @@ class ОбробникЧергиМозку:
             raise ValueError(f"непідтримуваний профіль для запису в brain_run: {profile!r}")
 
         page_obj = copy.deepcopy(calc["page"] if "page" in calc else {k: v for k, v in calc.items() if k != "why"})
+        if isinstance(farm_portfolio, dict) and profile in ("ротація_варіанти", "пайплайн_технології", "бюджет_варіанти"):
+            page_obj["портфель_господарства"] = copy.deepcopy(farm_portfolio["summary"])
         why_obj = copy.deepcopy(calc.get("why") or {})
         ai_usage_entry: dict[str, Any] | None = None
 
@@ -1084,6 +1173,36 @@ class ОбробникЧергиМозку:
 
             if ai_usage_entry is not None:
                 why_obj.setdefault("ai_usage_log", []).append(ai_usage_entry)
+
+        if isinstance(page_obj, dict):
+            from app.core.мозок import аудит_чисел_поля as АЧП
+            if "походження_даних" not in page_obj:
+                page_obj["походження_даних"] = АЧП.підсумувати_походження_даних(
+                    mem,
+                    extra_records=res_kw.get("farm_resources") if isinstance(res_kw.get("farm_resources"), list) else None,
+                )
+            if profile in ("посів_варіанти", "пайплайн_технології"):
+                from app.core.мозок import календар_вікон as КВ
+                rot_p = (cache_dict.get((*field_key, "ротація_варіанти")) or {}).get("page") if isinstance(cache_dict.get((*field_key, "ротація_варіанти")), dict) else None
+                hrv_p = (cache_dict.get((*field_key, "збирання_варіанти")) or {}).get("page") if isinstance(cache_dict.get((*field_key, "збирання_варіанти")), dict) else None
+                sow_p = page_obj if profile == "посів_варіанти" else None
+                if profile == "пайплайн_технології":
+                    _sel = page_obj.get("обраний_пакет") if isinstance(page_obj.get("обраний_пакет"), dict) else {}
+                    _st = _sel.get("рішення_етапів") if isinstance(_sel.get("рішення_етапів"), dict) else {}
+                    if isinstance(_st.get("посів"), dict):
+                        sow_p = {"рішення_етапу": _st["посів"]}
+                    if isinstance(_st.get("ротація"), dict) and rot_p is None:
+                        rot_p = {"рішення_етапу": _st["ротація"]}
+                    if isinstance(_st.get("збирання"), dict) and hrv_p is None:
+                        hrv_p = {"рішення_етапу": _st["збирання"]}
+                page_obj["світлофор_вікон"] = КВ.оцінити_світлофор_вікон_поля(
+                    mem.field_id,
+                    mem.field_name,
+                    as_of_date=mem.as_of_date,
+                    rot_page=rot_p,
+                    sow_page=sow_p,
+                    harv_page=hrv_p,
+                )
 
         write_payload = {
             "organization_id": mem.organization_id,
@@ -1315,24 +1434,49 @@ class ОбробникЧергиМозку:
         ai_eng = self._отримати_інтелект_ші(dry_run=ai_dry_run) if eff_ai else None
         записані: list[dict[str, Any]] = []
         job_cache: dict[tuple[str, str, int, str], Any] = {}
-
+        _plan_profs = {
+            "пайплайн_технології",
+            "ротація_варіанти",
+            "посів_варіанти",
+            "живлення_варіанти",
+            "захист_варіанти",
+            "обробіток_варіанти",
+            "збирання_варіанти",
+            "бюджет_варіанти",
+        }
+        canon_profs_set = {ПСЕВДОНІМИ_ПРОФІЛІВ_ШІ.get(p, p) for p in profiles}
+        by_org: dict[str, list[tuple[dict[str, Any], ПМ.FieldMemoryView]]] = {}
         for b in bindings:
             mem = self._побудувати_пам_ять(b["organization_id"], b["field_id"], eff_season, примусово_експорт=True)
-            for prof in profiles:
-                canon_prof = ПСЕВДОНІМИ_ПРОФІЛІВ_ШІ.get(prof, prof)
-                prof_ai = eff_ai or (prof in ПСЕВДОНІМИ_ПРОФІЛІВ_ШІ)
-                rec = self._записати_профіль(
-                    mem,
-                    canon_prof,
-                    job_id=None,
-                    job_cache=job_cache,
-                    with_ai=prof_ai,
-                    ai_use_opus=ai_use_opus,
-                    ai_dry_run=ai_dry_run,
-                    ai_farm_name=str(b.get("farm") or ""),
-                    ai_engine=ai_eng,
-                )
-                записані.append(rec)
+            by_org.setdefault(str(b["organization_id"]), []).append((b, mem))
+
+        if canon_profs_set & _plan_profs:
+            for b_org, b_list in by_org.items():
+                if len(b_list) >= 2:
+                    port = self._спланувати_портфель_організації(
+                        [(b_org, str(m.field_id), m) for _, m in b_list],
+                        target_season=eff_season + 1,
+                    )
+                    if port is not None:
+                        job_cache[(b_org, "__farm__", eff_season + 1, "_farm_portfolio")] = port
+
+        for b_org, b_list in by_org.items():
+            for b, mem in b_list:
+                for prof in profiles:
+                    canon_prof = ПСЕВДОНІМИ_ПРОФІЛІВ_ШІ.get(prof, prof)
+                    prof_ai = eff_ai or (prof in ПСЕВДОНІМИ_ПРОФІЛІВ_ШІ)
+                    rec = self._записати_профіль(
+                        mem,
+                        canon_prof,
+                        job_id=None,
+                        job_cache=job_cache,
+                        with_ai=prof_ai,
+                        ai_use_opus=ai_use_opus,
+                        ai_dry_run=ai_dry_run,
+                        ai_farm_name=str(b.get("farm") or ""),
+                        ai_engine=ai_eng,
+                    )
+                    записані.append(rec)
 
         підсумок: dict[str, Any] = {
             "дія": "перерахувати_всі_прив_язані",
@@ -1735,6 +1879,29 @@ class ОбробникЧергиМозку:
                         farm_name_for_ai = str(b.get("farm") or "")
                     mem = self._побудувати_пам_ять(b_org, b_fid, target_season, примусово_експорт=True)
                     farm_mems.append((b_org, b_fid, mem))
+
+                # W9 / Аудит B #1: спочатку портфельна оптимізація господарства (баланс культур + техніка),
+                # потім попольні профілі S1..S7 під узгоджений портфель!
+                _plan_set = {
+                    "пайплайн_технології",
+                    "ротація_варіанти",
+                    "посів_варіанти",
+                    "живлення_варіанти",
+                    "захист_варіанти",
+                    "обробіток_варіанти",
+                    "збирання_варіанти",
+                    "бюджет_варіанти",
+                }
+                if len(farm_mems) >= 2 and (set(farm_profs) & _plan_set):
+                    port_org = self._спланувати_портфель_організації(
+                        farm_mems,
+                        target_season=target_season + 1,
+                        trigger_ref=trigger_ref,
+                    )
+                    if port_org is not None:
+                        job_cache[(org_id, "__farm__", target_season + 1, "_farm_portfolio")] = port_org
+
+                for b_org, b_fid, mem in farm_mems:
                     for prof in farm_profs:
                         записані_прогони.append(
                             self._записати_профіль(

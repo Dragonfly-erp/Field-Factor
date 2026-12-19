@@ -332,7 +332,17 @@ def стеля_азоту_кг_га(
         return float(v_irr) if v_irr is not None else float(ТВЕРДІ_ПРАВИЛА["ЖВ-040"]["полив"])
 
     grp = "пшениця" if is_wheat else "решта_культур"
-    base_cap = float(ТВЕРДІ_ПРАВИЛА["ЖВ-040"][grp][умова])
+    rule_id_grp = "ВЛ-N-MAX-ПШЕНИЦЯ" if is_wheat else "ВЛ-N-MAX-РЕШТА"
+    base_cap: float | None = None
+    if реєстр_правил is not None and hasattr(реєстр_правил, "значення"):
+        try:
+            grp_dict = реєстр_правил.значення(rule_id_grp)
+            if isinstance(grp_dict, dict) and isinstance(grp_dict.get(умова), (int, float)):
+                base_cap = float(grp_dict[умова])
+        except KeyError:
+            base_cap = None
+    if base_cap is None:
+        base_cap = float(ТВЕРДІ_ПРАВИЛА["ЖВ-040"][grp][умова])
     # Якщо у БД змінили загальну стелю богари `ВЛ-N-MAX-БОГАРА` (напр. нижче 120), обмежуємо зверху нею!
     bogara_cap = _safe_rule("ВЛ-N-MAX-БОГАРА")
     if bogara_cap is not None:

@@ -934,13 +934,19 @@ def _нормалізувати_добову_погоду(
         csv_text = weather_payload
     elif isinstance(weather_payload, list) and weather_payload and isinstance(weather_payload[0], dict) and "csv" in weather_payload[0]:
         chosen_item = None
-        for item in weather_payload:
-            if isinstance(item, dict) and item.get("csv"):
-                if chosen_zone_id and str(item.get("zone_id") or "") == chosen_zone_id:
+        if chosen_zone_id:
+            for item in weather_payload:
+                if isinstance(item, dict) and item.get("csv") and str(item.get("zone_id") or "") == chosen_zone_id:
                     chosen_item = item
                     break
-                if chosen_item is None:
-                    chosen_item = item
+            if chosen_item is None:
+                return {}, "weather_zone_not_found", {
+                    "статус": "зона_не_знайдена",
+                    "запитана_зона": chosen_zone_id,
+                    "попередження": f"Погодну зону «{chosen_zone_id}» не знайдено — чужу станцію не підставлено.",
+                }
+        elif len(weather_payload) == 1 and isinstance(weather_payload[0], dict) and weather_payload[0].get("csv"):
+            chosen_item = weather_payload[0]
         if chosen_item is not None:
             chosen_zone_id = str(chosen_item.get("zone_id") or chosen_zone_id or "weather_zone")
             csv_text = str(chosen_item.get("csv") or "")
@@ -957,6 +963,8 @@ def _нормалізувати_добову_погоду(
     weather_meta: dict[str, Any] = {}
     lat_for_et0 = 49.0
     elev_for_et0 = 180.0
+    lat_is_default = True
+    elev_is_default = True
     if isinstance(z_meta_raw, dict):
         src_info = z_meta_raw.get("source") if isinstance(z_meta_raw.get("source"), dict) else {}
         is_neigh = bool(src_info.get("neighbour_point", False))
@@ -965,13 +973,24 @@ def _нормалізувати_добову_погоду(
         elev_val = _число_або_none(src_info.get("висота_клітинки_м") or src_info.get("elevation_m"))
         if lat_val is not None:
             lat_for_et0 = lat_val
+            lat_is_default = False
         if elev_val is not None:
             elev_for_et0 = elev_val
+            elev_is_default = False
+        et0_status = (
+            "координати_зони"
+            if (not lat_is_default and not elev_is_default)
+            else ("частково_типові_координати_ET0" if (not lat_is_default or not elev_is_default) else "типові_координати_ET0_49N_180m")
+        )
         weather_meta = {
             "zone_id": str(z_meta_raw.get("zone_id") or z_meta_raw.get("id") or chosen_zone_id or "weather_zone"),
             "name": str(z_meta_raw.get("name") or chosen_zone_id or ""),
             "lat": lat_val,
             "lon": lon_val,
+            "elevation_m": elev_val,
+            "lat_is_default": lat_is_default,
+            "elev_is_default": elev_is_default,
+            "et0_coord_status": et0_status,
             "series_from": z_meta_raw.get("series_from"),
             "series_to": z_meta_raw.get("series_to"),
             "provider": src_info.get("provider") or src_info.get("постачальник"),
@@ -1441,7 +1460,7 @@ def запис_сайту_у_пам_ять(
                         "op_id": op_id,
                         "date": d_event,
                         "soil_wet": bool(cond.get("soilWet", False)),
-                        "wheel_load_t": wl if wl is not None else 4.0,
+                        "wheel_load_t": wl,
                     })
 
     # Поточний сезон
