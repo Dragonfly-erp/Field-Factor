@@ -589,7 +589,8 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
                         )
             bridge_sow = cross_ctx_in.зведення_закриття_для_етапу("посів", ("ротація",))
 
-        ref_date = str(getattr(ctx["memory"], "as_of_date", "") or datetime.date.today().isoformat())[:10]
+        from app.core.мозок import календар_вікон as _КВ
+        ref_date = _КВ.ефективна_дата_сьогодні(getattr(ctx["memory"], "as_of_date", None)).isoformat()
         variants_out: list[dict[str, Any]] = []
         for idx_v, (v_label, v_dens, v_reason, v_cult, v_date) in enumerate(variant_specs):
             v_date_str = str(v_date)[:10] if v_date else ""

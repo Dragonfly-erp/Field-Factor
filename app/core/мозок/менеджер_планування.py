@@ -157,8 +157,9 @@ def перевірити_суперечності_пакета(
                 "де": "погода → збирання / бюджет",
             })
 
-    # K4: Рекомендована дата сівби вже минула відносно as_of_date / today
-    ref_date = str(getattr(memory, "as_of_date", "") or _dt.date.today().isoformat())[:10]
+    # K4: Рекомендована дата сівби вже минула відносно ефективної дати «сьогодні»
+    from app.core.мозок import календар_вікон as _КВ
+    ref_date = _КВ.ефективна_дата_сьогодні(getattr(memory, "as_of_date", None)).isoformat()
     sow_vs = (ctx_n.stage_outputs.get("посів") or {}).get("варіанти") or []
     sow_date = str(((sow_vs[0].get("рішення_етапу") if sow_vs else None) or {}).get("дата_сівби") or "")[:10]
     if len(sow_date) == 10 and sow_date[4] == "-" and len(ref_date) == 10 and sow_date < ref_date:
@@ -687,6 +688,19 @@ class МенеджерПланування:
 
         куб_словник = куб.to_dict()
         баз_ctx: КП.ПланКонтекстПоля = прогін_норм["базовий_контекст"]
+        from app.core.мозок import календар_вікон as КВ
+        ctx_sel = ((обраний_пакет or {}).get("by_weather_contexts") or {}).get("нормальний") or баз_ctx
+        rot_p_sel = ctx_sel.stage_outputs.get("ротація") if ctx_sel else None
+        sow_p_sel = ctx_sel.stage_outputs.get("посів") if ctx_sel else None
+        hrv_p_sel = ctx_sel.stage_outputs.get("збирання") if ctx_sel else None
+        traffic_light = КВ.оцінити_світлофор_вікон_поля(
+            memory.field_id,
+            memory.field_name,
+            as_of_date=memory.as_of_date,
+            rot_page=rot_p_sel,
+            sow_page=sow_p_sel,
+            harv_page=hrv_p_sel,
+        )
         самоперевірка = перевірити_суперечності_пакета(
             (обраний_пакет or {}).get("by_weather_contexts") or {"нормальний": баз_ctx},
             обраний_пакет,
@@ -707,6 +721,7 @@ class МенеджерПланування:
             "memory_snapshot_sha": баз_ctx.memory_snapshot_sha,
             "базові_сигнали_перегляду": [s.to_dict() for s in баз_ctx.active_signals],
             "самоперевірка_ядра": самоперевірка,
+            "світлофор_вікон": traffic_light,
             "обраний_пакет": {k: v for k, v in обраний_пакет.items() if k != "by_weather_contexts"} if обраний_пакет else None,
             "парето_фронт": куб_словник["pareto_packages"],
             "доміновані_парето": куб_словник["dominated_packages"],
@@ -724,6 +739,7 @@ class МенеджерПланування:
                 "gated_out_packages": куб_словник["gated_out_packages"],
                 "initial_signals": [s.to_dict() for s in баз_ctx.active_signals],
                 "самоперевірка_ядра": самоперевірка,
+                "світлофор_вікон": traffic_light,
             },
             "why": {
                 "pipeline_3d": {

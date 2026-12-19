@@ -348,25 +348,14 @@ def побудувати_таблицю_чисел_поля(
     }
 
 
-def обчислити_реальність_даних_розбору(mem: ПМ.FieldMemoryView, page: dict[str, Any]) -> dict[str, Any]:
-    """Компактний підсумок класів даних (А..Е) для бейджа «Реальність даних поля» у шапці картки поля й планування."""
-    f_name = str(getattr(mem, "field_name", "") or getattr(mem, "field_id", "") or "поле")
-    tbl = побудувати_таблицю_чисел_поля(
-        f_name,
-        {"розбір_сезону": {"page": page}},
-        господарство=str(getattr(mem, "farm_name", "") or ""),
-        площа_га=getattr(mem, "area_ha", None),
-        має_аналіз_ґрунту=bool(getattr(mem, "soil_zones", None)),
-    )
-    # Оцінюємо ЛИШЕ рядки етапу S0 (реальні показники розбору, а не порожні S1..S7, яких тут немає)
-    s0_rows = [r for r in (tbl.get("рядки") or []) if str(r.get("етап") or "").startswith("S0")]
+def _звести_класи_рядків(rows: list[dict[str, Any]], *, block_key: str) -> dict[str, Any]:
     cls_c: dict[str, int] = {"А": 0, "Б": 0, "В": 0, "Г": 0, "Д": 0, "Е": 0}
-    for r in s0_rows:
+    for r in rows:
         ck = str(r.get("клас_даних") or "Е")
         if ck not in cls_c:
             ck = "Е"
         cls_c[ck] += 1
-    total_n = len(s0_rows)
+    total_n = len(rows)
     honest_n = cls_c["А"] + cls_c["Б"] + cls_c["В"] + cls_c["Е"]
     filled_n = cls_c["А"] + cls_c["Б"] + cls_c["В"]
     honest_pct = round(100.0 * honest_n / total_n, 1) if total_n else None
@@ -381,6 +370,7 @@ def обчислити_реальність_даних_розбору(mem: ПМ.
     else:
         level = "низька"
     rm: dict[str, Any] = {
+        "блок": block_key,
         "класи": cls_c,
         "усього": total_n,
         "чесність_відс": honest_pct,
@@ -401,6 +391,75 @@ def обчислити_реальність_даних_розбору(mem: ПМ.
     return rm
 
 
+def обчислити_реальність_даних_розбору(mem: ПМ.FieldMemoryView, page: dict[str, Any]) -> dict[str, Any]:
+    """Компактний підсумок класів даних (А..Е) для блоку «Картка / Розбір (S0)»."""
+    f_name = str(getattr(mem, "field_name", "") or getattr(mem, "field_id", "") or "поле")
+    tbl = побудувати_таблицю_чисел_поля(
+        f_name,
+        {"розбір_сезону": {"page": page}},
+        господарство=str(getattr(mem, "farm_name", "") or ""),
+        площа_га=getattr(mem, "area_ha", None),
+        має_аналіз_ґрунту=bool(getattr(mem, "soil_zones", None)),
+    )
+    s0_rows = [r for r in (tbl.get("рядки") or []) if str(r.get("етап") or "").startswith("S0")]
+    return _звести_класи_рядків(s0_rows, block_key="картка_розбір")
+
+
+def обчислити_реальність_даних_по_блоках(
+    mem: ПМ.FieldMemoryView,
+    профілі: dict[str, Any],
+) -> dict[str, Any]:
+    """Хвиля 11: Окрема реальність даних для 3 блоків продукту (картка S0 · кроки планування S1–S6 · бюджет S7).
+
+    У підсумок `усього_по_наявних_блоках` входять ЛИШЕ ті блоки, чиї профілі реально передані
+    (непораховані блоки ніколи не роздувають частку «Е»).
+    """
+    f_name = str(getattr(mem, "field_name", "") or getattr(mem, "field_id", "") or "поле")
+    clean_profs = {k: v for k, v in (профілі or {}).items() if isinstance(v, dict)}
+    tbl = побудувати_таблицю_чисел_поля(
+        f_name,
+        clean_profs,
+        господарство=str(getattr(mem, "farm_name", "") or ""),
+        площа_га=getattr(mem, "area_ha", None),
+        має_аналіз_ґрунту=bool(getattr(mem, "soil_zones", None)),
+    )
+    all_rows = list(tbl.get("рядки") or [])
+    has_card = "розбір_сезону" in clean_profs
+    has_plan = any(
+        k in clean_profs
+        for k in (
+            "ротація_варіанти",
+            "посів_варіанти",
+            "живлення_варіанти",
+            "захист_варіанти",
+            "обробіток_варіанти",
+            "збирання_варіанти",
+        )
+    )
+    has_bud = "бюджет_варіанти" in clean_profs
+
+    card_rows = [r for r in all_rows if str(r.get("етап") or "").startswith("S0")] if has_card else []
+    plan_rows = [
+        r for r in all_rows
+        if any(str(r.get("етап") or "").startswith(p) for p in ("S1", "S2", "S3", "S4", "S5", "S6"))
+    ] if has_plan else []
+    bud_rows = [r for r in all_rows if str(r.get("етап") or "").startswith("S7")] if has_bud else []
+
+    out: dict[str, Any] = {}
+    present_rows: list[dict[str, Any]] = []
+    if has_card:
+        out["картка_розбір"] = _звести_класи_рядків(card_rows, block_key="картка_розбір")
+        present_rows.extend(card_rows)
+    if has_plan:
+        out["кроки_планування"] = _звести_класи_рядків(plan_rows, block_key="кроки_планування")
+        present_rows.extend(plan_rows)
+    if has_bud:
+        out["бюджет"] = _звести_класи_рядків(bud_rows, block_key="бюджет")
+        present_rows.extend(bud_rows)
+    out["усього_по_наявних_блоках"] = _звести_класи_рядків(present_rows, block_key="усього_по_наявних_блоках")
+    return out
+
+
 _REAL_FARM_SOURCES = frozenset({
     "farm_journal",
     "farm_summary",
@@ -411,12 +470,52 @@ _REAL_FARM_SOURCES = frozenset({
     "execution_log",
 })
 
+_MODELED_TOKENS = ("sandbox", "demo", "тест-демо", "mock", "змодельован", "пісочниц", "model")
+
+
+def _класифікувати_запис_походження(rec: dict[str, Any], *, sbx_farm: bool) -> str:
+    origin = str(rec.get("data_origin") or rec.get("dataOrigin") or "").lower()
+    note_blob = " ".join(
+        str(rec.get(k) or "")
+        for k in ("note", "notes", "title", "source", "price_source", "origin_note", "джерело", "примітка")
+    ).lower()
+    if (
+        any(tok in origin for tok in ("sandbox", "demo", "model"))
+        or bool(rec.get("is_modeled"))
+        or bool(rec.get("modeled"))
+        or bool(rec.get("is_sandbox"))
+        or (bool(rec.get("indicative")) and sbx_farm)
+        or any(tok in note_blob for tok in ("[тест-демо]", "sandbox_model", "змодельован", "пісочниц", "демо"))
+    ):
+        return "sandbox_model"
+    if origin == "real_farm":
+        return "real_farm"
+    if origin == "reference":
+        return "reference"
+    has_val = any(rec.get(k) is not None for k in ("price", "price_uah", "ціна", "rate", "rate_uah_ha", "amount", "amount_uah_ha", "tariff"))
+    if has_val and not rec.get("indicative") and not sbx_farm:
+        return "real_farm"
+    return "reference"
+
 
 def підсумувати_походження_даних(
     mem: ПМ.FieldMemoryView,
     extra_records: list[dict[str, Any]] | None = None,
+    *,
+    budget_records: list[dict[str, Any]] | None = None,
+    is_sandbox_farm: bool | None = None,
 ) -> dict[str, Any]:
-    """Єдина матриця `data_origin` (`real_farm` / `sandbox_model` / `reference`) для API та екранів кабінету."""
+    """Єдина матриця `data_origin` (`real_farm` / `sandbox_model` / `reference`) для API та екранів кабінету.
+
+    Хвиля 11: коректно враховує `is_modeled`, `indicative` у пісочниці, текстові мітки «змодельовано» /
+    `[ТЕСТ-ДЕМО]` і окремо повертає `походження_бюджету` (ціни ресурсів, тарифи робіт, загальні витрати),
+    щоб частка `sandbox_model` у бюджеті не розмивалась атомами ґрунту й історії.
+    """
+    sbx_farm = (
+        bool(is_sandbox_farm)
+        if is_sandbox_farm is not None
+        else ("пісочниц" in str(getattr(mem, "farm_name", "") or "").lower())
+    )
     real_cnt = 0
     sandbox_cnt = 0
     ref_cnt = 0
@@ -425,23 +524,21 @@ def підсумувати_походження_даних(
         sk = str(getattr(atom, "source_kind", "") or "").lower()
         sr = str(getattr(atom, "source_ref", "") or "").lower()
         blob = f"{sk} {sr}"
-        if any(tok in blob for tok in ("sandbox", "demo", "тест-демо", "mock")):
+        if any(tok in blob for tok in _MODELED_TOKENS):
             sandbox_cnt += 1
         elif sk in _REAL_FARM_SOURCES:
             real_cnt += 1
         elif sk:
             ref_cnt += 1
 
-    for rec in (extra_records or []):
-        if not isinstance(rec, dict):
-            continue
-        origin = str(rec.get("data_origin") or rec.get("dataOrigin") or "").lower()
-        note_blob = f"{rec.get('note') or ''} {rec.get('title') or ''} {rec.get('notes') or ''}".lower()
-        if "sandbox" in origin or "demo" in origin or "[тест-демо]" in note_blob or "sandbox_model" in note_blob:
+    extra_list = [r for r in (extra_records or []) if isinstance(r, dict)]
+    for rec in extra_list:
+        cls = _класифікувати_запис_походження(rec, sbx_farm=sbx_farm)
+        if cls == "sandbox_model":
             sandbox_cnt += 1
-        elif origin == "real_farm":
+        elif cls == "real_farm":
             real_cnt += 1
-        elif origin == "reference":
+        else:
             ref_cnt += 1
 
     total = real_cnt + sandbox_cnt + ref_cnt
@@ -454,7 +551,7 @@ def підсумувати_походження_даних(
     else:
         main = "unknown"
 
-    return {
+    out: dict[str, Any] = {
         "матриця_версія": "data_origin/1.0",
         "основне": main,
         "є_демо_або_модельні": sandbox_cnt > 0,
@@ -469,6 +566,34 @@ def підсумувати_походження_даних(
             "reference": round(100.0 * ref_cnt / total, 1) if total else None,
         },
     }
+
+    if budget_records is not None:
+        b_real = b_sbx = b_ref = 0
+        for rec in budget_records:
+            if not isinstance(rec, dict):
+                continue
+            cls = _класифікувати_запис_походження(rec, sbx_farm=sbx_farm)
+            if cls == "sandbox_model":
+                b_sbx += 1
+            elif cls == "real_farm":
+                b_real += 1
+            else:
+                b_ref += 1
+        b_tot = b_real + b_sbx + b_ref
+        out["походження_бюджету"] = {
+            "лічильники": {"real_farm": b_real, "sandbox_model": b_sbx, "reference": b_ref},
+            "частки_відс": {
+                "real_farm": round(100.0 * b_real / b_tot, 1) if b_tot else None,
+                "sandbox_model": round(100.0 * b_sbx / b_tot, 1) if b_tot else None,
+                "reference": round(100.0 * b_ref / b_tot, 1) if b_tot else None,
+            },
+            "основне": "sandbox_model" if b_sbx > 0 else ("real_farm" if b_real >= b_ref and b_real > 0 else ("reference" if b_ref > 0 else "unknown")),
+        }
+        if b_sbx > 0:
+            out["є_демо_або_модельні"] = True
+            out["основне"] = "sandbox_model"
+
+    return out
 
 
 def побудувати_html_досьє_точки1(

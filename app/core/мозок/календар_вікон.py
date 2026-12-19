@@ -85,6 +85,20 @@ def _classify_date(
 _SEVERITY_ORDER = {"червоний": 3, "жовтий": 2, "зелений": 1, "сірий": 0}
 
 
+def ефективна_дата_сьогодні(
+    as_of_date: str | None = None,
+    *,
+    today: datetime.date | None = None,
+) -> datetime.date:
+    """Повертає реальну дату для календарних перевірок: не дозволяє синтетичному кінцю року
+    `{season}-12-31` забігати вперед відносно сьогоднішньої дати, водночас зберігаючи бектести в минулому."""
+    now = today or datetime.date.today()
+    parsed = _parse_iso(as_of_date)
+    if parsed is None:
+        return now
+    return min(parsed, now)
+
+
 def оцінити_світлофор_вікон_поля(
     field_id: str,
     field_name: str,
@@ -94,8 +108,8 @@ def оцінити_світлофор_вікон_поля(
     sow_page: dict[str, Any] | None = None,
     harv_page: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Оцінює статус вікон сівби та збирання одного поля відносно `as_of_date`."""
-    ref = _parse_iso(as_of_date) or datetime.date.today()
+    """Оцінює статус вікон сівби та збирання одного поля відносно `ефективна_дата_сьогодні(as_of_date)`."""
+    ref = ефективна_дата_сьогодні(as_of_date)
     d_rot = _top_dec(rot_page)
     d_sow = _top_dec(sow_page)
     d_hrv = _top_dec(harv_page)
@@ -151,7 +165,7 @@ def звести_світлофор_господарства(
     as_of_date: str | None = None,
 ) -> dict[str, Any]:
     """Зводить календарні вікна по полях господарства для дашборда планування."""
-    ref = _parse_iso(as_of_date) or datetime.date.today()
+    ref = ефективна_дата_сьогодні(as_of_date)
     counts = {"червоний": 0, "жовтий": 0, "зелений": 0, "сірий": 0}
     rows: list[dict[str, Any]] = []
     for item in field_lights or []:

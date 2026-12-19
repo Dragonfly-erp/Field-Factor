@@ -170,6 +170,7 @@ def _ключ_кешу_добору(
     параметри: dict[str, Any],
     стратегії: Any,
     area_ha: float,
+    target_variants: int = 3,
 ) -> str:
     # Не залежить від сценарію погоди чи пресета ранжування — сталий для однієї конфігурації полів/меж/цін
     return КП.стабільний_sha256(
@@ -194,6 +195,7 @@ def _ключ_кешу_добору(
             "par": параметри or {},
             "str": стратегії,
             "ha": round(float(area_ha or 0.0), 2),
+            "tv": max(3, min(12, int(target_variants or 3))),
         },
         length=24,
     )
@@ -205,7 +207,9 @@ def _добір_рг_з_кешу(
     cache_key: str,
     стратегії: Any = None,
     force_crop: Any = None,
+    target_variants: int = 3,
 ) -> tuple[list[dict[str, Any]], Any]:
+    target_n = max(3, min(12, int(target_variants or 3)))
     hit = _КЕШ_ДОБОРУ_РГ.get(cache_key)
     if hit is not None:
         return copy.deepcopy(hit[0]), copy.deepcopy(hit[1])
@@ -230,7 +234,7 @@ def _добір_рг_з_кешу(
         if унік_вв:
             вв = унік_вв
 
-        if len(вв) < 3:
+        if len(вв) < target_n:
             кп = РГ.картка_поля(кт, вв[0], fid)
             рядки_р = (кп.get("роки") or {}).get(str(рік_п)) or []
             допустимі_р = [
@@ -249,7 +253,7 @@ def _добір_рг_з_кешу(
             )
 
             for р_канд in допустимі_р:
-                if len(вв) >= 3:
+                if len(вв) >= target_n:
                     break
                 c_alt = str(р_канд["культура"])
                 кт_pin = copy.deepcopy(кт)
@@ -555,6 +559,8 @@ class РотаціяРозвязувач(РБ.БазовийРозвязувач
         mem: ПМ.FieldMemoryView = ctx["memory"]
         рік_плану_int = int(ctx["рік_плану"])
         area_ha = float(mem.area_ha) if (isinstance(mem.area_ha, (int, float)) and float(mem.area_ha) > 0) else 0.0
+        # Показуємо до 3 варіантів за замовчуванням; для портфельного оптимізатора дозволяємо ширший пул (до 6)
+        max_vars = int((ctx.get("constraint_patch") or {}).get("max_variants") or ctx.get("max_variants") or 3)
         cache_key = _ключ_кешу_добору(
             field_id=mem.field_id,
             target_season=рік_плану_int,
@@ -568,12 +574,14 @@ class РотаціяРозвязувач(РБ.БазовийРозвязувач
             параметри=dict(ctx.get("параметри_вх") or {}),
             стратегії=ctx.get("стратегії"),
             area_ha=area_ha,
+            target_variants=max_vars,
         )
         вв, наступна = _добір_рг_з_кешу(
             кт,
             cache_key=cache_key,
             стратегії=ctx.get("стратегії"),
             force_crop=ctx.get("force_crop"),
+            target_variants=max_vars,
         )
         рівень_д = КР.рівень_даних_поля(
             журнал=bool(mem.atoms.get("operations.journal_present") and mem.atoms["operations.journal_present"].value),
@@ -594,10 +602,10 @@ class РотаціяРозвязувач(РБ.БазовийРозвязувач
         force_crop = ctx.get("force_crop")
 
         вихід: list[dict[str, Any]] = []
-        ref_date = str(getattr(mem, "as_of_date", "") or datetime.date.today().isoformat())[:10]
+        from app.core.мозок import календар_вікон as _КВ
+        ref_date = _КВ.ефективна_дата_сьогодні(getattr(mem, "as_of_date", None)).isoformat()
         is_peat = ор_поля is not None and float(ор_поля) >= 15.0
-        # Показуємо до 3 варіантів і з cross_ctx (force_crop / портфельна культура гарантовано на індексі 0!)
-        вв_зріз = вв[:3]
+        вв_зріз = вв[:max(3, min(12, max_vars))]
         for idx_v, в in enumerate(вв_зріз):
             ст = РГ.стисло(в)
             доп = в.get("допустимість") or {}
@@ -1038,24 +1046,28 @@ def побудувати_знімки_ротації_4_пресетів(
     snapshot_sha256: str = "",
     реєстр_правил: ПВ.РеєстрПравилВласника | None = None,
     farm_resources: list[dict[str, Any]] | None = None,
+    default_max_share_pct: float = 40.0,
+    default_portfolio: dict[str, Any] | None = None,
 ) -> dict[str, dict[str, Any]]:
-    """Рахує для господарства всі 4 пресети Власника (`planning_farm_rotation_snapshots`, міграція 08).
+    """Рахує для господарства всі 4 пресети Власника (`planning_farm_rotation_snapshots`, міграція 08) через MILP.
 
-    Приймає список полів господарства (`FieldMemoryView`), мемоїзує `РГ.добір` між полями та пресетами,
-    розміщує культури в межах часток площ (`area_limits` або межі практики з `РГ.контекст`) і повертає
-    готові знімки по 4 пресетах + радар оцінки, щоб сторінка перемикала пресети миттєво без JS-розв'язувача.
+    Типова межа на культуру — `default_max_share_pct` (40 %), якщо людина не задала власні `area_limits`.
+    Якщо передано `default_portfolio` (результат `_спланувати_портфель_організації`), пресет «збалансований»
+    використовує той самий розподіл, що й пайплайн та бюджет, без розходження між кроками.
     """
     if not memories:
         return {}
+    from app.core.мозок import портфель_мілп as ПМілп
+
     рік_плану = int(target_season) if target_season is not None else int(memories[0].season) + 1
     реєстр = реєстр_правил if isinstance(реєстр_правил, ПВ.РеєстрПравилВласника) else ПВ.РеєстрПравилВласника.завантажити_типові()
     manual_map = dict(manual_crops or {})
     scl_hosts = _господарі_білої_гнилі_з_неба()
     total_ha = sum(max(0.0, float(m.area_ha or 0.0)) for m in memories if (m.area_ha or 0.0) > 0) or 1.0
+    eff_cap_pct = float(default_max_share_pct) if 0.0 < float(default_max_share_pct) <= 100.0 else 40.0
 
     # Збираємо кандидатів по кожному полю ОДИН раз (мемоїзований РГ.добір + небо)
     per_field_cands: dict[str, list[dict[str, Any]]] = {}
-    practice_ha_by_crop: dict[str, float] = {}
     for m in memories:
         ha = float(m.area_ha or 0.0)
         if ha <= 0:
@@ -1067,83 +1079,161 @@ def побудувати_знімки_ротації_4_пресетів(
             сценарій_погоди=weather_scenario,
             реєстр_правил=реєстр,
             farm_resources=farm_resources,
-            constraint_patch={"exclude_crops": list(exclude_crops), "area_limits": area_limits or {}},
+            constraint_patch={"exclude_crops": list(exclude_crops), "area_limits": area_limits or {}, "max_variants": 6},
         )
         per_field_cands[m.field_id] = res.get("варіанти") or []
-        last_yr = max(m.crop_history) if m.crop_history else None
-        if last_yr and m.crop_history.get(last_yr):
-            lc = str(m.crop_history[last_yr])
-            practice_ha_by_crop[lc] = practice_ha_by_crop.get(lc, 0.0) + ha
 
-    # Якщо межі часток явно не задано — обчислюємо межі практики господарства (без зашитих JS DEF_LIMITS)
+    # Якщо межі часток явно не задано — типова межа Власника 40 % на культуру (замість 100 % монокультури)
+    has_user_limits = bool(area_limits and any(isinstance(v, (list, tuple)) and len(v) >= 2 and (v[0] is not None or v[1] is not None) for v in area_limits.values()))
     eff_limits: dict[str, list[float]] = {}
-    if area_limits:
+    if has_user_limits and area_limits:
         for k, v in area_limits.items():
-            eff_limits[str(k)] = [float(v[0]), float(v[1])]
+            if not isinstance(v, (list, tuple)) or len(v) < 2:
+                continue
+            lo_v = float(v[0]) if v[0] is not None else 0.0
+            hi_v = float(v[1]) if v[1] is not None else 100.0
+            eff_limits[str(k)] = [round(max(0.0, lo_v), 1), round(min(100.0, hi_v), 1)]
     else:
-        for c in _типові_культури_варіантів():
-            pct = (practice_ha_by_crop.get(c, 0.0) / total_ha) * 100.0
-            eff_limits[c] = [round(max(0.0, pct * 0.5), 1), round(min(100.0, max(15.0, pct * 1.5)), 1)]
+        all_cand_crops = sorted({
+            str((v.get("рішення_етапу") or {}).get("культура_сезону"))
+            for c_list in per_field_cands.values()
+            for v in c_list
+            if (v.get("рішення_етапу") or {}).get("культура_сезону")
+        })
+        for c in (all_cand_crops or list(_типові_культури_варіантів())):
+            eff_limits[c] = [0.0, round(eff_cap_pct, 1)]
 
+    milp_quotas: dict[str, dict[str, float]] = {}
+    for c_key, lim_pair in eff_limits.items():
+        qd: dict[str, float] = {}
+        if lim_pair[0] > 0.0:
+            qd["min_share"] = lim_pair[0] / 100.0
+        if lim_pair[1] < 100.0:
+            qd["max_share"] = lim_pair[1] / 100.0
+        if qd:
+            milp_quotas[c_key] = qd
+
+    # Якщо явно не задано обмежень і користувач не зафіксував вручну поля —
+    # можемо узгодити основний пресет «збалансований» із уже порахованим портфелем господарства.
+    def_port_map = (
+        dict(default_portfolio.get("crop_by_field") or {})
+        if (isinstance(default_portfolio, dict) and not has_user_limits and not manual_map)
+        else {}
+    )
+    def_port_sum = (default_portfolio.get("summary") or {}) if isinstance(default_portfolio, dict) else {}
+
+    mem_by_id = {m.field_id: m for m in memories if float(m.area_ha or 0.0) > 0}
     snapshots: dict[str, dict[str, Any]] = {}
     for preset_code, p_meta in КП.ПРЕСЕТИ_ГОСПОДАРСТВА.items():
         w_axes = p_meta["ваги_осей"]
         alloc: dict[str, dict[str, Any]] = {}
-        area_by_crop: dict[str, float] = {c: 0.0 for c in _типові_культури_варіантів()}
+        area_by_crop: dict[str, float] = {}
         sacrifices: list[dict[str, Any]] = []
         tot_rev = 0.0
         rev_known_ha = 0.0
         scl_ha = 0.0
         risk_sum = 0.0
 
-        # Спочатку фіксуємо ручні вибори, далі — сортування полів за площею (більші спершу)
-        ordered = sorted(
-            [m for m in memories if float(m.area_ha or 0.0) > 0],
-            key=lambda x: (0 if x.field_id in manual_map else 1, -float(x.area_ha or 0.0)),
-        )
-        for m in ordered:
+        # Будуємо пакети-кандидати для MILP по кожному полю
+        milp_cands_by_field: dict[str, dict[str, Any]] = {}
+        var_lookup: dict[tuple[str, str], dict[str, Any]] = {}
+        for fid, m in mem_by_id.items():
             ha = float(m.area_ha or 0.0)
-            cands = per_field_cands.get(m.field_id) or []
-            chosen_var = cands[0] if cands else None
-            best_rev_var = max((float(v.get("потенційна_виручка_грн") or 0.0) for v in cands), default=0.0)
-            forced = manual_map.get(m.field_id)
-
-            best_score = -1e18
+            cands = per_field_cands.get(fid) or []
+            forced = manual_map.get(fid)
             if forced:
-                for v in cands:
-                    c_name = (v.get("рішення_етапу") or {}).get("культура_сезону")
-                    if c_name == forced:
-                        chosen_var = v
-                        break
+                f_matched = [v for v in cands if (v.get("рішення_етапу") or {}).get("культура_сезону") == forced]
+                use_cands = f_matched if f_matched else cands
             else:
-                for v in cands:
-                    ріш = v.get("рішення_етапу") or {}
-                    c_name = ріш.get("культура_сезону")
-                    if not c_name:
-                        continue
-                    r1_tot = float(((v.get("радар_ризиків") or {}).get("інтегральний_ризик") or 0.35))
-                    r2_axes = (v.get("радар_цінності") or {}).get("осі") or {}
-                    econ_val = float((r2_axes.get("економічна_ефективність_маржа") or {}).get("значення") or 0.5)
-                    pot_val = float((r2_axes.get("спадкова_користь_t3") or {}).get("значення") or (1.0 - r1_tot))
-                    stab_val = max(0.0, 1.0 - r1_tot)
-                    base_score = w_axes["гроші"] * econ_val + w_axes["стабільність"] * stab_val + w_axes["потенціал"] * pot_val
-                    # Перевірка меж площ
-                    lim = eff_limits.get(c_name, [0.0, 100.0])
-                    cur_pct = area_by_crop.get(c_name, 0.0) / total_ha * 100.0
-                    next_pct = (area_by_crop.get(c_name, 0.0) + ha) / total_ha * 100.0
-                    if next_pct > lim[1]:
-                        base_score -= 0.45
-                    elif cur_pct < lim[0]:
-                        base_score += 0.20
-                    if ріш.get("вердикт_післядії") == "ЗАБОРОНЕНО":
-                        base_score -= 1.0
-                    if base_score > best_score:
-                        best_score = base_score
-                        chosen_var = v
+                use_cands = cands
+            pkgs: list[dict[str, Any]] = []
+            for idx_v, v in enumerate(use_cands):
+                ріш = v.get("рішення_етапу") or {}
+                c_name = ріш.get("культура_сезону")
+                if not c_name:
+                    continue
+                v_rev = float(v.get("потенційна_виручка_грн") or 0.0)
+                r1_tot = float(((v.get("радар_ризиків") or {}).get("інтегральний_ризик") or 0.35))
+                r2_axes = (v.get("радар_цінності") or {}).get("осі") or {}
+                econ_val = float((r2_axes.get("економічна_ефективність_маржа") or {}).get("значення") or 0.5)
+                pot_val = float((r2_axes.get("спадкова_користь_t3") or {}).get("значення") or (1.0 - r1_tot))
+                stab_val = max(0.0, 1.0 - r1_tot)
+                p_id = f"{fid}:{idx_v}:{c_name}"
+                var_lookup[(fid, p_id)] = v
+                pkgs.append({
+                    "ід_пакета": p_id,
+                    "назва_пакета": str(c_name),
+                    "культура_сезону": str(c_name),
+                    "заблоковано_воротами": ріш.get("вердикт_післядії") == "ЗАБОРОНЕНО",
+                    "очікувана_маржа_сер_грн_га": round(v_rev / ha, 2) if (v_rev > 0 and ha > 0) else None,
+                    "витрати_усього_грн_га": None,
+                    "осі_власника_3": {
+                        "гроші": round(econ_val, 4),
+                        "стабільність": round(stab_val, 4),
+                        "потенціал": round(pot_val, 4),
+                    },
+                    "бали_пресета": {
+                        preset_code: round(
+                            w_axes["гроші"] * econ_val + w_axes["стабільність"] * stab_val + w_axes["потенціал"] * pot_val,
+                            4,
+                        ),
+                    },
+                    "пік_ризику_3_погод": round(r1_tot, 3),
+                })
+            if pkgs:
+                milp_cands_by_field[fid] = {"field_name": m.field_name, "area_ha": ha, "packages": pkgs}
 
+        if preset_code == "збалансований" and def_port_map:
+            milp_engine = str(def_port_sum.get("рушій_оптимізації") or "scipy_highs_milp")
+            milp_status = str(def_port_sum.get("статус_оптимізації") or "оптимально")
+            milp_warnings = list(def_port_sum.get("попередження") or [])
+            milp_violated = list(def_port_sum.get("порушені_обмеження") or [])
+            chosen_var_by_field: dict[str, dict[str, Any] | None] = {}
+            for fid in mem_by_id:
+                cands = per_field_cands.get(fid) or []
+                target_c = def_port_map.get(fid)
+                hit = next((v for v in cands if (v.get("рішення_етапу") or {}).get("культура_сезону") == target_c), None) if target_c else None
+                chosen_var_by_field[fid] = hit or (cands[0] if cands else None)
+        else:
+            milp_preset: КП.FarmPreset = (
+                preset_code  # type: ignore[assignment]
+                if preset_code in ("обережний", "збалансований", "максимум_маржі")
+                else "збалансований"
+            )
+            milp_res = ПМілп.оптимізувати_портфель_мілп(
+                milp_cands_by_field,
+                farm_preset=milp_preset,
+                обмеження=ПМілп.ОбмеженняПортфеля(
+                    макс_частка_культури=None if has_user_limits else (eff_cap_pct / 100.0),
+                    квоти_культур=milp_quotas,
+                ),
+            )
+            milp_engine = str(milp_res.get("рушій_оптимізації") or "scipy_highs_milp")
+            milp_status = str(milp_res.get("статус_оптимізації") or "оптимально")
+            milp_warnings = list(milp_res.get("попередження") or [])
+            milp_violated = list(milp_res.get("порушені_обмеження") or [])
+            picked = milp_res.get("обрано_за_полем") or {}
+            chosen_var_by_field = {}
+            for fid in mem_by_id:
+                p_obj = picked.get(fid)
+                if isinstance(p_obj, dict):
+                    pid = str(p_obj.get("ід_пакета") or p_obj.get("package_id") or "")
+                else:
+                    pid = str(getattr(p_obj, "package_id", "") or "")
+                cands = per_field_cands.get(fid) or []
+                chosen_var_by_field[fid] = var_lookup.get((fid, pid)) or (cands[0] if cands else None)
+
+        for fid, m in mem_by_id.items():
+            ha = float(m.area_ha or 0.0)
+            cands = per_field_cands.get(fid) or []
+            best_rev_var = max((float(v.get("потенційна_виручка_грн") or 0.0) for v in cands), default=0.0)
+            chosen_var = chosen_var_by_field.get(fid)
+            forced = manual_map.get(fid)
             if chosen_var:
                 ріш = chosen_var.get("рішення_етапу") or {}
-                c_name = ріш.get("культура_сезону") or РВ.ТИПОВІ_КУЛЬТУРИ_КАНДИДАТИ[0]
+                c_name = str(ріш.get("культура_сезону") or "")
+                if not c_name and cands:
+                    c_name = str((cands[0].get("рішення_етапу") or {}).get("культура_сезону") or "")
                 v_rev = float(chosen_var.get("потенційна_виручка_грн") or 0.0)
                 r1_tot = float(((chosen_var.get("радар_ризиків") or {}).get("інтегральний_ризик") or 0.0))
                 area_by_crop[c_name] = area_by_crop.get(c_name, 0.0) + ha
@@ -1155,19 +1245,19 @@ def побудувати_знімки_ротації_4_пресетів(
                 risk_sum += r1_tot * ha
                 sacrifice = round(max(0.0, best_rev_var - v_rev), 0)
                 if sacrifice > 0:
-                    sacrifices.append({"field_id": m.field_id, "field_name": m.field_name, "crop": c_name, "sacrifice_uah": sacrifice})
-                alloc[m.field_id] = {
-                    "field_id": m.field_id,
+                    sacrifices.append({"field_id": fid, "field_name": m.field_name, "crop": c_name, "sacrifice_uah": sacrifice})
+                alloc[fid] = {
+                    "field_id": fid,
                     "crop": c_name,
                     "plan_3y": ріш.get("план_3_роки") or {},
                     "rev_uah": v_rev,
                     "rev_uah_ha": round(v_rev / ha, 0) if (v_rev > 0 and ha > 0) else None,
                     "carryover_verdict": ріш.get("вердикт_післядії"),
                     "risk": round(r1_tot, 3),
-                    "manual": m.field_id in manual_map,
+                    "manual": fid in manual_map,
                 }
             else:
-                alloc[m.field_id] = {"field_id": m.field_id, "crop": forced, "plan_3y": {}, "rev_uah": 0.0, "manual": m.field_id in manual_map}
+                alloc[fid] = {"field_id": fid, "crop": forced, "plan_3y": {}, "rev_uah": 0.0, "manual": fid in manual_map}
 
         radar_farm = {
             "вірогідний_середній_ризик": round(risk_sum / total_ha, 3),
@@ -1184,9 +1274,14 @@ def побудувати_знімки_ротації_4_пресетів(
             "horse_sacrifice_json": sacrifices,
             "area_resource_imbalances_json": {
                 "area_limits_pct": eff_limits,
+                "default_max_share_pct": round(eff_cap_pct, 1),
                 "actual_pct": {c: round(ha_c / total_ha * 100.0, 1) for c, ha_c in area_by_crop.items()},
                 "total_ha": round(total_ha, 1),
                 "radar_farm": radar_farm,
+                "portfolio_engine": milp_engine,
+                "portfolio_status": milp_status,
+                "portfolio_warnings": milp_warnings,
+                "violated_constraints": milp_violated,
             },
             "snapshot_sha256": snapshot_sha256 or КП.стабільний_sha256({"p": preset_code, "a": alloc, "l": eff_limits}, length=16),
             "pipeline_version": ВЕРСІЯ_МОДУЛЯ,
