@@ -756,6 +756,8 @@ class ЗбиранняРозвязувач(РБ.БазовийРозвязува
             гроші_=КР.гроші(
                 базова=float(direct_cost_ha) if direct_cost_ha is not None else 0.0,
                 можлива=float(direct_cost_ha) if direct_cost_ha is not None else 0.0,
+                без_ціни=("тарифи збирання не вказані",) if direct_cost_ha is None else (),
+                можлива_без_ціни=("тарифи збирання не вказані",) if direct_cost_ha is None else (),
             ),
             переваги=[f"Звільнення поля {рішення_етапу['дата_звільнення_поля']} (запас {margin_days:+d} діб), втрати {total_loss_pct:g}%"],
             стан="потребує перевірки" if (ворота["стан"] == КР.НЕПРИДАТНО or блокуючі) else "узгоджено",

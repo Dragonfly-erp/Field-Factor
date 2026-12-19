@@ -231,6 +231,9 @@ def _сівалка_vra(farm_machines: list[dict[str, Any]], machine_models: lis
     return (vra_ok if planter_cnt > 0 else None), planter_cnt
 
 
+_МАКС_ЦІНА_НАСІННЯ_Т_ГРН = 250_000.0
+
+
 def _зсунути_дату_в_межах(дата_iso: str | None, дні: int, мін_iso: str | None, макс_iso: str | None) -> str | None:
     if not дата_iso:
         return None
@@ -622,11 +625,17 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
 
             if seed_res and seed_price_raw is not None:
                 if is_weight_unit:
-                    seed_price_t = round(float(seed_price_raw) * 1000.0, 2) if price_unit in ("кг", "kg") else float(seed_price_raw)
-                    if m1000_g is None or seed_t_ha is None:
+                    cand_price_t = round(float(seed_price_raw) * 1000.0, 2) if price_unit in ("кг", "kg") else float(seed_price_raw)
+                    if cand_price_t > _МАКС_ЦІНА_НАСІННЯ_Т_ГРН:
+                        seed_price_t = None
+                        seed_cost_ha = None
+                        uncomputed_reason = f"підозріла_одиниця_ціни_насіння ({seed_price_raw:g} грн/{price_unit} → {cand_price_t:,.0f} грн/т)"
+                    elif m1000_g is None or seed_t_ha is None:
+                        seed_price_t = cand_price_t
                         seed_cost_ha = None
                         uncomputed_reason = "відсутня_M1000"
                     else:
+                        seed_price_t = cand_price_t
                         seed_cost_ha = round(seed_t_ha * seed_price_t, 2)
                 elif is_ha_unit:
                     seed_cost_ha = round(float(seed_price_raw), 2)
@@ -641,6 +650,8 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
             )
             if uncomputed_reason == "відсутня_M1000":
                 price_status = "не пораховано (відсутня МТН)"
+            elif uncomputed_reason and uncomputed_reason.startswith("підозріла_одиниця_ціни_насіння"):
+                price_status = "ціна потребує перевірки одиниці виміру"
             elif seed_cost_ha is not None and op_rate_ha is not None:
                 price_status = "повна"
             elif seed_cost_ha is not None:
@@ -775,6 +786,8 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
                 гроші_=КР.гроші(
                     базова=float(sow_total_ha) if sow_total_ha is not None else 0.0,
                     можлива=float(sow_total_ha) if sow_total_ha is not None else 0.0,
+                    без_ціни=() if sow_total_ha is not None else (uncomputed_reason or "ціна насіння/сівби не вказана",),
+                    можлива_без_ціни=() if sow_total_ha is not None else (uncomputed_reason or "ціна насіння/сівби не вказана",),
                 ),
                 переваги=[v_reason] + ([f"Стійкість із сорти.json: {', '.join(v_traits)}"] if v_traits else []),
                 стан="узгоджено",

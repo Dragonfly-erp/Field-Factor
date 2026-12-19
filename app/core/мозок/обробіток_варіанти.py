@@ -1059,6 +1059,8 @@ class ОбробітокРозвязувач(РБ.БазовийРозвязув
             гроші_=КР.гроші(
                 базова=float(cost_base_uah) if cost_base_uah is not None else 0.0,
                 можлива=float(cost_base_uah) if cost_base_uah is not None else 0.0,
+                без_ціни=("тарифи обробітку не вказані",) if (cost_base_uah is None and bool(ops)) else (),
+                можлива_без_ціни=("тарифи обробітку не вказані",) if (cost_base_uah is None and bool(ops)) else (),
             ),
             переваги=[f"Склад (Осн {len(by_group['основний'])} / Доп {len(by_group['допоміжний'])} / Передпос {len(by_group['передпосівний'])}), мульча {surface_res_pct}%"],
             стан="потребує перевірки" if (ворота["стан"] == КР.НЕПРИДАТНО or блокуючі) else "узгоджено",

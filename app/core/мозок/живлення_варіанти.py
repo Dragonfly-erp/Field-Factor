@@ -1278,6 +1278,16 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
                 гроші_=КР.гроші(
                     базова=float(fert_cost) if fert_cost is not None else 0.0,
                     можлива=float(fert_cost) if fert_cost is not None else 0.0,
+                    без_ціни=(
+                        ("ціни добрив не вказані",)
+                        if (fert_cost is None and (bool(basket["кошик_добрив"]) or any(x is not None and float(x) > 0 for x in (n_s, p_s, k_s, вапно_перший_прохід_т if аналіз_є else None))))
+                        else ()
+                    ),
+                    можлива_без_ціни=(
+                        ("ціни добрив не вказані",)
+                        if (fert_cost is None and (bool(basket["кошик_добрив"]) or any(x is not None and float(x) > 0 for x in (n_s, p_s, k_s, вапно_перший_прохід_т if аналіз_є else None))))
+                        else ()
+                    ),
                 ),
                 переваги=[f"Дотримано чинну стелю ЖВ-040 ({стеля_n:.0f} кг/га)"] + (["Меліорацію розведено в часі з NH₄⁺/P за ЖВ-006"] if вапно_потрібне and розд_вапно else []),
                 стан="потребує перевірки" if (zhv006_conflict or not аналіз_є or not tech_compat["сумісна"]) else "узгоджено",

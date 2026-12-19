@@ -1309,6 +1309,16 @@ class ЗахистРозвязувач(РБ.БазовийРозвязувач):
             гроші_=КР.гроші(
                 базова=float(prot_cost_base) if prot_cost_base is not None else 0.0,
                 можлива=float(prot_cost_cond) if prot_cost_cond is not None else (float(prot_cost_base) if prot_cost_base is not None else 0.0),
+                без_ціни=(
+                    ("ціни базового захисту не вказані",)
+                    if (prot_cost_base is None and (bool(заходи_неба) or any(z.get("режим") != "резерв" for z in заходи_5)))
+                    else ()
+                ),
+                можлива_без_ціни=(
+                    ("ціни можливого захисту не вказані",)
+                    if (prot_cost_cond is None and any(z.get("режим") == "резерв" for z in заходи_5))
+                    else ()
+                ),
             ),
             переваги=[f"5 стокових заходів із перевіркою t±1, баку, SDHI≤{sdhi_max} і матричним покриттям ШО {avg_cov_txt}"],
             стан="потребує перевірки" if (ворота["стан"] == КР.НЕПРИДАТНО or сигнали or блокуючі_правила) else "узгоджено",
