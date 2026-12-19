@@ -159,6 +159,40 @@ class TestWave5AIntelligentZoningV4(unittest.TestCase):
             крок_м=10.0, мін_зона_га=5.0, макс_зона_га=20.0,
         )
         self.assertEqual(res_fb["обраний"]["метод"], "торфовище_представницький_фолбек")
+        self.assertEqual(res_fb["обраний"]["перевірка_статус"], "незалежна_перевірка_слабка")
+
+    def test_05b_peat_mode_without_independent_validation_honest_status(self) -> None:
+        rng = np.random.default_rng(23)
+        mask = np.ones((40, 60), dtype=bool)  # 24 га
+        core = np.zeros_like(mask); core[2:-2, 2:-2] = True
+        wet_strong = np.zeros((40, 60), dtype="float32")
+        wet_strong[:, :30] = -11.5; wet_strong[:, 30:] = -8.5  # ΔVV = 3 дБ >= 1.0 дБ
+        wet_strong += 0.2 * rng.standard_normal((40, 60)).astype("float32")
+
+        # 1. Контрастне поле, усі межі проходять фізичні пороги, але незалежної перевірки немає
+        res_phys = ЗІ.зонування_торфовища(
+            {"WET": wet_strong}, mask, core,
+            надійність_шарів={"WET": 0.88},
+            сирі_шари={"vv_spring_db": wet_strong},
+            незалежна_перевірка=None,
+            крок_м=10.0, мін_зона_га=5.0, макс_зона_га=20.0,
+        )
+        self.assertIsNone(res_phys["обраний"]["перевірка_r2"])
+        self.assertEqual(res_phys["обраний"]["перевірка_статус"], "фізичні_пороги_без_незалежної_перевірки")
+        self.assertIn("що_зібрати", res_phys["обраний"])
+
+        # 2. Без сирих шарів і без незалежної перевірки -> межі не доведено -> чесний фолбек ≤ 20 га
+        res_no_raw = ЗІ.зонування_торфовища(
+            {"WET": wet_strong}, mask, core,
+            надійність_шарів={"WET": 0.88},
+            сирі_шари=None,
+            незалежна_перевірка=None,
+            крок_м=10.0, мін_зона_га=5.0, макс_зона_га=20.0,
+        )
+        self.assertIsNone(res_no_raw["обраний"]["перевірка_r2"])
+        self.assertEqual(res_no_raw["обраний"]["метод"], "торфовище_представницький_фолбек")
+        self.assertEqual(res_no_raw["обраний"]["перевірка_статус"], "без_незалежної_перевірки")
+        self.assertLessEqual(max(res_no_raw["обраний"]["площі_га"]), 21.5)
 
     def test_06_orchestrator_swat_passport_csv_and_clean_vocab(self) -> None:
         mask = np.ones((40, 50), dtype=bool)  # 20 га
