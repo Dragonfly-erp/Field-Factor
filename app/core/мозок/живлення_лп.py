@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import math
+import re
 from typing import Any
 
 import numpy as np
@@ -104,16 +105,56 @@ def _витягти_n_no3_з_зон_або_атомів(memory: Any) -> tuple[fl
     return round(sum(vals_kg_ha) / len(vals_kg_ha), 1), sources[0]
 
 
+def _parse_om_value(val: Any) -> tuple[float | None, bool]:
+    """Парсить показник OM/гумусу, включно з текстовими записами понад межу приладу (`>21.6`, `понад 21,6%`).
+
+    Повертає `(числова_межа, понад_межу)`. Ніколи не вигадує точне значення вище межі приладу.
+    """
+    num = _fnum(val)
+    if num is not None:
+        return num, False
+    if not isinstance(val, str):
+        return None, False
+    s = val.strip().lower().replace("\u00a0", " ")
+    if not s:
+        return None, False
+    is_above = (
+        s.startswith(">")
+        or "понад" in s
+        or "більше" in s
+        or "вище" in s
+        or bool(re.search(r"\d+(?:[.,]\d+)?\s*\+", s))
+    )
+    m = re.search(r"(?:>=?|понад|більше|вище)?\s*(\d+(?:[.,]\d+)?)", s)
+    if not m:
+        return None, False
+    try:
+        return float(m.group(1).replace(",", ".")), is_above
+    except ValueError:
+        return None, False
+
+
 def оцінити_торфяність_ґрунту(soil_zones: list[dict[str, Any]] | None) -> bool:
-    """Повертає `True`, якщо будь-яка зона має ознаки торф'яного ґрунту (`OM >= 15%` або «торф» у текстурі)."""
+    """Повертає `True`, якщо будь-яка зона має ознаки торф'яного ґрунту (`OM >= 15%`, `>21.6` або «торф» у текстурі/примітці)."""
     for z in (soil_zones or ()):
         if not isinstance(z, dict):
             continue
-        om = _fnum(z.get("OM") if z.get("OM") is not None else z.get("om"))
-        if om is not None and om >= 15.0:
-            return True
-        txt = f"{z.get('текстура') or ''} {z.get('тип_ґрунту') or ''} {z.get('texture') or ''} {z.get('soil_type') or ''}".lower()
+        for key in ("OM", "om", "om_pct", "гумус"):
+            if z.get(key) is None:
+                continue
+            om_val, _above = _parse_om_value(z.get(key))
+            if om_val is not None and om_val >= 15.0:
+                return True
+        txt = (
+            f"{z.get('текстура') or ''} {z.get('тип_ґрунту') or ''} "
+            f"{z.get('texture') or ''} {z.get('soil_type') or ''} "
+            f"{z.get('примітка') or ''} {z.get('note') or ''}"
+        ).lower()
         if "торф" in txt or "peat" in txt or "organ" in txt:
+            return True
+        if ("om" in txt or "гумус" in txt or ">" in txt or "понад" in txt) and re.search(
+            r"(?:>|>=|понад|більше)\s*(?:1[5-9]|[2-9]\d)(?:[.,]\d+)?", txt
+        ):
             return True
     return False
 

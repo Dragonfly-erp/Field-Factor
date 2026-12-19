@@ -518,6 +518,8 @@ def _зіставити_заголовки(headers: list[Any]) -> dict[str, int]
     aliases: dict[str, tuple[str, ...]] = {
         "field": ("поле", "назва поля", "field_name", "field"),
         "field_id": ("id поля", "field_id", "ід поля"),
+        "crop": ("культура", "crop"),
+        "year": ("рік", "сезон", "year", "season"),
         "date": ("дата / початок", "дата", "дата операції", "date_event", "date"),
         "date_end": ("дата завершення роботи", "кінець періоду"),
         "step": ("розділ", "крок", "етап", "блок", "step"),
@@ -569,6 +571,123 @@ def _зіставити_заголовки(headers: list[Any]) -> dict[str, int]
     return col_map
 
 
+_ПОРОГИ_ВРОЖАЙНОСТІ_Т_ГА: tuple[tuple[tuple[str, ...], float, float | None], ...] = (
+    (("кукурудз", "corn", "maize"), 16.0, 1.5),
+    (("пшениц", "ячмін", "тритикал", "wheat", "barley", "triticale"), 12.0, 1.0),
+    (("овес", "вівс", "жито", "жит", "oat", "rye"), 8.0, 1.0),
+    (("соняшник", "соя", "сої", "ріпак", "горох", "гречк", "просо", "проса", "льон", "sunflower", "soy", "rapeseed", "canola", "pea", "buckwheat", "millet", "flax"), 5.5, 1.0),
+    (("буряк", "картопл", "beet", "potato"), 120.0, None),
+)
+_МАКС_ВРОЖАЙНІСТЬ_ІНШІ_Т_ГА = 20.0
+
+_УКР_ТРАНСЛІТ: dict[str, str] = {
+    "а": "a", "б": "b", "в": "v", "г": "h", "ґ": "g", "д": "d", "е": "e", "є": "ie",
+    "ж": "zh", "з": "z", "и": "y", "і": "i", "ї": "i", "й": "i", "к": "k", "л": "l",
+    "м": "m", "н": "n", "о": "o", "п": "p", "р": "r", "с": "s", "т": "t", "у": "u",
+    "ф": "f", "х": "kh", "ц": "ts", "ч": "ch", "ш": "sh", "щ": "shch", "ь": "", "ю": "iu",
+    "я": "ia", "ё": "yo", "ы": "y", "э": "e", "ъ": "",
+    "А": "A", "Б": "B", "В": "V", "Г": "H", "Ґ": "G", "Д": "D", "Е": "E", "Є": "Ye",
+    "Ж": "Zh", "З": "Z", "И": "Y", "І": "I", "Ї": "Yi", "Й": "Y", "К": "K", "Л": "L",
+    "М": "M", "Н": "N", "О": "O", "П": "P", "Р": "R", "С": "S", "Т": "T", "У": "U",
+    "Ф": "F", "Х": "Kh", "Ц": "Ts", "Ч": "Ch", "Ш": "Sh", "Щ": "Shch", "Ь": "", "Ю": "Yu",
+    "Я": "Ya", "Ё": "Yo", "Ы": "Y", "Э": "E", "Ъ": "",
+}
+_VALID_FIELD_ID_RE = re.compile(r"^[A-Za-z0-9_.:-]{1,150}$")
+
+
+def нормалізувати_врожайність_за_культурою(
+    значення: Any,
+    культура: str | None,
+    *,
+    заголовок_одиниці: str | None = None,
+) -> dict[str, Any]:
+    """Визначає одиницю врожайності (т/га або ц/га→т/га) за культурою («думай, яка культура»).
+
+    Порожні / нечислові значення дають `значення_т_га=None` (ніколи не підставляється `0`).
+    Підозріло низькі значення лишаються як введені з міткою `підозріло_низька=True` і приміткою.
+    """
+    raw = _fnum(значення)
+    if raw is None:
+        return {
+            "значення_т_га": None,
+            "вихідне_значення": None,
+            "визначена_одиниця": None,
+            "підозріло_низька": False,
+            "примітка": None,
+        }
+    if raw < 0:
+        return {
+            "значення_т_га": None,
+            "вихідне_значення": raw,
+            "визначена_одиниця": None,
+            "підозріло_низька": False,
+            "примітка": f"Від'ємна врожайність {raw} відхилена (очікується ≥ 0).",
+        }
+
+    crop_n = _норм_текст(культура)
+    max_t_ha = _МАКС_ВРОЖАЙНІСТЬ_ІНШІ_Т_ГА
+    min_t_ha: float | None = None
+    for markers, mx, mn in _ПОРОГИ_ВРОЖАЙНОСТІ_Т_ГА:
+        if crop_n and any(m in crop_n for m in markers):
+            max_t_ha = mx
+            min_t_ha = mn
+            break
+
+    hdr_n = _норм_текст(заголовок_одиниці)
+    hdr_says_c = ("ц/га" in hdr_n) or ("цнт" in hdr_n) or ("centner" in hdr_n) or ("q/ha" in hdr_n)
+
+    notes_parts: list[str] = []
+    if raw > max_t_ha:
+        val_t = round(raw / 10.0, 4)
+        det_unit = "ц/га→т/га"
+        crop_lbl = культура.strip() if isinstance(культура, str) and культура.strip() else "невідома культура"
+        notes_parts.append(
+            f"Врожайність {raw:g} > {max_t_ha:g} т/га для «{crop_lbl}» → розпізнано як ц/га, переведено в {val_t:g} т/га."
+        )
+    else:
+        val_t = round(raw, 4)
+        det_unit = "т/га"
+        if hdr_says_c:
+            crop_lbl = культура.strip() if isinstance(культура, str) and культура.strip() else "невідома культура"
+            notes_parts.append(
+                f"Заголовок вказує ц/га, але значення {raw:g} ≤ {max_t_ha:g} для «{crop_lbl}» — лишено як {val_t:g} т/га."
+            )
+
+    low_flag = False
+    if min_t_ha is not None and val_t < min_t_ha:
+        low_flag = True
+        crop_lbl = культура.strip() if isinstance(культура, str) and культура.strip() else "культура"
+        notes_parts.append(
+            f"Підозріло низька врожайність для «{crop_lbl}» ({val_t:g} т/га < {min_t_ha:g} т/га) — збережено як введено."
+        )
+
+    return {
+        "значення_т_га": val_t,
+        "вихідне_значення": raw,
+        "визначена_одиниця": det_unit,
+        "підозріло_низька": low_flag,
+        "примітка": "; ".join(notes_parts) if notes_parts else None,
+    }
+
+
+def нормалізувати_field_id_ascii(raw_id: Any, *, prefix: str = "F") -> str:
+    """Повертає ASCII `field_id`, сумісний з `private.valid_intake_payload` (`^[A-Za-z0-9_.:-]{1,150}$`)."""
+    raw = str(raw_id if raw_id is not None else "").strip()
+    if raw and _VALID_FIELD_ID_RE.match(raw):
+        return raw
+    trans = "".join(_УКР_ТРАНСЛІТ.get(ch, ch) for ch in raw)
+    cleaned = re.sub(r"[^A-Za-z0-9_.:-]+", "-", trans)
+    cleaned = re.sub(r"-{2,}", "-", cleaned).strip("-_.")
+    if not cleaned:
+        pfx = re.sub(r"[^A-Za-z0-9_.:-]+", "-", str(prefix or "F")).strip("-_.") or "F"
+        cleaned = f"{pfx}-unknown"
+    if len(cleaned) > 150:
+        cleaned = cleaned[:150].rstrip("-_.")
+        if not cleaned:
+            cleaned = "F-unknown"
+    return cleaned
+
+
 def розібрати_журнал_операцій_excel(
     шлях_або_потік: str | pathlib.Path | bytes,
     *,
@@ -593,6 +712,8 @@ def розібрати_журнал_операцій_excel(
 
     sheet_name: str | None = None
     raw_rows: list[list[Any]] = []
+    crop_by_field_year: dict[tuple[str, int], str] = {}
+    crop_by_field: dict[str, str] = {}
     if fmt == "xlsx":
         import openpyxl  # noqa: PLC0415
 
@@ -610,6 +731,42 @@ def розібрати_журнал_операцій_excel(
             ws = wb[chosen_ws]
             for r in ws.iter_rows(values_only=True):
                 raw_rows.append(list(r))
+            # Підтягуємо культуру з аркуша «Поля та роки», якщо її немає в рядку роботи
+            fy_ws_name = next(
+                (sn for sn in wb.sheetnames if "поля" in sn.strip().lower() and "рок" in sn.strip().lower()),
+                None,
+            )
+            if fy_ws_name and fy_ws_name != chosen_ws:
+                fy_rows = [list(r) for r in wb[fy_ws_name].iter_rows(values_only=True)]
+                if fy_rows:
+                    f_map = _зіставити_заголовки(fy_rows[0])
+                    c_crop_i = f_map.get("crop")
+                    if c_crop_i is not None:
+                        c_fid_i = f_map.get("field_id")
+                        c_fld_i = f_map.get("field")
+                        c_yr_i = f_map.get("year")
+                        for fr in fy_rows[1:]:
+                            crop_val = str(fr[c_crop_i] or "").strip() if c_crop_i < len(fr) else ""
+                            if not crop_val:
+                                continue
+                            yr_num: int | None = None
+                            if c_yr_i is not None and c_yr_i < len(fr):
+                                y_f = _fnum(fr[c_yr_i])
+                                if y_f is not None:
+                                    yr_num = int(y_f)
+                            keys_norm: list[str] = []
+                            if c_fid_i is not None and c_fid_i < len(fr):
+                                k1 = _норм_текст(fr[c_fid_i])
+                                if k1:
+                                    keys_norm.append(k1)
+                            if c_fld_i is not None and c_fld_i < len(fr):
+                                k2 = _норм_текст(fr[c_fld_i])
+                                if k2:
+                                    keys_norm.append(k2)
+                            for kn in keys_norm:
+                                crop_by_field[kn] = crop_val
+                                if yr_num is not None:
+                                    crop_by_field_year[(kn, yr_num)] = crop_val
             # Якщо це багатоаркушевий експорт форми сайту («Роботи» + «Матеріали»), підтягуємо матеріали по «ID роботи»
             mat_ws_name = next((sn for sn in wb.sheetnames if "матеріал" in sn.strip().lower()), None)
             mat_by_work_id: dict[str, list[dict[str, Any]]] = {}
@@ -656,6 +813,8 @@ def розібрати_журнал_операцій_excel(
 
     headers = raw_rows[0]
     cmap = _зіставити_заголовки(headers)
+    yield_hdr_idx = cmap.get("yield_t_ha")
+    yield_hdr_txt = str(headers[yield_hdr_idx] or "").strip() if (yield_hdr_idx is not None and yield_hdr_idx < len(headers)) else None
     norm_fmap = {_норм_текст(k): str(v) for k, v in (карта_полів or {}).items() if _норм_текст(k)}
     known_fids = set((карта_полів or {}).values())
 
@@ -721,9 +880,32 @@ def розібрати_журнал_операцій_excel(
             "площа_факт_га": area_v,
             "вартість_факт_грн_га": round(cost_ha, 2) if cost_ha is not None else None,
         }
+        # Врожайність: визначаємо одиницю (т/га або ц/га→т/га) за культурою («думай, яка культура»)
+        raw_yield_cell = _cell(row, "yield_t_ha")
+        if raw_yield_cell is not None and str(raw_yield_cell).strip() != "":
+            row_crop = str(_cell(row, "crop") or "").strip() or None
+            if not row_crop:
+                for cand_k in (_норм_текст(raw_field_id), _норм_текст(raw_field), _норм_текст(fid)):
+                    if not cand_k:
+                        continue
+                    row_crop = crop_by_field_year.get((cand_k, dt_obj.year)) or crop_by_field.get(cand_k)
+                    if row_crop:
+                        break
+            y_norm = нормалізувати_врожайність_за_культурою(
+                raw_yield_cell,
+                row_crop,
+                заголовок_одиниці=yield_hdr_txt,
+            )
+            if y_norm["значення_т_га"] is not None:
+                fact_dict["урожайність_т_га"] = y_norm["значення_т_га"]
+                fact_dict["урожайність_одиниця_джерело"] = y_norm["визначена_одиниця"]
+                if y_norm["підозріло_низька"]:
+                    fact_dict["урожайність_підозріло_низька"] = True
+            if y_norm["примітка"]:
+                notes_v = f"{notes_v}; {y_norm['примітка']}" if notes_v else y_norm["примітка"]
+
         # Додаткові фактичні реквізити з форми історії сайту (лише якщо заповнені — нуль вигаданих нулів)
         for fk, ck in (
-            ("урожайність_т_га", "yield_t_ha"),
             ("дизпаливо_л_га", "fuel_l_ha"),
             ("оплата_праці_грн_га", "wage_ha"),
             ("глибина_см", "depth_cm"),
