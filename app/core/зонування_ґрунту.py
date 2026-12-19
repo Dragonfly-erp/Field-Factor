@@ -1500,3 +1500,10 @@ def зберегти_параметри(шлях, параметри, додат
     дані["записано"] = dt.datetime.now().isoformat(timespec="seconds")
     with open(шлях, "w", encoding="utf-8") as ф:
         json.dump(дані, ф, ensure_ascii=False, indent=2)
+
+
+def зонувати_інтелектуально(**kwargs):
+    """Хвиля 5-A: єдина точка входу до інтелектуального зонування V4 (EC-кригінг, Ward зі суміжністю, distinct, торфовище)."""
+    from app.core import зонування_інтелект as ЗІ
+
+    return ЗІ.авто_зонування_v4(**kwargs)
