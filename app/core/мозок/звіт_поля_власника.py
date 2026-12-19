@@ -226,6 +226,12 @@ def побудувати_звіт_поля_власника(
     wx_uah = wx_obj.get("грн_га") if _is_num(wx_obj.get("грн_га")) else None
     wx_fork = wx_obj.get("втрата_вилка_т_га") if isinstance(wx_obj.get("втрата_вилка_т_га"), (list, tuple)) and len(wx_obj.get("втрата_вилка_т_га")) == 2 else [None, None]
 
+    # Історії культур і факту немає → культура поля невідома: мірило й погоду року не показуємо
+    # (інакше мозок мовчки рахує під типову озиму пшеницю). Чесне «не знаю» (слово Власника 10.12).
+    культура_невідома = fact_y is None and not _is_num(gap_t)
+    if культура_невідома:
+        mir_c, mir_fork, wx_t, wx_uah, wx_fork = None, [None, None], None, None, [None, None]
+
     # Перевірка узгодженості та аномалій у вхідному прогоні
     alerts: list[str] = []
     crop_plan_rot = d_rot.get("культура_сезону") or None
@@ -263,6 +269,8 @@ def побудувати_звіт_поля_власника(
 
     prev_crop = d_rot.get("попередник") or None
     cur_crop = pole.get("crop") or None
+    if культура_невідома:
+        cur_crop = "невідома (історії культур немає)"
     idx_i = sp.get("індекс_поля_I") if _is_num(sp.get("індекс_поля_I")) else None
     advantages_txt = "Сталих переваг самого поля за поточними даними ще не підтверджено (потрібні 3+ сезони порівнянних урожаїв або позонний облік)."
     if idx_i is not None and float(idx_i) >= 1.05:
