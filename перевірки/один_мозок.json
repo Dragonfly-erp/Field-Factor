@@ -15,9 +15,7 @@
   "app/core/рушій/еталон_03a.py",
   "app/core/рушій/напрями_екрана_03.py",
   "app/core/рушій/ґрунт_модельований.py",
-  "app/core/rotation.py",
-  "app/core/scanner.py",
-  "app/core/зонування_ґрунту_вигляд.py"
+  "app/core/rotation.py"
  ],
  "перехідні_до_Е4": {
   "app/core/бюджет_сервер.py": "перехідний бюджетний двигун; заміна — app/core/мозок/бюджет_варіанти.py",
