@@ -12,8 +12,8 @@
   4. числові значення агрономічних ключів: `…_макс_кг_га: 150`, `…_мін…: 500`;
   5. слово, змішане з кирилиці й латиниці (`богарa` з латинською «a») — типова описка, що ламає ключі;
   6. (ПОПЕРЕДЖЕННЯ) зашиті календарні роки 20XX у PHP — зламається в наступному сезоні;
-  7. (planning-*.js) програмістські коди у видимому тексті (`S0..S7`, `K1..K5`, `КК-1..12`, `DEC-*`, `ВЛ-*`, `Закон Ж6`, `(Ж6)`, `PHI S4`);
-  8. (planning-*.js) заборонена лексика й жаргон на екрані (`прибут…`, `скаутинг…`, `воркер`, `вузьке місце`, `сигнал`).
+  7. (planning-*.js, field-card-brain.js, field-card-whatif.js, cabinet-common.js, vra.php) програмістські коди у видимому тексті (`S0..S7`, `K1..K5`, `КК-1..12`, `DEC-*`, `ВЛ-*`, `ЖВ-*`, `liming.py`, `Закон Ж6`, `(Ж6)`, `PHI S4`);
+  8. (ті самі файли) заборонена лексика й жаргон на екрані (`прибут…`, `скаутинг…`, `воркер`, `вузьке місце`, `сигнал`).
 Виняток — рядок із позначкою `ff-allow: <причина>` (причина обов'язкова) у цьому ж чи попередньому рядку.
 
 Запуск (з кореня проєкту):
@@ -31,7 +31,7 @@ from pathlib import Path
     КОРІНЬ.parent / "FieldFactor_сайт" / "код",
     КОРІНЬ.parent / "FieldFactor_сайт_Antigravity" / "код",
 ]
-ВІДБІР = re.compile(r"^(planning|field-card|field-factor|budget|resources|brain)[-_.].*\.(js|php)$|^(planning|field-card|field-factor|budget|resources)\.(js|php)$", re.IGNORECASE)
+ВІДБІР = re.compile(r"^(planning|field-card|field-factor|budget|resources|brain|cabinet-common|vra)[-_.].*\.(js|php)$|^(planning|field-card|field-factor|budget|resources|cabinet-common|vra)\.(js|php)$", re.IGNORECASE)
 
 ПРАВИЛА = [
     ("запасне число", re.compile(r"(\|\||\?\?)\s*\d{2,}(?![\d.]*\s*%?\s*\*)"), "ПОМИЛКА",
@@ -52,11 +52,13 @@ from pathlib import Path
 РІК = re.compile(r"\b20[2-3]\d\b")
 ДОЗВІЛ = re.compile(r"ff-allow:\s*\S+")
 PLANNING_JS = re.compile(r"^planning-.*\.js$", re.IGNORECASE)
+ЧИСТИЙ_UI_JS = re.compile(r"^(planning-.*|field-card-brain|field-card-whatif|cabinet-common)\.js$", re.IGNORECASE)
+ЧИСТИЙ_UI_PHP = re.compile(r"^vra\.php$", re.IGNORECASE)
 НОРМАЛІЗАТОР_СИГНАЛУ = re.compile(r"\.replace\(\s*/сигнал", re.IGNORECASE)
-ВИДИМИЙ_КОД_ЗАГАЛЬНИЙ = re.compile(r"(КК-\d+|\bKK\d+\b|DEC-\d+|ВЛ-[А-ЯІЇЄҐ0-9*-]+|Закон\s+Ж6|\(Ж6\)|PHI\s+S4)", re.IGNORECASE)
-ВИДИМИЙ_КОД_З_КИР = re.compile(r"(\bS[0-7]\b|\bK[1-5]\b|КК-\d+|\bKK\d+\b|DEC-\d+|ВЛ-[А-ЯІЇЄҐ0-9*-]+|Закон\s+Ж6|\(Ж6\)|\bЖ6\b|PHI\s+S4)")
+ВИДИМИЙ_КОД_ЗАГАЛЬНИЙ = re.compile(r"(КК-\d+|\bKK\d+\b|DEC-\d+|ВЛ-[А-ЯІЇЄҐ0-9*-]+|\bЖВ-\d+\b|liming\.py|Закон\s+Ж6|\(Ж6\)|PHI\s+S4)", re.IGNORECASE)
+ВИДИМИЙ_КОД_З_КИР = re.compile(r"(\bS[0-7]\b|\bK[1-5]\b|КК-\d+|\bKK\d+\b|DEC-\d+|ВЛ-[А-ЯІЇЄҐ0-9*-]+|\bЖВ-\d+\b|liming\.py|Закон\s+Ж6|\(Ж6\)|\bЖ6\b|PHI\s+S4)")
 ЗАБОРОНЕНА_ЛЕКСИКА = re.compile(r"(прибут|скаутинг|воркер|вузьк\w*\s+місц|сигнал)", re.IGNORECASE)
-СЛУЖБОВИЙ_ПРЕФІКС = re.compile(r"(?:code|key|step|set|id|dataset|===?|!==?)\s*:?\s*$", re.IGNORECASE)
+СЛУЖБОВИЙ_ПРЕФІКС = re.compile(r"(?:code|key|step|set|id|dataset|===?|!==?|\.includes\(|rules\[)\s*:?\s*$", re.IGNORECASE)
 HTML_АТРИБУТ_ШУМУ = re.compile(r"\b(?:class|id|style|data-[\w-]+|href|src|viewBox|d|fill|stroke|stroke-width|type|name|value|placeholder)\s*=\s*\"[^\"]*\"", re.IGNORECASE)
 HTML_ТЕГ = re.compile(r"<[^>]+>")
 
@@ -249,7 +251,8 @@ def сканувати_файл(шлях):
     except OSError as е:
         return [(шлях, 0, "ПОМИЛКА", "читання", str(е))]
     для_php = str(шлях).lower().endswith(".php")
-    для_planning_js = bool(PLANNING_JS.match(Path(шлях).name))
+    назва_файлу = Path(шлях).name
+    перевіряти_видимий_текст = bool(ЧИСТИЙ_UI_JS.match(назва_файлу) or ЧИСТИЙ_UI_PHP.match(назва_файлу))
     у_коментарі = False
     for н, р in enumerate(рядки, 1):
         поточний = р.strip()
@@ -275,7 +278,7 @@ def сканувати_файл(шлях):
         for с in змішані_слова(очищений):
             знахідки.append((шлях, н, "ПОМИЛКА", "змішані літери",
                              f"слово «{с}» містить і кирилицю, і латиницю — описка, що ламає ключі"))
-        if для_planning_js:
+        if перевіряти_видимий_текст:
             знахідки.extend(_перевірити_текст_екрана_js(шлях, н, очищений))
     return знахідки
 
