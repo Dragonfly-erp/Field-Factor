@@ -749,6 +749,7 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
         return {
             "memory": memory,
             "cross_ctx": cross_ctx,
+            "farm_preset": str(kwargs.get("farm_preset") or (getattr(cross_ctx, "farm_preset", None) if cross_ctx else None) or "збалансований"),
             "реєстр_правил": реєстр_правил,
             "рік_плану": рік_плану,
             "культура": культура,
@@ -1062,7 +1063,16 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
 
         area_ha = ctx["memory"].area_ha
         enforce_salt = bool(patch.get("enforce_salt_cap", True))
-        strategies = ["Достатність", "Підтримання", "Наростання"] if (аналіз_є and not patch.get("force_co_apply_lime_np")) else ["Достатність"]
+        farm_preset = str(ctx.get("farm_preset") or "збалансований")
+        if аналіз_є and not patch.get("force_co_apply_lime_np"):
+            if farm_preset in ("мінімум_ризику_в_посуху", "максимум_маржі"):
+                strategies = ["Підтримання", "Достатність", "Наростання"]
+            elif farm_preset == "оздоровлення_поля":
+                strategies = ["Наростання", "Достатність", "Підтримання"]
+            else:
+                strategies = ["Достатність", "Підтримання", "Наростання"]
+        else:
+            strategies = ["Достатність"]
 
         variants_out: list[dict[str, Any]] = []
         cross_ctx_in = ctx.get("cross_ctx")
@@ -1104,8 +1114,13 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
         )
 
         for idx_v, strat in enumerate(strategies):
-            way_v = спосіб_внесення if idx_v == 0 else ("sow_2fert" if (idx_v == 1 and спосіб_внесення != "sow_2fert") else "broadcast")
-            split_v = bool(patch.get("split_nitrogen")) or (idx_v >= 1)
+            if idx_v == 0 and farm_preset == "максимум_маржі":
+                way_v = "sow_2fert"
+            elif idx_v == 0:
+                way_v = спосіб_внесення
+            else:
+                way_v = "sow_2fert" if (idx_v == 1 and спосіб_внесення != "sow_2fert") else "broadcast"
+            split_v = bool(patch.get("split_nitrogen")) or (idx_v >= 1) or (idx_v == 0 and farm_preset == "мінімум_ризику_в_посуху")
             el_s = _елементи_стратегії(strat)
             n_s = _рахувати_n(el_s)
             p_s = _норма_з(el_s, "P2O5")
@@ -1272,12 +1287,13 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
                 "аналіз_ґрунту_наявний": аналіз_є,
                 "методика": методика_id,
                 "стратегія": strat,
+                "пресет_господарства": farm_preset,
                 "стеля_N_ЖВ040_кг_га": стеля_n,
                 "N_кг_га": None if n_s is None else (sum_el["N"] if basket["кошик_добрив"] else n_s),
                 "P2O5_кг_га": None if p_s is None else (sum_el["P2O5"] if basket["кошик_добрив"] else p_s),
                 "K2O_кг_га": None if k_s is None else (sum_el["K2O"] if basket["кошик_добрив"] else k_s),
                 "S_кг_га": None if s_s is None else (sum_el["S"] if basket["кошик_добрив"] else s_s),
-                "MgO_кг_га": mgo_s,
+                "MgO_кг_га": (basket.get("мікроелементи_і_mg") or {}).get("MgO_кг_га") if mgo_s in (None, 0, 0.0) else mgo_s,
                 "Zn_кг_га": zn_s,
                 "B_кг_га": b_s,
                 "Mn_кг_га": (basket.get("мікроелементи_і_mg") or {}).get("Mn_кг_га", mn_s),

@@ -716,6 +716,7 @@ class ОбробітокРозвязувач(РБ.БазовийРозвязув
         return {
             "memory": memory,
             "cross_ctx": cross_ctx,
+            "farm_preset": str(kwargs.get("farm_preset") or (getattr(cross_ctx, "farm_preset", None) if cross_ctx else None) or "збалансований"),
             "реєстр_правил": реєстр_правил,
             "правила_обр": правила_обр,
             "рік_плану": рік_плану,
@@ -1155,7 +1156,7 @@ class ОбробітокРозвязувач(РБ.БазовийРозвязув
         if forced == "plow":
             ops_a = [mk("aux_stubble", depth=7), mk("main_plow", depth=24)]
             if ctx["вапно_активне"]:
-                ops_a.append(mk("aux_lime_incorp", depth=12, note="Окремий мілкий прохід заробки вапна по зораному (ОБР-125)"))
+                ops_a.append(mk("aux_lime_incorp", depth=12, note="Окремий мілкий прохід заробки вапна по зораному"))
             ops_a.extend(presow_ops())
             tpl_a = ("plow", "Оранка оборотна з підготовкою ложа", "Примусово обрано")
         elif patch.get("conserve_moisture") and not ущ["доведено"]:
@@ -1171,7 +1172,7 @@ class ОбробітокРозвязувач(РБ.БазовийРозвязув
             else:
                 ops_a = [
                     mk("aux_stubble", depth=6),
-                    mk("main_disc_shallow", depth=12 if ctx["вапно_активне"] else 10, note="Одночасна заробка вапна у 12 см (ОБР-125)" if ctx["вапно_активне"] else None),
+                    mk("main_disc_shallow", depth=12 if ctx["вапно_активне"] else 10, note="Одночасна заробка вапна у 12 см" if ctx["вапно_активне"] else None),
                     mk("aux_moist_close", depth=4),
                     *presow_ops(),
                 ]
@@ -1185,7 +1186,7 @@ class ОбробітокРозвязувач(РБ.БазовийРозвязув
             tpl_a = ("chisel", "Інтенсивний диско-чизель (заробка решток)", "Рекомендовано солвером")
         else:
             ops_a = [mk("aux_stubble", depth=6)]
-            ops_a.append(mk("main_disc_shallow", depth=12 if ctx["вапно_активне"] else 10, note="Одночасна заробка вапна у 12 см (ОБР-125)" if ctx["вапно_активне"] else None))
+            ops_a.append(mk("main_disc_shallow", depth=12 if ctx["вапно_активне"] else 10, note="Одночасна заробка вапна у 12 см" if ctx["вапно_активне"] else None))
             if not is_winter:
                 ops_a.append(mk("aux_moist_close", depth=4))
             ops_a.extend(presow_ops())
@@ -1213,13 +1214,13 @@ class ОбробітокРозвязувач(РБ.БазовийРозвязув
         else:
             ops_b = [mk("aux_mulch", depth=8), mk("main_plow", depth=24)]
             if ctx["вапно_активне"]:
-                ops_b.append(mk("aux_lime_incorp", depth=12, note="Окремий прохід заробки вапна 12 см після плуга (ОБР-125)"))
+                ops_b.append(mk("aux_lime_incorp", depth=12, note="Окремий прохід заробки вапна 12 см після плуга"))
             ops_b.extend(presow_ops())
             tpl_b = ("plow", "Фітосанітарна оранка (макс. заробка інокулюму)", "Макс. фітосанітарія")
 
         # Варіант С — Третій змістовний варіант (Диско-чизель або Важке дискування у стисле вікно)
         if tpl_a[0] != "chisel" and eff_cls != "легкий":
-            first_c = mk("aux_lime_incorp", depth=12, note="Заробка вапна 12 см перед чизелем (ОБР-125)") if ctx["вапно_активне"] else mk("aux_stubble", depth=7)
+            first_c = mk("aux_lime_incorp", depth=12, note="Заробка вапна 12 см перед чизелем") if ctx["вапно_активне"] else mk("aux_stubble", depth=7)
             ops_c = [first_c, mk("main_chisel", depth=23), *presow_ops()]
             tpl_c = ("chisel", "Безполицеве чизелювання (23 см)", "Без обертання пласта")
         elif tpl_a[0] != "shallow_disc":
@@ -1303,8 +1304,30 @@ class ОбробітокРозвязувач(РБ.БазовийРозвязув
             "джерело": ДЖЕРЕЛА["Бернбург"] if is_rape else ДЖЕРЕЛА["Sleiderink"],
         })
 
+        farm_preset = str(ctx.get("farm_preset") or "збалансований")
+        if farm_preset == "мінімум_ризику_в_посуху":
+            _prio_til = {"striptill": 0, "shallow_disc": 1, "chisel": 2, "heavy_disc": 3, "subsoil": 4, "plow": 5}
+            варіанти.sort(key=lambda v: (
+                1 if (v.get("рішення_етапу") or {}).get("блокуючі_правила") else 0,
+                _prio_til.get(str((v.get("рішення_етапу") or {}).get("код_системи") or ""), 9),
+            ))
+        elif farm_preset == "оздоровлення_поля":
+            _prio_til = {"subsoil": 0, "plow": 1, "chisel": 2, "heavy_disc": 3, "striptill": 4, "shallow_disc": 5}
+            варіанти.sort(key=lambda v: (
+                1 if (v.get("рішення_етапу") or {}).get("блокуючі_правила") else 0,
+                _prio_til.get(str((v.get("рішення_етапу") or {}).get("код_системи") or ""), 9),
+            ))
+        elif farm_preset == "максимум_маржі":
+            _prio_cost = {"shallow_disc": 0, "heavy_disc": 1, "striptill": 2, "chisel": 3, "subsoil": 4, "plow": 5}
+            варіанти.sort(key=lambda v: (
+                1 if (v.get("рішення_етапу") or {}).get("блокуючі_правила") else 0,
+                float((v.get("рішення_етапу") or {}).get("вартість_обробітку_грн_га")) if isinstance((v.get("рішення_етапу") or {}).get("вартість_обробітку_грн_га"), (int, float)) else float("inf"),
+                float((v.get("рішення_етапу") or {}).get("пальне_л_га")) if isinstance((v.get("рішення_етапу") or {}).get("пальне_л_га"), (int, float)) else float("inf"),
+                _prio_cost.get(str((v.get("рішення_етапу") or {}).get("код_системи") or ""), 9),
+            ))
         for v in варіанти:
             v["рішення_етапу"]["чому_інші_відсіяні"] = відсіяні
+            v["рішення_етапу"]["пресет_господарства"] = farm_preset
         ctx["_чому_інші_відсіяні"] = відсіяні
         return варіанти
 

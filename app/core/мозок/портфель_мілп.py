@@ -127,6 +127,7 @@ class ОбмеженняПортфеля:
     ліміти_техніки: dict[str, float] | None = None
     потужність_сушарки_т_добу: float | None = None
     днів_роботи_сушарки: int = 20
+    джерело_техніки: str | None = None
     застосувати_стелю_нішевих: bool = True
 
     @classmethod
@@ -135,6 +136,7 @@ class ОбмеженняПортфеля:
             return raw
         d = raw if isinstance(raw, dict) else {}
         max_sh = d["макс_частка_культури"] if "макс_частка_культури" in d else 0.40
+        src_t = str(d.get("джерело_техніки") or "").strip() or None
         return cls(
             макс_частка_культури=float(max_sh) if _fnum(max_sh) is not None else None,
             квоти_культур=copy.deepcopy(d.get("квоти_культур") or {}),
@@ -142,6 +144,7 @@ class ОбмеженняПортфеля:
             ліміти_техніки=copy.deepcopy(d.get("ліміти_техніки")) if isinstance(d.get("ліміти_техніки"), dict) else None,
             потужність_сушарки_т_добу=_fnum(d.get("потужність_сушарки_т_добу")),
             днів_роботи_сушарки=max(1, int(d.get("днів_роботи_сушарки") or 20)),
+            джерело_техніки=src_t,
             застосувати_стелю_нішевих=bool(d.get("застосувати_стелю_нішевих", True)),
         )
 
@@ -870,6 +873,8 @@ def оптимізувати_портфель_мілп(
         "часткова_без_маржі" if any_missing_margin and not any_missing_cost else "неповні_ціни"
     )
 
+    mach_source = обм.джерело_техніки or ("дані_господарства" if (обм.ліміти_техніки or machinery_usage) else "не_задано")
+
     return {
         "рушій_оптимізації": "scipy_highs_milp",
         "статус_оптимізації": opt_status,
@@ -881,11 +886,13 @@ def оптимізувати_портфель_мілп(
         "жертва_коня": sacrifices,
         "порушені_обмеження": violated,
         "попередження": warnings,
+        "джерело_техніки": mach_source,
         "завантаження_ресурсів": {
             "квоти_культур": quota_usage,
             "бюджет": budget_usage or ({"факт_грн": cost_sum} if cost_sum is not None else {}),
             "техніка": machinery_usage,
             "сушарка": dryer_usage,
+            "джерело_техніки": mach_source,
         },
         "зведення_портфеля": {
             "оптимізована_різниця_грн": opt_diff_sum,
@@ -893,5 +900,6 @@ def оптимізувати_портфель_мілп(
             "сумарна_ціна_поступок_грн": sac_sum,
             "сумарні_витрати_грн": cost_sum,
             "статус_цін": price_status,
+            "джерело_техніки": mach_source,
         },
     }

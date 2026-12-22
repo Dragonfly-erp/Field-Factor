@@ -40,6 +40,7 @@ from app.core import кухня_захисту as КЗ
 ОЗИМІ = ("ріпак озимий", "пшениця озима", "жито озиме")
 КЛАСИ = ("немає дії", "слабка", "середня", "добра", "висока")
 _КЕШ = {}
+_CSV_КЕШ = {}
 
 ЗЛАКОВІ = {"alopecurus", "apera", "bromus", "poa", "avena", "elymus", "echinochloa", "setaria", "lolium", "digitaria",
            "panicum", "sorghum", "agropyron", "vulpia", "cynodon", "phragmites", "hordeum", "lolium"}
@@ -53,8 +54,21 @@ def ранг(клас):
 def _csv(шлях):
     if not os.path.isfile(шлях):
         return []
-    with open(шлях, encoding="utf-8-sig", newline="") as ф:
-        return [{к.strip(): (в or "").strip() for к, в in р.items() if к} for р in csv.DictReader(ф)]
+    abs_p = os.path.abspath(шлях)
+    try:
+        mt = os.path.getmtime(abs_p)
+    except OSError:
+        mt = None
+    hit = _CSV_КЕШ.get(abs_p)
+    if hit is not None and hit[0] == mt:
+        return [dict(r) for r in hit[1]]
+    with open(abs_p, encoding="utf-8-sig", newline="") as ф:
+        rows = [{к.strip(): (в or "").strip() for к, в in р.items() if к} for р in csv.DictReader(ф)]
+    if mt is not None:
+        if len(_CSV_КЕШ) >= 512:
+            _CSV_КЕШ.clear()
+        _CSV_КЕШ[abs_p] = (mt, rows)
+    return [dict(r) for r in rows]
 
 
 def лат_ключі(т):

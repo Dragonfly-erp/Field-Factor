@@ -533,6 +533,7 @@ class ЗбиранняРозвязувач(РБ.БазовийРозвязува
         return {
             "memory": memory,
             "cross_ctx": cross_ctx,
+            "farm_preset": str(kwargs.get("farm_preset") or (getattr(cross_ctx, "farm_preset", None) if cross_ctx else None) or "збалансований"),
             "реєстр_правил": реєстр_правил,
             "правила_зб": правила_зб,
             "рік_плану": рік_плану,
@@ -663,13 +664,13 @@ class ЗбиранняРозвязувач(РБ.БазовийРозвязува
         # Сушіння (ЗАКОНИ ВЛАСНИКА `ВЛ-СУШІННЯ-ВЛАСНА` = 80 / `ВЛ-СУШІННЯ-ЕЛЕВАТОР` = 160 грн/т·%)
         if dryer_mode == "own":
             dry_rate = п_зб["сушіння_власна_грн_т_п"]
-            dry_label = f"Власна сушарка ({dry_rate:g} грн/т·%, ВЛ-СУШІННЯ-ВЛАСНА)"
+            dry_label = f"Власна сушарка ({dry_rate:g} грн/т·%)"
         elif dryer_mode == "mix":
             dry_rate = round(0.7 * п_зб["сушіння_власна_грн_т_п"] + 0.3 * п_зб["сушіння_елеватор_грн_т_п"], 1)
             dry_label = f"Власна (70%) + Елеватор пік (30%) ({dry_rate:g} грн/т·%)"
         elif dryer_mode == "elevator":
             dry_rate = п_зб["сушіння_елеватор_грн_т_п"]
-            dry_label = f"Сторонній елеватор ({dry_rate:g} грн/т·%, ВЛ-СУШІННЯ-ЕЛЕВАТОР)"
+            dry_label = f"Сторонній елеватор ({dry_rate:g} грн/т·%)"
         else:
             dry_rate = 0.0
             dry_label = "Без сушіння (у базисній вологості)"
@@ -843,6 +844,15 @@ class ЗбиранняРозвязувач(РБ.БазовийРозвязува
             )
         ]
 
+        known_harv_ha = (
+            direct_cost_ha
+            if direct_cost_ha is not None
+            else (
+                round(float(drying_cost_ha or 0.0) + float(cleaning_cost_ha or 0.0), 2)
+                if (drying_cost_ha is not None or cleaning_cost_ha is not None)
+                else 0.0
+            )
+        )
         вар = КР.варіант(
             ід=f"harv_{letter}_{mode_key}_{сцен}",
             назва=f"Варіант {letter} · {title}",
@@ -851,8 +861,8 @@ class ЗбиранняРозвязувач(РБ.БазовийРозвязува
             потреби=потреби,
             перевірки=перевірки,
             гроші_=КР.гроші(
-                базова=float(direct_cost_ha) if direct_cost_ha is not None else 0.0,
-                можлива=float(direct_cost_ha) if direct_cost_ha is not None else 0.0,
+                базова=float(known_harv_ha),
+                можлива=float(known_harv_ha),
                 без_ціни=("тарифи збирання не вказані",) if direct_cost_ha is None else (),
                 можлива_без_ціни=("тарифи збирання не вказані",) if direct_cost_ha is None else (),
             ),
@@ -930,10 +940,17 @@ class ЗбиранняРозвязувач(РБ.БазовийРозвязува
                 )
             )
 
+        парк_ctx = ctx.get("парк") or {}
+        has_own_fleet = bool(парк_ctx.get("комбайни_власні")) and bool(парк_ctx.get("сумарна_продукт_власних_га_добу"))
+        title_a = (
+            "Лише власні комбайни + власна сушарка (без підряду)"
+            if has_own_fleet
+            else "Базовий режим (без підряду; власний парк комбайнів не задано)"
+        )
         вар_а = self._оцінити_варіант(
             letter="А",
             mode_key="own_only",
-            title="Лише власні комбайни + власна сушарка (без підряду)",
+            title=title_a,
             badge="Мінімум грошового підряду",
             hired_combines=0,
             unload_mode=unload_a,
@@ -984,7 +1001,23 @@ class ЗбиранняРозвязувач(РБ.БазовийРозвязува
             сигнали=сигнали,
         )
 
-        return [вар_а, вар_б, вар_с]
+        варіанти = [вар_а, вар_б, вар_с]
+        farm_preset = str(ctx.get("farm_preset") or "збалансований")
+        if farm_preset == "максимум_маржі":
+            _prio_h = {"field_drydown": 0, "own_only": 1, "own_plus_hired": 2}
+            варіанти.sort(key=lambda v: (
+                1 if (v.get("рішення_етапу") or {}).get("блокуючі_правила") else 0,
+                _prio_h.get(str((v.get("рішення_етапу") or {}).get("код_режиму") or ""), 9),
+            ))
+        elif farm_preset in ("оздоровлення_поля", "мінімум_ризику_в_посуху"):
+            _prio_h = {"own_plus_hired": 0, "own_only": 1, "field_drydown": 2}
+            варіанти.sort(key=lambda v: (
+                1 if (v.get("рішення_етапу") or {}).get("блокуючі_правила") else 0,
+                _prio_h.get(str((v.get("рішення_етапу") or {}).get("код_режиму") or ""), 9),
+            ))
+        for _vh in варіанти:
+            _vh["рішення_етапу"]["пресет_господарства"] = farm_preset
+        return варіанти
 
     def записати_в_крос_контекст(
         self,

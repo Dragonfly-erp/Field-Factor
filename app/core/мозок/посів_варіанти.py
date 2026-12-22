@@ -337,6 +337,7 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
         return {
             "memory": memory,
             "cross_ctx": cross_ctx,
+            "farm_preset": str(kwargs.get("farm_preset") or (getattr(cross_ctx, "farm_preset", None) if cross_ctx else None) or "збалансований"),
             "рік_плану": рік_плану,
             "культура": культура,
             "сценарій_погоди": сценарій_погоди,
@@ -571,6 +572,7 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
             return None
 
         # Будуємо 1 (при примусовому патчі сорту) або 3 змістовно різні варіанти посіву
+        farm_preset = str(ctx.get("farm_preset") or "збалансований")
         if patch.get("force_cultivar_rec_id") or not isinstance(н_мін, (int, float)) or not isinstance(н_макс, (int, float)):
             variant_specs = [("Баланс", густота, причина_густоти, обраний_сорт, дата_сівби)]
         else:
@@ -578,11 +580,22 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
             hi_d = round(float(н_мін) + 0.80 * (float(н_макс) - float(н_мін)))
             early_c = next((c for c in сорти_канд if isinstance(c.get("фао"), (int, float)) and float(c["фао"]) <= 310), обраний_сорт)
             alt_c = сорти_канд[1] if len(сорти_канд) > 1 else обраний_сорт
-            variant_specs = [
-                ("Баланс", густота, причина_густоти, обраний_сорт, дата_сівби),
-                ("Стабільний (посухостійкий)", low_d, "нижній діапазон густоти D1 під дефіцит вологи", early_c, дата_сівби),
-                ("Потенціал", hi_d, "верхній діапазон густоти D1 для поля високої сили", alt_c, дата_сівби),
-            ]
+            spec_bal = ("Баланс", густота, причина_густоти, обраний_сорт, дата_сівби)
+            spec_stab = ("Стабільний (посухостійкий)", low_d, "нижній діапазон густоти D1 під дефіцит вологи", early_c, дата_сівби)
+            spec_pot = ("Потенціал", hi_d, "верхній діапазон густоти D1 для поля високої сили", alt_c, дата_сівби)
+            if farm_preset == "мінімум_ризику_в_посуху":
+                variant_specs = [spec_stab, spec_bal, spec_pot]
+            elif farm_preset == "максимум_маржі":
+                variant_specs = [spec_pot, spec_bal, spec_stab]
+            elif farm_preset == "оздоровлення_поля":
+                res_c = max(
+                    сорти_канд,
+                    key=lambda c: len((c.get("ознаки_стійкості") or {}) if isinstance(c, dict) else {}),
+                ) if сорти_канд else обраний_сорт
+                spec_hlth = ("Оздоровлення (стійкий сорт, помірна густота)", low_d, "пріоритет генетичної стійкості та нижчої густоти стеблостою проти хвороб (НП-03)", res_c, дата_сівби)
+                variant_specs = [spec_hlth, spec_bal, spec_pot]
+            else:
+                variant_specs = [spec_bal, spec_stab, spec_pot]
 
         cross_ctx_in = ctx.get("cross_ctx")
         bridge_sow = None
@@ -692,6 +705,8 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
                 price_status = "лише насіння (тариф сівби не вказано)"
             else:
                 price_status = "ціна не вказана"
+                if uncomputed_reason is None:
+                    uncomputed_reason = "відсутня_ціна_насіння" if seed_price_raw is None else "відсутня_норма_сівби"
 
             stock_pu = seed_res["stock"] if seed_res else None
             if is_weight_unit:
@@ -744,6 +759,7 @@ class ПосівРозвязувач(РБ.БазовийРозвязувач):
             рішення_етапу = {
                 "культура": к,
                 "стратегія": v_label,
+                "пресет_господарства": farm_preset,
                 "сорт_гібрид": v_cult.get("назва") if (v_cult and (req_trait or patch.get("use_resistant_cultivar"))) else None,
                 "сорт_кандидат_бд": v_cult.get("назва") if v_cult else None,
                 "сорт_rec_id": v_cult.get("rec_id") if v_cult else None,

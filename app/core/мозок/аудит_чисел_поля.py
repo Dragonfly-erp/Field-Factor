@@ -149,7 +149,7 @@ def побудувати_таблицю_чисел_поля(
     p_rot = _extract_page("ротація_варіанти")
     v_rot, d_rot = _top_variant(p_rot)
     d_rot = d_rot or {}
-    _add_row(rows, "S1 Ротація", "Обрана культура", d_rot.get("культура") or d_rot.get("назва_культури"), source="ротація_варіанти[0]", status=STATUS_FORMULA)
+    _add_row(rows, "S1 Ротація", "Обрана культура", d_rot.get("культура_сезону") or d_rot.get("культура") or d_rot.get("назва_культури"), source="ротація_варіанти[0]", status=STATUS_FORMULA)
     _add_row(rows, "S1 Ротація", "Попередник", d_rot.get("попередник"), source="історія сівозміни", status=STATUS_FACT)
     _add_row(rows, "S1 Ротація", "Ризик сівозміни", d_rot.get("ризик_сівозміни") or (v_rot or {}).get("підсумок_ризику"), source="ротація_варіанти[0] + правила сівозміни", status=STATUS_FORMULA)
     _collect_str_list(missing_collect, missing_seen, (p_rot or {}).get("що_зібрати"))
@@ -159,7 +159,13 @@ def побудувати_таблицю_чисел_поля(
     v_sow, d_sow = _top_variant(p_sow)
     d_sow = d_sow or {}
     smart_sow = d_sow.get("розумний_підбір_сорту") if isinstance(d_sow.get("розумний_підбір_сорту"), dict) else {}
-    chosen_hyb = (smart_sow.get("обраний") or {}).get("назва") if isinstance(smart_sow.get("обраний"), dict) else d_sow.get("гібрид")
+    chosen_hyb = (
+        d_sow.get("сорт_гібрид")
+        or d_sow.get("сорт_кандидат_бд")
+        or smart_sow.get("обраний_назва")
+        or ((smart_sow.get("обраний") or {}).get("назва") if isinstance(smart_sow.get("обраний"), dict) else None)
+        or d_sow.get("гібрид")
+    )
     sow_cost = d_sow.get("вартість_посіву_грн_га") if d_sow.get("вартість_посіву_грн_га") is not None else ((v_sow or {}).get("гроші") or {}).get("базова_грн_га")
     _add_row(rows, "S2 Посів", "Гібрид / сорт", chosen_hyb, source="посів_варіанти[0] (підбір/COBORU)", status=STATUS_FORMULA)
     _add_row(rows, "S2 Посів", "Норма висіву (насінин/га)", d_sow.get("норма_насінин_га"), unit="шт/га", digits=0, source="посів_варіанти[0].рішення_етапу", status=STATUS_FORMULA)
@@ -190,11 +196,14 @@ def побудувати_таблицю_чисел_поля(
     _add_row(rows, "S3 Живлення", "Норма N", d_nut.get("N_кг_га"), unit="кг/га", digits=1, source=n_src, status=STATUS_FORMULA)
     _add_row(rows, "S3 Живлення", "Норма P₂O₅", d_nut.get("P2O5_кг_га"), unit="кг/га", digits=1, source="живлення_варіанти[0] · обрана методика", status=STATUS_FORMULA)
     _add_row(rows, "S3 Живлення", "Норма K₂O", d_nut.get("K2O_кг_га"), unit="кг/га", digits=1, source=k_src, status=STATUS_FORMULA)
+    lime_kg_val = d_nut.get("вапно_кг_га")
+    if lime_kg_val is None and _is_num(d_nut.get("вапно_перший_прохід_т_га")):
+        lime_kg_val = round(float(d_nut["вапно_перший_прохід_т_га"]) * 1000.0, 1)
     _add_row(
         rows,
         "S3 Живлення",
         "Вапно (CaCO₃)",
-        d_nut.get("вапно_кг_га"),
+        lime_kg_val,
         unit="кг/га",
         digits=0,
         source="app/core/liming.py (ЖВ-005; окупність не рахується)",
@@ -235,7 +244,7 @@ def побудувати_таблицю_чисел_поля(
     z_cnt = len(d_prt["заходи_5"]) if isinstance(d_prt.get("заходи_5"), list) else d_prt.get("кількість_заходів")
     _add_row(rows, "S4 Захист", "Кількість заходів", z_cnt, digits=0, source="захист_варіанти[0].заходи_5", status=STATUS_FORMULA)
     _add_row(rows, "S4 Захист", "Базова вартість захисту", d_prt.get("базова_вартість_грн_га"), unit="грн/га", digits=0, source="захист_варіанти[0] (DEC-128 базова)", status=STATUS_FORMULA)
-    _add_row(rows, "S4 Захист", "Можлива закупівля (за обстеженням поля)", d_prt.get("можлива_вартість_грн_га"), unit="грн/га", digits=0, source="захист_варіанти[0] (DEC-128 окремо від бази)", status=STATUS_APPROX)
+    _add_row(rows, "S4 Захист", "Можлива закупівля (за обстеженням поля)", d_prt.get("умовна_вартість_грн_га") if d_prt.get("умовна_вартість_грн_га") is not None else d_prt.get("можлива_вартість_грн_га"), unit="грн/га", digits=0, source="захист_варіанти[0] (DEC-128 окремо від бази)", status=STATUS_APPROX)
     _add_row(rows, "S4 Захист", "Максимальний PHI", d_prt.get("phi_макс_днів"), unit="днів", digits=0, source="регламенти ЗЗР / павутина захисту", status=STATUS_FORMULA)
     _collect_str_list(missing_collect, missing_seen, (p_prt or {}).get("що_зібрати"))
 

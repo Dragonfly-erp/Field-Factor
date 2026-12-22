@@ -35,6 +35,7 @@ import urllib.error
 import urllib.request
 from typing import Any, Protocol
 
+from app.core.мозок import контекст_плану as КП
 from app.core.мозок import пам_ять as ПМ
 from app.core.мозок import правила_власника as ПВ
 from app.core.мозок import розбір as РЗ
@@ -936,10 +937,29 @@ class ОбробникЧергиМозку:
         res_kw = self._ресурси_для_живлення(org_id)
         t_ref = trigger_ref if isinstance(trigger_ref, dict) else {}
         farm_preset = str(t_ref.get("farm_preset") or "збалансований")
-        if farm_preset not in ("обережний", "збалансований", "максимум_різниці"):
+        if farm_preset not in КП.ПРЕСЕТИ_ГОСПОДАРСТВА:
             farm_preset = "збалансований"
         raw_cap = t_ref.get("макс_частка_культури", 0.40)
         max_share: float | None = float(raw_cap) if isinstance(raw_cap, (int, float)) and 0.05 < float(raw_cap) <= 1.0 else 0.40
+        dryer_cap_raw = t_ref.get("потужність_сушарки_т_добу")
+        if dryer_cap_raw is None:
+            dryer_cap_raw = res_kw.get("потужність_сушарки_т_добу")
+        if dryer_cap_raw is None:
+            sum_dryer = 0.0
+            for _m in (res_kw.get("farm_machines") or []):
+                if not isinstance(_m, dict):
+                    continue
+                _mtxt = f"{_m.get('kind') or ''} {_m.get('category') or ''} {_m.get('name') or ''} {_m.get('operation') or ''}".lower()
+                if any(_k in _mtxt for _k in ("сушар", "dryer")):
+                    _cap_v = _m.get("capacity_t_day") or _m.get("productivity_t_day") or _m.get("потужність_т_добу")
+                    if isinstance(_cap_v, (int, float)) and float(_cap_v) > 0:
+                        sum_dryer += float(_cap_v)
+            if sum_dryer > 0:
+                dryer_cap_raw = sum_dryer
+        dryer_cap_t_day: float | None = float(dryer_cap_raw) if isinstance(dryer_cap_raw, (int, float)) and float(dryer_cap_raw) > 0 else None
+        dryer_days_raw = t_ref.get("днів_роботи_сушарки") or res_kw.get("днів_роботи_сушарки") or 20
+        dryer_days = max(1, int(dryer_days_raw)) if isinstance(dryer_days_raw, (int, float)) else 20
+        mach_src_arg = t_ref.get("джерело_техніки") or res_kw.get("джерело_техніки")
         from app.core.мозок import менеджер_планування as МПл
         mgr = МПл.МенеджерПланування(реєстр_правил=self.правила, extra_kwargs=res_kw)
         port_res = mgr.спланувати_господарство(
@@ -948,6 +968,9 @@ class ОбробникЧергиМозку:
             farm_preset=farm_preset,  # type: ignore[arg-type]
             макс_частка_культури=max_share,
             використати_обмеження_парку_техніки=bool(res_kw.get("farm_machines")),
+            потужність_сушарки_т_добу=dryer_cap_t_day,
+            днів_роботи_сушарки=dryer_days,
+            джерело_техніки=str(mach_src_arg) if mach_src_arg else None,
         )
         crop_by_field: dict[str, str] = {}
         for row_f in (port_res.get("поля") or []):
@@ -971,7 +994,11 @@ class ОбробникЧергиМозку:
             "порушені_обмеження": port_res.get("порушені_обмеження"),
             "попередження": port_res.get("попередження"),
         }
-        return {"crop_by_field": crop_by_field, "summary": summary}
+        return {
+            "crop_by_field": crop_by_field,
+            "summary": summary,
+            "_norm_ctx_by_field": port_res.get("_norm_ctx_by_field") or {},
+        }
 
     def звірити_підсумки_сезону(
         self,
@@ -1558,6 +1585,11 @@ class ОбробникЧергиМозку:
                     )
                     if port is not None:
                         job_cache[(b_org, "__farm__", eff_season + 1, "_farm_portfolio")] = port
+                        _cached_ctxs = port.get("_norm_ctx_by_field") or {}
+                        _crop_map = port.get("crop_by_field") or {}
+                        for _fid_c, (_sel_c, _ctx_c) in _cached_ctxs.items():
+                            if _crop_map.get(str(_fid_c)) and str(_crop_map.get(str(_fid_c))) == str(_sel_c):
+                                job_cache[(b_org, str(_fid_c), eff_season, "_pipe_norm_ctx")] = _ctx_c
                     try:
                         sn_res = self.записати_знімки_ротації_господарства(
                             b_org,

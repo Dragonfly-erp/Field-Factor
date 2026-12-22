@@ -283,8 +283,46 @@ def _vpd_tetens_kpa(tmax_c: float, rh_pct: float) -> float:
     return max(0.0, es * max(0.0, 1.0 - max(0.0, min(100.0, rh_pct)) / 100.0))
 
 
+_КЛІМАТ_СІВБИ_КЕШ: dict[tuple[Any, ...], dict[str, Any]] = {}
+
+
+def _ключ_клімату_сівби(memory: ПМ.FieldMemoryView) -> tuple[Any, ...]:
+    dw = memory.daily_weather_for_core if isinstance(memory.daily_weather_for_core, dict) else {}
+    n_dw = len(dw)
+    if n_dw > 0:
+        keys_iter = list(dw.keys())
+        sample_keys = tuple(keys_iter[:3] + keys_iter[-3:]) if n_dw > 6 else tuple(keys_iter)
+        sample_sig = tuple(
+            (
+                str(k),
+                (dw[k].get("Tmax"), dw[k].get("Tmin"), dw[k].get("T"), dw[k].get("RH"))
+                if isinstance(dw[k], dict)
+                else None,
+            )
+            for k in sample_keys
+        )
+    else:
+        sample_sig = ()
+    atoms = getattr(memory, "atoms", None) or {}
+    ag = atoms.get("weather.gdd10_sum")
+    ah = atoms.get("weather.flowering_days_ge_32c")
+    av = atoms.get("weather.vpd_flowering_kpa")
+    return (
+        str(getattr(memory, "field_id", "")),
+        n_dw,
+        sample_sig,
+        ag.value if ag is not None else None,
+        ah.value if ah is not None else None,
+        av.value if av is not None else None,
+    )
+
+
 def порахувати_клімат_сівби(memory: ПМ.FieldMemoryView) -> dict[str, Any]:
     """Рахує реальні GDD 10/30 °C (Р-1), дні спеки `Tmax ≥ 32 °C` та VPD у цвітінні."""
+    cache_k = _ключ_клімату_сівби(memory)
+    hit = _КЛІМАТ_СІВБИ_КЕШ.get(cache_k)
+    if hit is not None:
+        return dict(hit)
     dw = memory.daily_weather_for_core if isinstance(memory.daily_weather_for_core, dict) else {}
     by_year: dict[int, list[tuple[_дт.date, dict[str, Any]]]] = {}
     for d_str, row in dw.items():
@@ -382,7 +420,7 @@ def порахувати_клімат_сівби(memory: ПМ.FieldMemoryView) -
         vpd_p80 = _fnum(atom_vpd.value)
         vpd_status = "atom:weather.vpd_flowering_kpa"
 
-    return {
+    res = {
         "статус": "ok" if (gdd_med is not None or heat_med is not None or vpd_p80 is not None) else "немає_даних_погоди",
         "джерело": src,
         "років_у_ряду": len(gdd_years),
@@ -397,6 +435,10 @@ def порахувати_клімат_сівби(memory: ПМ.FieldMemoryView) -
         "vpd_days_gt_2_5_median": vpd_days_med,
         "vpd_статус": vpd_status,
     }
+    if len(_КЛІМАТ_СІВБИ_КЕШ) >= 256:
+        _КЛІМАТ_СІВБИ_КЕШ.clear()
+    _КЛІМАТ_СІВБИ_КЕШ[cache_k] = res
+    return dict(res)
 
 
 def _gdd_для_фао(fao: float) -> float:

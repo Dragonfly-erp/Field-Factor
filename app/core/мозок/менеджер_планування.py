@@ -583,6 +583,7 @@ class МенеджерПланування:
         назва_пакета: str,
         patches: dict[КП.StageId, dict[str, Any]],
         рік_плану: int,
+        farm_preset: КП.FarmPreset = "збалансований",
         pre_normal_ctx: КП.ПланКонтекстПоля | None = None,
         recalc_counts_norm: dict[КП.StageId, int] | None = None,
     ) -> dict[str, Any]:
@@ -604,6 +605,7 @@ class МенеджерПланування:
                     field_id=memory.field_id,
                     season=рік_плану,
                     weather_scenario=wx,
+                    farm_preset=farm_preset,
                     applied_patches=copy.deepcopy(patches),
                 )
                 ctx_w.ініціалізувати_втрати_з_розбору(
@@ -783,6 +785,7 @@ class МенеджерПланування:
                 назва_пакета=ptitle,
                 patches=patches_b,
                 рік_плану=рік_плану,
+                farm_preset=farm_preset,
                 pre_normal_ctx=pre_ctx,
                 recalc_counts_norm=cnt_b,
             )
@@ -804,8 +807,13 @@ class МенеджерПланування:
 
         куб_словник = куб.to_dict()
         баз_ctx: КП.ПланКонтекстПоля = прогін_норм["базовий_контекст"]
+        ctx_norm_live = ((обраний_пакет or {}).get("by_weather_contexts") or {}).get("нормальний") or баз_ctx
+        self._last_norm_ctx = (
+            str((обраний_пакет or {}).get("культура_сезону") or ""),
+            ctx_norm_live,
+        )
         from app.core.мозок import календар_вікон as КВ
-        ctx_sel = ((обраний_пакет or {}).get("by_weather_contexts") or {}).get("нормальний") or баз_ctx
+        ctx_sel = ctx_norm_live
         rot_p_sel = ctx_sel.stage_outputs.get("ротація") if ctx_sel else None
         sow_p_sel = ctx_sel.stage_outputs.get("посів") if ctx_sel else None
         hrv_p_sel = ctx_sel.stage_outputs.get("збирання") if ctx_sel else None
@@ -939,6 +947,7 @@ class МенеджерПланування:
         використати_обмеження_парку_техніки: bool = False,
         потужність_сушарки_т_добу: float | None = None,
         днів_роботи_сушарки: int = 20,
+        джерело_техніки: str | None = None,
         забезпечити_альтернативи_культур: bool = True,
     ) -> dict[str, Any]:
         """Портфельне планування господарства (`господарство × рік`) через глобальний MILP-оптимізатор."""
@@ -960,11 +969,27 @@ class МенеджерПланування:
         )
         need_alt_crops = bool(забезпечити_альтернативи_культур and (len(valid_areas) >= 2 or has_extra_caps))
 
+        farm_machines_raw = self.extra_kwargs.get("farm_machines")
         if ліміти_техніки is None and використати_обмеження_парку_техніки:
-            ліміти_техніки = ПМілп.обчислити_ліміти_техніки_з_парку(self.extra_kwargs.get("farm_machines"))
+            ліміти_техніки = ПМілп.обчислити_ліміти_техніки_з_парку(farm_machines_raw)
+        if джерело_техніки is None:
+            if ліміти_техніки and isinstance(farm_machines_raw, list) and any(
+                isinstance(m, dict) and (
+                    m.get("is_test")
+                    or m.get("test")
+                    or "тестов" in f"{m.get('source') or ''} {m.get('name') or ''} {m.get('notes') or ''}".lower()
+                )
+                for m in farm_machines_raw
+            ):
+                джерело_техніки = "тестова техніка"
+            elif ліміти_техніки:
+                джерело_техніки = "дані_господарства"
+            else:
+                джерело_техніки = "не_задано"
 
         candidates_by_field: dict[str, dict[str, Any]] = {}
         pipeline_meta_by_field: dict[str, dict[str, Any]] = {}
+        norm_ctx_by_field: dict[str, tuple[str, Any]] = {}
 
         for mem in clean_memories:
             area_f: float | None = float(mem.area_ha) if (isinstance(mem.area_ha, (int, float)) and float(mem.area_ha) > 0) else None
@@ -992,6 +1017,9 @@ class МенеджерПланування:
                 додаткові_пакети_патчів=extra_crop_patches,
             )
             куб_норм_пог = ((res_f.get("куб_3d") or {}).get("by_weather") or {})
+            last_ctx_pair = getattr(self, "_last_norm_ctx", None)
+            if isinstance(last_ctx_pair, tuple) and len(last_ctx_pair) == 2 and last_ctx_pair[0] and last_ctx_pair[1] is not None:
+                norm_ctx_by_field[str(mem.field_id)] = last_ctx_pair
             фронт = list(res_f.get("парето_фронт") or [])
             доміновані = list(res_f.get("доміновані_парето") or [])
             відсіяні = list(res_f.get("відсіяні_воротами") or [])
@@ -1027,6 +1055,7 @@ class МенеджерПланування:
                 "ліміти_техніки": ліміти_техніки,
                 "потужність_сушарки_т_добу": потужність_сушарки_т_добу,
                 "днів_роботи_сушарки": днів_роботи_сушарки,
+                "джерело_техніки": джерело_техніки,
             },
         )
 
@@ -1059,6 +1088,7 @@ class МенеджерПланування:
             "поля_без_площі_не_враховано": milp_res["поля_без_площі_не_враховано"],
             "жертва_коня": milp_res["жертва_коня"],
             "завантаження_ресурсів": milp_res["завантаження_ресурсів"],
+            "джерело_техніки": milp_res.get("джерело_техніки", джерело_техніки),
             "порушені_обмеження": milp_res["порушені_обмеження"],
             "попередження": milp_res["попередження"],
             "зведення_портфеля": milp_res["зведення_портфеля"],
@@ -1067,6 +1097,7 @@ class МенеджерПланування:
                 {"s": target_season, "p": farm_preset, "str": структура_відс, "st": milp_res["статус_оптимізації"]},
                 length=24,
             ),
+            "_norm_ctx_by_field": norm_ctx_by_field,
         }
 
 
