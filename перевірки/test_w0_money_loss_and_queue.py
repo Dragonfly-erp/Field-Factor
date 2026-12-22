@@ -111,12 +111,13 @@ class TestW0MoneyLossAndQueue(unittest.TestCase):
             "tillage_cost_uah_ha",
             "harvest_direct_cost_uah_ha",
             "harvest_drying_cost_uah_ha",
-            "budget_dry_diff_uah_ha",
             "budget_normal_diff_uah_ha",
-            "budget_wet_diff_uah_ha",
             "budget_expected_diff_uah_ha",
         ):
             self.assertIsNotNone(norm_m.get(key), f"Поле грошей {key} не повинно бути None при заповнених довідниках")
+        # `budget_dry_diff_uah_ha` / `budget_wet_diff_uah_ha`: з Кроку 3 (21-22.12) рахуються з мірила Г.2
+        # (дощ за вікно культури × кислотність), а не з вигаданої вилки 0,84/1,07 — на цьому полі в
+        # локальному знімку немає `weather_summary` (ще не підвезено), тож чесний null, а не число з повітря.
         self.assertEqual(norm_m["budget_missing_prices"], [])
 
     def test_02_loss_closure_s1_to_s6_strict_invariant(self) -> None:

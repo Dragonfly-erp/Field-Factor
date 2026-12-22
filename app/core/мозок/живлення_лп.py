@@ -331,6 +331,7 @@ def оптимізувати_кошик_добрив_лп(
     enforce_salt_cap: bool = True,
     is_peat_soil: bool = False,
     crop_name: str = "",
+    ph_h2o: float | None = None,
     role_fallback_fn: Any = None,
     greedy_baseline_cost_ha: float | None = None,
 ) -> dict[str, Any]:
@@ -473,9 +474,18 @@ def оптимізувати_кошик_добрив_лп(
                 stock_cap_kg_ha = (avail_t * 1000.0 / float(area_ha)) if (has_area and avail_t > 0) else 0.0
 
                 # Склад/контракти мають пріоритет (×0.25 у цільовій функції, щоб спочатку витратити вже куплений залишок);
+                # м'який пріоритет форми добрива за pH поля (Крок 5.1, без зміни стель N ЖВ-040 і K₂O 90);
                 # у звіті й економіці — чесна повна `price_uah_t`!
-                c_obj[2 * i] = unit_cost * 0.25
-                c_obj[2 * i + 1] = unit_cost
+                caco3_eq = _fnum(p.get("еквівалент_caco3_кг_100кг"))
+                ph_mult = 1.0
+                if isinstance(ph_h2o, (int, float)) and caco3_eq is not None:
+                    if float(ph_h2o) < 5.8:
+                        ph_mult = 1.0 + max(-0.08, min(0.15, -float(caco3_eq) / 800.0))
+                    elif float(ph_h2o) > 7.3:
+                        ph_mult = 1.0 + max(-0.08, min(0.15, float(caco3_eq) / 800.0))
+                lp_unit_cost = unit_cost * ph_mult
+                c_obj[2 * i] = lp_unit_cost * 0.25
+                c_obj[2 * i + 1] = lp_unit_cost
                 bounds.append((0.0, stock_cap_kg_ha))
                 bounds.append((0.0, None))
 
@@ -666,11 +676,52 @@ def оптимізувати_кошик_добрив_лп(
         "S": round(sum(o["елементи_кг_га"]["S"] for o in ops), 1),
     }
 
+    # Крок 5.1: баланс підкислення кошика (кг CaCO₃/га) та сольовий індекс Rader (1943) у борозну (без вигаданих чисел)
+    _by_rec_id = {str(it.get("rec_id") or it.get("назва")): it for it in (catalog or []) if isinstance(it, dict)}
+    _acid_sum = 0.0
+    _acid_known = False
+    _rader_sum = 0.0
+    _rader_known = False
+    for o in mineral_ops:
+        _cat = _by_rec_id.get(str(o.get("rec_id") or o.get("продукт"))) or {}
+        _norm_kg = _fnum(o.get("фіз_норма_кг_га")) or 0.0
+        _eq = _fnum(_cat.get("еквівалент_caco3_кг_100кг"))
+        if _eq is not None and _norm_kg > 0:
+            _acid_sum += (_norm_kg / 100.0) * _eq
+            _acid_known = True
+        if o.get("в_борозну_рядок"):
+            _si = _fnum(_cat.get("сольовий_індекс"))
+            if _si is not None and _norm_kg > 0:
+                _rader_sum += (_norm_kg / 100.0) * _si
+                _rader_known = True
+    acid_balance_caco3 = round(_acid_sum, 1) if _acid_known else None
+    rader_in_row = round(_rader_sum, 1) if _rader_known else None
+    if rader_in_row is None:
+        salt_risk_status = "немає_даних"
+    elif rader_in_row < 20.0:
+        salt_risk_status = "низький"
+    elif rader_in_row <= 40.0:
+        salt_risk_status = "помірний"
+    else:
+        salt_risk_status = "високий"
+    if isinstance(ph_h2o, (int, float)):
+        ph_form_prio = (
+            "уникати_підкислення"
+            if float(ph_h2o) < 5.8
+            else ("допустиме_підкислення_лужний" if float(ph_h2o) > 7.3 else "нейтральний")
+        )
+    else:
+        ph_form_prio = None
+
     return {
         "кошик_добрив": ops,
         "відомість_закупівлі": procurement,
         "сума_елементів_кг_га": total_elems,
         "сіль_в_рядку_кг_га": round(salt_in_row, 2),
+        "сіль_індекс_rader_в_рядку": rader_in_row,
+        "статус_сольового_ризику": salt_risk_status,
+        "підкислення_кошика_caco3_кг_га": acid_balance_caco3,
+        "ph_пріоритет_форми": ph_form_prio,
         "порушення_ЖВ010": salt_violation or (salt_in_row > furrow_cap + 1e-6),
         "вартість_живлення_грн_га": total_cost,
         "часткова_вартість_грн_га": partial_cost if (any_mineral_priced or partial_cost > 0) else None,

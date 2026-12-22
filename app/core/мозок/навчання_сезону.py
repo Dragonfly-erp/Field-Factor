@@ -373,3 +373,134 @@ def звести_навчання_господарства(field_reviews: list[d
         "уроки_сезону": lessons,
         "автозміна_правил_власника": False,
     }
+
+
+def пояснити_зміну_наступної_поради_від_факту(
+    memory_before: Any,
+    actual_fact: dict[str, Any],
+    *,
+    target_season: int | None = None,
+    plan_before: dict[str, Any] | None = None,
+    plan_after: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Крок 7: тонке замикання «Прогноз → Факт» на 1 полі.
+
+    Показує, які факти сезону повернулись у пам'ять поля і що саме змінилось у наступній пораді,
+    БЕЗ автоматичної зміни правил Власника і БЕЗ автокорекції `c_N` за одним сезоном.
+    """
+    import copy as _cp
+
+    fact = actual_fact if isinstance(actual_fact, dict) else {}
+    season_done = int(fact.get("season") or getattr(memory_before, "season", 2026))
+    next_season = int(target_season or (season_done + 1))
+
+    act_crop = str(fact.get("actual_crop") or fact.get("культура") or "").strip() or None
+    act_yield = _fnum(fact.get("actual_yield_t_ha") if fact.get("actual_yield_t_ha") is not None else fact.get("урожай_т_га"))
+    act_ai = [str(x).strip() for x in (fact.get("used_ai_ids") or fact.get("діючі_речовини") or []) if str(x).strip()]
+    act_prods = [str(x).strip() for x in (fact.get("used_products") or fact.get("препарати") or []) if str(x).strip()]
+    act_nut = fact.get("applied_nutrients_kg_ha") if isinstance(fact.get("applied_nutrients_kg_ha"), dict) else {}
+
+    mem_after = _cp.deepcopy(memory_before)
+    if act_crop:
+        mem_after.crop_history = dict(getattr(mem_after, "crop_history", None) or {})
+        mem_after.crop_history[season_done] = act_crop
+    if act_yield is not None:
+        mem_after.yield_history = dict(getattr(mem_after, "yield_history", None) or {})
+        mem_after.yield_history[season_done] = {
+            **dict(mem_after.yield_history.get(season_done) or {}),
+            "crop": act_crop or (mem_after.crop_history or {}).get(season_done),
+            "yield_t_ha": act_yield,
+        }
+    if act_ai:
+        mem_after.used_ai_ids = set(getattr(mem_after, "used_ai_ids", set()) or set()) | set(act_ai)
+    if act_prods:
+        mem_after.used_products = set(getattr(mem_after, "used_products", set()) or set()) | set(act_prods)
+
+    changed_facts: list[dict[str, Any]] = []
+    prev_crop = (getattr(memory_before, "crop_history", None) or {}).get(season_done)
+    if act_crop and act_crop != prev_crop:
+        changed_facts.append({"поле": "crop_history", "рік": season_done, "було": prev_crop, "стало": act_crop})
+    if act_yield is not None:
+        prev_y_raw = (getattr(memory_before, "yield_history", None) or {}).get(season_done)
+        prev_y = _fnum(prev_y_raw.get("yield_t_ha")) if isinstance(prev_y_raw, dict) else _fnum(prev_y_raw)
+        if prev_y != act_yield:
+            changed_facts.append({"поле": "yield_history", "рік": season_done, "було": prev_y, "стало": act_yield})
+    if act_ai:
+        changed_facts.append({"поле": "used_ai_ids", "рік": season_done, "було": sorted(getattr(memory_before, "used_ai_ids", set()) or set()), "стало": sorted(mem_after.used_ai_ids)})
+    if act_nut:
+        changed_facts.append({"поле": "applied_nutrients_kg_ha", "рік": season_done, "було": None, "стало": dict(act_nut)})
+
+    зміни_порад: list[dict[str, str]] = []
+    що_зібрати: list[str] = []
+
+    if plan_before is not None and plan_after is not None:
+        # Порівняння переданих профілів (S1 / S3 / S4)
+        for stage_lbl, key_p, field_k, desc in (
+            ("S1 Ротація", "ротація_варіанти", "культура_сезону", "Оновлений попередник / історія культур поля"),
+            ("S3 Живлення", "живлення_варіанти", "N_кг_га", "Оновлені фактичні дані сезону (правило c_N автоматично не коригується)"),
+            ("S4 Захист", "захист_варіанти", "phi_макс_днів", "Оновлений перелік застосованих д.р. та ризику повтору MoA"),
+        ):
+            b_v = _top_dec(plan_before.get(key_p)).get(field_k)
+            a_v = _top_dec(plan_after.get(key_p)).get(field_k)
+            if b_v != a_v:
+                зміни_порад.append({
+                    "етап": stage_lbl,
+                    "було": "не задано" if b_v is None else str(b_v),
+                    "стало": "не задано" if a_v is None else str(a_v),
+                    "чому": desc,
+                })
+    else:
+        # Легковагий детермінований аналіз без повного прогону 7 солверів
+        if act_crop and act_crop != prev_crop:
+            from app.core.мозок import небо_ротації as _НР
+
+            blocked_after: list[str] = []
+            for cand_c in ("Ріпак озимий", "Соняшник", "Соя", "Пшениця озима", "Кукурудза", "Горох"):
+                ev_a = _НР.оцінити_ризики_неба(
+                    культура=cand_c,
+                    попередник=act_crop,
+                    історія=mem_after.crop_history,
+                    рік_плану=next_season,
+                    журнал_ззр=fact.get("herbicides_log") or [],
+                )
+                verdict_a = ((ev_a.get("післядія") or {}).get("вердикт_воріт")) or ""
+                if verdict_a in ("ЗАБОРОНЕНО", "УМОВНО"):
+                    blocked_after.append(f"{cand_c} ({verdict_a.lower()})")
+            if blocked_after:
+                зміни_порад.append({
+                    "етап": "S1 Ротація",
+                    "було": f"попередник: {prev_crop or 'не задано'}",
+                    "стало": f"попередник: {act_crop}; обмежено: {', '.join(blocked_after[:3])}",
+                    "чому": "Фактичний посів/обробка в сезоні змінили перевірку попередника й післядії на наступний рік.",
+                })
+            else:
+                зміни_порад.append({
+                    "етап": "S1 Ротація",
+                    "було": f"попередник: {prev_crop or 'не задано'}",
+                    "стало": f"попередник: {act_crop}",
+                    "чому": "Оновлено факт попередника в пам'яті поля для наступного сезону.",
+                })
+        if act_ai:
+            зміни_порад.append({
+                "етап": "S4 Захист",
+                "було": "без нових застосованих д.р. у факті сезону",
+                "стало": f"зафіксовано {len(act_ai)} д.р. ({', '.join(act_ai[:3])})",
+                "чому": "Оновлено пам'ять механізмів дії (MoA) та післядії для перевірки наступного сезону.",
+            })
+        if act_yield is not None and not act_nut:
+            що_зібрати.append("Фактично внесені норми N/P₂O₅/K₂O для повної звірки живлення.")
+        if not act_crop:
+            що_зібрати.append("Фактичну культуру сезону для оновлення історії сівозміни.")
+
+    return {
+        "версія": ВЕРСІЯ_МОДУЛЯ,
+        "field_id": getattr(memory_before, "field_id", None),
+        "сезон_факту": season_done,
+        "наступний_сезон": next_season,
+        "змінені_факти_пам_яті": changed_facts,
+        "зміни_порад": зміни_порад,
+        "що_зібрати": що_зібрати,
+        "автозміна_правил_власника": False,
+        "автокорекція_c_N": False,
+        "пам_ять_після": mem_after,
+    }

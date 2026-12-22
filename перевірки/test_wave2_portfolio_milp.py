@@ -336,7 +336,10 @@ class TestWave2PortfolioMilp(unittest.TestCase):
             self.assertLessEqual(pct, 50.1)
         self.assertIn("квоти_культур", res["завантаження_ресурсів"])
         self.assertIn("зведення_портфеля", res)
-        self.assertTrue(json.dumps(res, ensure_ascii=False))
+        # `_norm_ctx_by_field` — внутрішній кеш контексту (сирі об'єкти `ПланКонтекстПоля`,
+        # Хвиля 17), навмисно не серіалізується; у видачу (`шлюз_і_черга.py`) йде лише `summary`.
+        res_public = {k: v for k, v in res.items() if not k.startswith("_")}
+        self.assertTrue(json.dumps(res_public, ensure_ascii=False))
 
 
 if __name__ == "__main__":

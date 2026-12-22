@@ -1010,6 +1010,95 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
             "закон": "Закон Ж6: оцінка зняття втрат поля з вилкою й упевненістю; не додається до Різниця (Виручка − Витрати).",
         }
 
+        # Блок 5.2: бюджет по зонах VRA (лише при ≥ 2 зонах; окремо від Різниці!)
+        _money_coup = (
+            ctx["cross_ctx"].couplings.get("operations_resources_money").value
+            if (ctx.get("cross_ctx") and ctx["cross_ctx"].couplings.get("operations_resources_money"))
+            else None
+        ) or {}
+        _vra_src = _money_coup.get("vra_zones_summary")
+        if not isinstance(_vra_src, dict) and ctx.get("cross_ctx"):
+            _nut_out = ctx["cross_ctx"].stage_outputs.get("живлення") or {}
+            _nut_vars = _nut_out.get("варіанти") or []
+            if _nut_vars and isinstance(_nut_vars[0], dict):
+                _vra_src = (_nut_vars[0].get("рішення_етапу") or {}).get("vra_зони")
+        if isinstance(_vra_src, dict) and len(_vra_src.get("зони") or []) >= 2:
+            _vra_zones = list(_vra_src.get("зони") or [])
+            _vra_w_cost = _fnum(_vra_src.get("середньозважена_вартість_грн_га"))
+            _vra_sav_ha = _fnum(_vra_src.get("економія_vra_проти_рівномірного_грн_га"))
+            _vra_status = (
+                "пораховано"
+                if _vra_w_cost is not None
+                else str(_vra_src.get("статус") or "без_цін_добрив")
+            )
+            бюджет_по_зонах_vra: dict[str, Any] = {
+                "статус": _vra_status,
+                "vra_доступно": bool(_vra_src.get("vra_доступно")),
+                "кількість_зон": int(_vra_src.get("кількість_зон") or len(_vra_zones)),
+                "зони": _vra_zones,
+                "середньозважена_вартість_грн_га": _vra_w_cost,
+                "економія_грн_га": _vra_sav_ha,
+                "економія_грн": round(_vra_sav_ha * area_ha, 0) if (_vra_sav_ha is not None and area_ha > 0) else None,
+                "неадитивно_з_різницею": True,
+            }
+        else:
+            бюджет_по_зонах_vra = {
+                "статус": "немає_карти_зон",
+                "vra_доступно": False,
+                "кількість_зон": 0,
+                "зони": [],
+                "середньозважена_вартість_грн_га": None,
+                "економія_грн_га": None,
+                "економія_грн": None,
+                "неадитивно_з_різницею": True,
+            }
+
+        # Діагностика водного балансу FAO-56/33 (суто пояснення, НЕ входить у суму чи три_погоди!)
+        діагностика_вб: dict[str, Any] = {
+            "статус": "недостатньо_даних",
+            "причина": "немає добового ряду ET0 і опадів для розрахунку водного балансу",
+            "входить_у_суму_бюджету": False,
+        }
+        try:
+            _dw = getattr(ctx["memory"], "daily_weather_for_core", None)
+            if isinstance(_dw, dict) and len(_dw) >= 30:
+                import datetime as _dt
+                from app.core import водний_баланс as _ВБ
+
+                _wb_params = _ВБ.параметри()
+                _wb_crop_key = _культура_для_мірила(ctx.get("культура"))
+                _wb_crops = _wb_params.get("культури") or {}
+                _wb_c = _wb_crops.get(_wb_crop_key or "")
+                _series: dict[str, tuple[float | None, float | None]] = {}
+                for _dk, _dv in _dw.items():
+                    if not isinstance(_dv, dict):
+                        continue
+                    _et0 = _fnum(_dv.get("ET0") if _dv.get("ET0") is not None else (_dv.get("et0") if _dv.get("et0") is not None else _dv.get(_ВБ.ET0)))
+                    _pr = _fnum(_dv.get("precip_mm") if _dv.get("precip_mm") is not None else (_dv.get("rain_mm") if _dv.get("rain_mm") is not None else (_dv.get("P") if _dv.get("P") is not None else _dv.get(_ВБ.ДОЩ))))
+                    if _et0 is not None or _pr is not None:
+                        _series[str(_dk)[:10]] = (_et0, _pr)
+                if _wb_c and len(_series) >= 60:
+                    _last_yr = max(int(k[:4]) for k in _series if len(k) >= 4 and k[:4].isdigit())
+                    _sow_dt = _dt.date(_last_yr, 4, 20)
+                    _wp, _fc = _ВБ.вода_ґрунту(_wb_params.get("ґрунт") or _wb_params, 25.0, 25.0, 3.0) if "t1500" in (_wb_params.get("ґрунт") or _wb_params) else (0.12, 0.28)
+                    _thr = _wb_params.get("пороги") or {"діб_старту": 10, "дощ_змочує_мм": 3.0, "максимум_діб_без_погоди": 0.25}
+                    _wb_res = _ВБ.прогнати(_series, _sow_dt, 140, _wb_c, _wp, _fc, _thr)
+                    діагностика_вб = {
+                        "статус": "діагностика" if _wb_res.get("досить_даних") else "недостатньо_даних",
+                        "рік_оцінки": _last_yr,
+                        "культура": _wb_crop_key,
+                        "eta_etc_сезон": round(float(_wb_res["відношення"]), 3) if _wb_res.get("відношення") is not None else None,
+                        "критична_фаза": _wb_res.get("критична"),
+                        "старт": _wb_res.get("старт"),
+                        "входить_у_суму_бюджету": False,
+                    }
+        except Exception as _wb_exc:
+            діагностика_вб = {
+                "статус": "недостатньо_даних",
+                "причина": f"помилка діагностики водного балансу: {_wb_exc.__class__.__name__}",
+                "входить_у_суму_бюджету": False,
+            }
+
         рішення_етапу = {
             "культура": ctx["культура"],
             "площа_га": area_ha,
@@ -1017,6 +1106,8 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
             "поза_сумою_господарства": not ctx["має_контур"],
             "режим_робіт_і_сушіння": "повний виробничий" if ctx["include_ops"] else "поза бюджетом (DEC-145)",
             "три_погоди": три_погоди,
+            "бюджет_по_зонах_vra": бюджет_по_зонах_vra,
+            "діагностика_водного_балансу": діагностика_вб,
             "врожай_3_погод_джерело": ctx.get("врожай_3_погод_джерело"),
             "врожай_3_погод_вилка_множників": ctx.get("врожай_3_погод_вилка_множників"),
             "врожай_3_погод_попередження": ctx.get("врожай_3_погод_попередження"),

@@ -172,6 +172,7 @@ class КандидатПоляПортфеля:
     missing_prices: list[str]
     blocked: bool = False
     is_base_best: bool = False
+    plan_3y_crops: tuple[str, ...] = ()
     raw_package: dict[str, Any] = field(default_factory=dict)
 
 
@@ -291,6 +292,23 @@ def _витягти_метрики_кандидата(
     preset_match = pkg.get("пресет") == farm_preset
     p_score = _obчиcлити_бал_пресета_безпечно(axes, farm_preset, _fnum(pkg.get("бал_пресета")) if preset_match else None)
 
+    rot_dec = _stage_dec(ctx_norm, "ротація")
+    raw_p3 = pkg.get("план_3_роки") or pkg.get("plan_3y") or rot_dec.get("план_3_роки") or []
+    p3_crops: list[str] = []
+    if isinstance(raw_p3, (list, tuple)):
+        for _it in raw_p3[:3]:
+            if isinstance(_it, str) and _it.strip():
+                p3_crops.append(_канон_культури(_it))
+            elif isinstance(_it, dict):
+                _cn = _it.get("культура") or _it.get("crop")
+                if _cn:
+                    p3_crops.append(_канон_культури(str(_cn)))
+    elif isinstance(raw_p3, dict):
+        for _yk in sorted(raw_p3.keys(), key=lambda x: str(x))[:3]:
+            _cv = raw_p3[_yk]
+            if isinstance(_cv, str) and _cv.strip():
+                p3_crops.append(_канон_культури(_cv))
+
     return КандидатПоляПортфеля(
         field_id=str(field_id),
         field_name=str(field_name),
@@ -311,6 +329,7 @@ def _витягти_метрики_кандидата(
         missing_prices=missing_prices,
         blocked=bool(pkg.get("заблоковано_воротами")),
         is_base_best=is_base_best,
+        plan_3y_crops=tuple(p3_crops),
         raw_package={k: v for k, v in pkg.items() if k != "by_weather_contexts"},
     )
 
@@ -546,6 +565,34 @@ def _зібрати_лінійні_обмеження(
                 ctype="сушарка",
             ))
 
+    # 1б. Крок 6: багаторічні обмеження допустимості на роки t+1 і t+2 із `plan_3y` (без вигаданих цін років 2–3!)
+    if обм.макс_частка_культури is not None and обм.макс_частка_культури < 1.0 and len(valid_field_ids) >= 3:
+        for yr_idx in (1, 2):
+            yr_crops = sorted({c.plan_3y_crops[yr_idx] for c in cands if len(c.plan_3y_crops) > yr_idx and c.plan_3y_crops[yr_idx]})
+            fields_with_yr = {c.field_id for c in cands if len(c.plan_3y_crops) > yr_idx and c.plan_3y_crops[yr_idx]}
+            if len(fields_with_yr) < 2:
+                continue
+            cap_yr_ha = обм.макс_частка_культури * total_area
+            for yc in yr_crops:
+                vec_y = np.array(
+                    [cand.area_ha if (len(cand.plan_3y_crops) > yr_idx and cand.plan_3y_crops[yr_idx] == yc) else 0.0 for cand in cands],
+                    dtype=float,
+                )
+                if np.all(vec_y == 0.0):
+                    continue
+                constraints.append(
+                    _ЛінійнеОбмеження(
+                        key=f"max_share_y{yr_idx + 1}:{yc}",
+                        label=f"рік t+{yr_idx} стеля «{yc}» ≤ {обм.макс_частка_культури * 100:.0f}% ({cap_yr_ha:.1f} га)",
+                        kind="upper",
+                        coeffs=vec_y,
+                        rhs=cap_yr_ha,
+                        unit="га",
+                        scale=max(1.0, total_area),
+                        ctype="квота_3р",
+                    )
+                )
+
     return constraints, upper_x, warnings
 
 
@@ -630,7 +677,7 @@ def оптимізувати_портфель_мілп(
     all_margins_known = all(c.margin_uah_ha is not None for c in cands)
     use_pure_margin = farm_preset == "максимум_маржі" and all_margins_known
 
-    # Цільова функція (мінімізуємо `-obj`, бо `scipy.optimize.milp` мінімізує)
+    # Цільова функція (мінімізуємо `-obj`, бо `scipy.optimize.milp` мінімізує) з нормалізацією масштабів (Крок 6)
     c_obj = np.zeros(n, dtype=float)
     for i, cand in enumerate(cands):
         if use_pure_margin:
@@ -639,6 +686,8 @@ def оптимізувати_портфель_мілп(
             margin_tie = (float(cand.margin_uah_ha) / 100000.0 * 0.05) if cand.margin_uah_ha is not None else 0.0
             val = cand.area_ha * (cand.preset_score + margin_tie)
         c_obj[i] = -val
+    obj_scale = max(1.0, float(np.max(np.abs(c_obj)))) if n > 0 else 1.0
+    c_milp = c_obj / obj_scale
 
     # Індивідуальний оптимум кожного поля без портфельних обмежень (інваріантно до порядку списку!)
     for fid in valid_field_ids:
@@ -669,11 +718,13 @@ def оптимізувати_портфель_мілп(
             lb_list.append(con.rhs)
             ub_list.append(np.inf)
 
+    milp_opts = {"time_limit": 10.0, "mip_rel_gap": 1e-4}
     res1 = milp(
-        c=c_obj,
+        c=c_milp,
         integrality=np.ones(n, dtype=int),
         bounds=Bounds(lb=np.zeros(n, dtype=float), ub=upper_x),
         constraints=LinearConstraint(np.vstack(rows_a), lb_list, ub_list),
+        options=milp_opts,
     )
 
     opt_status = "оптимально"
@@ -686,9 +737,15 @@ def оптимізувати_портфель_мілп(
         m = len(constraints)
         total_vars = n + m
         c_rel = np.zeros(total_vars, dtype=float)
-        c_rel[:n] = c_obj
+        c_rel[:n] = c_milp
+        # Штраф слаку мусить безумовно домінувати над ціллю: після нормалізації `obj_scale`
+        # сума |c_milp_i * x_i| по всьому портфелю обмежена `len(valid_field_ids)` (рівно 1 вибір
+        # на поле, |c_milp_i| <= 1) — тож множник, що з запасом перевищує цю межу, гарантує:
+        # жодна вигода в цілі не "перекупить" зайву одиницю порушення (знайдено й перевірено
+        # на синтетичному портфелі 20 полів Хвилі 18, де старий фіксований множник 100 програвав).
+        _big_m = 1000.0 * max(1.0, float(len(valid_field_ids)))
         for j, con in enumerate(constraints):
-            c_rel[n + j] = 1e6 * max(1.0, total_area) / con.scale
+            c_rel[n + j] = _big_m / max(1e-6, con.scale)
 
         integrality_rel = np.concatenate([np.ones(n, dtype=int), np.zeros(m, dtype=int)])
         lb_rel = np.zeros(total_vars, dtype=float)
@@ -725,6 +782,7 @@ def оптимізувати_портфель_мілп(
             integrality=integrality_rel,
             bounds=Bounds(lb=lb_rel, ub=ub_rel),
             constraints=LinearConstraint(np.vstack(rows_rel), lb_con_rel, ub_con_rel),
+            options=milp_opts,
         )
         if res2.success and res2.x is not None:
             x_sol = res2.x[:n]
@@ -875,6 +933,19 @@ def оптимізувати_портфель_мілп(
 
     mach_source = обм.джерело_техніки or ("дані_господарства" if (обм.ліміти_техніки or machinery_usage) else "не_задано")
 
+    # Крок 6: структура посівів на 3 роки (t, t+1, t+2) без вигаданих цін років 2–3
+    shares_3y: dict[str, dict[str, float]] = {}
+    for yr_idx, yr_lbl in ((0, "рік_1"), (1, "рік_2"), (2, "рік_3")):
+        yr_area: dict[str, float] = {}
+        yr_tot = 0.0
+        for cand in chosen_by_field.values():
+            c_y = cand.crop_canon if yr_idx == 0 else (cand.plan_3y_crops[yr_idx] if len(cand.plan_3y_crops) > yr_idx else "")
+            if c_y:
+                yr_area[c_y] = yr_area.get(c_y, 0.0) + cand.area_ha
+                yr_tot += cand.area_ha
+        if yr_area and yr_tot > 0:
+            shares_3y[yr_lbl] = {k: round(v / yr_tot * 100.0, 1) for k, v in sorted(yr_area.items())}
+
     return {
         "рушій_оптимізації": "scipy_highs_milp",
         "статус_оптимізації": opt_status,
@@ -883,6 +954,8 @@ def оптимізувати_портфель_мілп(
         "загальна_площа_га": round(total_area, 2),
         "площа_за_культурою_га": area_by_crop,
         "структура_посівів_відс": shares_pct,
+        "структура_посівів_3_роки_відс": shares_3y,
+        "примітка_цін_3р": "поточний орієнтир цін, не прогноз",
         "жертва_коня": sacrifices,
         "порушені_обмеження": violated,
         "попередження": warnings,

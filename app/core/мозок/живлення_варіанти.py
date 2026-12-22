@@ -18,11 +18,13 @@ from __future__ import annotations
 
 import json
 import re
+import sqlite3
 from pathlib import Path
 from typing import Any
 
 from app.core import liming as ЛМ
 from app.core import контракт_розвязувача as КР
+from app.core.довідники import сховище as С
 from app.core.мозок import живлення_лп as ЖЛп
 from app.core.мозок import живлення_правила as ЖПр
 from app.core.мозок import контекст_плану as КП
@@ -89,8 +91,64 @@ def _нормалізувати_запис_добрива(raw: dict[str, Any]) -
         "mn_pct": mn_pct,
         "cu_pct": cu_pct,
         "сольовий_індекс": _fnum(d.get("сольовий_індекс")),
+        "підкислення": str(d.get("підкислення") or "").strip() or None,
+        "еквівалент_caco3_кг_100кг": _fnum(d.get("еквівалент_caco3_кг_100кг")),
+        "розчинність_г_л": _fnum(d.get("розчинність_г_л")),
         "джерело": "довідник_добрив" if raw.get("rec_id") else "переданий_довідник",
     }
+
+
+def _збагатити_добрива_з_бази_знань(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Read-only підтягує фізхім-поля (Крок 2/5.1) із `знання.sqlite?mode=ro`, якщо їх немає в JSON-знімку."""
+    if not items:
+        return items
+    repo_root = Path(__file__).resolve().parents[3]
+    шлях_бази = С.шлях_бази_знань(str(repo_root))
+    db_path = Path(шлях_бази) if (шлях_бази and Path(шлях_бази).is_file()) else None
+    if db_path is None:
+        return items
+    by_id: dict[str, dict[str, Any]] = {}
+    by_name: dict[str, dict[str, Any]] = {}
+    try:
+        uri = f"file:{db_path.as_posix()}?mode=ro"
+        con = sqlite3.connect(uri, uri=True)
+        try:
+            rows = con.execute(
+                "SELECT ід, дані FROM записи WHERE довідник = 'добрива'"
+            ).fetchall()
+        finally:
+            con.close()
+        for rid, raw_json in rows:
+            try:
+                d = json.loads(raw_json) if isinstance(raw_json, str) else {}
+            except ValueError:
+                continue
+            if not isinstance(d, dict):
+                continue
+            extra = {
+                "сольовий_індекс": _fnum(d.get("сольовий_індекс")),
+                "підкислення": str(d.get("підкислення") or "").strip() or None,
+                "еквівалент_caco3_кг_100кг": _fnum(d.get("еквівалент_caco3_кг_100кг")),
+                "розчинність_г_л": _fnum(d.get("розчинність_г_л")),
+            }
+            if any(v is not None for v in extra.values()):
+                if rid:
+                    by_id[str(rid)] = extra
+                nm = str(d.get("назва") or "").strip().lower()
+                if nm:
+                    by_name[nm] = extra
+    except (sqlite3.Error, OSError):
+        return items
+    if not by_id and not by_name:
+        return items
+    for it in items:
+        ext = by_id.get(str(it.get("rec_id") or "")) or by_name.get(str(it.get("назва") or "").strip().lower())
+        if not ext:
+            continue
+        for k, v in ext.items():
+            if it.get(k) is None and v is not None:
+                it[k] = v
+    return items
 
 
 def _завантажити_довідник_добрив(explicit_catalog: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
@@ -125,6 +183,7 @@ def _завантажити_довідник_добрив(explicit_catalog: list
                 break
             except (OSError, ValueError):
                 pass
+    loaded = _збагатити_добрива_з_бази_знань(loaded)
     _ДОБРИВА_КЕШ = loaded
     return loaded
 
@@ -620,6 +679,7 @@ def _підібрати_фізичний_кошик(
     cu_goal: float | None = None,
     is_peat_soil: bool = False,
     crop_name: str = "",
+    ph_h2o: float | None = None,
     use_lp: bool = True,
 ) -> dict[str, Any]:
     """LP-кошик добрив (`живлення_лп.py`, HiGHS) із чесним порівнянням проти жадібного базового кошика."""
@@ -659,6 +719,7 @@ def _підібрати_фізичний_кошик(
         enforce_salt_cap=enforce_salt_cap,
         is_peat_soil=is_peat_soil,
         crop_name=crop_name,
+        ph_h2o=ph_h2o,
         role_fallback_fn=_підібрати_продукт,
         greedy_baseline_cost_ha=greedy_res.get("вартість_живлення_грн_га"),
     )
@@ -1166,6 +1227,7 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
                 cu_goal=cu_s if аналіз_є else None,
                 is_peat_soil=is_peat_soil,
                 crop_name=к,
+                ph_h2o=ph_поля,
             ) if (аналіз_є or n_s is not None) else {
                 "кошик_добрив": [],
                 "відомість_закупівлі": [],
@@ -1330,6 +1392,10 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
                 "стартовий_P_швидке_змикання": starter_p_early_vigor,
                 "високий_N_ризик_вилягання": high_n_lodging,
                 "сіль_в_рядку_кг_га": basket["сіль_в_рядку_кг_га"],
+                "сіль_індекс_rader_в_рядку": basket.get("сіль_індекс_rader_в_рядку"),
+                "статус_сольового_ризику": basket.get("статус_сольового_ризику", "немає_даних"),
+                "підкислення_кошика_caco3_кг_га": basket.get("підкислення_кошика_caco3_кг_га"),
+                "ph_пріоритет_форми": basket.get("ph_пріоритет_форми"),
                 "вартість_живлення_грн_га": fert_cost,
                 "часткова_вартість_грн_га": basket["часткова_вартість_грн_га"],
                 "статус_ціни": basket["статус_ціни"],
@@ -1467,12 +1533,24 @@ class ЖивленняРозвязувач(РБ.БазовийРозвязува
             provenance=("живлення_правила.py", "живлення_книги.py", "liming.py"),
         )
         prev_money = (cross_ctx.couplings.get("operations_resources_money").value if cross_ctx.couplings.get("operations_resources_money") else None) or {}
+        money_pub: dict[str, Any] = {
+            **prev_money,
+            "nutrition_cost_uah_ha": ріш["вартість_живлення_грн_га"],
+        }
+        vra_d = ріш.get("vra_зони") if isinstance(ріш.get("vra_зони"), dict) else {}
+        vra_zones_list = list(vra_d.get("зони") or [])
+        if len(vra_zones_list) >= 2:
+            money_pub["vra_zones_summary"] = {
+                "vra_доступно": bool(vra_d.get("vra_доступно")),
+                "статус": vra_d.get("статус"),
+                "кількість_зон": int(vra_d.get("кількість_зон") or len(vra_zones_list)),
+                "зони": vra_zones_list,
+                "середньозважена_вартість_грн_га": vra_d.get("середньозважена_вартість_грн_га"),
+                "економія_vra_проти_рівномірного_грн_га": vra_d.get("економія_vra_проти_рівномірного_грн_га"),
+            }
         cross_ctx.опублікувати_стик(
             "operations_resources_money",
-            {
-                **prev_money,
-                "nutrition_cost_uah_ha": ріш["вартість_живлення_грн_га"],
-            },
+            money_pub,
             status="known" if ріш["вартість_живлення_грн_га"] is not None else "partial",
             owner_stage="живлення",
             version=self.версія_правил,
