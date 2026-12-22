@@ -57,6 +57,113 @@ def _культура_для_мірила(культура: str | None) -> str |
 )
 
 
+def _текстура_для_водного_балансу(memory: Any) -> tuple[float, float, float, str]:
+    """Визначає (пісок %, глина %, орг. речовина %, джерело) по зонах поля для діагностики FAO-56/33.
+
+    Безпечний доменний clamp запобігає падінню педотрансферу Saxton & Rawls на крайніх значеннях.
+    """
+    _CLASS_MAP: tuple[tuple[tuple[str, ...], tuple[float, float]], ...] = (
+        (("loamy sand", "супісок", "супіщан"), (80.0, 8.0)),
+        # "sandy clay loam" / "sandy clay" мають бути ПЕРЕД загальними "clay loam" / "clay": це
+        # substring-пошук, і без окремих рядків «sandy clay loam» збігався б із загальним «clay
+        # loam» (пісок 22 % замість реалістичних ≈60 % для піщаного ґрунту) — знайдено на ZH_01_172
+        # при прийманні Хвилі 19 (USDA-трикутник: sandy clay loam ≈ пісок 60/глина 27, sandy clay ≈
+        # пісок 52/глина 42 — «sandy»-класи домінантно піщані за визначенням).
+        (("sandy clay loam",), (60.0, 27.0)),
+        (("sandy clay",), (52.0, 42.0)),
+        (("sandy loam", "легкий суглинок", "легкосуглинок", "легкосуглинк"), (62.0, 14.0)),
+        (("clay loam", "silty clay loam", "важкий суглинок", "важкосуглинок", "важкосуглинк", "чорнозем"), (22.0, 34.0)),
+        (("silty clay", "глина", "clay"), (15.0, 48.0)),
+        (("silt loam", "середній суглинок", "середньосуглинк", "пилуват", "loam", "суглинок"), (35.0, 22.0)),
+        (("пісок", "sand"), (90.0, 4.0)),
+    )
+
+    def _lookup_class(raw_cls: Any) -> tuple[float, float] | None:
+        s = str(raw_cls or "").strip().lower()
+        if not s:
+            return None
+        for keys, pair in _CLASS_MAP:
+            if any(k in s for k in keys):
+                return pair
+        return None
+
+    zones = getattr(memory, "soil_zones", None)
+    if not isinstance(zones, list) or not zones:
+        sraw = getattr(memory, "soil_raw_for_core", None)
+        if isinstance(sraw, dict) and isinstance(sraw.get("зони"), list):
+            zones = sraw["зони"]
+        else:
+            zones = []
+
+    sand_w = 0.0
+    sand_wt = 0.0
+    clay_w = 0.0
+    clay_wt = 0.0
+    om_w = 0.0
+    om_wt = 0.0
+    cls_pair_found: tuple[float, float] | None = None
+
+    for z in zones:
+        if not isinstance(z, dict):
+            continue
+        w = _fnum(z.get("площа_га") if z.get("площа_га") is not None else (z.get("area_ha") if z.get("area_ha") is not None else z.get("weight")))
+        wt = w if (w is not None and w > 0.0) else 1.0
+        sv = _fnum(z.get("sand_pct") if z.get("sand_pct") is not None else (z.get("пісок_відс") if z.get("пісок_відс") is not None else z.get("пісок")))
+        cv = _fnum(z.get("clay_pct") if z.get("clay_pct") is not None else (z.get("глина_відс") if z.get("глина_відс") is not None else z.get("глина")))
+        ov = _fnum(z.get("OM") if z.get("OM") is not None else (z.get("om_pct") if z.get("om_pct") is not None else (z.get("гумус") if z.get("гумус") is not None else z.get("humus"))))
+        if sv is not None and 0.0 <= sv <= 100.0:
+            sand_w += sv * wt
+            sand_wt += wt
+        if cv is not None and 0.0 <= cv <= 100.0:
+            clay_w += cv * wt
+            clay_wt += wt
+        if ov is not None and 0.0 <= ov <= 20.0:
+            om_w += ov * wt
+            om_wt += wt
+        if cls_pair_found is None:
+            cls_pair_found = _lookup_class(z.get("текстура") or z.get("texture_usda") or z.get("texture"))
+
+    atoms = getattr(memory, "atoms", None) if memory is not None else None
+    if clay_wt == 0.0 and isinstance(atoms, dict):
+        ac = _fnum(getattr(atoms.get("soil.clay_pct"), "value", None))
+        if ac is not None and 0.0 <= ac <= 100.0:
+            clay_w, clay_wt = ac, 1.0
+    if om_wt == 0.0 and isinstance(atoms, dict):
+        ao = _fnum(getattr(atoms.get("soil.om_pct"), "value", None))
+        if ao is not None and 0.0 <= ao <= 20.0:
+            om_w, om_wt = ao, 1.0
+
+    sraw_top = getattr(memory, "soil_raw_for_core", None)
+    if cls_pair_found is None and isinstance(sraw_top, dict):
+        cls_pair_found = _lookup_class(sraw_top.get("текстура") or sraw_top.get("texture_usda") or sraw_top.get("texture"))
+
+    if sand_wt > 0.0 and clay_wt > 0.0:
+        sand = sand_w / sand_wt
+        clay = clay_w / clay_wt
+        src = "лабораторний_грансклад"
+    elif clay_wt > 0.0:
+        clay = clay_w / clay_wt
+        sand = cls_pair_found[0] if cls_pair_found is not None else max(10.0, min(75.0, 60.0 - clay * 0.9))
+        src = "лабораторна_глина"
+    elif cls_pair_found is not None:
+        sand, clay = cls_pair_found
+        src = "клас_текстури"
+    else:
+        sand, clay = 25.0, 25.0
+        src = "середній_суглинок_орієнтир"
+
+    om = (om_w / om_wt) if om_wt > 0.0 else 3.0
+
+    sand = min(95.0, max(1.0, sand))
+    clay = min(70.0, max(1.0, clay))
+    if sand + clay > 98.0:
+        scale = 98.0 / (sand + clay)
+        sand *= scale
+        clay *= scale
+    om = min(10.0, max(0.2, om))
+    return sand, clay, om, src
+
+
 def _fnum(v: Any) -> float | None:
     if isinstance(v, (int, float)) and not isinstance(v, bool):
         return float(v)
@@ -1080,7 +1187,9 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
                 if _wb_c and len(_series) >= 60:
                     _last_yr = max(int(k[:4]) for k in _series if len(k) >= 4 and k[:4].isdigit())
                     _sow_dt = _dt.date(_last_yr, 4, 20)
-                    _wp, _fc = _ВБ.вода_ґрунту(_wb_params.get("ґрунт") or _wb_params, 25.0, 25.0, 3.0) if "t1500" in (_wb_params.get("ґрунт") or _wb_params) else (0.12, 0.28)
+                    _sand, _clay, _om, _tex_src = _текстура_для_водного_балансу(ctx["memory"])
+                    _pt_cfg = _wb_params.get("педотрансфер") or _wb_params.get("ґрунт") or _wb_params
+                    _wp, _fc = _ВБ.вода_ґрунту(_pt_cfg, _sand, _clay, _om) if "t1500" in _pt_cfg else (0.12, 0.28)
                     _thr = _wb_params.get("пороги") or {"діб_старту": 10, "дощ_змочує_мм": 3.0, "максимум_діб_без_погоди": 0.25}
                     _wb_res = _ВБ.прогнати(_series, _sow_dt, 140, _wb_c, _wp, _fc, _thr)
                     діагностика_вб = {
@@ -1090,6 +1199,12 @@ class БюджетРозвязувач(РБ.БазовийРозвязувач):
                         "eta_etc_сезон": round(float(_wb_res["відношення"]), 3) if _wb_res.get("відношення") is not None else None,
                         "критична_фаза": _wb_res.get("критична"),
                         "старт": _wb_res.get("старт"),
+                        "джерело_текстури": _tex_src,
+                        "текстура_параметри": {
+                            "пісок_відс": round(_sand, 1),
+                            "глина_відс": round(_clay, 1),
+                            "орг_відс": round(_om, 2),
+                        },
                         "входить_у_суму_бюджету": False,
                     }
         except Exception as _wb_exc:

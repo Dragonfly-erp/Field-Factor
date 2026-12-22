@@ -1408,6 +1408,8 @@ def побудувати_знімки_ротації_4_пресетів(
             milp_status = str(milp_res.get("статус_оптимізації") or "оптимально")
             milp_warnings = list(milp_res.get("попередження") or [])
             milp_violated = list(milp_res.get("порушені_обмеження") or [])
+            milp_shares_3y = milp_res.get("структура_посівів_3_роки_відс") or {}
+            milp_note_3y = milp_res.get("примітка_цін_3р") or "поточний орієнтир цін, не прогноз"
             picked = milp_res.get("обрано_за_полем") or {}
             chosen_var_by_field = {}
             for fid in mem_by_id:
@@ -1482,6 +1484,8 @@ def побудувати_знімки_ротації_4_пресетів(
                 "portfolio_status": milp_status,
                 "portfolio_warnings": milp_warnings,
                 "violated_constraints": milp_violated,
+                "структура_посівів_3_роки_відс": milp_shares_3y,
+                "примітка_цін_3р": milp_note_3y,
             },
             "snapshot_sha256": snapshot_sha256 or КП.стабільний_sha256({"p": preset_code, "a": alloc, "l": eff_limits}, length=16),
             "pipeline_version": ВЕРСІЯ_МОДУЛЯ,
